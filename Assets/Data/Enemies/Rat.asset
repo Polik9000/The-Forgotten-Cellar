@@ -17,7 +17,7 @@ MonoBehaviour:
   maxHp: 5
   dmg: 2
   xp: 2
-  speed: 2
+  speed: 6
   attackSpeed: 1
   attackRange: 0.2
   chaseRange: 7.5
