@@ -30,3 +30,6 @@ MonoBehaviour:
   pauseMin: 0
   pauseMax: 0
   zigZagInterval: 0
+  tongueRange: 5
+  tongueWindup: 0.8
+  tongueCooldown: 3

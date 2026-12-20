@@ -40,6 +40,11 @@ namespace TFC.Game
         [SerializeField] private float keepDistanceMax;
         [SerializeField] private float shotCooldown;
 
+        [Header("Ropucha: jazyk")]
+        [SerializeField] private float tongueRange;
+        [SerializeField] private float tongueWindup;
+        [SerializeField] private float tongueCooldown;
+
         public string Id => id;
         public string DisplayName => displayName;
         public float MaxHp => maxHp;
@@ -72,6 +77,11 @@ namespace TFC.Game
         public float KeepDistanceMin => keepDistanceMin;
         public float KeepDistanceMax => keepDistanceMax;
         public float ShotCooldown => shotCooldown;
+
+        public float TongueRange => tongueRange;
+        public float TongueWindup => tongueWindup;
+        public float TongueCooldown => tongueCooldown;
+        public TongueAttack CreateTongue() => new TongueAttack(tongueRange, tongueWindup, tongueCooldown);
         public KiteBehavior CreateKite() => new KiteBehavior(keepDistanceMin, keepDistanceMax, shotCooldown);
 
         /// <summary>Parametry rozběhu psa (platné jen pro assety s vyplněnými časy). Spouštěcí dosah = chaseRange.</summary>

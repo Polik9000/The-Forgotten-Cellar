@@ -209,6 +209,8 @@ Závisí na: 1, 5
 - EditMode test: podmínka přitažení vrátí false, když je mezi ropuchou a hráčem zeď nebo je hráč mimo dosah,
 - ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano.
 
+Hotovo v Core: `TongueAttack.CanPull` (dosah + zeď) a nápřah/pauza jazyka, čísla v `Toad.asset`. Čeká na ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano. Nehotové: Unity komponenta (raycast na vrstvu `walls`, přitažení hráče), prefab a sprite (BLOCKED.md).
+
 ### 6g. Matka pavouků
 Závisí na: 1, 4, 5, 6e, 7, 12
 
