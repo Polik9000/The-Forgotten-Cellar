@@ -216,7 +216,7 @@ Hotovo v Core: `TongueAttack.CanPull` (dosah + zeď) a nápřah/pauza jazyka, č
 ### 6g. Matka pavouků
 Závisí na: 1, 4, 5, 6e, 7, 12
 
-- [ ] Boss v aréně: 150 HP, 6 dmg, 50 XP.
+- [x] Boss v aréně: 150 HP, 6 dmg, 50 XP.
 - [ ] Zapřádá arénu pavučinami (zóny, které zpomalí jako pavučina z 6e).
 - [ ] Klade vajíčka, ze kterých se po N s vylíhnou malí pavouci. Vajíčko jde rozbít dřív.
 - [ ] Po smrti se otevře cesta nahoru. Návrat do vesnice se napojí v položce 9.
@@ -224,6 +224,8 @@ Závisí na: 1, 4, 5, 6e, 7, 12
 **Hotovo když:**
 - EditMode test: vajíčko se vylíhne přesně po N s, rozbité vajíčko nevylíhne nic,
 - ruční test: se skilly na levelu 3 a vesnickou výbavou jde boss porazit; na levelu 10 je boj výrazně kratší (oba časy zapsat do playtest logu).
+
+Hotovo v Core: `SpiderEgg` (líhne přesně po N s, rozbité nic), `BossScheduler` (pavučiny a vejce v intervalech, strop vajec), čísla bosse v `MotherOfSpiders.asset`. Čeká na ruční test: boss jde porazit se skilly na levelu 3 a výbavou z vesnice, na levelu 10 je boj kratší (oba časy do playtest logu). Nehotové: Unity boss aréna, AI, zóny pavučin, objekty vajec, otevření cesty nahoru (BLOCKED.md).
 
 ## 7. Vesnice `[B2: vesnice jako jedna obrazovka: obchodník a studna]`
 Závisí na: 2

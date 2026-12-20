@@ -31,3 +31,7 @@ MonoBehaviour:
   pauseMax: 0
   zigZagInterval: 0
   meatDropChance: 0
+  webInterval: 10
+  eggInterval: 8
+  eggHatchTime: 6
+  maxEggs: 4

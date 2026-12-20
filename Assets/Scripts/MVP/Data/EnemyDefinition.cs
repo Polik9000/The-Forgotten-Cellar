@@ -46,6 +46,12 @@ namespace TFC.Game
         [SerializeField] private float tongueWindup;
         [SerializeField] private float tongueCooldown;
 
+        [Header("Matka pavouků: pavučiny a vajíčka")]
+        [SerializeField] private float webInterval;
+        [SerializeField] private float eggInterval;
+        [SerializeField] private float eggHatchTime;
+        [SerializeField] private int maxEggs;
+
         public string Id => id;
         public string DisplayName => displayName;
         public float MaxHp => maxHp;
@@ -84,6 +90,12 @@ namespace TFC.Game
         public float TongueRange => tongueRange;
         public float TongueWindup => tongueWindup;
         public float TongueCooldown => tongueCooldown;
+
+        public float WebInterval => webInterval;
+        public float EggInterval => eggInterval;
+        public float EggHatchTime => eggHatchTime;
+        public int MaxEggs => maxEggs;
+        public BossParams Boss => new BossParams(webInterval, eggInterval, eggHatchTime, maxEggs);
         public TongueAttack CreateTongue() => new TongueAttack(tongueRange, tongueWindup, tongueCooldown);
         public KiteBehavior CreateKite() => new KiteBehavior(keepDistanceMin, keepDistanceMax, shotCooldown);
 
