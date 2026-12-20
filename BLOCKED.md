@@ -25,3 +25,39 @@
 ## Rozhodnutí k potvrzení: Obrana a poškození (položka 3)
 - **Vzorec snížení poškození Obranou není v docs.** Hotové je jen to, co je zadané: Obrana = součet obrany nasazené výbavy (`PlayerStats.Defense`) a zobrazuje se. Jak Obrana snižuje zásah (odečet, procenta, minimum 1) nechávám na tobě. Doporučení: odečet s minimem 1 (`max(1, dmg − obrana)`), protože obrana kusů je 1–2 a nepřátelé dávají 1–6.
 - **Dýka (dmg 2)** zabíjí krysu (5 HP) na 3 zásahy; „zabije krysu“ z TODO jsem četl jako „je schopná ji zabít“.
+
+---
+
+# Co zbývá a co musí udělat Tobias (přehled)
+
+Všechna logika, kterou jde ověřit bez editoru, je v `TFC.Core` (a data v `Assets/Data/`) a pokrytá EditMode testy. Zbývá Unity vrstva: scény, prefaby, MonoBehaviours a UI. Do scén a prefabů jsem nesahal (kromě 2 řádků v prefabech `krysa` a `pavouk`, viz níže), takže ověření prakticky vždy vyžaduje otevřít editor.
+
+## Zablokované položky (nedělal jsem je, protože potřebují editor)
+- **2b UI inventáře, truhly a hotbaru:** nová UI nad `Inventory` (drag & drop, popis, staty, truhly z `LootTable`, hotbar 1–4) je celé UI/scéna/prefab práce a nahrazuje legacy skripty (`ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`) závislé na jménech objektů ve scéně `Hra.unity`. Naslepo se to bezpečně udělat nedá. Model je hotový: `Inventory`, `SlotRef`, `LootTable`, `PlayerStats`.
+- **14 Textové intro** a **15 Playtest build:** čistě ruční (scéna `Intro`, text podle A9, Windows build, playtest log s 3–5 testery).
+
+## Unity vrstva, která navazuje na hotové Core (v editoru)
+| Co | Napojit na |
+|---|---|
+| Room prefaby (4 + aréna), `RoomTemplate`, `FloorBuilder` (staví patro z `FloorLayout`), `EnemyAI.patrolArea` z místnosti | `FloorGenerator`, `FloorLayout`, `EnemySpawnPlanner` |
+| Spawner prefabů nepřátel podle `SpawnEntry` (nastavit `Enemy.Floor`, `EnemyDefinition`) | `EnemySpawnPlanner`, `Enemy.cs` |
+| `BatAI`, `SnakeAI`, `DogAI`, `SpiderAI`+projektil pavučiny, `ToadAI`, `BossAI`, prefaby a sprity netopýra, hada, psa, ropuchy, bosse | `BatFlight`, `AmbushState`+`PoisonStatus`, `ChargerStateMachine`, `KiteBehavior`+`SlowStatus`, `TongueAttack`, `BossScheduler`+`SpiderEgg` |
+| Zpomalení hráče pavučinou: vynásobit `Pohyb.moveSpeed` hodnotou `SlowStatus.SpeedMultiplier` | `SlowStatus`, `StatusEffectConfig` |
+| `Player.cs`: staty z `PlayerDefinition`/`PlayerStats`, smrt → `RunFlow.ApplyDeath` a přenos do Village (místo `Time.timeScale = 0` a DeadPanel), XP do `SkillSet` místo `PlayerLevelManager` | `PlayerStats`, `RunFlow`, `SkillSet` |
+| Odstranit `PlayerLevelManager` a jeho UI (je navázaný na scény) | položka 3 |
+| Scéna `Village` (Martin, studna, tlačítko Sestup, UI obchodu) | `Shop`, `VillageWell`, `ShopConfig` |
+| Studna v kobce (objekt v místnosti, výběr předmětu), cesta nahoru (F) | `WellSend`, `RunFlow.ReturnToVillage` |
+| Hlad: tick v Dungeon scéně s `FloorConfig.HungerMultiplier`, HP ztráty, HUD, jídlo z hotbaru, drop masa při smrti nepřítele (`EnemyDefinition.MeatDropChance`) | `HungerMeter`, `FoodRules` |
+| Skilly: UI panel (level, XP do dalšího), volání `OnEnemyKilled` a `OnPlayerHit` | `SkillSet` |
+| Ukládání: volat `SaveFile.Write` při návratu a po nákupu/prodeji, při sestupu uložit snímek s `inRun`, menu Continue/New Game v `Uvodni_Obrazovka` | `SaveFile`, `SaveSerializer` |
+
+## Ruční testy (shrnuto z TODO.md, řádky „Čeká na ruční test“)
+Položky 1, 3, 4, 5, 6a–6g, 7, 8, 9, 10, 11, 12, 13 mají vždy jeden ruční scénář. Jsou popsány přímo v `TODO.md` pod každou položkou.
+
+## Jediná úprava YAML (prefaby)
+V `Assets/Textury/Prefaby/krysa.prefab` a `pavouk.prefab` jsem přidal 2 řádky ke komponentě `Enemy`: `definition: {fileID: 11400000, guid: <asset>, type: 2}` a `Floor: 1`. Ověřeno testem (`Prefab_EnemyComponent_HasItsDefinition`) a načtením v editoru při testech; ruční test staré scény `Hra.unity` (útok, smrt, XP) je ještě potřeba. Pozor: `Enemy.cs` teď přepisuje `EnemyAI.speed` a `chaseRange` z assetu, takže krysa ve staré scéně běží rychlostí 6 (dřív 2).
+
+## Technické poznámky
+- Jeden běh Unity skončil exit kódem 139 (segfault při vypnutí editoru) i když výsledky testů byly uložené a zelené (iterace 7). Neopakovalo se.
+- Unity při každém běhu přepisuje `ProjectSettings/ProjectSettings.asset` (odebírá `SENTIS_ANALYTICS_ENABLED`) a `The-Forgotten-Cellar.slnx`; tyto změny jsem nikdy necommitoval.
+- Soubory `.meta` pro ručně vytvořené assety mají nové náhodné GUID (podle CLAUDE.md). Pozor při merge: žádné GUID se nepřepisují.
