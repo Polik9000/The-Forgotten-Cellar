@@ -24,3 +24,4 @@ pass = 0× `error CS` v logu, `failed="0"` a `total` odpovídá očekávanému p
 | 15 | 10 Pravidla smrti (Core) | 15 | 171 / 171 | `RunFlow.ApplyDeath`: test pro každý řádek tabulky A3 (mince, vesnická výbava, studna, levely zůstanou; dungeon výbava, jídlo a spotřební z kobky zmizí). |
 | 16 | 9 Návrat nahoru (Core) | 16 | 171 / 171 | `ReturnToVillage`: inventář zůstane, výprava se vynuluje, hlad se doplní, nový sestup od patra 1 s jiným seedem. |
 | 17 | 11 Studna v kobce (Core) | 17 | 180 / 180 | studna jen na nakonfigurovaných patrech (4 patra × 1000 seedů, výchozí patro 2), druhý předmět za výpravu odmítnut, poslat → zemřít → vyzvednout. |
+| 18 | 13 Ukládání (Core + Game) | 18 | 196 / 196 | JSON round-trip beze změny, poškozený/chybějící soubor → nový stav bez výjimky, uložení během výpravy = smrt při načtení, koupě chleba → save → load. Menu a volání ukládání čekají. |

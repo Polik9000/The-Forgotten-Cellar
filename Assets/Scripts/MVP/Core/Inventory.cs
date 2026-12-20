@@ -108,6 +108,16 @@ namespace TFC.Core
             return item;
         }
 
+        /// <summary>Položí předmět do prázdného slotu (pro obnovu uloženého stavu). Obsazený slot nebo nepovolený předmět vrací false.</summary>
+        public bool TryPlace(SlotRef target, IItem item)
+        {
+            var arr = Checked(target);
+            if (item == null || arr[target.Index] != null || !CanPlace(item, target)) return false;
+            arr[target.Index] = item;
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>Odebere všechny předměty splňující podmínku (batoh, gear i hotbar) a vrátí je.</summary>
         public System.Collections.Generic.List<IItem> RemoveWhere(Func<IItem, bool> predicate)
         {

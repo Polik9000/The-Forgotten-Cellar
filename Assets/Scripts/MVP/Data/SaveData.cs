@@ -1,0 +1,24 @@
+using System;
+
+namespace TFC.Game
+{
+    /// <summary>Uložený stav hry v JSON (JsonUtility). Předměty se ukládají podle id, prázdný slot = "".</summary>
+    [Serializable]
+    public class SaveData
+    {
+        public int version = 1;
+        public int coins;
+        public string[] backpack = new string[0];
+        public string[] gear = new string[0];
+        public string[] hotbar = new string[0];
+        public int selectedHotbar = 1;
+        public string wellItem = "";
+        public int meleeLevel = 1;
+        public double meleeXp;
+        public int defenseLevel = 1;
+        public double defenseXp;
+        public bool introSeen;
+        /// <summary>Hra se uložila během výpravy (po dalším spuštění se vyhodnotí jako smrt).</summary>
+        public bool inRun;
+    }
+}

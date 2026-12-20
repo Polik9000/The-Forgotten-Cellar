@@ -308,14 +308,16 @@ Hotovo v Core: `SkillProgress`, `SkillSet`, `SkillConfig` (základ XP = 10 je v�
 ## 13. Ukládání `[B2: ukládání postupu]`
 Závisí na: 7, 10, 11, 12
 
-- [ ] `SaveData` v JSON v `Application.persistentDataPath`: mince, vesnické předměty a gear (podle id), předmět ve studni, XP a levely skillů, příznak „intro viděno“.
+- [x] `SaveData` v JSON v `Application.persistentDataPath`: mince, vesnické předměty a gear (podle id), předmět ve studni, XP a levely skillů, příznak „intro viděno“.
 - [ ] Ukládá se při návratu do vesnice a po každém nákupu nebo prodeji.
-- [ ] Odchod ze hry během výpravy se po dalším spuštění vyhodnotí jako smrt (`ApplyDeath`).
+- [x] Odchod ze hry během výpravy se po dalším spuštění vyhodnotí jako smrt (`ApplyDeath`).
 - [ ] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game.
 
 **Hotovo když:**
 - EditMode test: serializace a deserializace vrátí stejný stav; poškozený nebo chybějící soubor vrátí nový stav bez výjimky,
 - ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly.
+
+Hotovo v Core/Game: `SaveData`, `SaveSerializer`, `SaveFile` (zápis přes .tmp, poškozený soubor → nový stav), `ItemCatalog`, vyhodnocení „uloženo během výpravy“ jako smrti při načtení. Čeká na ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly. Nehotové: volání uložení při návratu a po nákupu/prodeji, uložení snímku při sestupu (`inRun`), menu Continue / New Game v `Uvodni_Obrazovka` (BLOCKED.md).
 
 ## 14. Textové intro `[B2: krátké textové intro]`
 Závisí na: 0, 13
