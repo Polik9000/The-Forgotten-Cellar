@@ -1,0 +1,250 @@
+# The Forgotten Cellar 2: koncept a MVP
+
+Verze z 18. 10. 2026. Část A je celá vize hry, část B je první hratelná verze (MVP), která má ověřit, jestli hra baví. Tento dokument nahrazuje všechny dřívější pracovní soubory.
+
+---
+
+# Část A: Koncept
+
+## A1. O hře
+
+Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině). Lezeš do prokletého sklepa pod opuštěným barákem, bereš, co uneseš, a rozhoduješ se, jestli jít hlouběji, nebo se vrátit. Nahoře ve vesnici proměníš kořist v trvalá vylepšení. Na dně čeká pán zla, nekromant, kvůli kterému se v kobce pořád rodí stvůry. Jeho porážkou hra končí.
+
+**Jádro hry je jedno rozhodnutí: jít hlouběji, nebo domů?** Všechno ostatní mu slouží.
+
+## A2. Herní smyčka
+
+1. **Vesnice:** vyzvedneš věc ze studny, nakoupíš a naučíš se nové věci u specialistů.
+2. **Sestup:** vždy začínáš ve sklepě (1. patro). Patra jsou při každém sestupu jiná, protože pán zla přeskupuje podzemí (viz A9).
+3. **Cestou:** nepřátelé, pasti, truhly, hlad. Jednou za výpravu můžeš poslat předmět studnou nahoru.
+4. **Návrat:** na začátku každého patra je cesta nahoru, která tě bez dalšího hraní vrátí domů se vším, co neseš.
+5. **Smrt:** prsten tě přenese nahoru, ale výbava z kobky zůstane dole.
+
+## A3. Pravidla smrti
+
+| Zůstane | Ztratíš |
+|---|---|
+| mince | výbavu z kobky, kterou máš u sebe |
+| výbavu koupenou ve vesnici (je slabší) | runy v ní |
+| odčarovanou výbavu | jídlo a spotřební věci z kobky |
+| předmět poslaný studnou | |
+| levely skillů | |
+
+**Hlavní cesta, jak dostat silnou věc z kobky do bezpečí, je studna** (1 předmět za výpravu) nebo živý návrat. Odčarování existuje jen jako drahá služba ve vesnici.
+
+## A4. Postavy
+
+Čtyři třídy, každá s pasivkou a schopností na pravé tlačítko. Vzhled postav je inspirovaný reálnými lidmi. Postavy označené „(doplní se)“ můžou vzniknout podle kohokoli z lidí, kteří se na hře budou podílet.
+
+| Postava | Třída | Pasivka | Pravé tlačítko |
+|---|---|---|---|
+| Kryštof | Zloděj | pasti ho zraní méně, krádeže ve vesnici s mnohem vyšší šancí | úskok nebo krátká neviditelnost |
+| Kuba | Mág | víc many, kouzlo Vaření od začátku | kouzlo (ohnivá koule, štít…) |
+| (doplní se) | Rytíř | víc HP a obrany, pomalejší | blok nebo úder štítem |
+| (doplní se) | Lukostřelec | útok na dálku, rychlejší | průstřel nebo odskok |
+
+**Ovládání:** WSAD pohyb, levé tlačítko útok, čísla hotbar, pravé tlačítko schopnost třídy.
+**Obtížnosti:** Easy / Medium / Hard násobí staty nepřátel, rychlost hladu a citlivost vesnice.
+
+## A5. Podzemí
+
+- **Patra** se skládají z ručně kreslených místností (dveře, spawn body pro nepřátele a truhly, oblast hlídkování). Schody dolů jsou v nejvzdálenější místnosti. Hlouběji jsou silnější nepřátelé, lepší loot a rychlejší hlad. 4 vrstvy po 2–4 patrech, celkem zhruba 10–15 pater.
+- **Pasti:** hroty, šipky ze zdi, propadla. Nebojuješ s nimi, ale můžou tě zabít.
+- **Truhly:** výbava z kobky, jídlo, runy a malá šance na mince.
+- **Hlad:** ukazatel pomalu klesá, hlouběji rychleji, a na nule ztrácíš HP. Jídlo z vesnice je výživné, ale zabírá místo. Jídlo z truhel je méně výživné. Syrové maso z nepřátel má šanci na otravu, kterou odstraní kouzlo Vaření.
+- **Studna** vede až dolů. Za výpravu pošleš nahoru jeden předmět do určité váhy. Opravy studny zvyšují nosnost.
+
+## A6. Vrstvy, nepřátelé a bossové
+
+**Pravidla pro nepřátele:** každý nepřítel nutí hrát jinak (uhnout, obejít, zabít přednostně). Slabina je bonus, ne podmínka: každého nepřítele zabije každá třída, správný nástroj jen zrychlí boj.
+
+| Vrstva | Prostředí | Boss |
+|---|---|---|
+| **The Cellar** | sklep, naštvaná a zvětšená zvířata | Matka pavouků |
+| **The Elven Crypts** | rozvaliny prastarého elfího města a jeho hrobky | Kostěný rytíř |
+| **The Shadow Chapel** | podzemní komplex kultu ve tmě, na konci kaple | tvůj učitel |
+| **The Bone Throne** | trůnní síň nekromanta | pán zla |
+
+### The Cellar
+
+Pořadí nepřátel: krysa → netopýr → had → pes → pavouk → ropucha. Patro 1: krysa a netopýr. Patro 2: + had a pes. Patro 3: všichni. Patro 4: boss.
+
+| Nepřítel | Co dělá | Jak na něj |
+|---|---|---|
+| Krysa | rychlá, slabá, ve smečkách | zásahy do skupiny |
+| Netopýr | létá cik-cak v hejnu | počkat, až se zastaví |
+| Had | schovaný v suti, vyskočí a otráví | dívat se pod nohy |
+| Sklepní pes | rozběhne se proti tobě | uskočit stranou, pak je chvíli bezbranný |
+| Pavouk | plive pavučinu, která zpomalí | uhýbat, zabít zdálky |
+| Obří ropucha | jazykem tě přitáhne | držet se z dosahu nebo za překážkou |
+
+**Matka pavouků:** obří pavouk. Zapřádá místnost pavučinami a klade vajíčka, ze kterých se líhnou malí pavouci. Vajíčka jde rozbít dřív, než se vylíhnou.
+
+### The Elven Crypts
+
+Bílý kámen, kořeny a zarostlé sloupy, pod nimi hrobky. Kostlivci jsou padlí elfí vojáci.
+
+| Nepřítel | Co dělá | Jak na něj |
+|---|---|---|
+| Kostlivec voják | štít zepředu, otáčí se pomalu, štít má vlastní životy | obejít, nebo rozbít štít |
+| Kostlivec lučištník | drží odstup a střílí | krýt se, dorazit zblízka |
+| Sliz | po smrti se rozdělí na 2 menší | oheň ho spálí bez rozdělení |
+| Duch | prochází zdmi, fyzický útok ho zraní napůl, při vlastním útoku se zhmotní | magie kdykoli, ostatní při jeho útoku |
+| Hrobník | oživuje padlé kostlivce | zabít jako prvního |
+| Mimik | vypadá jako truhla | Zlodějské oko ho prozradí |
+
+**Kostěný rytíř:** po „smrti“ se jednou složí zpátky, pokud nerozbiješ jeho urnu na kraji arény.
+
+### The Shadow Chapel
+
+Je tu tma a vidíš jen kolem sebe. Pochodně, kouzlo Světlo nebo lucerna z vesnice dosah zvětší.
+
+| Nepřítel | Co dělá | Jak na něj |
+|---|---|---|
+| Stín | ve tmě neviditelný, na světle zranitelný | pochodeň, kouzlo Světlo |
+| Kultista | kletba: dočasně tě nejde léčit | přerušit ho, než dokončí |
+| Imp | ukáže značku, kam se teleportuje, ohnivou kouli viditelně nabíjí | počkat u značky, uhnout výstřelu |
+| Kamenný golem | pomalý, velmi odolný | nabitý těžký úder, runa Led |
+| Červ | vynoří se ze země pod tebou | sledovat praskliny v zemi |
+
+Na konci vrstvy, v kapli, čeká **tvůj učitel**:
+
+| Třída hráče | Učitel | Jak bojuje |
+|---|---|---|
+| Mág | Arcimág | meteory (na zemi kruh dopadu), magická bariéra zrušitelná rozbitím krystalů, přitažení do středu arény, ve 2. fázi tvoje kouzla |
+| Rytíř | Velitel | výpad přes arénu, štítová hradba (zepředu nezranitelný), válečný pokřik, drtivý úder do země |
+| Lukostřelec | Mistr lovec | aréna plná pastí, drží odstup, schovává se ve stínu, lovecký pes |
+| Zloděj | Šéf cechu | neviditelnost, kouřové bomby, kopie sebe sama, ukradne ti předmět a vrátíš si ho zásahem |
+
+Před bojem a mezi fázemi mluví a je vidět, že s tebou počítal jako s obětí.
+
+### The Bone Throne: pán zla
+
+Nekromant, který **ovládá i samotné podzemí**. Viz A9.
+
+1. Bojuješ s pánem zla. Aréna se mění: zvedají se a propadají kusy podlahy, ze země vyrážejí kamenné hroty (místo dopadu se předem ukáže prasklinami).
+2. Na 3/4 života vyvolá **nemrtvou Matku pavouků**. Dokud žije, je pán zla nezranitelný a léčí se přes ni viditelným paprskem.
+3. Na 2/4 života stejně vyvolá **Kostěného rytíře**.
+4. Na 1/4 života vyvolá **tvého nemrtvého učitele**.
+5. Poslední fáze bez pomocníků: pán zla rozlamuje arénu na ostrůvky a mezi nimi je propast. Zbývá mu čtvrtina života plus to, co si stihl doléčit, takže fáze netrvá příliš krátce.
+
+Vyvolaní bossové jsou slabší verze originálů.
+
+## A7. Vesnice
+
+- **Barák:** základna. Opravy přidají úložiště, postel (bonus HP na začátku výpravy) a dílnu.
+- **Studna:** vyzvedneš předmět poslaný z kobky. Opravy zvyšují nosnost a přidají zámek.
+- **Obchodník Martin:** nákup a prodej, jídlo, materiál na opravy.
+- **Specialisté:** stopař, překupník, rytíř, lukostřelec, mág, kněz. Učí stropy skillů a nové schopnosti.
+- **Runotepec:** vkládá runy. **Odčarovač:** za hodně mincí odčaruje výbavu z kobky.
+- **Podezření:** ukazatel, jak moc jsi vesnici nápadný.
+  - Roste, když prodáš hodně věcí naráz, chodíš v brnění, máš moc peněz nebo tě chytí při krádeži.
+  - Klesá samo mezi výpravami, úplatky, darem chrámu nebo obyčejným oblečením.
+  - Následky: vyšší ceny, v plné verzi i prohlídky stráží, vykradená studna a útok.
+  - Krást může každý, ale vyplatí se to hlavně zlodějovi. Podezření má hráče jen trochu brzdit.
+
+## A8. Postup
+
+### Měna
+Jediná měna jsou **mince**. Zůstávají i po smrti. Dole jsou vzácné, hlavní příjem je prodej vynesené výbavy.
+**Za mince se platí:** stropy a schopnosti u specialistů, výbava, jídlo, runy, odčarování a opravy.
+
+### Skilly
+- **Level skillu roste používáním.** Každý level dá malý pasivní bonus a je trvalý. Level postavy nahrazují levely skillů.
+- **Grind je dobrovolná pomoc:** kdo se zasekne, může si skilly vygrindit a hra mu půjde snáz. Hra musí jít dohrát i bez grindu, jen je těžší.
+- **Strop:** na levelu 10 a 20 se skill zastaví. Specialista ho za mince zvedne a naučí novou vlastnost.
+- **Schopnosti:** učíš se je u specialisty za mince. Každá vyžaduje určitý level skillu.
+
+| Skill | Roste | Pasivně | Strop 10 | Strop 20 | Schopnosti k naučení | Specialista |
+|---|---|---|---|---|---|---|
+| Chůze | chozením | rychlost, menší spotřeba jídla | úskok | sprint | Tichý krok, Vytrvalec, Lehká noha, Orientace | stopař |
+| Lootění | otevíráním truhel | víc a lepší předměty | Zlodějské oko | Šťastná ruka | Detektor pastí, Paklíč, Kapsář, Řezník | překupník |
+| Boj na blízko | útoky zblízka | síla, rychlost útoku | těžký úder | otočka | crit šance, crit bonus, úder štítem, protiútok, krvácení | rytíř |
+| Boj na dálku | střelbou | dosah, nabíjení | míření | průstřel | dvojitý výstřel, jedovaté šípy, odskok, pokládání pastí | lukostřelec |
+| Magie | kouzly | mana, síla kouzel | druhé kouzlo v hotbaru | nabité kouzlo | ohnivá koule, řetězový blesk, ledová past, léčení, Světlo, Vaření | mág |
+| Obrana | blokováním a zásahy | obrana, HP | blok | Poslední vzdor | regenerace, trny, pevný postoj, odolnost proti jedu | rytíř, kněz |
+
+### Runy
+- Zbraně a brnění mají 0–3 sloty, lepší předměty víc. Runy jsou vzácné.
+- **Oheň** (zapálí), **Jed**, **Led** (zpomalí), **Krev** (léčí z útoků), **Kámen** (obrana), **Vítr** (rychlost).
+- Tři stejné runy se spojí do silnější. Vyjmutí runu zničí, nebo stojí mince.
+- Runa je součástí předmětu, takže při smrti o ni přijdeš spolu s ním.
+
+## A9. Příběh
+
+- **Úvod:** po výběru postavy komiks nebo animace. Učitel dá postavě mapu k opuštěnému baráku se studnou. Uvnitř je vstup do podzemí, u kterého najde **prsten**.
+- **Učitelé** (arcimág, velitel, mistr lovec, šéf cechu) slouží pánovi zla. Mapu dali svým žákům, protože je naučili tak málo, že z nich budou snadné oběti. Proto jsou nepřátelé postupně silnější.
+- **Vesnice něco ví:** lidé s mapou v baráku mizí. Proto je vesnice podezřívavá. Pravdu skládáš z deníků a rozhovorů se specialisty.
+- **Pán zla hýbe zemí.** Proto je podzemí při každém sestupu jiné. Přeskupuje chodby, aby se z něj nikdo nedostal a aby si nikdo nezapamatoval cestu. V boji zemi používá jako zbraň.
+- **Kletba kobky** působí na smrt, ne na věci. Dokud žiješ, kořist je tvoje. Když umřeš, kobka si vezme zpátky, co je její, a prsten zachrání jen tebe. Studna je z materiálu, který kletbu ruší. Mince a vesnická výbava nejsou z kobky. (Proč mince zůstávají, když je nacházíš dole, se ještě domyslí, třeba že prsten chrání obyčejný kov.)
+- **Pán zla** je nekromant. Oživuje mrtvé, a proto se kobka plní stvůrami. U povrchu je jeho moc slabá a jen mění zvířata. Jeho nemrtví jsou i dřívější dobrodruzi s mapou.
+- **Konec:** porážka pána zla v The Bone Throne.
+
+## A10. Odloženo na později
+
+Vyvolávání jednotek (oživené sošky) a elitní nepřátelé s náhodnými vlastnostmi.
+
+---
+
+# Část B: MVP
+
+## B1. Co má MVP ověřit
+
+**Baví smyčka „hlouběji, nebo domů“ v real-time boji?**
+
+Úspěch znamená, že většina z 3–5 testerů po smrti nebo návratu sama chce jít znovu dolů. **Časový limit: 6 týdnů.**
+
+## B2. Obsah MVP
+
+| Je v MVP | Není v MVP |
+|---|---|
+| 1 třída: **Zloděj Kryštof** (sprite i boj na blízko už existují) | ostatní třídy |
+| The Cellar: 3 patra + místnost s bossem | vrstvy 2–4 |
+| 6 nepřátel sklepa + Matka pavouků | ostatní nepřátelé, učitelé, pán zla |
+| generování pater z ručních místností | |
+| hlad, studna, pravidla smrti, návrat nahoru | runy, odčarování, podezření |
+| vesnice jako jedna obrazovka: obchodník a studna | specialisté, barák s opravami |
+| 2 skilly: Boj na blízko, Obrana | stromy schopností, stropy |
+| ukládání postupu | |
+| krátké textové intro | komiks, deníky, dialogy |
+
+## B3. Čísla (výchozí, upraví se při testování)
+
+**Výprava:** celá výprava až k bossovi trvá 12–15 minut. Patro má 6–8 místností a 6–10 nepřátel.
+
+| Patro | Nepřátelé |
+|---|---|
+| 1 | krysa, netopýr |
+| 2 | + had, pes |
+| 3 | všichni |
+| boss | Matka pavouků |
+
+| Nepřítel | HP | Poškození | Zvláštnost | XP |
+|---|---|---|---|---|
+| Krysa | 5 | 2 | rychlá, ve smečkách | 2 |
+| Netopýr | 4 | 1 | létá cik-cak | 2 |
+| Had | 8 | 2 + jed | schovaný, vyskočí | 4 |
+| Pes | 12 | 4 | rozběh | 5 |
+| Pavouk | 10 | 3 | pavučina zpomalí | 5 |
+| Ropucha | 15 | 3 | jazykem přitáhne | 6 |
+| Matka pavouků | 150 | 6 | pavučiny, vajíčka s pavoučky | 50 |
+
+Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
+
+**Hráč:** 20 HP. Inventář 12 slotů, 4 sloty na výbavu (hlava, tělo, nohy, zbraň), hotbar 4 sloty.
+
+**Hlad:** ukazatel 100. Na 1. patře ubude 1 bod za 3 s (plný vydrží asi 5 minut), na každém dalším patře o 20 % rychleji. Na nule ztrácíš 1 HP za 2 s. Chléb z vesnice +40 (zabírá slot), suchar z truhly +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po dobu 5 s).
+
+**Ekonomika**
+
+| Položka | Cena |
+|---|---|
+| Chléb | 3 mince |
+| Lektvar léčení | 10 mincí |
+| Vesnická výbava (kus) | 15–40 mincí |
+| Prodej běžné výbavy z kobky | 5 mincí |
+| Prodej vzácné výbavy z kobky | 20 mincí |
+
+Truhla: 1–2 předměty, 10% šance na 1–5 mincí.
+
+**Skilly:** XP = XP nepřítele, hlouběji ×1,2 za patro. Boj na blízko +3 % poškození za level, Obrana +1 HP za level. Level 1–10, potřebné XP rostou o 10 % za level. Hráč bez grindu má u bosse zhruba level 3–4 a musí boss zvládnout. S grindem až na level 10 je boss výrazně snazší.
