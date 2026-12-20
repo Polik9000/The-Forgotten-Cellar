@@ -15,3 +15,5 @@ MonoBehaviour:
   poisonDuration: 5
   poisonDamagePerTick: 1
   poisonTickInterval: 1
+  webSlowFactor: 0.5
+  webSlowDuration: 2

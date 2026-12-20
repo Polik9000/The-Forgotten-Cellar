@@ -16,3 +16,4 @@ pass = 0× `error CS` v logu, `failed="0"` a `total` odpovídá očekávanému p
 | 7 | 6b Netopýr (Core) | 7 | 85 / 85 | `BatFlight` časovač: let 2–3 s, pauza ≥ 0,5 s (50 seedů × 60 s), cik-cak. Unity run skončil s exit 139 (segfault při vypnutí), ale XML ukazuje 85/85, 0× error CS. |
 | 8 | 6c Had (Core) | 8 | 93 / 93 | `PoisonStatus` (5 HP v 5 tikách, obnova bez sčítání), `AmbushState`, `StatusEffects.asset`. |
 | 9 | 6d Pes (Core) | 9 | 104 / 104 | `ChargerStateMachine`: přechody a délky fází z `Dog.asset` (telegraf ≥ 0,5 s, stun ≥ 1 s), zásah jednou za rozběh, náraz do zdi. |
+| 10 | 6e Pavouk (Core) | 10 | 111 / 111 | `SlowStatus` (konec přesně po 2 s, nesčítá se), `KiteBehavior`, Dmg 3. |

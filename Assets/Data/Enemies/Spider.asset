@@ -30,3 +30,6 @@ MonoBehaviour:
   pauseMin: 0
   pauseMax: 0
   zigZagInterval: 0
+  keepDistanceMin: 4
+  keepDistanceMax: 7
+  shotCooldown: 2.5

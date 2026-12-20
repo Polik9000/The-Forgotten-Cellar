@@ -192,11 +192,13 @@ Závisí na: 1, 5
 
 - [ ] Drží odstup od hráče a plive pavučinu (projektil).
 - [ ] Zásah pavučinou zpomalí hráče o 50 % na 2 s. Zpomalení se nesčítá, jen obnoví.
-- [ ] Dmg 3 podle B3 (starý kód měl 4).
+- [x] Dmg 3 podle B3 (starý kód měl 4).
 
 **Hotovo když:**
 - EditMode test: zpomalení skončí přesně po 2 s a dvě pavučiny po sobě nedají víc než 50 %,
 - ruční test: projektilu jde uhnout a pavouk se vzdaluje, když k němu jdu.
+
+Hotovo v Core: `SlowStatus` (−50 % na 2 s, bez sčítání), `KiteBehavior` (odstup a pauza mezi střelami), čísla v assetech. Čeká na ruční test: projektilu jde uhnout a pavouk se vzdaluje. Nehotové: Unity projektil pavučiny, napojení zpomalení na pohyb hráče (`Pohyb.moveSpeed`) a komponenta pavouka (BLOCKED.md).
 
 ### 6f. Obří ropucha
 Závisí na: 1, 5

@@ -35,6 +35,11 @@ namespace TFC.Game
         [SerializeField] private float idleTime;
         [SerializeField] private float chargeSpeed;
 
+        [Header("Pavouk: odstup a střelba")]
+        [SerializeField] private float keepDistanceMin;
+        [SerializeField] private float keepDistanceMax;
+        [SerializeField] private float shotCooldown;
+
         public string Id => id;
         public string DisplayName => displayName;
         public float MaxHp => maxHp;
@@ -63,6 +68,11 @@ namespace TFC.Game
         public float StunTime => stunTime;
         public float IdleTime => idleTime;
         public float ChargeSpeed => chargeSpeed;
+
+        public float KeepDistanceMin => keepDistanceMin;
+        public float KeepDistanceMax => keepDistanceMax;
+        public float ShotCooldown => shotCooldown;
+        public KiteBehavior CreateKite() => new KiteBehavior(keepDistanceMin, keepDistanceMax, shotCooldown);
 
         /// <summary>Parametry rozběhu psa (platné jen pro assety s vyplněnými časy). Spouštěcí dosah = chaseRange.</summary>
         public ChargerParams Charger => new ChargerParams(chaseRange, telegraphTime, chargeDuration, stunTime, idleTime);

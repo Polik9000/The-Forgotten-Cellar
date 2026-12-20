@@ -12,9 +12,17 @@ namespace TFC.Game
         [SerializeField] private float poisonDamagePerTick = 1f;
         [SerializeField] private float poisonTickInterval = 1f;
 
+        [Header("Zpomalení pavučinou")]
+        [SerializeField] private float webSlowFactor = 0.5f;
+        [SerializeField] private float webSlowDuration = 2f;
+
         public float PoisonDuration => poisonDuration;
         public float PoisonDamagePerTick => poisonDamagePerTick;
         public float PoisonTickInterval => poisonTickInterval;
+        /// <summary>Násobič rychlosti hráče po zásahu pavučinou (0,5 = −50 %).</summary>
+        public float WebSlowFactor => webSlowFactor;
+        public float WebSlowDuration => webSlowDuration;
+        public SlowStatus CreateWebSlow() => new SlowStatus(webSlowFactor, webSlowDuration);
 
         public PoisonStatus CreatePoison() => new PoisonStatus(poisonDuration, poisonDamagePerTick, poisonTickInterval);
     }
