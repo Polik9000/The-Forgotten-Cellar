@@ -110,13 +110,16 @@ Závisí na: 0
 
 - [ ] `RoomTemplate` prefab: dveře N/E/S/W, spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru.
 - [ ] Aspoň 4 ručně kreslené místnosti z existující tilemapy (`Assets/Tilemaps/`) a 1 aréna pro bosse.
-- [ ] Čistý algoritmus v `TFC.Core`: graf 6–8 místností na mřížce, startovní místnost s cestou nahoru, schody dolů v nejvzdálenější místnosti (BFS), všechno určuje seed.
+- [x] Čistý algoritmus v `TFC.Core`: graf 6–8 místností na mřížce, startovní místnost s cestou nahoru, schody dolů v nejvzdálenější místnosti (BFS), všechno určuje seed.
 - [ ] Unity vrstva postaví patro z grafu (instancuje místnosti, propojí dveře).
 - [ ] `EnemyAI.patrolArea` se nastaví z místnosti, ve které nepřítel vznikl (dnes `GameObject.Find("PatrolArea" + …)`).
 
 **Hotovo když:**
 - EditMode test na 1000 seedech: vždy 6–8 místností, graf je souvislý, schody jsou v místnosti s maximální BFS vzdáleností od startu, stejný seed dá stejný graf,
 - ruční test: 3 sestupy po sobě dají 3 různé mapy a všechny dveře vedou do místnosti.
+
+Čeká na ruční test: 3 sestupy po sobě dají 3 různé mapy a všechny dveře vedou do místnosti (až bude existovat Unity vrstva a ručně kreslené místnosti).
+Nehotové body (potřebují editor, viz BLOCKED.md): `RoomTemplate` prefab, 4 místnosti + aréna z tilemapy, Unity vrstva `FloorBuilder`, `EnemyAI.patrolArea` z místnosti. Hotová je čistá logika v `TFC.Core` (`FloorGenerator`, `FloorLayout`).
 
 ## 5. The Cellar: 3 patra a boss místnost `[B2: The Cellar: 3 patra + místnost s bossem]`
 Závisí na: 1, 4

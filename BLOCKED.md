@@ -9,3 +9,7 @@
 - **Lektvar léčení:** legacy léčil +20 (hráč měl 10 HP); pro hráče s 20 HP jsem dal `healAmount = 10`. K ladění v playtestu.
 - **Dýka** má origin `Village` (startovní zbraň, nevykoupí se a po smrti zůstává). Chléb má origin `Village`, suchar a syrové maso `Dungeon`.
 - Pool truhlí (`Assets/Data/Loot/ChestLoot.asset`) je zatím suchar, syrové maso, čepice, kalhoty. Lektvar do truhel nepatří, dokud o tom nerozhodne uživatel.
+
+## Položka 4: co musí udělat Tobias v editoru
+- Nakreslit z tilemapy v `Assets/Tilemaps/` aspoň 4 místnosti a 1 bossovu arénu jako prefaby (`RoomTemplate`): se čtyřmi průchody N/E/S/W (nepoužité dveře se zazdí), spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru. Bez toho nejde ověřit Unity vrstva, která staví patro z `FloorLayout`.
+- Generátor je hotový a otestovaný (`TFC.Core/FloorGenerator.cs`). `RoomNode.TemplateIndex` je index do seznamu těchto šablon.
