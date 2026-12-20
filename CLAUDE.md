@@ -1,0 +1,36 @@
+# CLAUDE.md
+
+## Projekt
+The Forgotten Cellar 2: pixel-art extraction roguelite v Unity 2D (pokračování The Forgotten Cellar). Hra je v angličtině, dokumentace a komentáře česky.
+
+- **Zdroj pravdy:** [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md). Část A je celá vize, část B je MVP. Implementuje se jen to, co je v B2 ve sloupci „Je v MVP“.
+- **Plán:** [`TODO.md`](TODO.md). Pracuj položku po položce v daném pořadí, nezačínej položku s nehotovými závislostmi. Hotovou položku odškrtni až po splnění všech kritérií „Hotovo když“.
+- `README.md` popisuje původní hru a je zastaralý.
+
+## Prostředí
+- Unity **6000.3.14f1**, 2D Universal Render Pipeline, Test Framework 1.6.0.
+- **V cloudovém kontejneru Unity neběží:** kód nejde zkompilovat ani spustit. Proto:
+  - logika (výpočty, stavové automaty, generátor, inventář, ukládání) se píše jako čisté C# bez `UnityEngine` závislostí v assembly `TFC.Core`,
+  - ke každé logice patří EditMode testy v `Assets/Tests/EditMode/`,
+  - testy a ruční scénáře spouští uživatel v Unity. Ve shrnutí vždy napiš, co je potřeba ověřit v editoru.
+- Při psaní kódu pro Unity API dávej pozor na verzi 6: `Rigidbody2D.linearVelocity`, `FindAnyObjectByType` místo `FindObjectOfType`.
+
+## Struktura
+- `Assets/Scripts/MVP/{Core,Data,Dungeon,Village,UI}`: nový kód.
+- `Assets/Scripts/{Battle,Inventorz,…}`: legacy z první hry. Postupně se nahrazuje podle TODO. Nové věci do něj nepřidávej.
+- `Assets/Data/`: ScriptableObject assety (nepřátelé, předměty, patra).
+- `Assets/Scenes/`: `Uvodni_Obrazovka`, `Intro`, `Village`, `Dungeon`. `Hra.unity` je jen reference (mimo build).
+- `Assets/Tests/EditMode/`: EditMode testy.
+
+## Konvence
+- **Čísla z B3 patří do ScriptableObject assetů**, nikdy natvrdo do kódu. Když se čísla v docs změní, uprav assety a testy, které je kontrolují.
+- **Nic se neidentifikuje podle `gameObject.name`.** Žádné `name.Contains(...)` ani ukládání stavu do jmen objektů (tak fungoval starý inventář).
+- Žádné `FindAnyObjectByType` / `GameObject.Find` v `Update`. Reference přes `[SerializeField]` nebo jednou v `Awake`.
+- Nové identifikátory anglicky, komentáře česky, herní texty anglicky.
+- Vstup: aktivní jsou starý i nový Input System (`activeInputHandler: 2`). Nový kód zatím používá `Input.*` jako zbytek projektu. Přechod na nový Input System by byl samostatná položka.
+- S každým novým nebo přesunutým souborem v `Assets/` commituj i jeho `.meta`. Při ručním vytváření `.meta` použij nový náhodný GUID.
+- Scény a prefaby (YAML) ručně neupravuj, kromě drobných a ověřitelných změn. Raději popiš, co má uživatel udělat v editoru.
+
+## Git
+- Commituj po logických celcích s popisnou zprávou.
+- Na konci práce otevři draft PR, nemerguj.

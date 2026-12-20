@@ -1,0 +1,319 @@
+# TODO: MVP The Forgotten Cellar 2
+
+Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabulka B2, čísla B3). Časový limit MVP je 6 týdnů.
+
+**Jak číst tento soubor**
+- Položky jsou seřazené podle závislostí. Další položku začni, až když má hotové všechny své závislosti.
+- Tag `[B2: …]` říká, ke kterému řádku tabulky B2 položka patří.
+- **Hotovo když** platí jen tehdy, když jsou splněná všechna kritéria a všechny EditMode testy jsou v Unity Test Runneru zelené. Hotovou položku odškrtni (`[x]`).
+- Logika (výpočty, stavové automaty, generátor, ukládání) se píše jako čisté C# v `TFC.Core` a má EditMode testy. Hratelnost se ověřuje ručním scénářem v Play módu.
+- Grafika je v MVP placeholder (barevné tvary nebo přebarvené sprity). Finální grafika je mimo kritickou cestu.
+- Čísla z B3 jsou výchozí. Patří do ScriptableObject assetů, ne natvrdo do kódu.
+
+## Rozhodnutí (nad rámec docs)
+
+| Otázka | Rozhodnutí |
+|---|---|
+| Grafika chybějících nepřátel, vesnice a místností | placeholdery |
+| Ověřování | EditMode testy + ruční scénář. Unity v cloud kontejneru neběží. |
+| Studna v kobce | náhodná místnost, ale ne na každém patře. Konfiguruje se v `FloorConfig`, výchozí je patro 2. Rozhodne se playtestem (každé 2. patro / jen po bossovi / 2 za vrstvu). |
+| `Hra.unity` | zůstane jako reference, vyřadí se z Build Settings. `Assets/_Recovery/` se smaže. |
+| Pravé tlačítko (úskok) | do MVP nepatří |
+| Prodej vesnické výbavy | nejde, obchodník ho odmítne |
+| XP pro Obranu | za zásahy, které hráč dostane |
+| Odchod ze hry během výpravy | počítá se jako smrt, aby nešlo savescumovat (k potvrzení při playtestu) |
+
+## Rozpory současného kódu s B3
+
+- `Assets/Scripts/Battle/Enemy.cs`: staty se nastavují podle jména objektu. Pavouk má Dmg 4 (B3: 3). Chybí netopýr, had, pes, ropucha a Matka pavouků.
+- `Assets/Scripts/Battle/Player.cs`: hráč má 10 HP (B3: 20). Smrt zastaví čas a ukáže DeadPanel.
+- `Assets/Scripts/Inventorz/EquipManager.cs`: hotbar má 8 slotů (B3: 4). Gear sloty jsou čepice, kalhoty, bota L a bota R (B3: hlava, tělo, nohy, zbraň).
+- `Assets/Scripts/Inventorz/*`: poloha předmětu se ukládá do jména objektu (`dagger:equip1.1IN`) a skripty jména přepisují (`Zkouska2.cs`, `ItemToSlot.cs`).
+- `Assets/Scripts/Battle/PlayerLevelManager.cs`: level postavy (+2 HP, +10 % dmg). MVP ho nahrazuje skilly.
+- Ukládání neexistuje (PlayerPrefs drží jen hlasitost).
+
+---
+
+## 0. Příprava projektu `[B2: všechny řádky]`
+Závisí na: nic
+
+- [ ] Složky `Assets/Scripts/MVP/{Core,Data,Dungeon,Village,UI}`.
+- [ ] `TFC.Core.asmdef` pro čistou logiku (bez `MonoBehaviour`) a `TFC.Game.asmdef` pro Unity vrstvu (odkazuje na Core).
+- [ ] `Assets/Tests/EditMode/TFC.Tests.EditMode.asmdef` (odkaz na `TFC.Core`, NUnit) a 1 smoke test.
+- [ ] Prázdné scény `Intro`, `Village`, `Dungeon` v `Assets/Scenes/`.
+- [ ] Build Settings: `Uvodni_Obrazovka`, `Intro`, `Village`, `Dungeon`. `Hra.unity` z buildu vyřadit.
+- [ ] Smazat `Assets/_Recovery/` (včetně `.meta`).
+
+**Hotovo když:**
+- projekt se v Unity 6000.3.14f1 zkompiluje bez chyb,
+- Test Runner (EditMode) ukazuje 1 zelený smoke test,
+- Build Settings obsahují přesně 4 scény v pořadí výše.
+
+## 1. Data nepřátel (EnemyDefinition) `[B2: 6 nepřátel sklepa + Matka pavouků]`
+Závisí na: 0
+
+- [ ] `EnemyDefinition` ScriptableObject: id, název, MaxHp, Dmg, XP, rychlost, AttackSpeed, dosah útoku, chaseRange, sprite, typ chování.
+- [ ] 7 assetů v `Assets/Data/Enemies/` s čísly z B3: krysa 5/2/2, netopýr 4/1/2, had 8/2/4, pes 12/4/5, pavouk 10/3/5, ropucha 15/3/6, Matka pavouků 150/6/50 (HP/dmg/XP).
+- [ ] Čistá funkce škálování: HP a Dmg × 1,2^(patro − 1).
+- [ ] `Enemy.cs` bere staty z `EnemyDefinition`, ne z `gameObject.name`. Prefaby `krysa` a `pavouk` dostanou svůj asset.
+
+**Hotovo když:**
+- `grep -rn "name.Contains" Assets/Scripts/Battle` nic nenajde,
+- EditMode test porovná všech 7 assetů s tabulkou B3,
+- test škálování: krysa na patře 3 má 7,2 HP a 2,88 dmg,
+- ruční test: krysa i pavouk ve staré scéně fungují jako dřív (útok, smrt, XP).
+
+## 2. Data předmětů a nový inventář `[B2: Zloděj; pravidla smrti]`
+Závisí na: 0
+
+- [ ] `ItemDefinition` ScriptableObject: id, název, ikona, typ (zbraň, výbava, jídlo, spotřební), gear slot (hlava, tělo, nohy, zbraň, žádný), rarita (běžná, vzácná), nákupní cena, původ (Village, Dungeon), výživa, efekt (léčení, dmg, obrana).
+- [ ] Assety pro existující předměty (dýka, lektvar léčení, stealth set) a chléb, suchar, syrové maso.
+- [ ] Čistý model `Inventory`: 12 slotů batohu, 4 gear sloty (hlava, tělo, nohy, zbraň), 4 sloty hotbaru. Operace přidat, přesunout, vybavit, odebrat, vybrat hotbar slot.
+- [ ] `LootTable` pro truhly: 1–2 předměty, 10% šance na 1–5 mincí.
+- [ ] Nové UI inventáře, truhly a hotbaru nad modelem (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat.
+- [ ] Hotbar na klávesách 1–4, použití levým tlačítkem.
+
+**Hotovo když:**
+- v novém inventářovém kódu nejsou `name.Contains`, `PartAfter` ani přejmenování objektů,
+- EditMode testy: přidání do plného batohu vrátí false; zbraň nejde do slotu hlava; výběr hotbaru přijme jen 1–4; `LootTable` dá na 10 000 pokusech vždy 1–2 předměty a mince v 10 % ± 1 %,
+- ruční test: předmět jde přetáhnout mezi batohem, truhlou, gearem a hotbarem a po zavření a otevření inventáře zůstane na místě.
+
+## 3. Zloděj Kryštof `[B2: 1 třída: Zloděj Kryštof]`
+Závisí na: 1, 2
+
+- [ ] Hráč má 20 HP (hodnota v `PlayerDefinition` SO).
+- [ ] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`.
+- [ ] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen.
+- [ ] Sprite z `Assets/Textury/zlodej/`.
+- [ ] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12).
+- [ ] Pravé tlačítko nic nedělá (úskok do MVP nepatří).
+
+**Hotovo když:**
+- ruční test: hráč začíná na 20/20 HP,
+- dýka zabije krysu (5 HP) a XP z ní se nepřičte do levelu postavy,
+- nasazení kusu výbavy zvýší Obranu přesně o hodnotu z jejího assetu (vidět v panelu statů).
+
+## 4. Generátor pater `[B2: generování pater z ručních místností]`
+Závisí na: 0
+
+- [ ] `RoomTemplate` prefab: dveře N/E/S/W, spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru.
+- [ ] Aspoň 4 ručně kreslené místnosti z existující tilemapy (`Assets/Tilemaps/`) a 1 aréna pro bosse.
+- [ ] Čistý algoritmus v `TFC.Core`: graf 6–8 místností na mřížce, startovní místnost s cestou nahoru, schody dolů v nejvzdálenější místnosti (BFS), všechno určuje seed.
+- [ ] Unity vrstva postaví patro z grafu (instancuje místnosti, propojí dveře).
+- [ ] `EnemyAI.patrolArea` se nastaví z místnosti, ve které nepřítel vznikl (dnes `GameObject.Find("PatrolArea" + …)`).
+
+**Hotovo když:**
+- EditMode test na 1000 seedech: vždy 6–8 místností, graf je souvislý, schody jsou v místnosti s maximální BFS vzdáleností od startu, stejný seed dá stejný graf,
+- ruční test: 3 sestupy po sobě dají 3 různé mapy a všechny dveře vedou do místnosti.
+
+## 5. The Cellar: 3 patra a boss místnost `[B2: The Cellar: 3 patra + místnost s bossem]`
+Závisí na: 1, 4
+
+- [ ] `FloorConfig` SO pro patra 1, 2, 3 a boss patro: pool nepřátel, počet nepřátel 6–10, násobič hladu, šance nebo seznam pater pro studnu, počet truhel.
+- [ ] Pool podle B3: patro 1 krysa a netopýr, patro 2 + had a pes, patro 3 všichni, boss patro Matka pavouků.
+- [ ] `RunState`: aktuální patro, seed výpravy. Schody dolů zvýší patro, patro 4 načte boss arénu.
+- [ ] Spawner rozmístí nepřátele na spawn body (mimo startovní místnost) se škálováním z položky 1.
+
+**Hotovo když:**
+- EditMode test: patro 1 spawne jen krysy a netopýry, patro 2 nic mimo krysa/netopýr/had/pes, patro 3 všech 6 typů, počet nepřátel na patře je vždy 6–10, ve startovní místnosti nikdo,
+- ruční test: projdu patra 1 → 2 → 3 → boss aréna bez chyb v konzoli.
+
+## 6. Nepřátelé
+Každý nepřítel je samostatná položka `[B2: 6 nepřátel sklepa + Matka pavouků]`. Ověřuje se ve vlastní testovací scéně `Assets/Scenes/Test/EnemyTest.unity` (není v buildu). Sprity jsou placeholder. Pohyb a hlídkování staví na `EnemyAI.cs`.
+
+### 6a. Krysa
+Závisí na: 1, 5
+
+- [ ] Spawnuje ve smečkách po 2–4.
+- [ ] Je rychlejší než hráč (rychlost v assetu).
+
+**Hotovo když:**
+- EditMode test: spawner dá krysy vždy ve skupině 2–4,
+- ruční test: hráč krysám neuteče a smečka po něm jde společně.
+
+### 6b. Netopýr
+Závisí na: 1, 5
+
+- [ ] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví.
+- [ ] Neopustí svou místnost.
+
+**Hotovo když:**
+- EditMode test: časovač střídá fázi letu (2–3 s) a pauzy (≥ 0,5 s),
+- ruční test: netopýra jde spolehlivě trefit během pauzy a za letu jen obtížně.
+
+### 6c. Had
+Závisí na: 1, 5
+
+- [ ] Je schovaný v suti (sprite skrytý nebo jen náznak) a nedá se trefit.
+- [ ] Když se hráč přiblíží pod daný dosah, vyskočí a zaútočí: 2 dmg + jed (1 HP/s po 5 s, stejný efekt jako otrava z masa).
+
+**Hotovo když:**
+- EditMode test: jed ubere přesně 5 HP v 5 tikách, nový jed během běžícího jen obnoví délku,
+- ruční test: hada není vidět, dokud nevyskočí, a po výskoku ho jde zabít.
+
+### 6d. Sklepní pes
+Závisí na: 1, 5
+
+- [ ] Stavový automat Idle → Telegraph (viditelné znamení ≥ 0,5 s) → Charge (rozběh rovně) → Stunned (≥ 1 s bezbranný) → Idle.
+- [ ] Zásah během rozběhu dá 4 dmg.
+
+**Hotovo když:**
+- EditMode test: přechody automatu a délky fází sedí s assetem,
+- ruční test: když uhnu chůzí stranou, rozběhu se vyhnu a ve fázi Stunned psa trefím bez protiútoku.
+
+### 6e. Pavouk
+Závisí na: 1, 5
+
+- [ ] Drží odstup od hráče a plive pavučinu (projektil).
+- [ ] Zásah pavučinou zpomalí hráče o 50 % na 2 s. Zpomalení se nesčítá, jen obnoví.
+- [ ] Dmg 3 podle B3 (starý kód měl 4).
+
+**Hotovo když:**
+- EditMode test: zpomalení skončí přesně po 2 s a dvě pavučiny po sobě nedají víc než 50 %,
+- ruční test: projektilu jde uhnout a pavouk se vzdaluje, když k němu jdu.
+
+### 6f. Obří ropucha
+Závisí na: 1, 5
+
+- [ ] Když je hráč v dosahu jazyka a mezi nimi není zeď (raycast na vrstvu `walls`), po krátkém nápřahu ho jazykem přitáhne k sobě.
+
+**Hotovo když:**
+- EditMode test: podmínka přitažení vrátí false, když je mezi ropuchou a hráčem zeď nebo je hráč mimo dosah,
+- ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano.
+
+### 6g. Matka pavouků
+Závisí na: 1, 4, 5, 6e
+
+- [ ] Boss v aréně: 150 HP, 6 dmg, 50 XP.
+- [ ] Zapřádá arénu pavučinami (zóny, které zpomalí jako pavučina z 6e).
+- [ ] Klade vajíčka, ze kterých se po N s vylíhnou malí pavouci. Vajíčko jde rozbít dřív.
+- [ ] Po smrti se otevře cesta nahoru. Návrat do vesnice se napojí v položce 9.
+
+**Hotovo když:**
+- EditMode test: vajíčko se vylíhne přesně po N s, rozbité vajíčko nevylíhne nic,
+- ruční test: se skilly na levelu 3 a vesnickou výbavou jde boss porazit; na levelu 10 je boj výrazně kratší (oba časy zapsat do playtest logu).
+
+## 7. Vesnice `[B2: vesnice jako jedna obrazovka: obchodník a studna]`
+Závisí na: 2
+
+- [ ] Scéna `Village`: jedna obrazovka, obchodník Martin, studna, tlačítko Sestup do kobky.
+- [ ] Nákup: chléb 3, lektvar léčení 10, 3–4 kusy vesnické výbavy za 15–40 mincí.
+- [ ] Výkup výbavy z kobky: běžná 5, vzácná 20. Vesnickou výbavu obchodník nevykoupí.
+- [ ] Studna: vyzvednutí poslaného předmětu do inventáře.
+
+**Hotovo když:**
+- EditMode testy: nákup odečte přesně cenu; bez dost mincí se nákup odmítne a nic se nezmění; prodej dungeon předmětu dá 5 nebo 20 podle rarity; prodej vesnického předmětu se odmítne,
+- ruční test celé smyčky: vesnice → kobka → návrat → prodej → nákup → kobka.
+
+## 8. Hlad `[B2: hlad]`
+Závisí na: 2, 5
+
+- [ ] Ukazatel 100 bodů. Na patře 1 ubude 1 bod za 3 s, na každém dalším patře o 20 % rychleji (násobič z `FloorConfig`).
+- [ ] Na nule hráč ztrácí 1 HP za 2 s.
+- [ ] Jídlo: chléb +40, suchar +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po 5 s).
+- [ ] Syrové maso padá z nepřátel (šance v assetu), suchar z truhel.
+- [ ] HUD ukazatel hladu.
+
+**Hotovo když:**
+- EditMode testy: plný hlad na patře 1 vydrží 300 s (± 1 s); na patře 3 klesá 1,44× rychleji než na patře 1; na nule ubere 5 HP za 10 s; otrava z masa nastane v 20 % ± 1 % z 10 000 pokusů a ubere 5 HP,
+- ruční test: ukazatel klesá a snězení chleba ho zvedne o 40.
+
+## 9. Návrat nahoru `[B2: návrat nahoru]`
+Závisí na: 2, 5, 7
+
+- [ ] Ve startovní místnosti každého patra je cesta nahoru. Interakce (klávesa F) vrátí hráče do vesnice se vším, co nese.
+- [ ] Výprava se ukončí (`RunState` se vynuluje, hlad se doplní).
+
+**Hotovo když:**
+- ruční test: předmět z truhly na patře 2 je po návratu v inventáři ve vesnici,
+- další sestup začíná zase na patře 1 s novou mapou.
+
+## 10. Pravidla smrti `[B2: pravidla smrti]`
+Závisí na: 2, 5, 7
+
+- [ ] Čistá funkce `ApplyDeath(state)` podle A3: zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Zmizí výbava z kobky, jídlo a spotřební věci z kobky.
+- [ ] Smrt přenese hráče do vesnice (prsten). Nahradí `Time.timeScale = 0` a DeadPanel v `Player.cs`.
+
+**Hotovo když:**
+- EditMode test pro každý řádek tabulky A3 (bez run a odčarování, ty nejsou v MVP),
+- ruční test: umřu s dungeon dýkou a 10 mincemi, ve vesnici mám 10 mincí a dýku ne.
+
+## 11. Studna v kobce `[B2: studna]`
+Závisí na: 2, 4, 5, 7, 10
+
+- [ ] Místnost se studnou je náhodná místnost patra. Na kterých patrech se objeví, určuje `FloorConfig` (výchozí: patro 2).
+- [ ] Za výpravu jde poslat nahoru 1 předmět, bez váhového limitu.
+- [ ] Poslaný předmět čeká ve studni ve vesnici.
+
+**Hotovo když:**
+- EditMode testy: druhý předmět ve stejné výpravě se odmítne; generátor dá studnu jen na nakonfigurovaná patra (1000 seedů),
+- ruční test: pošlu předmět studnou, umřu a ve vesnici si ho ze studny vyzvednu.
+- Poznámka pro playtest: zapsat, jestli je studna moc vzácná nebo moc častá. Možnosti: každé 2. patro, jen po bossovi, 2 za vrstvu.
+
+## 12. Skilly Boj na blízko a Obrana `[B2: 2 skilly: Boj na blízko, Obrana]`
+Závisí na: 1, 3
+
+- [ ] Boj na blízko dostává XP za zabité nepřátele: XP nepřítele × 1,2^(patro − 1).
+- [ ] Obrana dostává XP za zásahy, které hráč dostane (XP za zásah je číslo k ladění v assetu).
+- [ ] Level 1–10, potřebné XP rostou o 10 % za level (základ v assetu).
+- [ ] Bonus: Boj na blízko +3 % dmg za level, Obrana +1 Max HP za level.
+- [ ] UI panel skillů (level, XP do dalšího levelu).
+
+**Hotovo když:**
+- EditMode testy: křivka XP roste o 10 % za level; nad level 10 se nejde dostat; bonusy na levelu 5 jsou +12 % dmg a +4 HP (level 1 = bez bonusu); XP z krysy na patře 3 je 2,88,
+- ruční test: po jedné výpravě bez grindu je Boj na blízko na levelu 3–4 (zapsat do playtest logu).
+
+## 13. Ukládání `[B2: ukládání postupu]`
+Závisí na: 7, 10, 11, 12
+
+- [ ] `SaveData` v JSON v `Application.persistentDataPath`: mince, vesnické předměty a gear (podle id), předmět ve studni, XP a levely skillů, příznak „intro viděno“.
+- [ ] Ukládá se při návratu do vesnice a po každém nákupu nebo prodeji.
+- [ ] Odchod ze hry během výpravy se po dalším spuštění vyhodnotí jako smrt (`ApplyDeath`).
+- [ ] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game.
+
+**Hotovo když:**
+- EditMode test: serializace a deserializace vrátí stejný stav; poškozený nebo chybějící soubor vrátí nový stav bez výjimky,
+- ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly.
+
+## 14. Textové intro `[B2: krátké textové intro]`
+Závisí na: 0, 13
+
+- [ ] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten).
+- [ ] Pokračování klávesou nebo kliknutím, tlačítko Skip.
+- [ ] Ukáže se jen po New Game.
+
+**Hotovo když:**
+- ruční test: New Game → intro → vesnice; Continue jde rovnou do vesnice; Skip přeskočí celé intro.
+
+## 15. Playtest build `[B1: ověření smyčky]`
+Závisí na: 0–14
+
+- [ ] Windows build.
+- [ ] Playtest log (`docs/playtest-log.md`): délka výpravy k bossovi, level skillů u bosse, kde byla studna, jestli tester sám chce jít znovu dolů.
+- [ ] Doladit čísla v assetech podle výsledků.
+
+**Hotovo když:**
+- build se spustí na počítači bez Unity,
+- celá výprava k bossovi trvá 12–15 minut (medián z testerů),
+- v logu jsou zapsaní 3–5 testerů.
+
+---
+
+## Mimo kritickou cestu
+- [ ] Finální sprity nepřátel, bosse, vesnice a místností.
+- [ ] Zvuky a hudba.
+- [ ] Přepsat `README.md` na nový koncept.
+
+## Kontrola pokrytí B2
+
+| Řádek B2 (Je v MVP) | Položky |
+|---|---|
+| 1 třída: Zloděj Kryštof | 2, 3 |
+| The Cellar: 3 patra + místnost s bossem | 5 |
+| 6 nepřátel sklepa + Matka pavouků | 1, 6a–6g |
+| generování pater z ručních místností | 4 |
+| hlad, studna, pravidla smrti, návrat nahoru | 8, 11, 10, 9 |
+| vesnice jako jedna obrazovka: obchodník a studna | 7 |
+| 2 skilly: Boj na blízko, Obrana | 12 |
+| ukládání postupu | 13 |
+| krátké textové intro | 14 |
