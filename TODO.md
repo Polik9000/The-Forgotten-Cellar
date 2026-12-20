@@ -256,11 +256,13 @@ Hotovo v Core: `HungerMeter`, `FoodRules` (jídlo, otrava), `HungerConfig`, šan
 Závisí na: 2, 5, 7
 
 - [ ] Ve startovní místnosti každého patra je cesta nahoru. Interakce (klávesa F) vrátí hráče do vesnice se vším, co nese.
-- [ ] Výprava se ukončí (`RunState` se vynuluje, hlad se doplní).
+- [x] Výprava se ukončí (`RunState` se vynuluje, hlad se doplní).
 
 **Hotovo když:**
 - ruční test: předmět z truhly na patře 2 je po návratu v inventáři ve vesnici,
 - další sestup začíná zase na patře 1 s novou mapou.
+
+Hotovo v Core: `RunFlow.ReturnToVillage` (inventář a mince zůstanou, `Run` se vynuluje, hlad se doplní, další `StartRun` začíná patrem 1). Čeká na ruční test: předmět z truhly na patře 2 je po návratu v inventáři ve vesnici. Nehotové: cesta nahoru ve startovní místnosti s interakcí F a načtení scény Village (BLOCKED.md).
 
 ## 10. Pravidla smrti `[B2: pravidla smrti]`
 Závisí na: 2, 5, 7
