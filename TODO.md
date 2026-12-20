@@ -173,6 +173,8 @@ Závisí na: 1, 5
 - EditMode test: jed ubere přesně 5 HP v 5 tikách, nový jed během běžícího jen obnoví délku,
 - ruční test: hada není vidět, dokud nevyskočí, a po výskoku ho jde zabít.
 
+Hotovo v Core a ověřeno testy: jed (`PoisonStatus`, `StatusEffectConfig`, 5 HP v 5 tikách, obnova bez sčítání), logika schování a výskoku (`AmbushState`). Čeká na ruční test: hada není vidět, dokud nevyskočí, a po výskoku ho jde zabít. Nehotové: Unity komponenta hada, prefab a sprite (BLOCKED.md).
+
 ### 6d. Sklepní pes
 Závisí na: 1, 5
 
