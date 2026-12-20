@@ -8,6 +8,7 @@ Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabu
 - **Hotovo když** platí jen tehdy, když jsou splněná všechna kritéria a všechny EditMode testy jsou v Unity Test Runneru zelené. Hotovou položku odškrtni (`[x]`).
 - Logika (výpočty, stavové automaty, generátor, ukládání) se píše jako čisté C# v `TFC.Core` a má EditMode testy. Hratelnost se ověřuje ručním scénářem v Play módu.
 - Grafika je v MVP placeholder (barevné tvary nebo přebarvené sprity). Finální grafika je mimo kritickou cestu.
+- Odkaz na položku „2“ znamená 2a i 2b. Položka „3“ potřebuje obě.
 - Čísla z B3 jsou výchozí. Patří do ScriptableObject assetů, ne natvrdo do kódu.
 
 ## Rozhodnutí (nad rámec docs)
@@ -15,7 +16,7 @@ Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabu
 | Otázka | Rozhodnutí |
 |---|---|
 | Grafika chybějících nepřátel, vesnice a místností | placeholdery |
-| Ověřování | EditMode testy + ruční scénář. Unity v cloud kontejneru neběží. |
+| Ověřování | EditMode testy z příkazové řádky (viz CLAUDE.md) + ruční scénář. Práce běží lokálně, kde je Unity. |
 | Studna v kobce | náhodná místnost, ale ne na každém patře. Konfiguruje se v `FloorConfig`, výchozí je patro 2. Rozhodne se playtestem (každé 2. patro / jen po bossovi / 2 za vrstvu). |
 | `Hra.unity` | zůstane jako reference, vyřadí se z Build Settings. `Assets/_Recovery/` se smaže. |
 | Pravé tlačítko (úskok) | do MVP nepatří |
@@ -63,20 +64,29 @@ Závisí na: 0
 - test škálování: krysa na patře 3 má 7,2 HP a 2,88 dmg,
 - ruční test: krysa i pavouk ve staré scéně fungují jako dřív (útok, smrt, XP).
 
-## 2. Data předmětů a nový inventář `[B2: Zloděj; pravidla smrti]`
+## 2a. Data předmětů a model inventáře `[B2: Zloděj; pravidla smrti]`
 Závisí na: 0
 
 - [ ] `ItemDefinition` ScriptableObject: id, název, ikona, typ (zbraň, výbava, jídlo, spotřební), gear slot (hlava, tělo, nohy, zbraň, žádný), rarita (běžná, vzácná), nákupní cena, původ (Village, Dungeon), výživa, efekt (léčení, dmg, obrana).
 - [ ] Assety pro existující předměty (dýka, lektvar léčení, stealth set) a chléb, suchar, syrové maso.
-- [ ] Čistý model `Inventory`: 12 slotů batohu, 4 gear sloty (hlava, tělo, nohy, zbraň), 4 sloty hotbaru. Operace přidat, přesunout, vybavit, odebrat, vybrat hotbar slot.
+- [ ] Čistý model `Inventory` v `TFC.Core`: 12 slotů batohu, 4 gear sloty (hlava, tělo, nohy, zbraň), 4 sloty hotbaru. Operace přidat, přesunout, vybavit, odebrat, vybrat hotbar slot.
 - [ ] `LootTable` pro truhly: 1–2 předměty, 10% šance na 1–5 mincí.
-- [ ] Nové UI inventáře, truhly a hotbaru nad modelem (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat.
+
+**Hotovo když:**
+- v modelu inventáře nejsou `name.Contains`, `PartAfter` ani práce se jmény objektů,
+- EditMode testy: přidání do plného batohu vrátí false; zbraň nejde do slotu hlava; výběr hotbaru přijme jen 1–4; `LootTable` dá na 10 000 pokusech vždy 1–2 předměty a mince v 10 % ± 1 %,
+- test porovná assety předmětů s hodnotami z B3 (chléb +40, suchar +15, maso +15).
+
+## 2b. UI inventáře, truhly a hotbaru `[B2: Zloděj]`
+Závisí na: 2a
+
+- [ ] Nové UI inventáře, truhly a hotbaru nad modelem z 2a (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat.
+- [ ] Truhly berou obsah z `LootTable`.
 - [ ] Hotbar na klávesách 1–4, použití levým tlačítkem.
 
 **Hotovo když:**
-- v novém inventářovém kódu nejsou `name.Contains`, `PartAfter` ani přejmenování objektů,
-- EditMode testy: přidání do plného batohu vrátí false; zbraň nejde do slotu hlava; výběr hotbaru přijme jen 1–4; `LootTable` dá na 10 000 pokusech vždy 1–2 předměty a mince v 10 % ± 1 %,
-- ruční test: předmět jde přetáhnout mezi batohem, truhlou, gearem a hotbarem a po zavření a otevření inventáře zůstane na místě.
+- v UI kódu nejsou `name.Contains`, `PartAfter` ani přejmenování objektů,
+- ruční test: předmět jde přetáhnout mezi batohem, truhlou, gearem a hotbarem a po zavření a otevření inventáře zůstane na místě; klávesy 1–4 vyberou hotbar, 5–8 nedělají nic.
 
 ## 3. Zloděj Kryštof `[B2: 1 třída: Zloděj Kryštof]`
 Závisí na: 1, 2
@@ -182,7 +192,7 @@ Závisí na: 1, 5
 - ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano.
 
 ### 6g. Matka pavouků
-Závisí na: 1, 4, 5, 6e
+Závisí na: 1, 4, 5, 6e, 7, 12
 
 - [ ] Boss v aréně: 150 HP, 6 dmg, 50 XP.
 - [ ] Zapřádá arénu pavučinami (zóny, které zpomalí jako pavučina z 6e).
@@ -308,7 +318,7 @@ Závisí na: 0–14
 
 | Řádek B2 (Je v MVP) | Položky |
 |---|---|
-| 1 třída: Zloděj Kryštof | 2, 3 |
+| 1 třída: Zloděj Kryštof | 2a, 2b, 3 |
 | The Cellar: 3 patra + místnost s bossem | 5 |
 | 6 nepřátel sklepa + Matka pavouků | 1, 6a–6g |
 | generování pater z ručních místností | 4 |

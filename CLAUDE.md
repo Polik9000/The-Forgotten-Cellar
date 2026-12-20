@@ -9,10 +9,11 @@ The Forgotten Cellar 2: pixel-art extraction roguelite v Unity 2D (pokračován�
 
 ## Prostředí
 - Unity **6000.3.14f1**, 2D Universal Render Pipeline, Test Framework 1.6.0.
-- **V cloudovém kontejneru Unity neběží:** kód nejde zkompilovat ani spustit. Proto:
-  - logika (výpočty, stavové automaty, generátor, inventář, ukládání) se píše jako čisté C# bez `UnityEngine` závislostí v assembly `TFC.Core`,
-  - ke každé logice patří EditMode testy v `Assets/Tests/EditMode/`,
-  - testy a ruční scénáře spouští uživatel v Unity. Ve shrnutí vždy napiš, co je potřeba ověřit v editoru.
+- Práce běží **lokálně u uživatele**, kde je Unity nainstalované. Po každé položce ověř:
+  - kompilaci a EditMode testy z příkazové řádky: `"<cesta k Unity.exe>" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults TestResults.xml -logFile -` (cestu k editoru 6000.3.14f1 zjisti z `ProjectSettings/ProjectVersion.txt` a běžných umístění, případně ji zapiš sem). Unity nesmí být zároveň otevřené na stejném projektu.
+  - výsledek čti z `TestResults.xml` a z logu (chyby kompilace `error CS`).
+- Logika (výpočty, stavové automaty, generátor, inventář, ukládání) je čisté C# bez `UnityEngine` v assembly `TFC.Core`, ke každé patří EditMode testy v `Assets/Tests/EditMode/`.
+- Hratelnost (pocit z boje, vzhled, drag & drop) agent neověří. Ve shrnutí vždy napiš, co má uživatel vyzkoušet ručně v editoru.
 - Při psaní kódu pro Unity API dávej pozor na verzi 6: `Rigidbody2D.linearVelocity`, `FindAnyObjectByType` místo `FindObjectOfType`.
 
 ## Struktura
