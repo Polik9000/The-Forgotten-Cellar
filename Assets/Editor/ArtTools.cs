@@ -1,0 +1,187 @@
+using System.IO;
+using TFC.Game;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace TFC.EditorTools
+{
+    /// <summary>
+    /// Import placeholder grafiky (tools/art/pixelart.js), přiřazení spritů do assetů a sestavení GameConfig + scén.
+    /// Nové PNG pod Assets/Textury dostanou pixel-art nastavení automaticky. Přepsání PNG (Tobias, Astra) zachová .meta i reference.
+    /// </summary>
+    public class ArtPostprocessor : AssetPostprocessor
+    {
+        private void OnPreprocessTexture()
+        {
+            if (!ArtTools.IsManifestPath(assetPath)) return;
+            if (!assetImporter.importSettingsMissing) return;
+            ArtTools.Apply((TextureImporter)assetImporter);
+        }
+    }
+
+    public static class ArtTools
+    {
+        private const string ManifestPath = "tools/art/manifest.json";
+
+        public static bool IsManifestPath(string assetPath)
+        {
+            if (!File.Exists(ManifestPath)) return false;
+            return File.ReadAllText(ManifestPath).Contains("\"" + assetPath + "\"");
+        }
+
+        public static void Apply(TextureImporter ti)
+        {
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.spritePixelsPerUnit = 100;
+            ti.filterMode = FilterMode.Point;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            var s = new TextureImporterSettings();
+            ti.ReadTextureSettings(s);
+            s.spriteAlignment = (int)SpriteAlignment.Center;
+            s.spriteMeshType = SpriteMeshType.FullRect;
+            ti.SetTextureSettings(s);
+        }
+
+        [MenuItem("TFC/Art/Import placeholders and build game config")]
+        public static void ImportAndAssign()
+        {
+            AssetDatabase.Refresh();
+            // Vynutit nastavení u všech PNG z manifestu (i když už byla importována s výchozím nastavením).
+            foreach (var line in File.ReadAllLines(ManifestPath))
+            {
+                var t = line.Trim().Trim(',').Trim('"');
+                if (!t.EndsWith(".png")) continue;
+                if (AssetImporter.GetAtPath(t) is TextureImporter ti) { Apply(ti); ti.SaveAndReimport(); }
+            }
+            AssignEnemySprites();
+            AssignItemIcons();
+            BuildGameConfig();
+            BuildScenes();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[ArtTools] hotovo");
+        }
+
+        private static Sprite S(string path)
+        {
+            var s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (s == null) foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path)) if (o is Sprite sp) { s = sp; break; }
+            if (s == null) Debug.LogWarning("[ArtTools] chybí sprite " + path);
+            return s;
+        }
+
+        private static void SetObj(Object target, string field, Object value, bool onlyIfEmpty)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            if (p == null) { Debug.LogWarning("[ArtTools] pole " + field + " neexistuje na " + target.name); return; }
+            if (onlyIfEmpty && p.objectReferenceValue != null) return;
+            p.objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(target);
+        }
+
+        private static void AssignEnemySprites()
+        {
+            const string e = "Assets/Textury/Nepřátelé/";
+            var map = new (string asset, string png)[]
+            {
+                ("Bat", "Bat.png"), ("Snake", "Snake.png"), ("Dog", "Dog.png"), ("Toad", "Toad.png"), ("MotherOfSpiders", "MotherOfSpiders.png"),
+            };
+            foreach (var (asset, png) in map)
+            {
+                var def = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Data/Enemies/" + asset + ".asset");
+                if (def != null) SetObj(def, "sprite", S(e + png), true);
+            }
+        }
+
+        private static void AssignItemIcons()
+        {
+            const string i = "Assets/Textury/Items/";
+            var map = new (string asset, string png)[]
+            {
+                ("Bread", "Bread.png"), ("Rusk", "Rusk.png"), ("RawMeat", "RawMeat.png"), ("LeatherCap", "LeatherCap.png"),
+                ("PatchedVest", "PatchedVest.png"), ("PatchedTrousers", "PatchedTrousers.png"), ("HandAxe", "HandAxe.png"),
+            };
+            foreach (var (asset, png) in map)
+            {
+                var def = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/Data/Items/" + asset + ".asset");
+                if (def != null) SetObj(def, "icon", S(i + png), true);
+            }
+        }
+
+        public static GameConfig BuildGameConfig()
+        {
+            const string path = "Assets/Data/GameConfig.asset";
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(path);
+            if (cfg == null) { cfg = ScriptableObject.CreateInstance<GameConfig>(); AssetDatabase.CreateAsset(cfg, path); }
+            T L<T>(string p) where T : Object => AssetDatabase.LoadAssetAtPath<T>(p);
+            cfg.player = L<PlayerDefinition>("Assets/Data/Player.asset");
+            cfg.hunger = L<HungerConfig>("Assets/Data/HungerConfig.asset");
+            cfg.skills = L<SkillConfig>("Assets/Data/SkillConfig.asset");
+            cfg.status = L<StatusEffectConfig>("Assets/Data/StatusEffects.asset");
+            cfg.shop = L<ShopConfig>("Assets/Data/ShopConfig.asset");
+            cfg.catalog = L<ItemCatalog>("Assets/Data/ItemCatalog.asset");
+            cfg.chestLoot = L<LootTableDefinition>("Assets/Data/Loot/ChestLoot.asset");
+            cfg.startingWeapon = L<ItemDefinition>("Assets/Data/Items/Dagger.asset");
+            cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
+            cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
+            cfg.floors = new[]
+            {
+                L<FloorConfig>("Assets/Data/Floors/Floor1.asset"), L<FloorConfig>("Assets/Data/Floors/Floor2.asset"),
+                L<FloorConfig>("Assets/Data/Floors/Floor3.asset"), L<FloorConfig>("Assets/Data/Floors/FloorBoss.asset"),
+            };
+            const string t = "Assets/Textury/";
+            cfg.art = new GameArt
+            {
+                player = S(t + "MVP/Kristof.png"), playerMove = S(t + "MVP/Kristof_Move.png"), slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"),
+                floor = S(t + "Dungeon/Floor.png"), wall = S(t + "Dungeon/Wall.png"), rubble = S(t + "Dungeon/Rubble.png"),
+                stairsDown = S(t + "Dungeon/StairsDown.png"), wayUp = S(t + "Dungeon/WayUp.png"), dungeonWell = S(t + "Dungeon/DungeonWell.png"),
+                chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
+                webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
+                telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
+                villageBackground = S(t + "Village/VillageBackground.png"), villageWell = S(t + "Village/VillageWell.png"),
+                cellarEntrance = S(t + "Village/CellarEntrance.png"), martin = S(t + "Village/Martin.png"),
+                shopPanel = S(t + "UI/ShopPanel.png"), hungerIcon = S(t + "UI/HungerIcon.png"),
+                skillMelee = S(t + "UI/Skill_Melee.png"), skillDefense = S(t + "UI/Skill_Defense.png"),
+                statusPoison = S(t + "UI/Status_Poison.png"), statusSlow = S(t + "UI/Status_Slow.png"), hotbar = S(t + "UI/Hotbar.png"),
+            };
+            EditorUtility.SetDirty(cfg);
+            AssetDatabase.SaveAssets();
+            var missing = cfg.MissingReferences();
+            if (missing.Count > 0) Debug.LogWarning("[ArtTools] GameConfig má nevyplněno: " + string.Join(", ", missing));
+            return cfg;
+        }
+
+        [MenuItem("TFC/Art/Build scenes")]
+        public static void BuildScenes()
+        {
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
+            if (cfg == null) { Debug.LogError("[ArtTools] GameConfig.asset nenalezen"); return; }
+            EnsureBootstrap("Assets/Scenes/Village.unity", "VillageBootstrap", typeof(VillageBootstrap), cfg);
+            EnsureBootstrap("Assets/Scenes/Dungeon.unity", "DungeonBootstrap", typeof(DungeonBootstrap), cfg);
+        }
+
+        private static void EnsureBootstrap(string scenePath, string goName, System.Type type, GameConfig cfg)
+        {
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            // OpenScene(Single) uvolní nepoužívané assety, proto se config znovu načte až teď.
+            cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
+            GameObject go = null;
+            foreach (var root in scene.GetRootGameObjects()) if (root.GetComponent(type) != null) go = root;
+            if (go == null) { go = new GameObject(goName); go.AddComponent(type); }
+            var so = new SerializedObject(go.GetComponent(type));
+            so.FindProperty("config").objectReferenceValue = cfg;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Debug.Log("[ArtTools] " + goName + " config=" + (so.FindProperty("config").objectReferenceValue != null) + " cfg=" + (cfg != null));
+            EditorUtility.SetDirty(go.GetComponent(type));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+    }
+}

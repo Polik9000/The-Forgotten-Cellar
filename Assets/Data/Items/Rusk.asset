@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: rusk
   displayName: Rusk
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 165b65c5168527b459bc6850bf9da220, type: 3}
   type: 2
   gearSlot: 0
   rarity: 0

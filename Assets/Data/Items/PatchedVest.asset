@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: patched_vest
   displayName: Patched Vest
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f03381fc04e655e458609fb169588e51, type: 3}
   type: 1
   gearSlot: 2
   rarity: 0

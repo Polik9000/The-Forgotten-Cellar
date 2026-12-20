@@ -21,10 +21,11 @@ MonoBehaviour:
   attackSpeed: 2
   attackRange: 0.3
   chaseRange: 8
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 1f1d202424f81674dbfa40fec54b9df5, type: 3}
   behavior: 3
   packMin: 1
   packMax: 1
+  meatDropChance: 0.25
   flightMin: 0
   flightMax: 0
   pauseMin: 0
@@ -35,4 +36,13 @@ MonoBehaviour:
   stunTime: 1.5
   idleTime: 1.5
   chargeSpeed: 9
-  meatDropChance: 0.25
+  keepDistanceMin: 0
+  keepDistanceMax: 0
+  shotCooldown: 0
+  tongueRange: 0
+  tongueWindup: 0
+  tongueCooldown: 0
+  webInterval: 0
+  eggInterval: 0
+  eggHatchTime: 0
+  maxEggs: 0

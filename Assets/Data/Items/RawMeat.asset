@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: raw_meat
   displayName: Raw Meat
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 092cb778c46b30c47bcaece8774edf31, type: 3}
   type: 2
   gearSlot: 0
   rarity: 0

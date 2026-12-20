@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: hand_axe
   displayName: Hand Axe
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f0bf001db9a040a4aab9616a4741c76a, type: 3}
   type: 0
   gearSlot: 4
   rarity: 0

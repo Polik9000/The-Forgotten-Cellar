@@ -1,0 +1,330 @@
+// Generátor placeholder pixel artu pro MVP (The Forgotten Cellar 2).
+// Spuštění z kořene repa:  node tools/art/pixelart.js
+// Výstup: PNG do Assets/Textury/... (názvy a složky podle docs/art-brief.md), tools/art/manifest.json
+// a kontaktní listy v tools/art/preview/. Existující PNG, která generátor nevytvořil, se NIKDY nepřepisují.
+// Finální grafiku kreslí Tobias nebo Astra: přepsáním PNG zůstane .meta (GUID), reference v assetech přežijí.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const MANIFEST = path.join(__dirname, 'manifest.json');
+
+// ---------- PNG ----------
+const crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(buf) { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function chunk(type, data) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const td = Buffer.concat([Buffer.from(type), data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
+  return Buffer.concat([len, td, crc]);
+}
+function encodePng(w, h, rgba) {
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) { raw[y * (w * 4 + 1)] = 0; Buffer.from(rgba.buffer, y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1); }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+// ---------- Paleta (z Krysa.png, Pavouk.png, Truhla, tileset) ----------
+const P = {
+  k: '#000000', K: '#141414', g: '#302B2B', f: '#343030', G: '#4C4343', w: '#A09E9E', W: '#C0C0C0', r: '#FF0000',
+  p: '#C32B5D', P: '#922348', b: '#904111', n: '#843C10', B: '#552609', y: '#E8C23A', Y: '#B08A1E',
+  e: '#5C8A2E', E: '#2E4A1A', s: '#E0A672', S: '#B97F4D', h: '#8A5A2B', c: '#E8DDB0', C: '#C9B27A', o: '#C25A1E',
+  m: '#7A1E2E', M: '#B83A4A', t: '#6B4A2B', T: '#4A3A22', u: '#5A5E66', U: '#3A3E46', d: '#292929', D: '#242424', L: '#464646',
+  a: '#6B5A4A', A: '#4F4236', z: '#8FB8D8',
+};
+function rgba(hex, alpha) {
+  const h = P[hex] || hex;
+  return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), alpha === undefined ? 255 : alpha];
+}
+
+class Cv {
+  constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8Array(w * h * 4); }
+  get(x, y) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return [0, 0, 0, 0]; const i = (y * this.w + x) * 4; return [this.d[i], this.d[i + 1], this.d[i + 2], this.d[i + 3]]; }
+  px(x, y, c, a) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return this; const v = rgba(c, a); const i = (y * this.w + x) * 4; this.d.set(v, i); return this; }
+  clear(x, y) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return this; this.d.fill(0, (y * this.w + x) * 4, (y * this.w + x) * 4 + 4); return this; }
+  rect(x, y, w, h, c, a) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c, a); return this; }
+  ellipse(cx, cy, rx, ry, c, a) {
+    for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++)
+      for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
+        const dx = (x - cx) / (rx + 0.35), dy = (y - cy) / (ry + 0.35);
+        if (dx * dx + dy * dy <= 1) this.px(x, y, c, a);
+      }
+    return this;
+  }
+  ring(cx, cy, rx, ry, t, c, a) {
+    for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++)
+      for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
+        const dx = (x - cx) / (rx + 0.35), dy = (y - cy) / (ry + 0.35);
+        const dx2 = (x - cx) / Math.max(0.3, rx - t + 0.35), dy2 = (y - cy) / Math.max(0.3, ry - t + 0.35);
+        if (dx * dx + dy * dy <= 1 && dx2 * dx2 + dy2 * dy2 > 1) this.px(x, y, c, a);
+      }
+    return this;
+  }
+  line(x0, y0, x1, y1, c, th, a) {
+    th = th || 1; x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx + dy;
+    for (;;) {
+      this.rect(x0 - Math.floor((th - 1) / 2), y0 - Math.floor((th - 1) / 2), th, th, c, a);
+      if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+    return this;
+  }
+  poly(pts, c, a) {
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (const [x, y] of pts) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+    for (let y = Math.floor(minY); y <= Math.ceil(maxY); y++) for (let x = Math.floor(minX); x <= Math.ceil(maxX); x++) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const [xi, yi] = pts[i], [xj, yj] = pts[j];
+        if ((yi > y + 0.5) !== (yj > y + 0.5) && x + 0.5 < ((xj - xi) * (y + 0.5 - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      if (inside) this.px(x, y, c, a);
+    }
+    return this;
+  }
+  outline(c) {
+    const add = [];
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      if (this.get(x, y)[3] > 0) continue;
+      if (this.get(x - 1, y)[3] > 0 || this.get(x + 1, y)[3] > 0 || this.get(x, y - 1)[3] > 0 || this.get(x, y + 1)[3] > 0) add.push([x, y]);
+    }
+    for (const [x, y] of add) this.px(x, y, c);
+    return this;
+  }
+  /** Zrcadlí levou polovinu do pravé (obrys pak dělej až po zrcadlení). */
+  mirror() {
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < Math.floor(this.w / 2); x++) {
+      const v = this.get(x, y); if (v[3] > 0) this.d.set(v, (y * this.w + (this.w - 1 - x)) * 4);
+    }
+    return this;
+  }
+  /** Vloží jiné plátno na pozici. */
+  blit(o, ox, oy) {
+    for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const v = o.get(x, y); if (v[3] > 0 && x + ox >= 0 && y + oy >= 0 && x + ox < this.w && y + oy < this.h) this.d.set(v, ((y + oy) * this.w + x + ox) * 4); }
+    return this;
+  }
+  copy() { const c = new Cv(this.w, this.h); c.d.set(this.d); return c; }
+  shifted(dx, dy) { const c = new Cv(this.w, this.h); c.blit(this, dx, dy); return c; }
+  /** Překreslí barvy: map {z:do}, klíč a hodnota jsou hex. */
+  png() { return encodePng(this.w, this.h, this.d); }
+}
+function strip(frames) { const w = frames[0].w, h = frames[0].h; const c = new Cv(w * frames.length, h); frames.forEach((f, i) => c.blit(f, i * w, 0)); return c; }
+let seed = 12345; function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+function setSeed(s) { seed = s >>> 0; }
+
+const out = {}; // relativní cesta -> Cv
+function add(rel, cv) { out[rel] = cv; }
+const ENEMY = 'Assets/Textury/Nepřátelé/', ITEMS = 'Assets/Textury/Items/', DNG = 'Assets/Textury/Dungeon/', VIL = 'Assets/Textury/Village/', UI = 'Assets/Textury/UI/', MVP = 'Assets/Textury/MVP/';
+
+// ---------- Nepřátelé (15x15, hlava dolů jako Krysa.png) ----------
+function bat(up) {
+  const c = new Cv(15, 15);
+  const wing = up ? [[6, 6], [1, 0], [3, 6], [3, 9], [6, 9]] : [[6, 6], [0, 4], [1, 9], [3, 8], [4, 11], [6, 10]];
+  c.poly(wing, 'G'); c.ellipse(7, 7, 2, 3, 'g'); c.ellipse(7, 5, 2, 2, 'g');
+  c.px(6, 2, 'g').px(6, 3, 'g'); c.px(5, 2, 'g');
+  c.mirror();
+  c.px(6, 6, 'p').px(8, 6, 'p'); c.px(7, 9, 'w');
+  return c.outline('k');
+}
+add(ENEMY + 'Bat.png', bat(false));
+add(ENEMY + 'Bat_Move.png', strip([bat(false), bat(true)]));
+
+add(ENEMY + 'Snake.png', (() => {
+  const c = new Cv(15, 15);
+  c.ring(7, 9, 5, 4, 2, 'e'); c.ring(7, 9, 2, 1, 1, 'e');
+  c.ellipse(9, 4, 2, 2, 'e'); c.rect(6, 5, 4, 2, 'e');
+  for (let i = 0; i < 8; i++) c.px(3 + i, 7 + (i % 2) * 4, 'E');
+  c.px(9, 3, 'y').px(10, 3, 'y'); c.px(9, 1, 'r').px(10, 1, 'r');
+  c.px(2, 9, 'E').px(12, 9, 'E').px(7, 12, 'E');
+  return c.outline('k');
+})());
+
+function dog(stunned) {
+  const c = new Cv(15, 15);
+  c.ellipse(7, 9, 4, 5, 'a'); c.ellipse(7, 4, 3, 3, 'a');
+  c.rect(2, 7, 2, 3, 'A').rect(11, 7, 2, 3, 'A').rect(3, 12, 2, 2, 'A').rect(10, 12, 2, 2, 'A');
+  c.rect(3, 1, 2, 3, 'A').rect(10, 1, 2, 3, 'A');
+  c.ellipse(7, 6, 1, 1, 'w'); c.px(7, 7, 'k'); c.px(6, 8, 'W').px(8, 8, 'W');
+  if (stunned) { c.px(5, 3, 'k').px(6, 4, 'k').px(6, 3, 'k').px(5, 4, 'k').px(8, 3, 'k').px(9, 4, 'k').px(9, 3, 'k').px(8, 4, 'k'); c.px(3, 0, 'y').px(7, 0, 'y').px(11, 0, 'y'); }
+  else { c.px(5, 3, 'r').px(9, 3, 'r'); }
+  c.px(7, 12, 'A').px(7, 13, 'A');
+  return c.outline('k');
+}
+add(ENEMY + 'Dog.png', dog(false));
+add(ENEMY + 'Dog_Stunned.png', dog(true));
+add(ENEMY + 'TelegraphMark.png', (() => { const c = new Cv(7, 15); c.rect(2, 0, 3, 9, 'r'); c.rect(2, 11, 3, 3, 'r'); return c.outline('k'); })());
+
+add(ENEMY + 'Toad.png', (() => {
+  const c = new Cv(15, 15);
+  c.ellipse(7, 9, 6, 4, 'e'); c.ellipse(4, 4, 2, 2, 'e'); c.ellipse(10, 4, 2, 2, 'e'); c.ellipse(7, 7, 4, 3, 'e');
+  c.ellipse(7, 11, 4, 2, 'c');
+  c.rect(1, 11, 3, 3, 'E').rect(11, 11, 3, 3, 'E');
+  [[4, 8], [10, 9], [6, 6], [2, 9]].forEach(([x, y]) => c.px(x, y, 'E'));
+  c.px(4, 4, 'y').px(10, 4, 'y'); c.px(4, 5, 'k').px(10, 5, 'k');
+  for (let x = 4; x <= 10; x++) c.px(x, 9, 'k');
+  return c.outline('k');
+})());
+add(ENEMY + 'Toad_Tongue.png', (() => { const c = new Cv(15, 5); c.rect(0, 1, 11, 3, 'p'); c.ellipse(12, 2, 2, 2, 'p'); c.px(12, 2, 'P'); return c.outline('k'); })());
+
+function boss(f) {
+  const c = new Cv(48, 48);
+  const o = f ? 2 : 0;
+  const legs = [[18, 18, 6, 4 + o, 2, 14 + o], [18, 22, 3, 18, 4, 28 - o], [19, 26, 4, 32 + o, 6, 44], [20, 30, 8, 40 - o, 10, 47]];
+  for (const [x0, y0, x1, y1, x2, y2] of legs) { c.line(x0, y0, x1, y1, 'G', 2); c.line(x1, y1, x2, y2, 'G', 2); }
+  c.mirror();
+  c.ellipse(24, 31, 12, 14, 'g'); c.ellipse(24, 13, 8, 7, 'g');
+  // vajíčka na zádech
+  [[19, 36], [24, 39], [29, 36], [21, 31], [27, 31]].forEach(([x, y]) => { c.ellipse(x, y, 2, 2, 'c'); c.px(x - 1, y - 1, 'W'); c.px(x + 1, y + 1, 'C'); });
+  c.px(23, 22, 'r').px(24, 22, 'r').px(25, 22, 'r').px(24, 23, 'r').px(24, 24, 'r').px(23, 25, 'r').px(25, 25, 'r');
+  [[19, 11], [22, 9], [26, 9], [29, 11], [21, 13], [27, 13]].forEach(([x, y]) => { c.rect(x, y, 2, 2, 'r'); });
+  c.rect(21, 19, 2, 3, 'W').rect(26, 19, 2, 3, 'W');
+  return c.outline('k');
+}
+add(ENEMY + 'MotherOfSpiders.png', boss(0));
+add(ENEMY + 'MotherOfSpiders_Move.png', strip([boss(0), boss(1)]));
+
+add(ENEMY + 'Spiderling.png', (() => {
+  const c = new Cv(9, 9);
+  c.line(1, 1, 3, 3, 'G').line(7, 1, 5, 3, 'G').line(0, 4, 3, 4, 'G').line(8, 4, 5, 4, 'G').line(1, 7, 3, 5, 'G').line(7, 7, 5, 5, 'G');
+  c.ellipse(4, 4, 2, 2, 'g').px(3, 5, 'r').px(5, 5, 'r');
+  return c;
+})());
+function egg(crack) {
+  const c = new Cv(11, 11); c.ellipse(5, 5, 4, 4, 'c'); c.px(3, 3, 'W').px(4, 3, 'W'); c.px(7, 7, 'C').px(6, 8, 'C').px(7, 6, 'C');
+  if (crack) { [[5, 1], [4, 2], [5, 3], [4, 4], [5, 5], [6, 6]].forEach(([x, y]) => c.px(x, y, 'k')); c.px(6, 5, 'r'); }
+  return c.outline('k');
+}
+add(ENEMY + 'SpiderEgg.png', egg(false));
+add(ENEMY + 'SpiderEgg_Cracking.png', egg(true));
+add(ENEMY + 'WebProjectile.png', (() => { const c = new Cv(7, 7); c.ellipse(3, 3, 2, 2, 'W'); c.line(0, 3, 6, 3, 'w').line(3, 0, 3, 6, 'w').line(1, 1, 5, 5, 'w').line(5, 1, 1, 5, 'w'); c.px(3, 3, 'W'); return c; })());
+add(ENEMY + 'WebZone.png', (() => {
+  const c = new Cv(30, 30); const col = '#D0D0D0', a = 150;
+  for (let i = 0; i < 8; i++) { const ang = (i * Math.PI) / 4; c.line(14.5, 14.5, 14.5 + Math.cos(ang) * 14, 14.5 + Math.sin(ang) * 14, col, 1, a); }
+  for (const r of [5, 9, 13]) c.ring(14.5, 14.5, r, r, 1, col, a);
+  return c;
+})());
+// 2. snímek pohybu pro existující sprity (originály se nemění)
+function readPng(file) { // minimální dekodér jen pro 8bit RGBA/RGB bez prokládání (potřebné pro Krysa.png/Pavouk.png)
+  const b = fs.readFileSync(file); let pos = 8; let w = 0, h = 0, ct = 6; const idat = [];
+  while (pos < b.length) { const len = b.readUInt32BE(pos); const type = b.toString('ascii', pos + 4, pos + 8); const data = b.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); ct = data[9]; if (data[8] !== 8) throw new Error('bit depth'); } if (type === 'IDAT') idat.push(data); pos += 12 + len; }
+  const bpp = ct === 6 ? 4 : ct === 2 ? 3 : (() => { throw new Error('colortype ' + ct); })();
+  const raw = zlib.inflateSync(Buffer.concat(idat)); const stride = w * bpp; const img = Buffer.alloc(stride * h);
+  for (let y = 0; y < h; y++) { const f = raw[y * (stride + 1)]; for (let x = 0; x < stride; x++) { const v = raw[y * (stride + 1) + 1 + x]; const a = x >= bpp ? img[y * stride + x - bpp] : 0; const up = y ? img[(y - 1) * stride + x] : 0; const ul = y && x >= bpp ? img[(y - 1) * stride + x - bpp] : 0;
+    let r; if (f === 0) r = v; else if (f === 1) r = v + a; else if (f === 2) r = v + up; else if (f === 3) r = v + ((a + up) >> 1); else { const p = a + up - ul, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - ul); r = v + (pa <= pb && pa <= pc ? a : pb <= pc ? up : ul); } img[y * stride + x] = r & 255; } }
+  const c = new Cv(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * stride + x * bpp; c.d.set([img[i], img[i + 1], img[i + 2], bpp === 4 ? img[i + 3] : 255], (y * w + x) * 4); }
+  return c;
+}
+for (const [n, f] of [['Krysa', 'Krysa.png'], ['Pavouk', 'Pavouk.png']]) {
+  const src = path.join(ROOT, ENEMY, f);
+  if (fs.existsSync(src)) { const a = readPng(src); add(ENEMY + n + '_Move.png', strip([a, a.shifted(0, 1)])); }
+}
+
+// ---------- Předměty (15x15) ----------
+add(ITEMS + 'Bread.png', (() => { const c = new Cv(15, 15); c.ellipse(7, 8, 6, 4, 'C'); c.ellipse(7, 7, 5, 3, 'n'); c.ellipse(7, 7, 4, 2, 'C'); c.line(4, 5, 5, 9, 'n').line(7, 5, 8, 9, 'n').line(10, 5, 11, 9, 'n'); c.rect(3, 11, 9, 1, 'B'); return c.outline('k'); })());
+add(ITEMS + 'Rusk.png', (() => { const c = new Cv(15, 15); c.rect(2, 5, 11, 7, 'C'); c.rect(3, 6, 9, 5, 'c'); c.px(2, 5, '.').px(12, 11, '.'); c.clear(2, 5); c.clear(12, 11); [[4, 7], [7, 8], [10, 7], [6, 10], [9, 10], [11, 9]].forEach(([x, y]) => c.px(x, y, 'n')); c.line(3, 11, 12, 11, 'B'); return c.outline('k'); })());
+add(ITEMS + 'RawMeat.png', (() => { const c = new Cv(15, 15); c.ellipse(6, 8, 5, 4, 'M'); c.ellipse(6, 8, 3, 2, 'm'); c.line(3, 6, 9, 6, 'c'); c.line(4, 10, 8, 10, 'c'); c.rect(10, 6, 4, 3, 'c'); c.px(14, 5, 'c').px(14, 9, 'c'); c.px(10, 6, 'M').px(10, 8, 'M'); return c.outline('k'); })());
+add(ITEMS + 'LeatherCap.png', (() => { const c = new Cv(15, 15); c.ellipse(7, 8, 5, 4, 't'); c.rect(2, 8, 11, 4, 't'); c.rect(1, 11, 13, 2, 'T'); c.clear(1, 8); c.line(4, 6, 6, 5, 'h'); for (let x = 3; x < 12; x += 2) c.px(x, 10, 'T'); return c.outline('k'); })());
+add(ITEMS + 'PatchedVest.png', (() => { const c = new Cv(15, 15); c.poly([[3, 2], [6, 2], [7, 4], [8, 2], [11, 2], [13, 5], [11, 6], [11, 13], [3, 13], [3, 6], [1, 5]], 't'); c.line(7, 4, 7, 13, 'T'); c.rect(8, 8, 3, 3, 'h'); [[8, 8], [10, 8], [8, 10], [10, 10]].forEach(([x, y]) => c.px(x, y, 'T')); return c.outline('k'); })());
+add(ITEMS + 'PatchedTrousers.png', (() => { const c = new Cv(15, 15); c.rect(3, 1, 9, 3, 'u'); c.rect(3, 4, 4, 10, 'u'); c.rect(8, 4, 4, 10, 'u'); c.rect(4, 7, 3, 3, 'h'); c.px(4, 7, 'T').px(6, 9, 'T'); c.line(3, 3, 11, 3, 'U'); c.line(3, 13, 6, 13, 'U').line(8, 13, 11, 13, 'U'); return c.outline('k'); })());
+add(ITEMS + 'HandAxe.png', (() => { const c = new Cv(15, 15); c.line(3, 13, 10, 6, 'b', 2); c.poly([[8, 2], [13, 3], [13, 8], [10, 8], [8, 6]], 'W'); c.line(9, 3, 12, 4, 'w'); c.line(9, 7, 12, 7, 'w'); return c.outline('k'); })());
+add(ITEMS + 'Coin.png', (() => { const c = new Cv(9, 9); c.ellipse(4, 4, 3, 3, 'y'); c.ring(4, 4, 3, 3, 1, 'Y'); c.px(3, 3, 'c'); c.rect(4, 3, 1, 3, 'Y'); return c.outline('k'); })());
+
+// ---------- UI a ikony ----------
+add(UI + 'Skill_Melee.png', (() => { const c = new Cv(15, 15); c.line(2, 2, 11, 11, 'W', 2); c.line(12, 2, 3, 11, 'W', 2); c.line(10, 12, 13, 13, 'b', 2); c.line(1, 13, 4, 12, 'b', 2); c.px(12, 12, 'B'); return c.outline('k'); })());
+add(UI + 'Skill_Defense.png', (() => { const c = new Cv(15, 15); c.poly([[2, 2], [12, 2], [12, 8], [7, 13], [2, 8]], 'w'); c.rect(6, 3, 2, 9, 'W'); c.rect(3, 5, 9, 2, 'W'); c.line(2, 2, 2, 8, 'G'); return c.outline('k'); })());
+add(UI + 'Status_Poison.png', (() => { const c = new Cv(9, 9); c.poly([[4, 0], [7, 5], [6, 8], [2, 8], [1, 5]], 'e'); c.px(3, 5, 'c').px(3, 4, 'c'); return c.outline('k'); })());
+add(UI + 'Status_Slow.png', (() => { const c = new Cv(9, 9); c.line(4, 0, 4, 8, 'W').line(0, 4, 8, 4, 'W').line(1, 1, 7, 7, 'W').line(7, 1, 1, 7, 'W').ring(4, 4, 2, 2, 1, 'W'); return c; })());
+add(UI + 'HungerIcon.png', (() => { const c = new Cv(9, 9); c.ellipse(5, 3, 3, 3, 'b'); c.line(3, 5, 1, 7, 'c', 2); c.px(1, 8, 'c').px(0, 7, 'c'); c.px(5, 2, 'o'); return c.outline('k'); })());
+add(UI + 'Hunger.png', (() => { const c = new Cv(52, 6); c.rect(0, 0, 52, 6, 'k'); c.rect(1, 1, 50, 4, 'g'); c.rect(1, 1, 50, 4, 'o'); c.rect(1, 1, 50, 1, 'y'); return c; })());
+add(UI + 'ShopPanel.png', (() => { const c = new Cv(129, 100); c.rect(0, 0, 129, 100, 'k'); c.rect(1, 1, 127, 98, 'd'); for (let x = 4; x < 125; x += 18) for (let y = 14; y < 90; y += 18) { c.rect(x, y, 16, 16, 'k'); c.rect(x + 1, y + 1, 14, 14, 'f'); } c.rect(2, 2, 125, 8, 'L'); return c; })());
+
+// ---------- Hráč ----------
+function kristof(step) {
+  const c = new Cv(15, 15);
+  c.ellipse(7, 4, 3, 3, 's'); c.rect(4, 1, 7, 2, 'h'); c.rect(4, 3, 1, 2, 'h'); c.rect(10, 3, 1, 2, 'h');
+  c.rect(5, 7, 5, 5, 'K'); c.rect(3, 7, 2, 4, 'K'); c.rect(10, 7, 2, 4, 'K'); c.px(3, 11, 's').px(11, 11, 's');
+  if (step) { c.rect(5, 12, 2, 2, 'k'); c.rect(8, 11, 2, 1, 'k'); } else { c.rect(5, 12, 2, 1, 'k'); c.rect(8, 12, 2, 2, 'k'); }
+  c.px(6, 5, 'k').px(9, 5, 'k'); c.px(7, 6, 'P');
+  return c.outline('k');
+}
+add(MVP + 'Kristof.png', kristof(false));
+add(MVP + 'Kristof_Move.png', strip([kristof(false), kristof(true)]));
+add(MVP + 'Slash.png', (() => { const c = new Cv(15, 15); c.ring(7, 7, 7, 7, 2, 'W', 220); for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) if (y < 7) c.clear(x, y); return c; })());
+add(MVP + 'Pixel.png', (() => { const c = new Cv(4, 4); c.rect(0, 0, 4, 4, '#FFFFFF'); return c; })());
+
+// ---------- Dungeon ----------
+setSeed(7);
+add(DNG + 'Floor.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, 'd'); for (let i = 0; i < 18; i++) c.px(Math.floor(rnd() * 15), Math.floor(rnd() * 15), rnd() < 0.5 ? 'D' : '#2B2B2B'); c.line(0, 7, 14, 7, 'D'); c.line(4, 0, 4, 6, 'D'); c.line(10, 8, 10, 14, 'D'); return c; })());
+add(DNG + 'Wall.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, 'L'); c.line(0, 4, 14, 4, 'K'); c.line(0, 9, 14, 9, 'K'); c.line(0, 14, 14, 14, 'K'); c.line(5, 0, 5, 3, 'K').line(11, 5, 11, 8, 'K').line(3, 10, 3, 13, 'K').line(9, 10, 9, 13, 'K'); c.rect(0, 0, 15, 1, '#5A5A5A'); for (let i = 0; i < 10; i++) c.px(Math.floor(rnd() * 15), Math.floor(rnd() * 15), '#3A3A3A'); return c; })());
+add(DNG + 'StairsDown.png', (() => { const c = new Cv(30, 30); c.rect(0, 0, 30, 30, 'L'); const shade = ['#3C3C3C', '#303030', '#242424', '#181818', '#0E0E0E', '#050505']; for (let i = 0; i < 6; i++) c.rect(2 + i * 2, 2 + i * 2, 26 - i * 4, 26 - i * 4, shade[i]); for (let i = 0; i < 6; i++) c.line(2 + i * 2, 2 + i * 2, 27 - i * 2, 2 + i * 2, '#5A5A5A'); c.rect(0, 0, 30, 1, 'K'); return c.outline('k'); })());
+add(DNG + 'WayUp.png', (() => { const c = new Cv(30, 30); c.rect(0, 0, 30, 30, 'L'); c.rect(3, 3, 24, 24, '#E8DDB0'); for (let y = 3; y < 27; y++) c.rect(3, y, 24, 1, y < 12 ? '#F4EBC8' : y < 20 ? '#E8DDB0' : '#B8AD84'); c.rect(8, 0, 2, 30, 'b').rect(20, 0, 2, 30, 'b'); for (let y = 2; y < 30; y += 5) c.rect(8, y, 14, 2, 'n'); return c.outline('k'); })());
+function well(stoneA, stoneB, water) { const c = new Cv(30, 30); c.ellipse(15, 18, 13, 9, stoneB); c.ellipse(15, 15, 13, 9, stoneA); c.ellipse(15, 15, 9, 6, 'K'); c.ellipse(15, 15, 8, 5, water); for (let a = 0; a < 16; a++) { const ang = (a * Math.PI) / 8; c.px(15 + Math.cos(ang) * 11, 15 + Math.sin(ang) * 7.5, stoneB); } c.rect(6, 4, 2, 10, 'b').rect(22, 4, 2, 10, 'b'); c.rect(5, 3, 20, 2, 'n'); c.line(15, 5, 15, 12, 'w'); c.rect(14, 12, 3, 3, 'b'); return c.outline('k'); }
+add(DNG + 'DungeonWell.png', well('L', 'G', '#0F1A24'));
+add(VIL + 'VillageWell.png', well('#8A7E6A', '#5E5444', '#2A4A66'));
+add(VIL + 'CellarEntrance.png', (() => { const c = new Cv(30, 30); c.poly([[3, 8], [27, 8], [29, 26], [1, 26]], 'T'); c.poly([[5, 10], [14, 10], [14, 25], [4, 25]], 't'); c.poly([[16, 10], [25, 10], [26, 25], [16, 25]], 't'); for (let x = 5; x < 26; x += 4) c.line(x, 10, x + (x < 15 ? -1 : 1), 25, 'T'); c.rect(13, 16, 4, 4, 'Y'); c.ring(15, 18, 2, 2, 1, 'k'); c.rect(2, 6, 26, 3, '#5E5444'); return c.outline('k'); })());
+for (let i = 1; i <= 3; i++) {
+  add(DNG + (i === 1 ? 'Rubble.png' : 'Rubble_' + i + '.png'), (() => { setSeed(100 + i); const c = new Cv(15, 15); for (let k = 0; k < 6 + i; k++) { const x = 3 + Math.floor(rnd() * 9), y = 5 + Math.floor(rnd() * 7); c.ellipse(x, y, 1 + Math.floor(rnd() * 2) + 0.5, 1.5, rnd() < 0.5 ? 'G' : 'w'); c.px(x - 1, y - 1, 'W'); } return c.outline('k'); })());
+}
+
+// ---------- Vesnice ----------
+add(VIL + 'Martin.png', (() => { const c = new Cv(18, 27); c.ellipse(9, 7, 4, 4, 's'); c.rect(4, 2, 10, 3, 'T'); c.rect(6, 0, 6, 3, 'T'); c.line(6, 9, 12, 9, 'B', 2); c.px(7, 7, 'k').px(11, 7, 'k'); c.rect(4, 12, 10, 11, 'b'); c.rect(6, 14, 6, 9, 'c'); c.rect(2, 13, 3, 7, 'b').rect(13, 13, 3, 7, 'b'); c.px(2, 20, 's').px(15, 20, 's'); c.rect(5, 23, 3, 3, 'B').rect(10, 23, 3, 3, 'B'); return c.outline('k'); })());
+add(VIL + 'Martin_Idle.png', (() => { const a = readMartin(); return strip([a, a.shifted(0, 1)]); })());
+function readMartin() { return out[VIL + 'Martin.png']; }
+add(VIL + 'VillageBackground.png', (() => {
+  setSeed(42); const c = new Cv(240, 135);
+  for (let y = 0; y < 48; y++) { const t = y / 48; const r = Math.round(30 + t * 150), g = Math.round(22 + t * 70), b = Math.round(48 + t * 20); c.rect(0, y, 240, 1, `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`); }
+  for (let i = 0; i < 40; i++) c.px(Math.floor(rnd() * 240), Math.floor(rnd() * 25), '#C8C0E0');
+  c.rect(0, 48, 240, 87, '#4A3C2A');
+  for (let i = 0; i < 700; i++) c.px(Math.floor(rnd() * 240), 48 + Math.floor(rnd() * 87), rnd() < 0.5 ? '#3E3224' : '#5A4A34');
+  // kočičí hlavy náměstí
+  for (let y = 70; y < 130; y += 6) for (let x = ((y / 6) % 2) * 4 + 30; x < 210; x += 8) c.rect(x, y, 6, 4, rnd() < 0.5 ? '#5C5546' : '#524B3D');
+  // lesní silueta
+  for (let x = 0; x < 240; x += 7) { const h = 14 + Math.floor(rnd() * 14); c.poly([[x, 48], [x + 3, 48 - h], [x + 7, 48]], '#1B2A22'); }
+  // dům vlevo
+  c.rect(8, 22, 56, 44, '#6B5A3A'); c.poly([[4, 22], [36, 4], [68, 22]], '#3A2A22'); c.rect(8, 22, 56, 2, '#4A3A22');
+  for (let y = 26; y < 66; y += 4) c.line(8, y, 63, y, '#5B4A2E');
+  c.rect(30, 40, 14, 26, '#3A2A1A'); c.rect(40, 54, 2, 2, 'y'); c.rect(14, 32, 10, 10, '#2A2A3A'); c.rect(15, 33, 8, 8, '#E8C23A'); c.line(19, 33, 19, 40, '#6B4A2B'); c.line(15, 37, 22, 37, '#6B4A2B');
+  c.rect(48, 32, 10, 10, '#2A2A3A'); c.rect(49, 33, 8, 8, '#E8C23A'); c.line(53, 33, 53, 40, '#6B4A2B');
+  // stánek obchodníka vpravo
+  c.rect(168, 56, 3, 30, '#4A3A22'); c.rect(222, 56, 3, 30, '#4A3A22');
+  for (let x = 166; x < 226; x += 6) c.rect(x, 48, 6, 12, ((x - 166) / 6) % 2 ? '#C25A1E' : '#E8DDB0');
+  c.rect(166, 60, 60, 2, '#8A5A2B'); c.rect(168, 78, 56, 8, '#6B4A2B'); c.rect(168, 78, 56, 2, '#8A5A2B');
+  [[174, 74], [186, 72], [200, 75], [212, 73]].forEach(([x, y]) => { c.rect(x, y, 6, 5, rnd() < 0.5 ? '#904111' : '#C9B27A'); });
+  // lucerny
+  [[96, 34], [150, 34]].forEach(([x, y]) => { c.rect(x, y, 2, 28, '#2A2018'); c.rect(x - 2, y - 4, 6, 5, '#E8C23A'); });
+  return c;
+})());
+
+// ---------- Výstup ----------
+function main() {
+  let prev = []; try { prev = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')); } catch (e) { /* první běh */ }
+  const written = [], skipped = [];
+  for (const [rel, cv] of Object.entries(out)) {
+    const full = path.join(ROOT, rel);
+    if (fs.existsSync(full) && !prev.includes(rel)) { skipped.push(rel); continue; }
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, cv.png()); written.push(rel);
+  }
+  fs.writeFileSync(MANIFEST, JSON.stringify(written.sort(), null, 2) + '\n');
+  // kontaktní listy x6 po skupinách
+  const groups = { enemies: ENEMY, items_ui: [ITEMS, UI], dungeon_village: [DNG, VIL], player_fx: MVP };
+  fs.mkdirSync(path.join(__dirname, 'preview'), { recursive: true });
+  for (const [name, prefixes] of Object.entries(groups)) {
+    const list = Object.entries(out).filter(([rel]) => [].concat(prefixes).some(p => rel.startsWith(p)) && (rel.includes('Background') ? false : true));
+    const scale = 6, pad = 4; let x = pad, y = pad, rowH = 0; const maxW = 1400; const placed = [];
+    for (const [, cv] of list) { const w = cv.w * scale, h = cv.h * scale; if (x + w + pad > maxW) { x = pad; y += rowH + pad; rowH = 0; } placed.push([cv, x, y]); x += w + pad; rowH = Math.max(rowH, h); }
+    const sheet = new Cv(maxW, y + rowH + pad); sheet.rect(0, 0, sheet.w, sheet.h, '#3A3A3A');
+    for (const [cv, px, py] of placed) for (let yy = 0; yy < cv.h; yy++) for (let xx = 0; xx < cv.w; xx++) { const v = cv.get(xx, yy); if (v[3] > 0) for (let sy = 0; sy < scale; sy++) for (let sx = 0; sx < scale; sx++) sheet.d.set([v[0], v[1], v[2], 255], ((py + yy * scale + sy) * sheet.w + px + xx * scale + sx) * 4); }
+    fs.writeFileSync(path.join(__dirname, 'preview', name + '.png'), sheet.png());
+  }
+  const bg = out[VIL + 'VillageBackground.png']; const bs = new Cv(960, 540);
+  for (let yy = 0; yy < 135; yy++) for (let xx = 0; xx < 240; xx++) { const v = bg.get(xx, yy); for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) bs.d.set(v, ((yy * 4 + sy) * 960 + xx * 4 + sx) * 4); }
+  fs.writeFileSync(path.join(__dirname, 'preview', 'village_bg.png'), bs.png());
+  console.log('zapsáno ' + written.length + ', přeskočeno (existující, nepřepsáno) ' + skipped.length);
+  if (skipped.length) console.log(skipped.join('\n'));
+}
+main();

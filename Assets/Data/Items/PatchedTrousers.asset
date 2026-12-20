@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: patched_trousers
   displayName: Patched Trousers
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cfa8932a29884774d922a4a172febe3e, type: 3}
   type: 1
   gearSlot: 3
   rarity: 0
