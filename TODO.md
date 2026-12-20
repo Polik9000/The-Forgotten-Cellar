@@ -265,12 +265,14 @@ Závisí na: 2, 5, 7
 ## 10. Pravidla smrti `[B2: pravidla smrti]`
 Závisí na: 2, 5, 7
 
-- [ ] Čistá funkce `ApplyDeath(state)` podle A3: zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Zmizí výbava z kobky, jídlo a spotřební věci z kobky.
+- [x] Čistá funkce `ApplyDeath(state)` podle A3: zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Zmizí výbava z kobky, jídlo a spotřební věci z kobky.
 - [ ] Smrt přenese hráče do vesnice (prsten). Nahradí `Time.timeScale = 0` a DeadPanel v `Player.cs`.
 
 **Hotovo když:**
 - EditMode test pro každý řádek tabulky A3 (bez run a odčarování, ty nejsou v MVP),
 - ruční test: umřu s dungeon dýkou a 10 mincemi, ve vesnici mám 10 mincí a dýku ne.
+
+Čeká na ruční test: umřu s dungeon dýkou a 10 mincemi, ve vesnici mám 10 mincí a dýku ne. Nehotové: napojení v `Player.cs` (nahradit `Time.timeScale = 0` a DeadPanel přenosem do scény Village), rozhodnutí o vesnickém jídle viz BLOCKED.md.
 
 ## 11. Studna v kobce `[B2: studna]`
 Závisí na: 2, 4, 5, 7, 10

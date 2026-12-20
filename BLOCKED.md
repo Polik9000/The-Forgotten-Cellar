@@ -18,3 +18,6 @@
 - **Vesnická výbava (placeholder):** `LeatherCap` (hlava, obrana 1, 15 mincí), `PatchedVest` (tělo, 2, 25), `PatchedTrousers` (nohy, 1, 20), `HandAxe` (zbraň, dmg 3, 40). Názvy, staty a ceny jsou moje výchozí odhady v rozsahu 15–40, ladí se v `Assets/Data/Items/`. Sprity nemají (`icon` prázdná), finální grafika je na Tobiasovi.
 - **Výkup:** obchodník kupuje jen výbavu a zbraně z kobky (`Origin = Dungeon`, typ Gear/Weapon). Jídlo a spotřební věci z kobky (suchar, maso) neodkoupí, protože TODO říká „výkup výbavy z kobky“. Chceš-li je vykupovat taky, stačí rozšířit `Shop.IsSellable`.
 - **Obchod během výpravy:** `TryBuy`/`TrySell` vrací `NotInVillage`, když je `GameState.Run != null`.
+
+## Rozhodnutí k potvrzení: pravidla smrti (položka 10)
+- **Co je „z kobky“:** `ApplyDeath` maže jen předměty s `Origin = Dungeon` (výbava, jídlo i spotřební). Vesnické věci (chléb, lektvar, vesnická výbava, startovní dýka) zůstanou, i když je hráč do kobky vzal s sebou. Tak čtu A3 doslova („jídlo a spotřební věci **z kobky**“). Pokud mají zmizet i vesnické zásoby, které hráč do kobky vzal, změní se podmínka v `RunFlow.ApplyDeath` na jeden řádek.
