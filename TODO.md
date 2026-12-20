@@ -53,16 +53,18 @@ Závisí na: nic
 ## 1. Data nepřátel (EnemyDefinition) `[B2: 6 nepřátel sklepa + Matka pavouků]`
 Závisí na: 0
 
-- [ ] `EnemyDefinition` ScriptableObject: id, název, MaxHp, Dmg, XP, rychlost, AttackSpeed, dosah útoku, chaseRange, sprite, typ chování.
-- [ ] 7 assetů v `Assets/Data/Enemies/` s čísly z B3: krysa 5/2/2, netopýr 4/1/2, had 8/2/4, pes 12/4/5, pavouk 10/3/5, ropucha 15/3/6, Matka pavouků 150/6/50 (HP/dmg/XP).
-- [ ] Čistá funkce škálování: HP a Dmg × 1,2^(patro − 1).
-- [ ] `Enemy.cs` bere staty z `EnemyDefinition`, ne z `gameObject.name`. Prefaby `krysa` a `pavouk` dostanou svůj asset.
+- [x] `EnemyDefinition` ScriptableObject: id, název, MaxHp, Dmg, XP, rychlost, AttackSpeed, dosah útoku, chaseRange, sprite, typ chování.
+- [x] 7 assetů v `Assets/Data/Enemies/` s čísly z B3: krysa 5/2/2, netopýr 4/1/2, had 8/2/4, pes 12/4/5, pavouk 10/3/5, ropucha 15/3/6, Matka pavouků 150/6/50 (HP/dmg/XP).
+- [x] Čistá funkce škálování: HP a Dmg × 1,2^(patro − 1).
+- [x] `Enemy.cs` bere staty z `EnemyDefinition`, ne z `gameObject.name`. Prefaby `krysa` a `pavouk` dostanou svůj asset.
 
 **Hotovo když:**
 - `grep -rn "name.Contains" Assets/Scripts/Battle` nic nenajde,
 - EditMode test porovná všech 7 assetů s tabulkou B3,
 - test škálování: krysa na patře 3 má 7,2 HP a 2,88 dmg,
 - ruční test: krysa i pavouk ve staré scéně fungují jako dřív (útok, smrt, XP).
+
+Čeká na ruční test: krysa i pavouk ve staré scéně (Hra.unity) fungují jako dřív (útok, smrt, XP). Staty nyní z assetů; AI rychlost a chaseRange se přepisují z EnemyDefinition.
 
 ## 2a. Data předmětů a model inventáře `[B2: Zloděj; pravidla smrti]`
 Závisí na: 0

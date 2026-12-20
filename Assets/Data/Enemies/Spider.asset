@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76d3e04d5fa849ea8bbf7c082065b79e, type: 3}
+  m_Name: Spider
+  m_EditorClassIdentifier: 
+  id: spider
+  displayName: Spider
+  maxHp: 10
+  dmg: 3
+  xp: 5
+  speed: 1
+  attackSpeed: 3
+  attackRange: 0.25
+  chaseRange: 9.67
+  sprite: {fileID: -795142411190268715, guid: 4ef8cc1a8ce0dd64991b75f431b99d52, type: 3}
+  behavior: 4
