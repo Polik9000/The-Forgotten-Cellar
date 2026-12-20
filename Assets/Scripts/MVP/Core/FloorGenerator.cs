@@ -24,9 +24,10 @@ namespace TFC.Core
         }
 
         /// <param name="templateCount">Kolik ručních šablon místností existuje (index se volí náhodně).</param>
+        /// <param name="hasWell">Má patro studnu? Ta je v náhodné místnosti mimo startovní a mimo schody dolů.</param>
         /// <param name="extraLinkChance">Šance, že se dvě sousedící místnosti navíc propojí (smyčky).</param>
         public static FloorLayout Generate(int seed, int minRooms = 6, int maxRooms = 8,
-                                           int templateCount = 1, double extraLinkChance = 0.2)
+                                           int templateCount = 1, double extraLinkChance = 0.2, bool hasWell = false)
         {
             if (minRooms < 2 || maxRooms < minRooms) throw new ArgumentException("Neplatný počet místností.");
             if (templateCount < 1) throw new ArgumentException("Je potřeba aspoň 1 šablona.", nameof(templateCount));
@@ -93,7 +94,15 @@ namespace TFC.Core
 
             rooms[0].IsStart = true;
             stairs.HasStairsDown = true;
-            return new FloorLayout(seed, rooms, rooms[0], stairs);
+            var layout = new FloorLayout(seed, rooms, rooms[0], stairs);
+            if (hasWell)
+            {
+                var wellCandidates = rooms.FindAll(r => !r.IsStart && !r.HasStairsDown);
+                var well = wellCandidates[rng.Next(wellCandidates.Count)];
+                well.HasWell = true;
+                layout.WellRoom = well;
+            }
+            return layout;
         }
     }
 }

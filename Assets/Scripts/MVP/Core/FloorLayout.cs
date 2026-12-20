@@ -42,6 +42,7 @@ namespace TFC.Core
         public int TemplateIndex { get; internal set; }
         public bool IsStart { get; internal set; }
         public bool HasStairsDown { get; internal set; }
+        public bool HasWell { get; internal set; }
 
         internal RoomNode(int id, GridPos pos) { Id = id; Pos = pos; }
     }
@@ -53,6 +54,8 @@ namespace TFC.Core
         public IReadOnlyList<RoomNode> Rooms { get; }
         public RoomNode Start { get; }
         public RoomNode StairsDown { get; }
+        /// <summary>Místnost se studnou, nebo null, když patro studnu nemá.</summary>
+        public RoomNode WellRoom { get; internal set; }
 
         internal FloorLayout(int seed, List<RoomNode> rooms, RoomNode start, RoomNode stairs)
         {
@@ -78,7 +81,7 @@ namespace TFC.Core
             var sb = new System.Text.StringBuilder();
             foreach (var r in Rooms)
                 sb.Append(r.Pos).Append(':').Append((int)r.Doors).Append(':').Append(r.TemplateIndex)
-                  .Append(r.IsStart ? "S" : "").Append(r.HasStairsDown ? "D" : "").Append(';');
+                  .Append(r.IsStart ? "S" : "").Append(r.HasStairsDown ? "D" : "").Append(r.HasWell ? "W" : "").Append(';');
             return sb.ToString();
         }
     }

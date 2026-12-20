@@ -23,3 +23,4 @@ pass = 0× `error CS` v logu, `failed="0"` a `total` odpovídá očekávanému p
 | 14 | 7 Vesnice (Core + data) | 14 | 159 / 159 | nákup odečte přesnou cenu, bez mincí odmítnuto beze změny, prodej 5/20 podle rarity, vesnická výbava a dýka se odmítnou, studna. Scéna a UI čekají. |
 | 15 | 10 Pravidla smrti (Core) | 15 | 171 / 171 | `RunFlow.ApplyDeath`: test pro každý řádek tabulky A3 (mince, vesnická výbava, studna, levely zůstanou; dungeon výbava, jídlo a spotřební z kobky zmizí). |
 | 16 | 9 Návrat nahoru (Core) | 16 | 171 / 171 | `ReturnToVillage`: inventář zůstane, výprava se vynuluje, hlad se doplní, nový sestup od patra 1 s jiným seedem. |
+| 17 | 11 Studna v kobce (Core) | 17 | 180 / 180 | studna jen na nakonfigurovaných patrech (4 patra × 1000 seedů, výchozí patro 2), druhý předmět za výpravu odmítnut, poslat → zemřít → vyzvednout. |

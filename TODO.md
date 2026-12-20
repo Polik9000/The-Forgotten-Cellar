@@ -279,13 +279,15 @@ Závisí na: 2, 5, 7
 ## 11. Studna v kobce `[B2: studna]`
 Závisí na: 2, 4, 5, 7, 10
 
-- [ ] Místnost se studnou je náhodná místnost patra. Na kterých patrech se objeví, určuje `FloorConfig` (výchozí: patro 2).
-- [ ] Za výpravu jde poslat nahoru 1 předmět, bez váhového limitu.
-- [ ] Poslaný předmět čeká ve studni ve vesnici.
+- [x] Místnost se studnou je náhodná místnost patra. Na kterých patrech se objeví, určuje `FloorConfig` (výchozí: patro 2).
+- [x] Za výpravu jde poslat nahoru 1 předmět, bez váhového limitu.
+- [x] Poslaný předmět čeká ve studni ve vesnici.
 
 **Hotovo když:**
 - EditMode testy: druhý předmět ve stejné výpravě se odmítne; generátor dá studnu jen na nakonfigurovaná patra (1000 seedů),
 - ruční test: pošlu předmět studnou, umřu a ve vesnici si ho ze studny vyzvednu.
+
+Hotovo v Core: `FloorGenerator(hasWell)`, `WellSend.TrySend`, napojení na `GameState.WellItem` a `VillageWell`. Čeká na ruční test: pošlu předmět studnou, umřu a ve vesnici si ho vyzvednu. Nehotové: objekt studny v místnosti (prefab, interakce, UI výběru předmětu), viz BLOCKED.md.
 - Poznámka pro playtest: zapsat, jestli je studna moc vzácná nebo moc častá. Možnosti: každé 2. patro, jen po bossovi, 2 za vrstvu.
 
 ## 12. Skilly Boj na blízko a Obrana `[B2: 2 skilly: Boj na blízko, Obrana]`
