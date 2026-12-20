@@ -2,7 +2,10 @@
     "name": "TFC.Game",
     "rootNamespace": "TFC.Game",
     "references": [
-        "TFC.Core"
+        "TFC.Core",
+        "Unity.RenderPipelines.Universal.2D.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
