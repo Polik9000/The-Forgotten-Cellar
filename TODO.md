@@ -93,9 +93,9 @@ Závisí na: 2a
 ## 3. Zloděj Kryštof `[B2: 1 třída: Zloděj Kryštof]`
 Závisí na: 1, 2
 
-- [x] Hráč má 20 HP (hodnota v `PlayerDefinition` SO).
+- [ ] Hráč má 20 HP (hodnota v `PlayerDefinition` SO). *(jen Core + test, ve hře nenapojeno)*
 - [ ] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`.
-- [x] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen.
+- [ ] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(jen Core + test, ve hře nenapojeno)*
 - [ ] Sprite z `Assets/Textury/zlodej/`.
 - [ ] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12).
 - [ ] Pravé tlačítko nic nedělá (úskok do MVP nepatří).
@@ -128,7 +128,7 @@ Závisí na: 1, 4
 
 - [x] `FloorConfig` SO pro patra 1, 2, 3 a boss patro: pool nepřátel, počet nepřátel 6–10, násobič hladu, šance nebo seznam pater pro studnu, počet truhel.
 - [x] Pool podle B3: patro 1 krysa a netopýr, patro 2 + had a pes, patro 3 všichni, boss patro Matka pavouků.
-- [x] `RunState`: aktuální patro, seed výpravy. Schody dolů zvýší patro, patro 4 načte boss arénu.
+- [x] `RunState`: aktuální patro, seed výpravy. Schody dolů zvýší patro, patro 4 načte boss arénu. *(jen Core + test, ve hře nenapojeno)*
 - [ ] Spawner rozmístí nepřátele na spawn body (mimo startovní místnost) se škálováním z položky 1.
 
 **Hotovo když:**
@@ -156,7 +156,7 @@ Závisí na: 1, 5
 ### 6b. Netopýr
 Závisí na: 1, 5
 
-- [x] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví.
+- [ ] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví. *(jen Core + test, ve hře nenapojeno)*
 - [ ] Neopustí svou místnost.
 
 **Hotovo když:**
@@ -216,7 +216,7 @@ Hotovo v Core: `TongueAttack.CanPull` (dosah + zeď) a nápřah/pauza jazyka, č
 ### 6g. Matka pavouků
 Závisí na: 1, 4, 5, 6e, 7, 12
 
-- [x] Boss v aréně: 150 HP, 6 dmg, 50 XP.
+- [ ] Boss v aréně: 150 HP, 6 dmg, 50 XP. *(jen Core + test, ve hře nenapojeno)*
 - [ ] Zapřádá arénu pavučinami (zóny, které zpomalí jako pavučina z 6e).
 - [ ] Klade vajíčka, ze kterých se po N s vylíhnou malí pavouci. Vajíčko jde rozbít dřív.
 - [ ] Po smrti se otevře cesta nahoru. Návrat do vesnice se napojí v položce 9.
