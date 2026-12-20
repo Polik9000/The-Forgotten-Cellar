@@ -93,9 +93,9 @@ Závisí na: 2a
 ## 3. Zloděj Kryštof `[B2: 1 třída: Zloděj Kryštof]`
 Závisí na: 1, 2
 
-- [ ] Hráč má 20 HP (hodnota v `PlayerDefinition` SO).
+- [x] Hráč má 20 HP (hodnota v `PlayerDefinition` SO).
 - [ ] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`.
-- [ ] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen.
+- [x] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen.
 - [ ] Sprite z `Assets/Textury/zlodej/`.
 - [ ] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12).
 - [ ] Pravé tlačítko nic nedělá (úskok do MVP nepatří).
@@ -104,6 +104,8 @@ Závisí na: 1, 2
 - ruční test: hráč začíná na 20/20 HP,
 - dýka zabije krysu (5 HP) a XP z ní se nepřičte do levelu postavy,
 - nasazení kusu výbavy zvýší Obranu přesně o hodnotu z jejího assetu (vidět v panelu statů).
+
+Hotovo v Core a ověřeno testy: `PlayerDefinition` (20 HP), `PlayerStats` (Obrana ze slotů, dmg zbraně × skill, dýka zabije krysu na 3 zásahy). Čeká na ruční test: hráč začíná na 20/20 HP, dýka zabije krysu a XP z ní jde do skillu, ne do levelu postavy, nasazení výbavy zvýší Obranu v panelu statů. Nehotové (Unity/scény, viz BLOCKED.md): `Player.cs` na `PlayerDefinition`, útok LMB zbraní z gear slotu, sprite z `Assets/Textury/zlodej/`, odstranění `PlayerLevelManager` a jeho UI, pravé tlačítko nic nedělá.
 
 ## 4. Generátor pater `[B2: generování pater z ručních místností]`
 Závisí na: 0

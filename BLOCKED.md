@@ -21,3 +21,7 @@
 
 ## Rozhodnutí k potvrzení: pravidla smrti (položka 10)
 - **Co je „z kobky“:** `ApplyDeath` maže jen předměty s `Origin = Dungeon` (výbava, jídlo i spotřební). Vesnické věci (chléb, lektvar, vesnická výbava, startovní dýka) zůstanou, i když je hráč do kobky vzal s sebou. Tak čtu A3 doslova („jídlo a spotřební věci **z kobky**“). Pokud mají zmizet i vesnické zásoby, které hráč do kobky vzal, změní se podmínka v `RunFlow.ApplyDeath` na jeden řádek.
+
+## Rozhodnutí k potvrzení: Obrana a poškození (položka 3)
+- **Vzorec snížení poškození Obranou není v docs.** Hotové je jen to, co je zadané: Obrana = součet obrany nasazené výbavy (`PlayerStats.Defense`) a zobrazuje se. Jak Obrana snižuje zásah (odečet, procenta, minimum 1) nechávám na tobě. Doporučení: odečet s minimem 1 (`max(1, dmg − obrana)`), protože obrana kusů je 1–2 a nepřátelé dávají 1–6.
+- **Dýka (dmg 2)** zabíjí krysu (5 HP) na 3 zásahy; „zabije krysu“ z TODO jsem četl jako „je schopná ji zabít“.
