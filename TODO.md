@@ -93,9 +93,9 @@ Závisí na: 2a
 ## 3. Zloděj Kryštof `[B2: 1 třída: Zloděj Kryštof]`
 Závisí na: 1, 2
 
-- [ ] Hráč má 20 HP (hodnota v `PlayerDefinition` SO). *(jen Core + test, ve hře nenapojeno)*
+- [ ] Hráč má 20 HP (hodnota v `PlayerDefinition` SO). *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
 - [ ] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`.
-- [ ] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(jen Core + test, ve hře nenapojeno)*
+- [ ] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
 - [ ] Sprite z `Assets/Textury/zlodej/`.
 - [ ] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12).
 - [ ] Pravé tlačítko nic nedělá (úskok do MVP nepatří).
@@ -156,7 +156,7 @@ Závisí na: 1, 5
 ### 6b. Netopýr
 Závisí na: 1, 5
 
-- [ ] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví. *(jen Core + test, ve hře nenapojeno)*
+- [ ] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví. *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
 - [ ] Neopustí svou místnost.
 
 **Hotovo když:**
@@ -346,6 +346,14 @@ Závisí na: 0–14
 - v logu jsou zapsaní 3–5 testerů.
 
 ---
+
+## Vertikální řez (placeholder Unity vrstva, ověřeno jen botem)
+Přidáno po noci na přání uživatele: placeholder grafika (`tools/art/pixelart.js`), hratelná smyčka vesnice → patro 1 → patro 2 → studna → cesta nahoru → prodej a nahrávka bota (`Assets/Tests/PlayMode/DemoPlaythrough.cs`). **Nic z toho není ručně otestované**, proto se kvůli tomu neodškrtávají body „ruční test“.
+- Hráč (`PlayerController`, vstup přes `IPlayerInput`), HP/hlad/jed/zpomalení v HUD, hotbar, inventář (Tab), použití jídla (F).
+- Nepřátelé (`EnemyController`) nad `BatFlight`, `AmbushState`, `ChargerStateMachine`, `KiteBehavior`, `TongueAttack`; smečky z `EnemySpawnPlanner`; drop masa; XP do skillů.
+- Patro z `FloorLayout` jako **placeholder obdélníkové místnosti 20×11** (dveře uprostřed stěn, kolize na vrstvě `walls`): ruční šablony místností od Tobiase zatím nejsou napojené.
+- Truhly (`LootTable`), schody dolů, cesta nahoru, studna na patře 2, vesnice (Martin, obchod, studna, sestup).
+- Nenapojeno: Matka pavouků a patro 3+ (schody z patra 3 hlásí „not part of this vertical slice“), ukládání, menu Continue, intro, drag & drop v inventáři.
 
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.

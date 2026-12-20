@@ -61,3 +61,12 @@ V `Assets/Textury/Prefaby/krysa.prefab` a `pavouk.prefab` jsem přidal 2 řádky
 - Jeden běh Unity skončil exit kódem 139 (segfault při vypnutí editoru) i když výsledky testů byly uložené a zelené (iterace 7). Neopakovalo se.
 - Unity při každém běhu přepisuje `ProjectSettings/ProjectSettings.asset` (odebírá `SENTIS_ANALYTICS_ENABLED`) a `The-Forgotten-Cellar.slnx`; tyto změny jsem nikdy necommitoval.
 - Soubory `.meta` pro ručně vytvořené assety mají nové náhodné GUID (podle CLAUDE.md). Pozor při merge: žádné GUID se nepřepisují.
+
+## Vertikální řez (placeholder Unity vrstva)
+- **Grafika je moje placeholder** (`tools/art/pixelart.js`, `node tools/art/pixelart.js`; seznam souborů v `tools/art/manifest.json`). Finální grafika má stejné názvy a složky podle `docs/art-brief.md`: přepsáním PNG zůstane .meta (GUID), takže reference v assetech přežijí. Generátor nikdy nepřepíše soubor, který není v manifestu.
+- **Místnosti jsou obdélníky 20×11** sestavené za běhu (`DungeonBootstrap`), ne ruční šablony. Použité sprity zdi a podlahy jsou moje placeholdery, ne dlaždice z `Assets/Tilemaps`. Až budou ruční prefaby místností, nahradí se `BuildRoom`.
+- **Placeholder čísla mimo B3:** poškození hráče `max(1, dmg − obrana)` (docs vzorec pro obranu nedefinují), počáteční mince 10 (`GameConfig.startingCoins`), rychlost střely pavouka 6, dosah zásahu hráče 1,7 a cooldown 0,4 s, rychlost přitažení ropuchou. K potvrzení.
+- Studna v kobce bere předmět z vybraného slotu hotbaru, jinak první předmět v batohu (bez UI výběru).
+- Nenapojeno: Matka pavouků (aréna, `BossScheduler`), patra 3+, ukládání, menu Continue, intro (položky 14 a 15 dál ruční).
+- Nahrávka bota není ruční test. Bot má pevný seed, míří automaticky a jednou si doplnil HP (`cheatHeals` v `bot.log`).
+- Nový PlayMode assembly `TFC.Tests.PlayMode` (jen editor) používá `UnityEditor.Media.MediaEncoder`; žádný nový balíček.
