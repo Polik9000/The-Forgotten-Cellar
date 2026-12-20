@@ -69,10 +69,10 @@ Závisí na: 0
 ## 2a. Data předmětů a model inventáře `[B2: Zloděj; pravidla smrti]`
 Závisí na: 0
 
-- [ ] `ItemDefinition` ScriptableObject: id, název, ikona, typ (zbraň, výbava, jídlo, spotřební), gear slot (hlava, tělo, nohy, zbraň, žádný), rarita (běžná, vzácná), nákupní cena, původ (Village, Dungeon), výživa, efekt (léčení, dmg, obrana).
-- [ ] Assety pro existující předměty (dýka, lektvar léčení, stealth set) a chléb, suchar, syrové maso.
-- [ ] Čistý model `Inventory` v `TFC.Core`: 12 slotů batohu, 4 gear sloty (hlava, tělo, nohy, zbraň), 4 sloty hotbaru. Operace přidat, přesunout, vybavit, odebrat, vybrat hotbar slot.
-- [ ] `LootTable` pro truhly: 1–2 předměty, 10% šance na 1–5 mincí.
+- [x] `ItemDefinition` ScriptableObject: id, název, ikona, typ (zbraň, výbava, jídlo, spotřební), gear slot (hlava, tělo, nohy, zbraň, žádný), rarita (běžná, vzácná), nákupní cena, původ (Village, Dungeon), výživa, efekt (léčení, dmg, obrana).
+- [x] Assety pro existující předměty (dýka, lektvar léčení, stealth set) a chléb, suchar, syrové maso.
+- [x] Čistý model `Inventory` v `TFC.Core`: 12 slotů batohu, 4 gear sloty (hlava, tělo, nohy, zbraň), 4 sloty hotbaru. Operace přidat, přesunout, vybavit, odebrat, vybrat hotbar slot.
+- [x] `LootTable` pro truhly: 1–2 předměty, 10% šance na 1–5 mincí.
 
 **Hotovo když:**
 - v modelu inventáře nejsou `name.Contains`, `PartAfter` ani práce se jmény objektů,

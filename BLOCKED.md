@@ -3,3 +3,9 @@
 ## Předpoklady běhu (platí pro celý běh)
 - **Závislost položky je splněná**, když jsou hotové její automaticky ověřitelné body a zbývá jen řádek „Čeká na ruční test: …“. Jinak by položky 3, 2b a 9 zablokovaly 6g, 12 a 13.
 - Položky 14 (textové intro) a 15 (playtest build) jsou čistě ruční, nebudu je implementovat naslepo.
+
+## Rozhodnutí k potvrzení (nezablokovalo práci)
+- **Stealth set (položka 2a):** B3 má 4 gear sloty (hlava, tělo, nohy, zbraň), ale legacy set má 6 kusů (čepice, kalhoty, 2 boty, 2 rukavice). Vytvořil jsem assety jen pro `CapOfStealth` (hlava, obrana 1) a `PantsOfStealth` (nohy, obrana 1). Boty a rukavice (sprity v `Assets/Textury/Items/`) nemají slot. Možnosti: (a) nechat je mimo MVP, (b) přiřadit boty k slotu nohy / rukavice k tělu jako samostatné předměty, (c) udělat z nich kus „těla“. Doporučení: (a), v MVP stačí cap + pants; tělo doplní vesnická výbava (položka 7).
+- **Lektvar léčení:** legacy léčil +20 (hráč měl 10 HP); pro hráče s 20 HP jsem dal `healAmount = 10`. K ladění v playtestu.
+- **Dýka** má origin `Village` (startovní zbraň, nevykoupí se a po smrti zůstává). Chléb má origin `Village`, suchar a syrové maso `Dungeon`.
+- Pool truhlí (`Assets/Data/Loot/ChestLoot.asset`) je zatím suchar, syrové maso, čepice, kalhoty. Lektvar do truhel nepatří, dokud o tom nerozhodne uživatel.
