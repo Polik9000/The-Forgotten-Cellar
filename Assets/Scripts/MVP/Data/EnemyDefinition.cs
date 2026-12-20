@@ -28,6 +28,13 @@ namespace TFC.Game
         [SerializeField] private float pauseMax;
         [SerializeField] private float zigZagInterval;
 
+        [Header("Pes: rozběh (s, jednotky/s)")]
+        [SerializeField] private float telegraphTime;
+        [SerializeField] private float chargeDuration;
+        [SerializeField] private float stunTime;
+        [SerializeField] private float idleTime;
+        [SerializeField] private float chargeSpeed;
+
         public string Id => id;
         public string DisplayName => displayName;
         public float MaxHp => maxHp;
@@ -50,6 +57,15 @@ namespace TFC.Game
         public float PauseMin => pauseMin;
         public float PauseMax => pauseMax;
         public float ZigZagInterval => zigZagInterval;
+
+        public float TelegraphTime => telegraphTime;
+        public float ChargeDuration => chargeDuration;
+        public float StunTime => stunTime;
+        public float IdleTime => idleTime;
+        public float ChargeSpeed => chargeSpeed;
+
+        /// <summary>Parametry rozběhu psa (platné jen pro assety s vyplněnými časy). Spouštěcí dosah = chaseRange.</summary>
+        public ChargerParams Charger => new ChargerParams(chaseRange, telegraphTime, chargeDuration, stunTime, idleTime);
 
         /// <summary>Parametry letu netopýra (platné jen pro assety s vyplněnými časy).</summary>
         public BatFlightParams BatFlight => new BatFlightParams(flightMin, flightMax, pauseMin, pauseMax, zigZagInterval);

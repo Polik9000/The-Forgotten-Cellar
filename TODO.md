@@ -178,12 +178,14 @@ Hotovo v Core a ověřeno testy: jed (`PoisonStatus`, `StatusEffectConfig`, 5 HP
 ### 6d. Sklepní pes
 Závisí na: 1, 5
 
-- [ ] Stavový automat Idle → Telegraph (viditelné znamení ≥ 0,5 s) → Charge (rozběh rovně) → Stunned (≥ 1 s bezbranný) → Idle.
+- [x] Stavový automat Idle → Telegraph (viditelné znamení ≥ 0,5 s) → Charge (rozběh rovně) → Stunned (≥ 1 s bezbranný) → Idle.
 - [ ] Zásah během rozběhu dá 4 dmg.
 
 **Hotovo když:**
 - EditMode test: přechody automatu a délky fází sedí s assetem,
 - ruční test: když uhnu chůzí stranou, rozběhu se vyhnu a ve fázi Stunned psa trefím bez protiútoku.
+
+Čeká na ruční test: úhyb chůzí stranou a bezbranný pes ve fázi Stunned. Nehotové: Unity komponenta psa (zamknutí směru při `ChargeJustStarted`, pohyb `chargeSpeed`, detekce zdi a hráče), prefab a sprite, telegraf (viditelné znamení). Zásah za rozběhu (4 dmg) je v Core jako `RegisterPlayerHit()`.
 
 ### 6e. Pavouk
 Závisí na: 1, 5

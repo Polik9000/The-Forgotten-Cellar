@@ -30,3 +30,8 @@ MonoBehaviour:
   pauseMin: 0
   pauseMax: 0
   zigZagInterval: 0
+  telegraphTime: 0.7
+  chargeDuration: 1.2
+  stunTime: 1.5
+  idleTime: 1.5
+  chargeSpeed: 9
