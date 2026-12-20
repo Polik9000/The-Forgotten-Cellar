@@ -18,6 +18,8 @@ namespace TFC.Game
         [SerializeField] private float chaseRange;
         [SerializeField] private Sprite sprite;
         [SerializeField] private EnemyBehavior behavior;
+        [SerializeField] private int packMin = 1;
+        [SerializeField] private int packMax = 1;
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -32,6 +34,9 @@ namespace TFC.Game
         public float ChaseRange => chaseRange;
         public Sprite Sprite => sprite;
         public EnemyBehavior Behavior => behavior;
+        /// <summary>Velikost smečky při spawnu (1–1 = samotář).</summary>
+        public int PackMin => packMin;
+        public int PackMax => packMax;
 
         public float MaxHpOnFloor(int floor) => EnemyScaling.Scale(maxHp, floor);
         public float DmgOnFloor(int floor) => EnemyScaling.Scale(dmg, floor);

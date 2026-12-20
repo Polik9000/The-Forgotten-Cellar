@@ -1,0 +1,37 @@
+using System.Collections.Generic;
+using TFC.Core;
+using UnityEngine;
+
+namespace TFC.Game
+{
+    /// <summary>Konfigurace jednoho patra Sklepa (pool nepřátel, počty, hlad, studna, truhly).</summary>
+    [CreateAssetMenu(menuName = "TFC/Floor Config", fileName = "NewFloor")]
+    public class FloorConfig : ScriptableObject
+    {
+        [SerializeField] private int floor = 1;
+        [SerializeField] private bool isBossFloor;
+        [SerializeField] private List<EnemyDefinition> enemyPool = new List<EnemyDefinition>();
+        [SerializeField] private int minEnemies = 6;
+        [SerializeField] private int maxEnemies = 10;
+        [SerializeField] private float hungerMultiplier = 1f;
+        [SerializeField] private bool hasWell;
+        [SerializeField] private int chestCount = 2;
+
+        public int Floor => floor;
+        public bool IsBossFloor => isBossFloor;
+        public IReadOnlyList<EnemyDefinition> EnemyPool => enemyPool;
+        public int MinEnemies => minEnemies;
+        public int MaxEnemies => maxEnemies;
+        /// <summary>Násobič rychlosti ubývání hladu (patro 1 = 1, každé další o 20 % rychleji).</summary>
+        public float HungerMultiplier => hungerMultiplier;
+        public bool HasWell => hasWell;
+        public int ChestCount => chestCount;
+
+        public FloorSpec ToSpec()
+        {
+            var pool = new List<SpawnOption>();
+            foreach (var e in enemyPool) pool.Add(new SpawnOption(e.Id, e.PackMin, e.PackMax));
+            return new FloorSpec(floor, isBossFloor, pool, minEnemies, maxEnemies, hungerMultiplier, hasWell, chestCount);
+        }
+    }
+}

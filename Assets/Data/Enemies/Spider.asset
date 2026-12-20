@@ -23,3 +23,5 @@ MonoBehaviour:
   chaseRange: 9.67
   sprite: {fileID: -795142411190268715, guid: 4ef8cc1a8ce0dd64991b75f431b99d52, type: 3}
   behavior: 4
+  packMin: 1
+  packMax: 1

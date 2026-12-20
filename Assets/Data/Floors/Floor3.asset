@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51545208a78c4e199dbf4688b4adfe23, type: 3}
+  m_Name: Floor3
+  m_EditorClassIdentifier: 
+  floor: 3
+  isBossFloor: 0
+  enemyPool:
+  - {fileID: 11400000, guid: 06d1f387d931422ba576f8dfb90990fa, type: 2}
+  - {fileID: 11400000, guid: 72f1e6590f074382b6bb9d48873ac19d, type: 2}
+  - {fileID: 11400000, guid: 35be023b564d4f08a47f5aa6569d6c84, type: 2}
+  - {fileID: 11400000, guid: c0c5bff91b7540c9b1480a054aa8a89a, type: 2}
+  - {fileID: 11400000, guid: 6358630a43dd4f788f9a8b7b18b98b9b, type: 2}
+  - {fileID: 11400000, guid: 54c9a28774f241e2a89f9c9a4c48a7be, type: 2}
+  minEnemies: 6
+  maxEnemies: 10
+  hungerMultiplier: 1.44
+  hasWell: 0
+  chestCount: 3

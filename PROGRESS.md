@@ -11,3 +11,4 @@ pass = 0× `error CS` v logu, `failed="0"` a `total` odpovídá očekávanému p
 | 2 | 1 Data nepřátel | 2 | 21 / 21 | 7 assetů vs. B3, škálování (krysa p.3 = 7,2 HP / 2,88 dmg), prefaby krysa+pavouk mají asset, v Battle není `name.Contains`. Ruční test staré scény čeká. |
 | 3 | 2a Data předmětů a model inventáře | 3 | 57 / 57 | Inventory (12+4+4), LootTable (10 000 pokusů), 7 assetů předmětů vs. B3, chest loot asset. Vše automaticky ověřeno. |
 | 4 | 4 Generátor pater (jen Core) | 4 | 63 / 63 | 1000 seedů: 6–8 místností, souvislost, schody na max BFS, symetrické dveře, determinismus. Prefaby místností a Unity vrstva čekají na Tobiase. |
+| 5 | 5 The Cellar: patra a boss (Core + data) | 5 | 75 / 75 | 4 FloorConfig assety, EnemySpawnPlanner (pool, 6–10 nepřátel, smečky, nikdo ve startu, 1000 seedů), RunState. Unity spawner čeká na prefaby místností. |

@@ -124,14 +124,17 @@ Nehotové body (potřebují editor, viz BLOCKED.md): `RoomTemplate` prefab, 4 m�
 ## 5. The Cellar: 3 patra a boss místnost `[B2: The Cellar: 3 patra + místnost s bossem]`
 Závisí na: 1, 4
 
-- [ ] `FloorConfig` SO pro patra 1, 2, 3 a boss patro: pool nepřátel, počet nepřátel 6–10, násobič hladu, šance nebo seznam pater pro studnu, počet truhel.
-- [ ] Pool podle B3: patro 1 krysa a netopýr, patro 2 + had a pes, patro 3 všichni, boss patro Matka pavouků.
-- [ ] `RunState`: aktuální patro, seed výpravy. Schody dolů zvýší patro, patro 4 načte boss arénu.
+- [x] `FloorConfig` SO pro patra 1, 2, 3 a boss patro: pool nepřátel, počet nepřátel 6–10, násobič hladu, šance nebo seznam pater pro studnu, počet truhel.
+- [x] Pool podle B3: patro 1 krysa a netopýr, patro 2 + had a pes, patro 3 všichni, boss patro Matka pavouků.
+- [x] `RunState`: aktuální patro, seed výpravy. Schody dolů zvýší patro, patro 4 načte boss arénu.
 - [ ] Spawner rozmístí nepřátele na spawn body (mimo startovní místnost) se škálováním z položky 1.
 
 **Hotovo když:**
 - EditMode test: patro 1 spawne jen krysy a netopýry, patro 2 nic mimo krysa/netopýr/had/pes, patro 3 všech 6 typů, počet nepřátel na patře je vždy 6–10, ve startovní místnosti nikdo,
 - ruční test: projdu patra 1 → 2 → 3 → boss aréna bez chyb v konzoli.
+
+Čeká na ruční test: průchod 1 → 2 → 3 → boss aréna bez chyb v konzoli.
+Nehotové: Unity spawner, který podle `EnemySpawnPlanner` (hotový v Core, plán dle místností a smeček) instancuje prefaby na spawn body, a načtení boss arény po schodech z patra 3. Potřebuje prefaby místností (viz BLOCKED.md).
 
 ## 6. Nepřátelé
 Každý nepřítel je samostatná položka `[B2: 6 nepřátel sklepa + Matka pavouků]`. Ověřuje se ve vlastní testovací scéně `Assets/Scenes/Test/EnemyTest.unity` (není v buildu). Sprity jsou placeholder. Pohyb a hlídkování staví na `EnemyAI.cs`.
