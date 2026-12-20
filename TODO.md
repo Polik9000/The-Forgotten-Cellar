@@ -38,12 +38,12 @@ Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabu
 ## 0. Příprava projektu `[B2: všechny řádky]`
 Závisí na: nic
 
-- [ ] Složky `Assets/Scripts/MVP/{Core,Data,Dungeon,Village,UI}`.
-- [ ] `TFC.Core.asmdef` pro čistou logiku (bez `MonoBehaviour`) a `TFC.Game.asmdef` pro Unity vrstvu (odkazuje na Core).
-- [ ] `Assets/Tests/EditMode/TFC.Tests.EditMode.asmdef` (odkaz na `TFC.Core`, NUnit) a 1 smoke test.
-- [ ] Prázdné scény `Intro`, `Village`, `Dungeon` v `Assets/Scenes/`.
-- [ ] Build Settings: `Uvodni_Obrazovka`, `Intro`, `Village`, `Dungeon`. `Hra.unity` z buildu vyřadit.
-- [ ] Smazat `Assets/_Recovery/` (včetně `.meta`).
+- [x] Složky `Assets/Scripts/MVP/{Core,Data,Dungeon,Village,UI}`.
+- [x] `TFC.Core.asmdef` pro čistou logiku (bez `MonoBehaviour`) a `TFC.Game.asmdef` pro Unity vrstvu (odkazuje na Core).
+- [x] `Assets/Tests/EditMode/TFC.Tests.EditMode.asmdef` (odkaz na `TFC.Core`, NUnit) a 1 smoke test.
+- [x] Prázdné scény `Intro`, `Village`, `Dungeon` v `Assets/Scenes/`.
+- [x] Build Settings: `Uvodni_Obrazovka`, `Intro`, `Village`, `Dungeon`. `Hra.unity` z buildu vyřadit.
+- [x] Smazat `Assets/_Recovery/` (včetně `.meta`).
 
 **Hotovo když:**
 - projekt se v Unity 6000.3.14f1 zkompiluje bez chyb,

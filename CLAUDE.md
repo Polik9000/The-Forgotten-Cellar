@@ -9,6 +9,7 @@ The Forgotten Cellar 2: pixel-art extraction roguelite v Unity 2D (pokračován�
 
 ## Prostředí
 - Unity **6000.3.14f1**, 2D Universal Render Pipeline, Test Framework 1.6.0.
+- Cesta k editoru na tomto stroji: `C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe`. Výsledky testů piš mimo repo (`-testResults <cesta>`), `TestResults*.xml` je v `.gitignore`.
 - Práce běží **lokálně u uživatele**, kde je Unity nainstalované. Po každé položce ověř:
   - kompilaci a EditMode testy z příkazové řádky: `"<cesta k Unity.exe>" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults TestResults.xml -logFile -` (cestu k editoru 6000.3.14f1 zjisti z `ProjectSettings/ProjectVersion.txt` a běžných umístění, případně ji zapiš sem). Unity nesmí být zároveň otevřené na stejném projektu.
   - výsledek čti z `TestResults.xml` a z logu (chyby kompilace `error CS`).
