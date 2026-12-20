@@ -19,3 +19,4 @@ pass = 0× `error CS` v logu, `failed="0"` a `total` odpovídá očekávanému p
 | 10 | 6e Pavouk (Core) | 10 | 111 / 111 | `SlowStatus` (konec přesně po 2 s, nesčítá se), `KiteBehavior`, Dmg 3. |
 | 11 | 6f Ropucha (Core) | 11 | 119 / 119 | `TongueAttack.CanPull` false za zdí a mimo dosah, nápřah se ruší při úhybu. |
 | 12 | 8 Hlad (Core + data) | 12 | 132 / 132 | `HungerMeter` (300 s na patře 1, ×1,44 na patře 3, −5 HP za 10 s na nule), jídlo +40/+15/+15, otrava masa 20 % ± 1 % z 10 000, drop masa v assetech. HUD a napojení čekají. |
+| 13 | 12 Skilly (Core + data) | 13 | 142 / 142 | křivka +10 %/level, strop 10, level 5 = +12 % dmg a +4 HP, krysa na patře 3 = 2,88 XP. UI panel čeká. |

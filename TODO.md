@@ -285,15 +285,17 @@ Závisí na: 2, 4, 5, 7, 10
 ## 12. Skilly Boj na blízko a Obrana `[B2: 2 skilly: Boj na blízko, Obrana]`
 Závisí na: 1, 3
 
-- [ ] Boj na blízko dostává XP za zabité nepřátele: XP nepřítele × 1,2^(patro − 1).
-- [ ] Obrana dostává XP za zásahy, které hráč dostane (XP za zásah je číslo k ladění v assetu).
-- [ ] Level 1–10, potřebné XP rostou o 10 % za level (základ v assetu).
-- [ ] Bonus: Boj na blízko +3 % dmg za level, Obrana +1 Max HP za level.
+- [x] Boj na blízko dostává XP za zabité nepřátele: XP nepřítele × 1,2^(patro − 1).
+- [x] Obrana dostává XP za zásahy, které hráč dostane (XP za zásah je číslo k ladění v assetu).
+- [x] Level 1–10, potřebné XP rostou o 10 % za level (základ v assetu).
+- [x] Bonus: Boj na blízko +3 % dmg za level, Obrana +1 Max HP za level.
 - [ ] UI panel skillů (level, XP do dalšího levelu).
 
 **Hotovo když:**
 - EditMode testy: křivka XP roste o 10 % za level; nad level 10 se nejde dostat; bonusy na levelu 5 jsou +12 % dmg a +4 HP (level 1 = bez bonusu); XP z krysy na patře 3 je 2,88,
 - ruční test: po jedné výpravě bez grindu je Boj na blízko na levelu 3–4 (zapsat do playtest logu).
+
+Hotovo v Core: `SkillProgress`, `SkillSet`, `SkillConfig` (základ XP = 10 je výchozí odhad k ladění). Čeká na ruční test: po jedné výpravě bez grindu je Boj na blízko na levelu 3–4 (zapsat do playtest logu). Nehotové: UI panel skillů, napojení XP na zabití nepřítele a zásah hráče a bonusů na Player (BLOCKED.md).
 
 ## 13. Ukládání `[B2: ukládání postupu]`
 Závisí na: 7, 10, 11, 12
