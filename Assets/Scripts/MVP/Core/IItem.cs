@@ -20,5 +20,7 @@ namespace TFC.Core
         float Damage { get; }
         /// <summary>Obrana, kterou přidává (výbava).</summary>
         float Defense { get; }
+        /// <summary>Šance, že po snědení dojde k otravě (syrové maso).</summary>
+        float PoisonChance { get; }
     }
 }

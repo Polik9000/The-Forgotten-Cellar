@@ -30,3 +30,4 @@ MonoBehaviour:
   pauseMin: 0.5
   pauseMax: 1
   zigZagInterval: 0.4
+  meatDropChance: 0.25

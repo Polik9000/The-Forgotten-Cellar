@@ -33,3 +33,4 @@ MonoBehaviour:
   keepDistanceMin: 4
   keepDistanceMax: 7
   shotCooldown: 2.5
+  meatDropChance: 0.25

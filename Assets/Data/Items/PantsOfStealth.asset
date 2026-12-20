@@ -24,3 +24,4 @@ MonoBehaviour:
   healAmount: 0
   damage: 0
   defense: 1
+  poisonChance: 0

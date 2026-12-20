@@ -33,3 +33,4 @@ MonoBehaviour:
   tongueRange: 5
   tongueWindup: 0.8
   tongueCooldown: 3
+  meatDropChance: 0.25

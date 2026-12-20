@@ -20,6 +20,7 @@ namespace TFC.Game
         [SerializeField] private EnemyBehavior behavior;
         [SerializeField] private int packMin = 1;
         [SerializeField] private int packMax = 1;
+        [SerializeField, Range(0f, 1f)] private float meatDropChance;
 
         [Header("Netopýr: let a pauzy (s)")]
         [SerializeField] private float flightMin;
@@ -61,6 +62,8 @@ namespace TFC.Game
         /// <summary>Velikost smečky při spawnu (1–1 = samotář).</summary>
         public int PackMin => packMin;
         public int PackMax => packMax;
+        /// <summary>Šance, že nepřítel po smrti pustí syrové maso.</summary>
+        public float MeatDropChance => meatDropChance;
 
         public float FlightMin => flightMin;
         public float FlightMax => flightMax;

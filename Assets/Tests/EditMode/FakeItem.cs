@@ -15,6 +15,7 @@ namespace TFC.Tests
         public float HealAmount { get; set; }
         public float Damage { get; set; }
         public float Defense { get; set; }
+        public float PoisonChance { get; set; }
 
         public static FakeItem Of(string id) => new FakeItem { Id = id };
         public static FakeItem Gear(string id, GearSlot slot, float defense = 0, float damage = 0) =>

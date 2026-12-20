@@ -19,6 +19,7 @@ namespace TFC.Game
         [SerializeField] private float healAmount;
         [SerializeField] private float damage;
         [SerializeField] private float defense;
+        [SerializeField] private float poisonChance;
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -32,5 +33,6 @@ namespace TFC.Game
         public float HealAmount => healAmount;
         public float Damage => damage;
         public float Defense => defense;
+        public float PoisonChance => poisonChance;
     }
 }

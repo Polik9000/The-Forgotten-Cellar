@@ -35,3 +35,4 @@ MonoBehaviour:
   stunTime: 1.5
   idleTime: 1.5
   chargeSpeed: 9
+  meatDropChance: 0.25
