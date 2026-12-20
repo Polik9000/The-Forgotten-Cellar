@@ -25,3 +25,8 @@ MonoBehaviour:
   behavior: 5
   packMin: 1
   packMax: 1
+  flightMin: 0
+  flightMax: 0
+  pauseMin: 0
+  pauseMax: 0
+  zigZagInterval: 0

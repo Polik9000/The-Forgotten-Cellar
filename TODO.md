@@ -154,12 +154,14 @@ Závisí na: 1, 5
 ### 6b. Netopýr
 Závisí na: 1, 5
 
-- [ ] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví.
+- [x] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví.
 - [ ] Neopustí svou místnost.
 
 **Hotovo když:**
 - EditMode test: časovač střídá fázi letu (2–3 s) a pauzy (≥ 0,5 s),
 - ruční test: netopýra jde spolehlivě trefit během pauzy a za letu jen obtížně.
+
+Čeká na ruční test: netopýra jde trefit během pauzy a za letu jen obtížně. Nehotové: Unity komponenta `BatAI`, která použije `BatFlight` k pohybu, prefab a sprite netopýra, zákaz opuštění místnosti (viz BLOCKED.md).
 
 ### 6c. Had
 Závisí na: 1, 5

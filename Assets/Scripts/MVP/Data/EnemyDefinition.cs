@@ -21,6 +21,13 @@ namespace TFC.Game
         [SerializeField] private int packMin = 1;
         [SerializeField] private int packMax = 1;
 
+        [Header("Netopýr: let a pauzy (s)")]
+        [SerializeField] private float flightMin;
+        [SerializeField] private float flightMax;
+        [SerializeField] private float pauseMin;
+        [SerializeField] private float pauseMax;
+        [SerializeField] private float zigZagInterval;
+
         public string Id => id;
         public string DisplayName => displayName;
         public float MaxHp => maxHp;
@@ -37,6 +44,15 @@ namespace TFC.Game
         /// <summary>Velikost smečky při spawnu (1–1 = samotář).</summary>
         public int PackMin => packMin;
         public int PackMax => packMax;
+
+        public float FlightMin => flightMin;
+        public float FlightMax => flightMax;
+        public float PauseMin => pauseMin;
+        public float PauseMax => pauseMax;
+        public float ZigZagInterval => zigZagInterval;
+
+        /// <summary>Parametry letu netopýra (platné jen pro assety s vyplněnými časy).</summary>
+        public BatFlightParams BatFlight => new BatFlightParams(flightMin, flightMax, pauseMin, pauseMax, zigZagInterval);
 
         public float MaxHpOnFloor(int floor) => EnemyScaling.Scale(maxHp, floor);
         public float DmgOnFloor(int floor) => EnemyScaling.Scale(dmg, floor);
