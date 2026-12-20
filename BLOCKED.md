@@ -13,3 +13,8 @@
 ## Položka 4: co musí udělat Tobias v editoru
 - Nakreslit z tilemapy v `Assets/Tilemaps/` aspoň 4 místnosti a 1 bossovu arénu jako prefaby (`RoomTemplate`): se čtyřmi průchody N/E/S/W (nepoužité dveře se zazdí), spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru. Bez toho nejde ověřit Unity vrstva, která staví patro z `FloorLayout`.
 - Generátor je hotový a otestovaný (`TFC.Core/FloorGenerator.cs`). `RoomNode.TemplateIndex` je index do seznamu těchto šablon.
+
+## Rozhodnutí k potvrzení: vesnice a obchod (položka 7)
+- **Vesnická výbava (placeholder):** `LeatherCap` (hlava, obrana 1, 15 mincí), `PatchedVest` (tělo, 2, 25), `PatchedTrousers` (nohy, 1, 20), `HandAxe` (zbraň, dmg 3, 40). Názvy, staty a ceny jsou moje výchozí odhady v rozsahu 15–40, ladí se v `Assets/Data/Items/`. Sprity nemají (`icon` prázdná), finální grafika je na Tobiasovi.
+- **Výkup:** obchodník kupuje jen výbavu a zbraně z kobky (`Origin = Dungeon`, typ Gear/Weapon). Jídlo a spotřební věci z kobky (suchar, maso) neodkoupí, protože TODO říká „výkup výbavy z kobky“. Chceš-li je vykupovat taky, stačí rozšířit `Shop.IsSellable`.
+- **Obchod během výpravy:** `TryBuy`/`TrySell` vrací `NotInVillage`, když je `GameState.Run != null`.

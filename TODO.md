@@ -227,13 +227,15 @@ Závisí na: 1, 4, 5, 6e, 7, 12
 Závisí na: 2
 
 - [ ] Scéna `Village`: jedna obrazovka, obchodník Martin, studna, tlačítko Sestup do kobky.
-- [ ] Nákup: chléb 3, lektvar léčení 10, 3–4 kusy vesnické výbavy za 15–40 mincí.
-- [ ] Výkup výbavy z kobky: běžná 5, vzácná 20. Vesnickou výbavu obchodník nevykoupí.
-- [ ] Studna: vyzvednutí poslaného předmětu do inventáře.
+- [x] Nákup: chléb 3, lektvar léčení 10, 3–4 kusy vesnické výbavy za 15–40 mincí.
+- [x] Výkup výbavy z kobky: běžná 5, vzácná 20. Vesnickou výbavu obchodník nevykoupí.
+- [x] Studna: vyzvednutí poslaného předmětu do inventáře.
 
 **Hotovo když:**
 - EditMode testy: nákup odečte přesně cenu; bez dost mincí se nákup odmítne a nic se nezmění; prodej dungeon předmětu dá 5 nebo 20 podle rarity; prodej vesnického předmětu se odmítne,
 - ruční test celé smyčky: vesnice → kobka → návrat → prodej → nákup → kobka.
+
+Hotovo v Core: `GameState`, `Shop` (nákup/prodej, odmítnutí bez mincí, vesnická výbava a jídlo se neodkoupí), `VillageWell.TryCollect`, `ShopConfig` s 4 kusy vesnické výbavy (placeholder názvy a ceny 15–40). Čeká na ruční test smyčky vesnice → kobka → návrat → prodej → nákup → kobka. Nehotové: scéna `Village` (obrazovka, Martin, studna, tlačítko Sestup) a UI obchodu (BLOCKED.md).
 
 ## 8. Hlad `[B2: hlad]`
 Závisí na: 2, 5

@@ -67,7 +67,7 @@ namespace TFC.Tests
         {
             var guids = AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/Data/Items" });
             var items = guids.Select(g => AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToList();
-            Assert.AreEqual(7, items.Count);
+            Assert.AreEqual(11, items.Count);
             Assert.AreEqual(items.Count, items.Select(i => i.Id).Distinct().Count());
             Assert.IsTrue(items.All(i => !string.IsNullOrEmpty(i.DisplayName)));
             Assert.IsTrue(items.All(i => (i.GearSlot != GearSlot.None) == (i.Type == ItemType.Weapon || i.Type == ItemType.Gear)),

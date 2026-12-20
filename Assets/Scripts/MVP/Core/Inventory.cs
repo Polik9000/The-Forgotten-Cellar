@@ -108,6 +108,25 @@ namespace TFC.Core
             return item;
         }
 
+        /// <summary>Odebere všechny předměty splňující podmínku (batoh, gear i hotbar) a vrátí je.</summary>
+        public System.Collections.Generic.List<IItem> RemoveWhere(Func<IItem, bool> predicate)
+        {
+            var removed = new System.Collections.Generic.List<IItem>();
+            foreach (var arr in new[] { backpack, gear, hotbar })
+            {
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    if (arr[i] != null && predicate(arr[i]))
+                    {
+                        removed.Add(arr[i]);
+                        arr[i] = null;
+                    }
+                }
+            }
+            if (removed.Count > 0) Changed?.Invoke();
+            return removed;
+        }
+
         /// <summary>Vybere slot hotbaru. Přijme jen 1–4, jinak nic nezmění a vrací false.</summary>
         public bool SelectHotbar(int number)
         {
