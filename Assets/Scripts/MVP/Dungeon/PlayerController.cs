@@ -91,12 +91,17 @@ namespace TFC.Game
 
         public void Pull(Vector2 target) { pullTarget = target; pullTimer = 0.25f; }
 
+        /// <summary>Kdo hráči naposledy ubral HP (Id nepřítele, "hunger", "poison"); příčina smrti pro playtest log.</summary>
+        public string LastDamageSource { get; private set; } = "unknown";
+
         /// <summary>Zásah od nepřítele. Vrací true, když hráč poškození skutečně utržil (ne při nesmrtelnosti po zásahu).</summary>
-        public bool Hurt(float raw)
+        public bool Hurt(float raw, string source = "unknown")
         {
             if (IsDead || invuln > 0) return false;
             float dmg = Mathf.Max(1f, raw - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
             GameSession.PlayerHp -= dmg;
+            LastDamageSource = source;
+            GameEvents.RaisePlayerHurt(dmg, source);
             GameSession.AwardHit();
             invuln = HurtInvulnerability;
             flash = 0.2f;
@@ -111,10 +116,12 @@ namespace TFC.Game
         }
 
         /// <summary>Přímé poškození bez obrany (hlad, jed).</summary>
-        public void HurtTrue(float dmg)
+        public void HurtTrue(float dmg, string source = "unknown")
         {
             if (IsDead) return;
             GameSession.PlayerHp -= dmg;
+            LastDamageSource = source;
+            GameEvents.RaisePlayerHurt(dmg, source);
             flash = 0.15f;
             if (GameSession.PlayerHp <= 0) { GameSession.PlayerHp = 0; IsDead = true; rb.linearVelocity = Vector2.zero; Died?.Invoke(); }
         }
@@ -161,6 +168,7 @@ namespace TFC.Game
         public void Attack()
         {
             attackCd = AttackCooldown;
+            GameEvents.RaisePlayerAttacked();
             // Zaměřit nejbližšího nepřítele v dosahu (auto-aim), jinak směr chůze.
             IHittable target = null;
             float best = AttackReach;

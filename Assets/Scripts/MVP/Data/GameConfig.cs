@@ -37,6 +37,20 @@ namespace TFC.Game
         public Sprite chestFrame;
     }
 
+    /// <summary>
+    /// Zvukové sloty (zatím prázdné: v repu jsou jen hudba z menu první hry, žádné efekty). Vyplněný slot se přehraje,
+    /// prázdný se přeskočí. Hlasitosti jsou 0 až 1.
+    /// </summary>
+    [System.Serializable]
+    public class AudioSlots
+    {
+        public AudioClip attack, playerHurt, enemyHit, enemyDeath, playerDeath, chestOpen, wellUse, bossEngaged, bossDefeated, levelUp;
+        [Tooltip("Smyčka hudby ve vesnici a v kobce. Prázdné = bez hudby (menu má vlastní hudbu ve scéně).")]
+        public AudioClip music;
+        [Range(0, 1)] public float sfxVolume = 0.8f;
+        [Range(0, 1)] public float musicVolume = 0.5f;
+    }
+
     /// <summary>Kořen konfigurace hry: odkazy na všechny ScriptableObject assety a umění. Drží ho bootstrap objekty scén.</summary>
     [CreateAssetMenu(menuName = "TFC/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
@@ -61,6 +75,10 @@ namespace TFC.Game
         [Tooltip("Placeholder: za jak dlouho (s) po zobrazení stránky intra jde přejít na další, aby dvojklik nepřeskočil dvě stránky.")]
         public float introMinSecondsPerPage = 0.3f;
         public GameArt art;
+        [Tooltip("Zvukové efekty a hudba. Sloty jsou prázdné, dokud nebudou soubory; prázdný slot se prostě nepřehraje.")]
+        public AudioSlots audio = new AudioSlots();
+        [Tooltip("Playtest log (playtest-log.txt v persistentDataPath): Off = nikdy, DevelopmentOnly = jen Development build a editor, Always = vždy.")]
+        public TFC.Core.PlaytestLogMode playtestLog = TFC.Core.PlaytestLogMode.DevelopmentOnly;
         [Tooltip("Dlaždice z Tobiasovy tilemapy (Assets/Tilemaps/netilemap_cesta-rozborena 1.png), index = číslo v názvu spritu. Viz TileIdx.")]
         public Sprite[] dungeonTiles;
         [Tooltip("Šablony místností (prefaby), boss aréna a dlaždice pro stavbu pater. Vytváří TFC/Dungeon/Build room templates.")]

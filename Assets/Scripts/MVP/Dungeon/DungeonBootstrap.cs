@@ -49,6 +49,8 @@ namespace TFC.Game
 
         private void Build()
         {
+            PlaytestLogger.Install(config);
+            AudioManager.Ensure(config, true);
             GameSession.Init(config);
             if (!GameSession.State.IsOnRun) GameSession.StartRun();
             var run = GameSession.State.Run;
@@ -96,6 +98,7 @@ namespace TFC.Game
             var pp = Player.transform.position;
             Cam.transform.position = new Vector3(pp.x, pp.y, -10);
             Built = true;
+            GameEvents.RaiseFloorEntered(run.Floor, IsBossArena);
         }
 
         private void SpawnEnemies(RunState run)
@@ -155,6 +158,7 @@ namespace TFC.Game
                     {
                         // první otevření: vylosuje se obsah, mince jdou hned hráči, předměty zůstanou v truhle
                         sr.sprite = config.art.chestOpen;
+                        GameEvents.RaiseChestOpened(run.Floor);
                         var loot = table.Roll(GameSession.Rng, AlreadyHaveGear);
                         contents = new List<ItemDefinition>();
                         foreach (var item in loot.Items) { contents.Add((ItemDefinition)item); run.MarkGearFound(item); }
@@ -265,7 +269,9 @@ namespace TFC.Game
         {
             var run = GameSession.State.Run;
             if (run.Floor >= 2 && config.FloorFor(run.Floor + 1) == null) { GameSession.Say("The way down is sealed."); return; }
+            int fromFloor = run.Floor;
             if (!GameSession.Descend()) return;
+            GameEvents.RaiseDescended(fromFloor);
             GameSession.Say("You descend to floor " + run.Floor);
             SceneManager.LoadScene(SceneNames.Dungeon);
         }
@@ -273,6 +279,9 @@ namespace TFC.Game
         /// <summary>Smrt (TODO 10): pravidla A3 + uložení, „YOU DIED“ a prsten přenese hráče do vesnice.</summary>
         private void OnPlayerDied()
         {
+            // před PlayerDeath.Apply: GameSession.Die zahodí Run (patro, seed) a log potřebuje stav z okamžiku smrti
+            var run = GameSession.State != null ? GameSession.State.Run : null;
+            GameEvents.RaisePlayerDied(run != null ? run.Floor : 0, CurrentRoomId, Player.transform.position, Player.LastDamageSource);
             PlayerDeath.Apply();
             Hud.ShowDeath();
             StartCoroutine(PlayerDeath.ToVillage());
@@ -318,8 +327,8 @@ namespace TFC.Game
             if (Player.IsDead) return;
             // hlad a jed
             float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier);
-            if (starve > 0) Player.HurtTrue(starve);
-            if (GameSession.Poison.IsActive) { float d = GameSession.Poison.Tick(Time.deltaTime); if (d > 0) Player.HurtTrue(d); }
+            if (starve > 0) Player.HurtTrue(starve, "hunger");
+            if (GameSession.Poison.IsActive) { float d = GameSession.Poison.Tick(Time.deltaTime); if (d > 0) Player.HurtTrue(d, "poison"); }
             GameSession.Slow.Tick(Time.deltaTime);
         }
     }

@@ -25,6 +25,8 @@ namespace TFC.Game
         private void Start()
         {
             Time.timeScale = 1f;
+            PlaytestLogger.Install(config);
+            AudioManager.Ensure(config);
             // scéna spuštěná přímo v editoru (ne z menu): načte uloženou hru, nebo začne novou
             GameSession.Init(config);
             Sequence = new IntroSequence(IntroSequence.DefaultPages);

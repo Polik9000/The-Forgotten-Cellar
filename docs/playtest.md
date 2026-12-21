@@ -47,7 +47,7 @@ Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 ```
 %USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\
 ```
-- `playtest-log.txt`: událostní log (délka pater, kde a proč jsi umřel, co jsi snědl, levely skillů, studna, boss). Neobsahuje nic osobního.
+- `playtest-log.txt`: událostní log (délka pater, kde a proč jsi umřel, co jsi snědl, levely skillů, studna, boss). Neobsahuje nic osobního. Řádek vypadá třeba takto: `[04:12.3] death floor=2 room=3 x=12.5 y=-4.0 cause=rat max_hp=12.0 melee=3 defense=2 run_seconds=252.3`. Log se píše jen v Development buildu a jde vypnout v `GameConfig` → `Playtest Log` (Off / DevelopmentOnly / Always).
 - `save.json`: uložená hra.
 
 ## 5. Pro Tobiase: jak build připravit

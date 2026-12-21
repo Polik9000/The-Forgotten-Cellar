@@ -88,6 +88,7 @@ namespace TFC.Game
             if (!CanBeHit) return;
             Hp -= dmg;
             flash = 0.12f;
+            GameEvents.RaiseEnemyHit(Definition.Id);
             var away = ((Vector2)transform.position - from).normalized;
             Move(away * 0.5f);
             if (Hp <= 0) Die();
@@ -95,6 +96,7 @@ namespace TFC.Game
 
         private void Die()
         {
+            GameEvents.RaiseEnemyKilled(Definition.Id, Floor);
             GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor));
             // syrové maso (TODO 8): šance je v assetu nepřítele, hod stejnou funkcí jako otrava (FoodRules.Roll)
             if (Definition.MeatDropChance > 0 && config.rawMeat != null && FoodRules.Roll(Definition.MeatDropChance, rng))
@@ -168,7 +170,7 @@ namespace TFC.Game
             if (Dist <= Radius + Definition.AttackRange + 0.35f)
             {
                 atkCd = Definition.AttackSpeed;
-                return player.Hurt(Definition.DmgOnFloor(Floor));
+                return player.Hurt(Definition.DmgOnFloor(Floor), Definition.Id);
             }
             return false;
         }

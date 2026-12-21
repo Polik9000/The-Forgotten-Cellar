@@ -12,11 +12,6 @@ namespace TFC.Game
     /// </summary>
     public class BossAI : EnemyBrain
     {
-        /// <summary>První snímek, kdy je boss aktivní a hráč ho vidí (pro playtest log).</summary>
-        public static event Action Engaged;
-        /// <summary>Boss padl; parametr je délka boje v sekundách.</summary>
-        public static event Action<float> Defeated;
-
         /// <summary>Prodleva před prvním úderem po začátku boje (s), stejně jako u ostatních nepřátel.</summary>
         private const float FirstAttackDelay = 0.6f;
         /// <summary>Rezerva k dosahu útoku, stejná jako u kontaktního útoku ostatních nepřátel.</summary>
@@ -69,7 +64,7 @@ namespace TFC.Game
             {
                 if (Body.Dist > def.ChaseRange || LineOfSight.Blocked(transform.position, Body.Player.transform.position)) return;
                 HasEngaged = true;
-                Engaged?.Invoke();
+                GameEvents.RaiseBossEngaged(); // první snímek, kdy je boss aktivní a hráč ho vidí
             }
             fightTime += dt;
 
@@ -81,7 +76,7 @@ namespace TFC.Game
             {
                 // úder přišel po nápřahu: zasáhne, jen když je hráč pořád na dosah
                 Body.Renderer.color = Color.white;
-                if (Body.Dist <= reach) Body.Player.Hurt(def.DmgOnFloor(Body.Floor));
+                if (Body.Dist <= reach) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
             }
             else if (attack.Phase == BossAttackPhase.Windup)
                 Body.Renderer.color = Color.Lerp(Color.white, WindupColor, attack.WindupProgress);
@@ -154,7 +149,7 @@ namespace TFC.Game
             webs.Clear(); eggs.Clear(); spiderlings.Clear();
             GameSession.Say("The Mother of Spiders is dead. The way up is open.");
             if (arena != null) arena.OnBossDefeated();
-            Defeated?.Invoke(fightTime);
+            GameEvents.RaiseBossDefeated(fightTime); // délka boje v sekundách
         }
     }
 }

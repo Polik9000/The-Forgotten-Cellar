@@ -131,13 +131,17 @@ namespace TFC.Game
             Hunger.Refill();
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
+            GameEvents.RaiseRunStarted(seed);
         }
 
         public static void ReturnToVillage()
         {
+            int floor = State.IsOnRun ? State.Run.Floor : 0; // Run se při návratu zahodí
+            bool wasOnRun = State.IsOnRun;
             AutoSave.ReturnToVillage(State, Hunger);
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
+            if (wasOnRun) GameEvents.RaiseReturnedToVillage(floor);
         }
 
         /// <summary>Doma jed ani pavučina nepůsobí (vesnice je netiká), proto se po návratu a smrti zruší.</summary>
@@ -161,8 +165,21 @@ namespace TFC.Game
 
         public static TradeResult Buy(IItem item) => AutoSave.Buy(Shop, State, item);
         public static TradeResult Sell(SlotRef slot) => AutoSave.Sell(Shop, State, slot);
-        public static TradeResult CollectFromWell() => AutoSave.CollectFromWell(State);
-        public static WellSendResult SendToWell(SlotRef slot) => AutoSave.SendToWell(State, slot);
+        public static TradeResult CollectFromWell()
+        {
+            var item = State.WellItem;
+            var res = AutoSave.CollectFromWell(State);
+            if (res == TradeResult.Ok && item != null) GameEvents.RaiseWellCollected(item.Id);
+            return res;
+        }
+
+        public static WellSendResult SendToWell(SlotRef slot)
+        {
+            var item = State.Inventory.Get(slot);
+            var res = AutoSave.SendToWell(State, slot);
+            if (res == WellSendResult.Ok && item != null) GameEvents.RaiseWellSent(item.Id, State.IsOnRun ? State.Run.Floor : 0);
+            return res;
+        }
 
         public const string MeleeName = "Melee";
         public const string DefenseName = "Defense";
@@ -170,7 +187,11 @@ namespace TFC.Game
         /// <summary>Hráč zabil nepřítele: XP do Boje na blízko (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
         public static void AwardKill(float enemyXp, int floor)
         {
-            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0) Say(HudText.LevelUp(MeleeName, State.Skills.Melee.Level));
+            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0)
+            {
+                Say(HudText.LevelUp(MeleeName, State.Skills.Melee.Level));
+                GameEvents.RaiseSkillLevelUp("melee", State.Skills.Melee.Level);
+            }
         }
 
         /// <summary>
@@ -183,6 +204,7 @@ namespace TFC.Game
             if (State.Skills.OnPlayerHit() <= 0) return;
             if (PlayerHp > 0) PlayerHp += Stats.MaxHp - maxBefore;
             Say(HudText.LevelUp(DefenseName, State.Skills.Defense.Level));
+            GameEvents.RaiseSkillLevelUp("defense", State.Skills.Defense.Level);
         }
 
         /// <summary>Konec intra (dočteno nebo Skip).</summary>
@@ -207,14 +229,17 @@ namespace TFC.Game
                 inv.Remove(slot);
                 if (res == FoodResult.Poisoned) { Poison.Apply(); Say("Ate " + Name(item) + ". You feel sick..."); }
                 else Say("Ate " + Name(item) + " (+" + item.Nutrition + " hunger)");
+                GameEvents.RaiseFoodEaten(item.Id, res == FoodResult.Poisoned ? "poisoned" : "ate");
                 return true;
             }
             if (item.Type == ItemType.Consumable && item.HealAmount > 0)
             {
                 if (PlayerHp >= Stats.MaxHp) { Say("You are already at full health."); return false; }
                 inv.Remove(slot);
+                float before = PlayerHp;
                 PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + item.HealAmount);
                 Say("Healed " + item.HealAmount);
+                GameEvents.RaisePotionUsed(item.Id, PlayerHp - before);
                 return true;
             }
             return false;

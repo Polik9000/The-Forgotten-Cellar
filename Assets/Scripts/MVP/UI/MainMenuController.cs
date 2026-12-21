@@ -35,6 +35,8 @@ namespace TFC.Game
         {
             // starý DeadPanel a pauza nechávaly zastavený čas; menu musí běžet
             Time.timeScale = 1f;
+            PlaytestLogger.Install(config);
+            AudioManager.Ensure(config);
             if (playButton == null)
             {
                 Debug.LogError("[MainMenu] Přiřaď tlačítko Play(button) do pole Play Button (TFC/Art/Build scenes to udělá samo).");
