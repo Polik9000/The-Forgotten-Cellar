@@ -57,3 +57,9 @@ Metrika = odškrtnuté body v TODO.md (`- [x]`), 0× `error CS`, všechny EditMo
 | 7 | 6g Matka pavouků (worktree) | – | 328 / 328 (worktree) | `BossAI`, `BossAttack` (Core), pavučiny, vajíčka, pavoučci |
 | 8 | sloučení worktree + TODO 4, 5, 6g, 7, 9 | 75 | 344 / 344 | bez konfliktů v kódu (jen `Assets/Prefabs.meta`) |
 | 9 | 15 příprava: Windows build + docs/playtest.md | 75 | 344 / 344 | batch build Succeeded, 0 errors; spuštění exe zablokoval Windows Application Control |
+| 10 | bod 7 ladicí log + bod 9 AudioManager | 75 | 379 / 379 | `GameEvents`, `PlaytestJournal` (Core), `PlaytestLogger`, prázdné zvukové sloty; PlayMode `GameLoopSmokeTest` 1/1 |
+| 11 | bod 8 balanční bot (worktree) | 75 | 345 / 345 (worktree) | `BalanceBot` 50/50 doběhlo; boss s uhýbáním 4/5, výprava 0/10 |
+| 12 | sloučení + závěrečné ověření | 75 | **380 / 380** | PlayMode na finální větvi 51/51; boss s uhýbáním 5/5, výprava 0/10 (smrt na patrech 2–3) |
+| 13 | kouřový test arény (smrt bosse → cesta nahoru → vesnice) | 75 | 380 / 380 | PlayMode `GameLoopSmokeTest` 2/2; `RecordPlaythrough` je `[Explicit]` |
+
+Metrika se v iteracích 9–13 nezvýšila, protože zbylé body TODO potřebují lidi (playtest, spuštění buildu, rozhodnutí F vs. LMB). Body 6–9 ze zadání noci jsou hotové, proto běh končí.

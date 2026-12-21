@@ -17,7 +17,7 @@
 - **Rychlost střely pavouka 6** je pořád konstanta v `SpiderAI` (jako dřív ve vertikálním řezu). Pokud ji chceš ladit, přesunu ji do `Spider.asset`.
 
 **Vyvážení: rozhodnutí je na tobě (data v `docs/balance-bot-2026-12-22.md`)**
-- **Boss je splnitelný, ale jen s uhýbáním.** S dýkou a skilly 3/3 a 4/4 vyhrál bot 4 z 5 bojů, když uhýbal nápřahu (boj asi 40 s, zbylo 3–22 HP). Při stání na místě nevyhrál ani jednou, a to ani na levelu 10. Hráč vydrží 4 zásahy (asi 9 s), dýka potřebuje 60–71 zásahů (asi 24–28 s čistého útoku).
+- **Boss je splnitelný, ale jen s uhýbáním.** S dýkou a skilly 3/3 a 4/4 vyhrál bot 4–5 z 5 bojů (podle běhu), když uhýbal nápřahu (boj asi 40 s, zbylo 3–22 HP). Při stání na místě nevyhrál ani jednou, a to ani na levelu 10. Hráč vydrží 4 zásahy (asi 9 s), dýka potřebuje 60–71 zásahů (asi 24–28 s čistého útoku).
 - **Celou výpravu s dýkou a skilly 3–4 bot neprošel (0 z 20).** Umírá na patrech 2–3 (had a jed, pes, ropucha). K bossovi došel jednou, s 1–2 HP. Hráč má 22 HP a v kobce se nemá jak léčit: lektvar je jen u Martina za 10 a startovních mincí je 10. Bot je pesimistický, protože běžným nepřátelům neuhýbá.
 - **Délku výpravy (12–15 min) z bota ověřit nejde.** Bot prochází patro za 10–50 s, člověk bude mnohem pomalejší.
 - Možnosti: (a) nic neměnit a nejdřív udělat playtest s lidmi, (b) přidat lektvar léčení do poolu truhel (`ChestLoot.asset`, jen data; dřívější rozhodnutí „lektvar do truhel nepatří“ čeká na tebe), (c) zvednout startovní mince na 20, aby šlo koupit lektvar, (d) snížit poškození nepřátel na patrech 2–3, (e) prodloužit nápřah bosse nebo snížit jeho HP. **Doporučení:** nejdřív (a), protože bot neuhýbá. Když lidé taky umírají na patře 2–3, pak (b). B3 čísla jsem neměnil.

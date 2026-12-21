@@ -134,5 +134,74 @@ namespace TFC.Tests.PlayMode
                 if (File.Exists(path)) File.Delete(path);
             }
         }
+
+        /// <summary>
+        /// Konec MVP smyčky: aréna na patře 4 má zavřenou cestu nahoru, po smrti bosse se otevře a vede do vesnice.
+        /// Boj sám ověřuje BalanceBot; tady se boss zabije přímo, jde jen o napojení scén, schodů a logu.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator BossArena_KillBoss_WayUpLeadsToVillage()
+        {
+            var path = Path.Combine(Application.temporaryCachePath, "smoke-boss-save.json");
+            var save = new SaveFile(path);
+            if (save.Exists) save.Delete();
+            GameSession.Saves = save;
+            GameSession.NextRunSeed = 777;
+            var logPath = Path.Combine(Application.temporaryCachePath, "smoke-boss-playtest-log.txt");
+            if (File.Exists(logPath)) File.Delete(logPath);
+            PlaytestLogger.ResetForTests();
+            PlaytestLogger.PathOverride = logPath;
+            try
+            {
+                yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+                yield return null; yield return null;
+                var village = Find<VillageBootstrap>();
+                GameSession.Init(village.Config, true);
+                PlaytestLogger.Install(village.Config);
+
+                // ---------- Sestup rovnou do arény (patro 1 → 4) ----------
+                GameSession.StartRun();
+                for (int i = 0; i < 3; i++) Assert.IsTrue(GameSession.Descend(), "Sestup " + (i + 1) + " se nepovedl");
+                Assert.IsFalse(GameSession.Descend(), "Z bossova patra jde sestoupit níž");
+                Assert.AreEqual(4, GameSession.State.Run.Floor);
+                yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
+                var dg = Find<DungeonBootstrap>();
+                float t = 0;
+                while (!dg.Built && t < 10f) { t += Time.unscaledDeltaTime; yield return null; }
+                Assert.IsTrue(dg.Built, "Aréna se nepostavila");
+                Assert.IsTrue(dg.IsBossArena, "Patro 4 není aréna bosse");
+                Assert.IsNotNull(dg.WayUp, "Aréna nemá cestu nahoru");
+                Assert.IsFalse(dg.WayUp.enabledForUse, "Cesta nahoru je otevřená, i když boss žije");
+
+                EnemyController boss = null;
+                foreach (var e in dg.Enemies) if (e != null && e.Brain is BossAI) boss = e;
+                Assert.IsNotNull(boss, "V aréně není Matka pavouků");
+                Assert.AreEqual(150f, boss.Hp, 0.001f, "Boss nemá 150 HP z B3");
+
+                // ---------- Smrt bosse otevře cestu nahoru ----------
+                boss.TakeDamage(10000f, Vector2.zero);
+                yield return null; yield return null;
+                Assert.IsTrue(dg.WayUp.enabledForUse, "Po smrti bosse se cesta nahoru neotevřela");
+
+                // ---------- Cesta nahoru vede do vesnice a výprava končí ----------
+                dg.WayUp.onUse();
+                yield return WaitForScene(SceneNames.Village);
+                Assert.IsNull(GameSession.State.Run, "Po návratu z arény výprava pořád běží");
+                Assert.AreEqual(GameSession.Stats.MaxHp, GameSession.PlayerHp, 0.001f);
+
+                var logText = File.ReadAllText(logPath);
+                StringAssert.Contains("floor_enter floor=4 boss=true", logText);
+                StringAssert.Contains("boss_defeated", logText);
+                StringAssert.Contains("reason=boss_defeated", logText);
+            }
+            finally
+            {
+                PlaytestLogger.ResetForTests();
+                PlaytestLogger.PathOverride = null;
+                GameSession.Saves = null;
+                GameSession.NextRunSeed = 0;
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
     }
 }

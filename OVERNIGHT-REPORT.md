@@ -9,7 +9,7 @@ Větev `overnight/2026-12-21` (z `origin/main`), draft PR do `main`, nic není m
   - 3 body „mimo kritickou cestu“.
 - **Překlad:** 0× `error CS`.
 - **EditMode testy:** 268 → **380, všechny zelené**.
-- **PlayMode:** kouřový test celé smyčky 1/1 a balanční bot 50/50 doběhlo (výsledky níže), výsledek posledního běhu je v sekci „Jak bylo ověřeno“.
+- **PlayMode na finální větvi:** kouřové testy smyčky 2/2 (menu → intro → vesnice → kobka → smrt → Continue a aréna → smrt bosse → cesta nahoru → vesnice) a balanční bot 50/50 doběhlo (výsledky níže).
 - Unity bylo k dispozici, všechno je ověřené v Unity 6000.3.14f1 (batch mód). `tools/offline-check/` nebylo potřeba.
 - Žádná položka se nezablokovala (3 pokusy nebyly potřeba nikde).
 - Práce běžela paralelně: hlavní strom a git worktree `.worktrees/rooms` (větev `overnight/rooms`, místnosti, boss, bot), který se do hlavní větve sloučil bez konfliktů v kódu.
@@ -57,9 +57,11 @@ Podle bodů zadání:
 
 | Skilly | Boss, uhýbá nápřahu | Boss, stojí a bije | Celá výprava (bez cheatu) |
 |---|---|---|---|
-| 3/3 | 4/5 výher, asi 41 s, medián 10 HP zbylo | 0/5 (smrt za 9 s) | 0/5, smrt na patře 2–3, jednou u bosse |
-| 4/4 | 4/5 výher, asi 40 s, medián 11 HP | 0/5 | 0/5, stejné trasy jako 3/3 |
-| 10/10 | 5/5 výher, asi 35 s, medián 17 HP | 0/5 (12 s) | netestováno |
+| 3/3 | 5/5 výher, medián 40,6 s, zbylo 10 HP (z 22) | 0/5 (smrt za 9,4 s) | 0/5, smrt na patře 2–3, jednou u bosse |
+| 4/4 | 5/5 výher, medián 40,4 s, zbylo 11 HP (z 23) | 0/5 (9,5 s) | 0/5, stejné trasy jako 3/3 |
+| 10/10 | 5/5 výher, medián 34,7 s, zbylo 17 HP (z 29) | 0/5 (12,1 s) | netestováno |
+
+Čísla jsou ze závěrečného běhu na finální větvi. Dřívější běh ve worktree dal u 3/3 a 4/4 s uhýbáním 4/5 výher (šum z fyziky a časování).
 
 - **Boss je splnitelný** s dýkou na skillech 3–4, ale jen když hráč uhýbá nápřahu. Hráč vydrží 4 zásahy, dýka potřebuje 60–71 zásahů.
 - **Celé MVP s dýkou a skilly 3–4 bot neprošel.** Umírá na patrech 2–3 na hada a jed, psa a ropuchu. Hráč má 22 HP a v kobce se nemá jak léčit. Bot je pesimistický, protože běžným nepřátelům neuhýbá. Rozhodnutí je v BLOCKED.md, sekce „Vyvážení“. B3 čísla jsem neměnil.
@@ -129,7 +131,7 @@ Celkem 211 souborů (včetně `.meta` a 35 přesunů), `git diff --stat origin/m
   - EditMode:
     - nové: `EnemyComponentTests`, `ChestTransferTests`, `InputSourceTests`, `LegacyCleanupTests`, `RoomTemplateTests`, `FloorBuilderTests`, `BossTests2`, `PlaytestJournalTests`, `PlaytestLoggerTests`, `AudioAndLogConfigTests`, `BalanceEstimateTests`,
     - změněný: `BootstrapTests`.
-  - PlayMode: `GameLoopSmokeTest`, `BalanceBot`, `BotNav`.
+  - PlayMode: `GameLoopSmokeTest`, `BalanceBot`, `BotNav` (nové); `DemoPlaythrough` (`RecordPlaythrough` je `[Explicit]`).
 - **Dokumentace:** `TODO.md`, `BLOCKED.md`, `PROGRESS.md`, `docs/playtest.md`, `docs/balance-bot-2026-12-22.md`, tento report.
 
 ## Jak bylo ověřeno
@@ -141,9 +143,14 @@ Všechno v Unity 6000.3.14f1 v batch módu. Výsledky jsou zapsané mimo repo (s
   - Worktree zvlášť: 280/280 (místnosti), 328/328 (boss), 345/345 (bot).
 - **PlayMode** (bez nahrávacích testů `RecordPlaythrough` a `RecordingPipelineTests`):
   - Příkaz: `-runTests -testPlatform PlayMode -testFilter "TFC.Tests.PlayMode.GameLoopSmokeTest;TFC.Tests.PlayMode.BalanceBot"`
-  - `GameLoopSmokeTest` 1/1: menu → New Game → intro → vesnice (nákup) → kobka (patro 1, 6–10 nepřátel) → smrt → vesnice (mince a chléb zůstaly) → menu → Continue, playtest log obsahuje výpravu a smrt.
-  - `BalanceBot` ve worktree: 50/50 doběhlo bez výjimky (asi 10 min).
-  - Poslední běh na finální větvi: FINAL_PLAY_RESULT.
+  - `GameLoopSmokeTest` 2/2:
+    - menu → New Game → intro → vesnice (nákup) → kobka (patro 1, 6–10 nepřátel) → smrt → vesnice (mince a chléb zůstaly) → menu → Continue, playtest log obsahuje výpravu a smrt,
+    - patro 4 = aréna, cesta nahoru zavřená, boss má 150 HP → po smrti bosse se otevře → vesnice, výprava skončila, log obsahuje `boss_defeated`.
+  - Kouřové testy samy nehrají. Boj ověřuje jen `BalanceBot`.
+  - Běh na finální větvi: **51/51 zelených, 0× `error CS`** (`GameLoopSmokeTest` 1 + `BalanceBot` 50), pak po doplnění testu arény `GameLoopSmokeTest` **2/2**.
+  - `BalanceBot` ve worktree předtím: 50/50 doběhlo bez výjimky (asi 10 min).
+  - Starý nahrávací `RecordPlaythrough` je teď `[Explicit]` (spouští se jen ručně), protože jeho navigace je z doby před pilíři a nahrávání hrozí nedostatkem paměti.
+- **Bezpečnost dat:** bot i testy mají `GameSession.Saves = null` nebo dočasný save a log v `temporaryCachePath`. Ve složce `%USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\` po noci není `save.json` ani `playtest-log.txt`, takže nic nepřepsaly. Je tam jen `TestResults.xml` od testovacího frameworku Unity (smazat jde bez rizika).
 - **Editor skripty** (`-executeMethod … -quit`), bez chyb v logu:
   - `TFC.EditorTools.ArtTools.BuildScenes`, `RoomTools.BuildRoomTemplates`, `BossTools.BuildBossAssets`, `LegacyCleanupTools.CleanUpHraScene`,
   - `BuildTools.BuildPlaytest`: `[Build] Succeeded errors=0`, 225 MB, 4 scény.

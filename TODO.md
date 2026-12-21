@@ -225,7 +225,7 @@ Závisí na: 1, 4, 5, 6e, 7, 12
 - EditMode test: vajíčko se vylíhne přesně po N s, rozbité vajíčko nevylíhne nic,
 - ruční test: se skilly na levelu 3 a vesnickou výbavou jde boss porazit; na levelu 10 je boj výrazně kratší (oba časy zapsat do playtest logu).
 
-Hotovo v Core: `SpiderEgg` (líhne přesně po N s, rozbité nic), `BossScheduler` (pavučiny a vejce v intervalech, strop vajec), čísla bosse v `MotherOfSpiders.asset`. Čeká na ruční test: boss jde porazit se skilly na levelu 3 a výbavou z vesnice, na levelu 10 je boj kratší (oba časy do playtest logu). Napojeno (noc 2026-12-22): `BossAI` (nápřah 0,6 s, hráč může uhnout), pavučiny, vajíčka, pruh HP, otevření cesty nahoru. Balanční bot (`BalanceBot`, 5 seedů): s dýkou a skilly 3 i 4 vyhraje 4/5 s uhýbáním (asi 40 s), na levelu 10 5/5 (asi 35 s), bez uhýbání 0/5; data v `docs/balance-bot-2026-12-22.md`.
+Hotovo v Core: `SpiderEgg` (líhne přesně po N s, rozbité nic), `BossScheduler` (pavučiny a vejce v intervalech, strop vajec), čísla bosse v `MotherOfSpiders.asset`. Čeká na ruční test: boss jde porazit se skilly na levelu 3 a výbavou z vesnice, na levelu 10 je boj kratší (oba časy do playtest logu). Napojeno (noc 2026-12-22): `BossAI` (nápřah 0,6 s, hráč může uhnout), pavučiny, vajíčka, pruh HP, otevření cesty nahoru. Balanční bot (`BalanceBot`, 5 seedů): s dýkou a skilly 3 i 4 vyhraje 4–5/5 s uhýbáním (asi 40 s), na levelu 10 5/5 (asi 35 s), bez uhýbání 0/5; data v `docs/balance-bot-2026-12-22.md`.
 
 ## 7. Vesnice `[B2: vesnice jako jedna obrazovka: obchodník a studna]`
 Závisí na: 2
