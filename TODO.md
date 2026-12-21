@@ -326,12 +326,14 @@ Hotovo v Core/Game: `SaveData`, `SaveSerializer`, `SaveFile` (zápis přes .tmp,
 ## 14. Textové intro `[B2: krátké textové intro]`
 Závisí na: 0, 13
 
-- [ ] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten).
-- [ ] Pokračování klávesou nebo kliknutím, tlačítko Skip.
-- [ ] Ukáže se jen po New Game.
+- [ ] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten). *(kód a text hotové: `IntroController`, 4 stránky v `IntroSequence.DefaultPages`; do scény ho přidá Tobias přes TFC/Art/Build scenes)*
+- [x] Pokračování klávesou nebo kliknutím, tlačítko Skip. *(Skip i Esc; ověřeno offline: `IntroTests` + type-check, ruční test čeká)*
+- [x] Ukáže se jen po New Game. *(`MenuFlow`: New Game → Intro → Village, Continue → Village; ověřeno offline)*
 
 **Hotovo když:**
 - ruční test: New Game → intro → vesnice; Continue jde rovnou do vesnice; Skip přeskočí celé intro.
+
+Napojeno (noc 2026-12-21, bez Unity): `IntroSequence` (Core), `IntroController` (stránky, počítadlo, nápověda, Skip, na konci uloží „intro viděno“ a načte Village). Výjimka: kdo odejde ze hry dřív, než intro dočte nebo přeskočí, uvidí ho po Continue znovu. Text je v kódu jako ostatní herní texty (jen ASCII kvůli pixelovému fontu). Čeká na krok v editoru (TFC/Art/Build scenes) a na ruční test výše.
 
 ## 15. Playtest build `[B1: ověření smyčky]`
 Závisí na: 0–14

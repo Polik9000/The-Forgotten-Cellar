@@ -6,7 +6,12 @@ using UnityEngine.Events;
 namespace UnityEngine.EventSystems
 {
     public class UIBehaviour : MonoBehaviour { }
-    public class EventSystem : UIBehaviour { public static EventSystem current { get; set; } public void SetSelectedGameObject(GameObject selected) { } }
+    public class EventSystem : UIBehaviour
+    {
+        public static EventSystem current { get; set; }
+        public void SetSelectedGameObject(GameObject selected) { }
+        public bool IsPointerOverGameObject() => false;
+    }
     public abstract class BaseInputModule : UIBehaviour { }
     public class StandaloneInputModule : BaseInputModule { }
     public abstract class BaseRaycaster : UIBehaviour { }

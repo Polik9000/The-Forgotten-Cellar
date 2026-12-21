@@ -182,6 +182,7 @@ namespace TFC.EditorTools
             if (cfg == null) { Debug.LogError("[ArtTools] GameConfig.asset nenalezen"); return; }
             EnsureBootstrap("Assets/Scenes/Village.unity", "VillageBootstrap", typeof(VillageBootstrap), cfg);
             EnsureBootstrap("Assets/Scenes/Dungeon.unity", "DungeonBootstrap", typeof(DungeonBootstrap), cfg);
+            EnsureBootstrap("Assets/Scenes/Intro.unity", "Intro", typeof(IntroController), cfg);
             // Hlavní menu: převezme Tobiasovo tlačítko Play (to jediné volá SwitchScene), viz MainMenuController.
             EnsureBootstrap("Assets/Scenes/Uvodni_Obrazovka.unity", "MainMenu", typeof(MainMenuController), cfg, (scene, so) =>
             {
