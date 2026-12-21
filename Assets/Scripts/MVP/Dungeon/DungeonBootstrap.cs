@@ -22,6 +22,7 @@ namespace TFC.Game
         public FloorConfig FloorCfg { get; private set; }
         public HudController Hud { get; private set; }
         public ChestUI ChestPanel { get; private set; }
+        public WellUI WellPanel { get; private set; }
         public IPlayerInput InputSource { get; set; }
         public List<EnemyController> Enemies { get; } = new List<EnemyController>();
         public List<Interactable> Chests { get; } = new List<Interactable>();
@@ -73,6 +74,7 @@ namespace TFC.Game
             Hud = hudGo.AddComponent<HudController>();
             Hud.Init(config, Cam, Player, () => "Floor " + run.Floor);
             ChestPanel = ChestUI.Create(config, Cam);
+            WellPanel = WellUI.Create(config, Cam, SendToWell);
 
             UpdateCurrentRoom();
             var pp = Player.transform.position;
@@ -185,9 +187,9 @@ namespace TFC.Game
                     {
                         // první otevření: vylosuje se obsah, mince jdou hned hráči, předměty zůstanou v truhle
                         sr.sprite = config.art.chestOpen;
-                        var loot = table.Roll(GameSession.Rng);
+                        var loot = table.Roll(GameSession.Rng, AlreadyHaveGear);
                         contents = new List<ItemDefinition>();
-                        foreach (var item in loot.Items) contents.Add((ItemDefinition)item);
+                        foreach (var item in loot.Items) { contents.Add((ItemDefinition)item); run.MarkGearFound(item); }
                         if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; GameSession.Say("Chest: " + loot.Coins + " coins"); }
                     }
                     if (contents.Count > 0) ChestPanel.Open(contents);
@@ -196,6 +198,16 @@ namespace TFC.Game
                 it.openContents = () => contents;
                 Chests.Add(it);
             }
+        }
+
+        /// <summary>Výbava, která už hráči padla nebo ji má (v batohu, na sobě, v hotbaru, ve studni). Kopie bez trvanlivosti nemají smysl.</summary>
+        private static bool AlreadyHaveGear(IItem candidate)
+        {
+            var st = GameSession.State;
+            if (st.Run != null && st.Run.WasGearFound(candidate)) return true;
+            if (st.WellItem != null && st.WellItem.Id == candidate.Id) return true;
+            foreach (var it in st.Inventory.AllItems()) if (it.Id == candidate.Id) return true;
+            return false;
         }
 
         private void SpawnFeatures()
@@ -219,22 +231,22 @@ namespace TFC.Game
                 w.AddComponent<YSort>();
                 Well = w.AddComponent<Interactable>();
                 Well.radius = 2.0f;
-                Well.prompt = () => GameSession.State.WellUsedThisRun ? "The well is spent" : "E: Send item up the well";
-                Well.onUse = () => SendSelectedUpTheWell();
+                Well.prompt = () => GameSession.State.WellUsedThisRun ? "The well is spent" : "E: Use the well";
+                Well.onUse = UseWell;
             }
         }
 
-        /// <summary>Pošle studnou předmět z vybraného slotu hotbaru, jinak první nenasazený předmět v batohu.</summary>
-        public WellSendResult SendSelectedUpTheWell()
+        /// <summary>E u studny: otevře menu s výběrem předmětu (jednou za výpravu, jeden předmět).</summary>
+        private void UseWell()
         {
-            var inv = GameSession.State.Inventory;
-            var slot = SlotRef.Hotbar(inv.SelectedHotbar - 1);
-            if (inv.Get(slot) == null)
-            {
-                slot = SlotRef.Backpack(0);
-                for (int i = 0; i < Inventory.BackpackSize; i++) if (inv.Get(SlotRef.Backpack(i)) != null) { slot = SlotRef.Backpack(i); break; }
-            }
-            return SendToWell(slot);
+            var st = GameSession.State;
+            if (st.WellUsedThisRun) { GameSession.Say("The well works once per run."); return; }
+            if (st.WellItem != null) { GameSession.Say("Something is already in the well."); return; }
+            bool any = false;
+            for (int i = 0; i < Inventory.BackpackSize && !any; i++) any = st.Inventory.Get(SlotRef.Backpack(i)) != null;
+            for (int i = 0; i < Inventory.HotbarSize && !any; i++) any = st.Inventory.Get(SlotRef.Hotbar(i)) != null;
+            if (!any) { GameSession.Say("You have nothing to send."); return; }
+            WellPanel.Open();
         }
 
         public WellSendResult SendToWell(SlotRef slot)

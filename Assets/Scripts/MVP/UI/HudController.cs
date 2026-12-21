@@ -20,6 +20,7 @@ namespace TFC.Game
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
         private readonly GameObject[] hotbarSelected = new GameObject[Inventory.HotbarSize];
         private GameObject invPanel;
+        private GameObject hotbarRoot;
         private readonly Image[] invIcons = new Image[Inventory.BackpackSize];
         private readonly Image[] invHotbarIcons = new Image[Inventory.HotbarSize];
         private readonly Image[] gearIcons = new Image[Inventory.GearSize];
@@ -60,7 +61,8 @@ namespace TFC.Game
 
             BuildHotbar(f, art);
             promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
-            messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), bc, new Vector2(0, 126), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
+            // hláška nahoře uprostřed, aby ji nepřekrýval panel inventáře, truhly ani studny
+            messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 1));
             deathText = UiKit.Text("Death", canvas.transform, f, "YOU DIED", 56, new Color(0.9f, 0.1f, 0.1f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700, 80), TextAlignmentOptions.Center);
             deathText.gameObject.SetActive(false);
             BuildInventoryPanel(f);
@@ -79,6 +81,7 @@ namespace TFC.Game
                 hotbarCrop = Sprite.Create(src.texture, new Rect(src.rect.x, src.rect.y, 1 + 16 * Inventory.HotbarSize, src.rect.height), new Vector2(0.5f, 0), src.pixelsPerUnit, 0, SpriteMeshType.FullRect);
             var bc = new Vector2(0.5f, 0);
             var frame = PixelUi.Frame("Hotbar", canvas.transform, hotbarCrop, bc, new Vector2(0, 8), new Vector2(0.5f, 0));
+            hotbarRoot = frame.gameObject;
             for (int i = 0; i < Inventory.HotbarSize; i++)
             {
                 float x = 1 + 16 * i;
@@ -167,6 +170,8 @@ namespace TFC.Game
                 SetIcon(hotbarIcons[i], GameSession.Icon(item));
                 hotbarSelected[i].SetActive(inv.SelectedHotbar == i + 1);
             }
+            // otevřený panel (inventář, truhla, studna) má hotbar vlastní, tak ten dolní nekreslíme dvakrát
+            hotbarRoot.SetActive(!GameSession.UiOpen);
             var it = player.NearestInteractable;
             string pr = it != null && it.prompt != null ? it.prompt() : null;
             promptText.text = GameSession.UiOpen ? "" : pr ?? "";

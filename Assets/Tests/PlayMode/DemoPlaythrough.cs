@@ -194,7 +194,7 @@ namespace TFC.Tests.PlayMode
                 var vp = village.Player;
                 L("village start, coins=" + GameSession.State.Coins);
                 yield return Wait(1.5f);
-                yield return WalkTo(vp, new Vector2(11.2f, 3.0f), 0.3f);
+                yield return WalkTo(vp, new Vector2(13.1f, 2.6f), 0.3f);
                 yield return Wait(0.3f);
                 input.Interact(); yield return Frame();
                 yield return Wait(1.2f);
@@ -246,7 +246,7 @@ namespace TFC.Tests.PlayMode
                 L("back in village, wellItem=" + (GameSession.State.WellItem != null));
                 yield return UseInteractable(vp, village.WellPoint);
                 yield return Wait(1.5f);
-                yield return WalkTo(vp, new Vector2(11.2f, 3.0f), 0.3f);
+                yield return WalkTo(vp, new Vector2(13.1f, 2.6f), 0.3f);
                 input.Interact(); yield return Frame();
                 yield return Wait(1.0f);
                 inv = GameSession.State.Inventory;
@@ -331,17 +331,21 @@ namespace TFC.Tests.PlayMode
                 // poslat nejhodnotnější vynesenou věc: první dungeon gear v batohu, jinak cokoliv
                 int pick = -1;
                 for (int i = 0; i < Inventory.BackpackSize; i++) { var it = inv.Get(SlotRef.Backpack(i)); if (it != null && it.Origin == ItemOrigin.Dungeon && it.Type != ItemType.Food) { pick = i; break; } }
+                if (pick < 0) for (int i = 0; i < Inventory.BackpackSize; i++) if (inv.Get(SlotRef.Backpack(i)) != null) { pick = i; break; }
                 yield return WalkTo(p, dg.Well.transform.position + new Vector3(0, -1.6f, 0), 0.4f);
                 yield return Wait(0.5f);
+                // E otevře menu studny, první klik vybere předmět, druhý ho pošle
+                input.Interact(); yield return Frame();
+                yield return Wait(1.2f);
+                Assert.IsTrue(pick < 0 || dg.WellPanel.IsOpen, "Menu studny se neotevřelo");
                 if (pick >= 0)
                 {
-                    // vybrat do hotbaru a použít studnu klávesou E (studna bere vybraný slot)
-                    int h = -1;
-                    for (int k = 0; k < 4; k++) if (inv.Get(SlotRef.Hotbar(k)) == null) { h = k; break; }
-                    if (h >= 0) { inv.Move(SlotRef.Backpack(pick), SlotRef.Hotbar(h)); input.SelectHotbar(h + 1); yield return Wait(0.6f); }
+                    dg.WellPanel.Click(SlotRef.Backpack(pick)); yield return Wait(1.2f);
+                    forceShot = true; yield return Wait(0.5f);
+                    dg.WellPanel.Click(SlotRef.Backpack(pick)); yield return Wait(1.0f);
                 }
-                input.Interact(); yield return Frame();
-                yield return Wait(1.5f);
+                else { dg.WellPanel.Close(); yield return Wait(0.5f); }
+                yield return Wait(1.0f);
                 L("well used=" + GameSession.State.WellUsedThisRun + ", wellItem=" + (GameSession.State.WellItem != null ? GameSession.State.WellItem.Id : "none"));
             }
             // 3) patro 1: schody dolů; patro 2: cesta nahoru

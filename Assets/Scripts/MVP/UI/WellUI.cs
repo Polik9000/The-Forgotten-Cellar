@@ -1,0 +1,126 @@
+using System;
+using TFC.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TFC.Game
+{
+    /// <summary>
+    /// Menu studny v kobce na Tobiasově rámu Chest_INV.png: vybereš jeden předmět z batohu nebo hotbaru a druhým klikem na něj ho pošleš
+    /// nahoru do vesnice (jednou za výpravu, nevratné). Nahoře je slot studny s náhledem vybraného předmětu.
+    /// </summary>
+    public class WellUI : MonoBehaviour
+    {
+        private const int Cols = 5, Cell = 15;
+        private static readonly Color Highlight = new Color(1f, 0.8f, 0.2f, 1f);
+        private GameObject panel;
+        private TextMeshProUGUI title;
+        private Image previewIcon;
+        private readonly Image[] packIcons = new Image[Inventory.BackpackSize];
+        private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
+        private readonly GameObject[] packSel = new GameObject[Inventory.BackpackSize];
+        private readonly GameObject[] hotbarSel = new GameObject[Inventory.HotbarSize];
+        private Func<SlotRef, WellSendResult> send;
+        private SlotRef? selected;
+        private int openedFrame;
+
+        public bool IsOpen => panel != null && panel.activeSelf;
+        public SlotRef? SelectedSlot => selected;
+
+        public static WellUI Create(GameConfig cfg, Camera cam, Func<SlotRef, WellSendResult> sendAction)
+        {
+            var go = new GameObject("WellUI");
+            var ui = go.AddComponent<WellUI>();
+            ui.send = sendAction;
+            ui.Build(cfg, cam);
+            return ui;
+        }
+
+        private void Build(GameConfig cfg, Camera cam)
+        {
+            var canvas = UiKit.MakeCanvas("WellCanvas", cam, 4510);
+            canvas.transform.SetParent(transform, false);
+            var frame = PixelUi.Frame("WellPanel", canvas.transform, cfg.art.chestFrame, new Vector2(0.5f, 0.5f), new Vector2(0, 10));
+            panel = frame.gameObject;
+            // horní mřížka truhly = studna: jen první slot s náhledem, zbytek zamčený
+            for (int i = 0; i < Cols * 2; i++)
+            {
+                float x = 17 + 16 * (i % Cols), y = 1 + 16 * (i / Cols);
+                if (i == 0) { previewIcon = PixelUi.Icon(frame, x, y, Cell, Cell); continue; }
+                PixelUi.Dim(frame, x, y, Cell, Cell);
+            }
+            for (int i = 0; i < Cols * 3; i++)
+            {
+                float x = 17 + 16 * (i % Cols), y = 36 + 16 * (i / Cols);
+                if (i >= Inventory.BackpackSize) { PixelUi.Dim(frame, x, y, Cell, Cell); continue; }
+                packIcons[i] = PixelUi.Icon(frame, x, y, Cell, Cell);
+                packSel[i] = PixelUi.Outline(frame, x - 1, y - 1, Cell + 2, Cell + 2, Highlight);
+                int idx = i;
+                PixelUi.Click(frame, x, y, Cell, Cell, () => Click(SlotRef.Backpack(idx)));
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                float x = 1 + 16 * i;
+                if (i >= Inventory.HotbarSize) { PixelUi.Dim(frame, x, 83, Cell, Cell); continue; }
+                hotbarIcons[i] = PixelUi.Icon(frame, x, 83, Cell, Cell);
+                hotbarSel[i] = PixelUi.Outline(frame, x - 1, 82, Cell + 2, Cell + 2, Highlight);
+                int idx = i;
+                PixelUi.Click(frame, x, 83, Cell, Cell, () => Click(SlotRef.Hotbar(idx)));
+            }
+            title = UiKit.Text("Title", frame, cfg.font, "", 12, Color.white, new Vector2(0.5f, 1), new Vector2(0, 6), new Vector2(760, 16), TextAlignmentOptions.Bottom, new Vector2(0.5f, 0));
+            panel.SetActive(false);
+        }
+
+        public void Open()
+        {
+            if (GameSession.UiOpen) return;
+            selected = null;
+            openedFrame = Time.frameCount;
+            panel.SetActive(true);
+            GameSession.UiOpen = true;
+        }
+
+        public void Close()
+        {
+            panel.SetActive(false);
+            selected = null;
+            GameSession.UiOpen = false;
+        }
+
+        /// <summary>První klik vybere předmět, druhý klik na tentýž ho pošle studnou.</summary>
+        public void Click(SlotRef slot)
+        {
+            if (GameSession.State.Inventory.Get(slot) == null) { selected = null; return; }
+            if (selected.HasValue && selected.Value.Equals(slot))
+            {
+                var res = send(slot);
+                if (res == WellSendResult.Ok || res == WellSendResult.AlreadyUsedThisRun || res == WellSendResult.WellOccupied) Close();
+                return;
+            }
+            selected = slot;
+        }
+
+        private void Update()
+        {
+            if (!IsOpen) return;
+            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E))) { Close(); return; }
+            var inv = GameSession.State.Inventory;
+            for (int i = 0; i < packIcons.Length; i++)
+            {
+                PixelUi.SetIcon(packIcons[i], GameSession.Icon(inv.Get(SlotRef.Backpack(i))));
+                packSel[i].SetActive(selected.HasValue && selected.Value.Equals(SlotRef.Backpack(i)));
+            }
+            for (int i = 0; i < hotbarIcons.Length; i++)
+            {
+                PixelUi.SetIcon(hotbarIcons[i], GameSession.Icon(inv.Get(SlotRef.Hotbar(i))));
+                hotbarSel[i].SetActive(selected.HasValue && selected.Value.Equals(SlotRef.Hotbar(i)));
+            }
+            var item = selected.HasValue ? inv.Get(selected.Value) : null;
+            PixelUi.SetIcon(previewIcon, GameSession.Icon(item));
+            title.text = item != null
+                ? "Send " + GameSession.Name(item) + " up the well? Click it again to confirm.  Esc: cancel"
+                : "Well: pick ONE item to send up to the village (once per run, can't be undone).  Esc: close";
+        }
+    }
+}

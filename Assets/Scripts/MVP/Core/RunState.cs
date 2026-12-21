@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace TFC.Core
 {
@@ -19,6 +20,13 @@ namespace TFC.Core
         }
 
         public bool IsBossFloor => Floor == BossFloor;
+
+        private readonly HashSet<string> foundGear = new HashSet<string>();
+
+        /// <summary>Zapíše, že výbava z truhly už v této výpravě padla (i kdyby ji hráč nechal v truhle nebo ji zahodil).</summary>
+        public void MarkGearFound(IItem item) { if (item != null && item.GearSlot != GearSlot.None) foundGear.Add(item.Id); }
+
+        public bool WasGearFound(IItem item) => item != null && foundGear.Contains(item.Id);
 
         /// <summary>Seed generátoru pro dané patro (stejná výprava = stejná patra).</summary>
         public int FloorSeed(int floor) => unchecked(Seed * 7919 + floor * 104729);
