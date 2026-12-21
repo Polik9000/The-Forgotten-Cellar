@@ -13,6 +13,8 @@ namespace TFC.Core
         public bool Hatched { get; private set; }
         public bool Broken { get; private set; }
         public bool IsActive => !Hatched && !Broken;
+        /// <summary>Zbývající čas do vylíhnutí (s); po vylíhnutí 0 nebo méně.</summary>
+        public float Remaining => remaining;
 
         public SpiderEgg(float hatchTime)
         {

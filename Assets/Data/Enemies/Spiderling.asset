@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76d3e04d5fa849ea8bbf7c082065b79e, type: 3}
+  m_Name: Spiderling
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
+  id: spiderling
+  displayName: Spiderling
+  maxHp: 3
+  dmg: 1
+  xp: 1
+  speed: 4.5
+  attackSpeed: 1
+  attackRange: 0.3
+  chaseRange: 20
+  sprite: {fileID: 21300000, guid: a9242d435ec457b4da8256d5afc7a134, type: 3}
+  behavior: 0
+  prefab: {fileID: 4487479026649514375, guid: 86d7a810bb8008b4293b1ffeee5baedf, type: 3}
+  packMin: 1
+  packMax: 1
+  meatDropChance: 0
+  bodyRadius: 0.55
+  scalesWithFloor: 0
+  flightMin: 0
+  flightMax: 0
+  pauseMin: 0
+  pauseMax: 0
+  zigZagInterval: 0
+  telegraphTime: 0
+  chargeDuration: 0
+  stunTime: 0
+  idleTime: 0
+  chargeSpeed: 0
+  keepDistanceMin: 0
+  keepDistanceMax: 0
+  shotCooldown: 0
+  tongueRange: 0
+  tongueWindup: 0
+  tongueCooldown: 0
+  webInterval: 0
+  eggInterval: 0
+  eggHatchTime: 0
+  maxEggs: 0
+  attackWindup: 0
+  maxWebZones: 0
+  webZoneRadius: 0
+  spiderling: {fileID: 0}
+  eggSprite: {fileID: 0}
+  eggCrackingSprite: {fileID: 0}
+  eggCrackTime: 2

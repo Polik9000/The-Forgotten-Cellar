@@ -63,6 +63,8 @@ namespace TFC.Game
         public GameArt art;
         [Tooltip("Dlaždice z Tobiasovy tilemapy (Assets/Tilemaps/netilemap_cesta-rozborena 1.png), index = číslo v názvu spritu. Viz TileIdx.")]
         public Sprite[] dungeonTiles;
+        [Tooltip("Šablony místností (prefaby), boss aréna a dlaždice pro stavbu pater. Vytváří TFC/Dungeon/Build room templates.")]
+        public RoomSet rooms;
 
         public FloorConfig FloorFor(int floor)
         {

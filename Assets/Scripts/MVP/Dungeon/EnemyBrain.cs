@@ -28,7 +28,7 @@ namespace TFC.Game
         /// <summary>True, když mozek sám řídí barvu spritu (schovaný had) a EnemyController ji nemá přepisovat.</summary>
         public virtual bool OwnsColor => false;
 
-        /// <summary>Přidá mozek podle chování. Boss zatím nemá mozek (vrací null).</summary>
+        /// <summary>Přidá mozek podle chování. Boss má BossAI.</summary>
         public static EnemyBrain AddFor(GameObject go, EnemyBehavior b)
         {
             switch (b)
@@ -39,11 +39,12 @@ namespace TFC.Game
                 case EnemyBehavior.Charger: return go.AddComponent<DogAI>();
                 case EnemyBehavior.Ranged: return go.AddComponent<SpiderAI>();
                 case EnemyBehavior.Puller: return go.AddComponent<ToadAI>();
+                case EnemyBehavior.Boss: return go.AddComponent<BossAI>();
                 default: return null;
             }
         }
 
-        /// <summary>Typ mozku pro dané chování (testy, editor). Boss: null.</summary>
+        /// <summary>Typ mozku pro dané chování (testy, editor).</summary>
         public static System.Type TypeFor(EnemyBehavior b)
         {
             switch (b)
@@ -54,6 +55,7 @@ namespace TFC.Game
                 case EnemyBehavior.Charger: return typeof(DogAI);
                 case EnemyBehavior.Ranged: return typeof(SpiderAI);
                 case EnemyBehavior.Puller: return typeof(ToadAI);
+                case EnemyBehavior.Boss: return typeof(BossAI);
                 default: return null;
             }
         }

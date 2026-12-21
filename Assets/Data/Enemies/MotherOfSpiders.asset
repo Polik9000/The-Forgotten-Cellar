@@ -19,13 +19,16 @@ MonoBehaviour:
   xp: 50
   speed: 1
   attackSpeed: 2
-  attackRange: 0.6
+  attackRange: 1.2
   chaseRange: 12
   sprite: {fileID: 21300000, guid: 24d0ff8f4c6b0f94caf41efae4074095, type: 3}
   behavior: 6
+  prefab: {fileID: 4830218538783309773, guid: 9ba407252b0007146b3c90cc1f9dc132, type: 3}
   packMin: 1
   packMax: 1
   meatDropChance: 0
+  bodyRadius: 1
+  scalesWithFloor: 0
   flightMin: 0
   flightMax: 0
   pauseMin: 0
@@ -46,3 +49,10 @@ MonoBehaviour:
   eggInterval: 8
   eggHatchTime: 6
   maxEggs: 4
+  attackWindup: 0.6
+  maxWebZones: 6
+  webZoneRadius: 1.2
+  spiderling: {fileID: 11400000, guid: adc51db1c667e06449fc088d9d1297ac, type: 2}
+  eggSprite: {fileID: 21300000, guid: feadf678d7b064b4a8da9e574a87fcd6, type: 3}
+  eggCrackingSprite: {fileID: 21300000, guid: 667d5beeeb7ab8b47af6184f92e460d7, type: 3}
+  eggCrackTime: 2

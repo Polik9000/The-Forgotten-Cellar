@@ -28,6 +28,9 @@ MonoBehaviour:
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
   startingCoins: 10
+  deathToVillageSeconds: 2.5
+  newGameConfirmSeconds: 3
+  introMinSecondsPerPage: 0.3
   art:
     player: {fileID: -5513050994037168576, guid: b30530f773042ae4c89e12318e22ebf2, type: 3}
     playerLeft: {fileID: -168421969075237668, guid: 22d8747072b830140b18c456df8d5330, type: 3}
@@ -94,3 +97,4 @@ MonoBehaviour:
   - {fileID: 4223792738519884795, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}
   - {fileID: -7191912071608726148, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}
   - {fileID: -7183272955628622245, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}
+  rooms: {fileID: 11400000, guid: 3ae8cd7ce9cd6b44b8eb6c1b2407edf4, type: 2}
