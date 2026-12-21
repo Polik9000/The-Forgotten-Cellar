@@ -21,6 +21,7 @@ namespace TFC.Game
         public int CurrentRoomId { get; private set; } = -1;
         public FloorConfig FloorCfg { get; private set; }
         public HudController Hud { get; private set; }
+        public ChestUI ChestPanel { get; private set; }
         public IPlayerInput InputSource { get; set; }
         public List<EnemyController> Enemies { get; } = new List<EnemyController>();
         public List<Interactable> Chests { get; } = new List<Interactable>();
@@ -71,6 +72,7 @@ namespace TFC.Game
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
             Hud.Init(config, Cam, Player, () => "Floor " + run.Floor);
+            ChestPanel = ChestUI.Create(config, Cam);
 
             UpdateCurrentRoom();
             var pp = Player.transform.position;
@@ -174,28 +176,24 @@ namespace TFC.Game
                 go.AddComponent<YSort>();
                 var it = go.AddComponent<Interactable>();
                 var sr = go.GetComponent<SpriteRenderer>();
-                bool opened = false;
+                List<ItemDefinition> contents = null;
                 it.radius = 1.4f;
-                it.prompt = () => opened ? null : "E: Open chest";
+                it.prompt = () => contents == null || contents.Count > 0 ? "E: Open chest" : null;
                 it.onUse = () =>
                 {
-                    if (opened) return;
-                    opened = true; it.enabledForUse = false; sr.sprite = config.art.chestOpen;
-                    var loot = table.Roll(GameSession.Rng);
-                    var names = new List<string>();
-                    foreach (var item in loot.Items)
+                    if (contents == null)
                     {
-                        var def = (ItemDefinition)item;
-                        if (!GameSession.State.Inventory.TryAdd(item))
-                        {
-                            var g = World.MakeSprite(def.DisplayName, def.Icon, pos + new Vector2(0.8f, -0.6f), 5);
-                            var p = g.AddComponent<Pickup>(); p.item = def; p.player = Player.transform;
-                        }
-                        names.Add(def.DisplayName);
+                        // první otevření: vylosuje se obsah, mince jdou hned hráči, předměty zůstanou v truhle
+                        sr.sprite = config.art.chestOpen;
+                        var loot = table.Roll(GameSession.Rng);
+                        contents = new List<ItemDefinition>();
+                        foreach (var item in loot.Items) contents.Add((ItemDefinition)item);
+                        if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; GameSession.Say("Chest: " + loot.Coins + " coins"); }
                     }
-                    if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; names.Add(loot.Coins + " coins"); }
-                    GameSession.Say("Chest: " + (names.Count > 0 ? string.Join(", ", names) : "empty"));
+                    if (contents.Count > 0) ChestPanel.Open(contents);
+                    else it.enabledForUse = false;
                 };
+                it.openContents = () => contents;
                 Chests.Add(it);
             }
         }

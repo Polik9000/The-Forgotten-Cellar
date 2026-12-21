@@ -34,6 +34,9 @@ namespace TFC.Game
         public Sprite statusPoison;
         public Sprite statusSlow;
         public Sprite hotbar;
+        /// <summary>Tobiasovy rámy inventáře: Hrac_INV (234×137), Chest_INV (129×99), Hotbar (129×17, 8 slotů).</summary>
+        public Sprite inventoryFrame;
+        public Sprite chestFrame;
     }
 
     /// <summary>Kořen konfigurace hry: odkazy na všechny ScriptableObject assety a umění. Drží ho bootstrap objekty scén.</summary>

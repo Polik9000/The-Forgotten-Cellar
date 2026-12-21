@@ -25,6 +25,7 @@ namespace TFC.Tests.PlayMode
         private ScriptedInput input;
         private int frameNo;
         private int cheatHeals;
+        private bool forceShot;
         private readonly List<string> log = new List<string>();
         private string outDir;
 
@@ -36,7 +37,8 @@ namespace TFC.Tests.PlayMode
             bool fightVisible = false;
             foreach (var e in EnemyController.All) if (e.Active) { fightVisible = true; break; }
             if (fightVisible && frameNo % 45 == 0) log.Add("fightframe " + rec.Frames);
-            if (cam != null) rec.Capture(cam, frameNo % 150 == 0 || (fightVisible && frameNo % 45 == 0));
+            if (cam != null) rec.Capture(cam, frameNo % 150 == 0 || forceShot || (fightVisible && frameNo % 45 == 0));
+            forceShot = false;
             frameNo++;
             yield return null;
         }
@@ -302,6 +304,20 @@ namespace TFC.Tests.PlayMode
                 yield return GoToRoom(dg, room);
                 yield return Fight(p, room.Id);
                 yield return UseInteractable(p, chest);
+                if (dg.ChestPanel.IsOpen)
+                {
+                    yield return Wait(1.8f);
+                    dg.ChestPanel.TakeAll();
+                    yield return Wait(1.0f);
+                    dg.ChestPanel.Close();
+                    // po první truhle ukázat inventář
+                    if (floor == 1 && chest == chests[0])
+                    {
+                        input.ToggleInventory(); yield return Wait(1.2f);
+                        forceShot = true; yield return Wait(1.2f);
+                        input.ToggleInventory(); yield return Wait(0.3f);
+                    }
+                }
                 yield return Wait(1.0f);
                 yield return EatIfHungry(floor == 1 ? 90f : 80f);
                 L("chest opened, coins=" + GameSession.State.Coins + ", hp=" + GameSession.PlayerHp);
