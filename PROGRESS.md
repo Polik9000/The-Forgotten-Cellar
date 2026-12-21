@@ -28,3 +28,16 @@ pass = 0× `error CS` v logu, `failed="0"` a `total` odpovídá očekávanému p
 | 19 | 3 Zloděj Kryštof (Core) | 19 | 203 / 203 | `PlayerStats`: 20 HP z assetu, Obrana přesně dle assetů výbavy, dmg z gear slotu zbraň × skill, dýka zabije krysu na 3 zásahy. Scény a `Player.cs` čekají. |
 | 20 | 6g Matka pavouků (Core) | 20 | 213 / 213 | vajíčko se vylíhne přesně po N s, rozbité nevylíhne nic, boss klade vejce a pavučiny podle intervalů, strop vajec. Aréna a AI čekají. |
 | 21 | Vertikální řez (Unity vrstva) | 20 | 218 / 218 | Přidáno 5 EditMode testů (GameConfig bez prázdných referencí, bootstrap ve scénách Village a Dungeon, sprity všech nepřátel a předmětů, pixel-art import). Metrika TODO položek se nemění: nic z toho není ručně ověřeno. PlayMode `DemoPlaythrough` projel smyčku a nahrál 112 s MP4. |
+
+## Noc 2026-12-21 (`claude/overnight-unity-wiring`, bez Unity)
+Metrika = odškrtnuté body TODO u položek 13, 10, 8, 12, 14. Ověření: `bash tools/offline-check/run.sh` (type-check proti stubům Unity + EditMode testy bez Unity), ne příkaz z CLAUDE.md, protože kontejner Unity nemá.
+
+| Iterace | Položka | Body (před → po) | Offline: chyby překladu / Core testy | Poznámka |
+|---|---|---|---|---|
+| 0 (baseline) | – | – | 0 / 39 z 39 | nová offline kontrola, negativní test (vložená chyba) ji shodí |
+| 1 | 13 Ukládání | 2/4 → 3/4 | 0 / 51 z 51 | `AutoSave`, `MenuFlow`, `MainMenuController`; menu do scény přidá TFC/Art/Build scenes; `SessionSaveTests` jen v Unity |
+| 2 | 10 Smrt | 1/2 → 2/2 | 0 / 56 z 56 | `PlayerDeath`, `Player.cs` bez `Time.timeScale = 0` a DeadPanel; `DeathFlowTests` jen v Unity |
+| 3 | 8 Hlad | 3/5 → 5/5 | 0 / 65 z 65 | HUD číslo, `FoodRules.TryEat`, drop masa přes `FoodRules.Roll` |
+| 4 | 12 Skilly | 4/5 → 5/5 | 0 / 69 z 69 | panel skillů v HUD, hláška o levelu |
+| 5 | 14 Intro | 0/3 → 2/3 | 0 / 73 z 73 | `IntroSequence`, `IntroController`; scénu doplní TFC/Art/Build scenes |
+| 6 | čísla do `GameConfig` | – | 0 / 73 z 73 | časy přechodů z kódu do SO |

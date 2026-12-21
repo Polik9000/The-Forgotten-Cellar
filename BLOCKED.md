@@ -1,5 +1,16 @@
 # BLOCKED
 
+## Noc 2026-12-21 (větev `claude/overnight-unity-wiring`): rozhodnutí k potvrzení
+Položky 13, 10, 8, 12 a 14 jsou napojené, žádná nebyla zablokovaná (každá napoprvé). **Běh neměl Unity:** ověřeno jen offline kontrolou `tools/offline-check/` (type-check proti stubům + Core testy, 73/73). `SessionSaveTests` a `DeathFlowTests` běží jen v Unity. Zbývající body 13 (menu) a 14 (scéna Intro) potřebují spustit TFC/Art/Build scenes (OVERNIGHT-REPORT.md).
+- **Jídlo a lektvar:** s plným hladem se nejí, při plném HP se lektvar nepije. Předmět zůstane a hra to oznámí. Ve vesnici je hlad vždy plný, takže se tam nejí. Jestli má jít jíst kdykoli (a hodnota se jen ořízne na 100), stačí v `FoodRules.TryEat` vypustit podmínku `IsHungry` (a upravit test ve `FoodUseTests`).
+- **Statusy:** jed a zpomalení se po návratu i po smrti zruší (`GameSession.ClearStatuses`).
+- **Intro:** „intro viděno“ se uloží až na konci intra nebo po Skip. Kdo zavře hru uprostřed, uvidí intro po Continue znovu.
+- **New Game při existujícím save:** potvrzení druhým kliknutím do 3 s (popisek „Overwrite save?“), žádný dialog.
+- **Uložení při zavření hry** (`Application.quitting`): během výpravy to znamená smrt při dalším načtení (A3), ve vesnici obyčejné uložení.
+- **Text intra** je v kódu (`IntroSequence.DefaultPages`, 4 stránky, jen ASCII kvůli fontu), ne v assetu: asset bych bez Unity neověřil. Přesun do ScriptableObject je jednoduchý, pokud ho chceš ladit v editoru.
+- **Obrana:** nový level přidá +1 Max HP a hned i +1 aktuální HP (jinak by level vypadal, že nic nedal).
+- **Čísla:** pauza po smrti 2,5 s, potvrzení New Game 3 s a minimum stránky intra 0,3 s jsou v `GameConfig` (placeholdery). Layout UI (pozice, šířky, `continueOffset` 80) zůstal v kódu a na komponentě jako zbytek HUD.
+
 ## Předpoklady běhu (platí pro celý běh)
 - **Závislost položky je splněná**, když jsou hotové její automaticky ověřitelné body a zbývá jen řádek „Čeká na ruční test: …“. Jinak by položky 3, 2b a 9 zablokovaly 6g, 12 a 13.
 - Položky 14 (textové intro) a 15 (playtest build) jsou čistě ruční, nebudu je implementovat naslepo.
@@ -43,13 +54,13 @@ Všechna logika, kterou jde ověřit bez editoru, je v `TFC.Core` (a data v `Ass
 | Spawner prefabů nepřátel podle `SpawnEntry` (nastavit `Enemy.Floor`, `EnemyDefinition`) | `EnemySpawnPlanner`, `Enemy.cs` |
 | `BatAI`, `SnakeAI`, `DogAI`, `SpiderAI`+projektil pavučiny, `ToadAI`, `BossAI`, prefaby a sprity netopýra, hada, psa, ropuchy, bosse | `BatFlight`, `AmbushState`+`PoisonStatus`, `ChargerStateMachine`, `KiteBehavior`+`SlowStatus`, `TongueAttack`, `BossScheduler`+`SpiderEgg` |
 | Zpomalení hráče pavučinou: vynásobit `Pohyb.moveSpeed` hodnotou `SlowStatus.SpeedMultiplier` | `SlowStatus`, `StatusEffectConfig` |
-| `Player.cs`: staty z `PlayerDefinition`/`PlayerStats`, smrt → `RunFlow.ApplyDeath` a přenos do Village (místo `Time.timeScale = 0` a DeadPanel), XP do `SkillSet` místo `PlayerLevelManager` | `PlayerStats`, `RunFlow`, `SkillSet` |
+| `Player.cs`: staty z `PlayerDefinition`/`PlayerStats`, smrt → `RunFlow.ApplyDeath` a přenos do Village (místo `Time.timeScale = 0` a DeadPanel), XP do `SkillSet` místo `PlayerLevelManager` *(smrt napojena 2026-12-21 přes `PlayerDeath`)* | `PlayerStats`, `RunFlow`, `SkillSet` |
 | Odstranit `PlayerLevelManager` a jeho UI (je navázaný na scény) | položka 3 |
 | Scéna `Village` (Martin, studna, tlačítko Sestup, UI obchodu) | `Shop`, `VillageWell`, `ShopConfig` |
 | Studna v kobce (objekt v místnosti, výběr předmětu), cesta nahoru (F) | `WellSend`, `RunFlow.ReturnToVillage` |
-| Hlad: tick v Dungeon scéně s `FloorConfig.HungerMultiplier`, HP ztráty, HUD, jídlo z hotbaru, drop masa při smrti nepřítele (`EnemyDefinition.MeatDropChance`) | `HungerMeter`, `FoodRules` |
-| Skilly: UI panel (level, XP do dalšího), volání `OnEnemyKilled` a `OnPlayerHit` | `SkillSet` |
-| Ukládání: volat `SaveFile.Write` při návratu a po nákupu/prodeji, při sestupu uložit snímek s `inRun`, menu Continue/New Game v `Uvodni_Obrazovka` | `SaveFile`, `SaveSerializer` |
+| Hlad: tick v Dungeon scéně s `FloorConfig.HungerMultiplier`, HP ztráty, HUD, jídlo z hotbaru, drop masa při smrti nepřítele (`EnemyDefinition.MeatDropChance`) *(napojeno 2026-12-21)* | `HungerMeter`, `FoodRules` |
+| Skilly: UI panel (level, XP do dalšího), volání `OnEnemyKilled` a `OnPlayerHit` *(napojeno 2026-12-21)* | `SkillSet` |
+| Ukládání: volat `SaveFile.Write` při návratu a po nákupu/prodeji, při sestupu uložit snímek s `inRun`, menu Continue/New Game v `Uvodni_Obrazovka` *(napojeno 2026-12-21; menu do scény přidá TFC/Art/Build scenes)* | `SaveFile`, `SaveSerializer` |
 
 ## Ruční testy (shrnuto z TODO.md, řádky „Čeká na ruční test“)
 Položky 1, 3, 4, 5, 6a–6g, 7, 8, 9, 10, 11, 12, 13 mají vždy jeden ruční scénář. Jsou popsány přímo v `TODO.md` pod každou položkou.
@@ -67,7 +78,7 @@ V `Assets/Textury/Prefaby/krysa.prefab` a `pavouk.prefab` jsem přidal 2 řádky
 - **Místnosti jsou obdélníky 20×11** sestavené za běhu (`DungeonBootstrap`), ne ruční šablony. Použité sprity zdi a podlahy jsou moje placeholdery, ne dlaždice z `Assets/Tilemaps`. Až budou ruční prefaby místností, nahradí se `BuildRoom`.
 - **Placeholder čísla mimo B3:** poškození hráče `max(1, dmg − obrana)` (docs vzorec pro obranu nedefinují), počáteční mince 10 (`GameConfig.startingCoins`), rychlost střely pavouka 6, dosah zásahu hráče 1,7 a cooldown 0,4 s, rychlost přitažení ropuchou. K potvrzení.
 - Studna v kobce bere předmět z vybraného slotu hotbaru, jinak první předmět v batohu (bez UI výběru).
-- Nenapojeno: Matka pavouků (aréna, `BossScheduler`), patra 3+, ukládání, menu Continue, intro (položky 14 a 15 dál ruční).
+- Nenapojeno: Matka pavouků (aréna, `BossScheduler`), patra 3+, ukládání, menu Continue, intro (položky 14 a 15 dál ruční). *(2026-12-21: ukládání, menu a intro napojeny, viz začátek souboru.)*
 - Nahrávka bota není ruční test. Bot má pevný seed, míří automaticky a jednou si doplnil HP (`cheatHeals` v `bot.log`).
 - Nový PlayMode assembly `TFC.Tests.PlayMode` (jen editor) používá `UnityEditor.Media.MediaEncoder`; žádný nový balíček.
 
