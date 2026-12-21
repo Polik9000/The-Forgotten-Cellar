@@ -122,22 +122,22 @@ namespace TFC.Tests.PlayMode
         private IEnumerator GoToRoom(DungeonBootstrap d, RoomNode target)
         {
             var p = d.Player;
-            while (true)
+            for (int guard = 0; guard < 20; guard++)
             {
-                var gp = new GridPos(Mathf.FloorToInt(p.transform.position.x / World.RoomW), Mathf.FloorToInt(p.transform.position.y / World.RoomH));
-                var cur = d.Layout.At(gp);
+                var cur = d.Layout.At(World.GridOf(p.transform.position));
                 yield return Fight(p, cur.Id);
                 if (cur == target) yield break;
                 var path = Path(d.Layout, cur, target);
                 var next = path[1];
-                var o = World.RoomOrigin(cur.Pos);
-                Vector2 a, b, c;
-                if (next.Pos.Y > cur.Pos.Y) { a = o + new Vector2(10f, 8f); b = o + new Vector2(10f, 10.5f); c = o + new Vector2(10f, 12.2f); }
-                else if (next.Pos.Y < cur.Pos.Y) { a = o + new Vector2(10f, 3f); b = o + new Vector2(10f, 0.5f); c = o + new Vector2(10f, -1.2f); }
-                else if (next.Pos.X > cur.Pos.X) { a = o + new Vector2(17f, 5.5f); b = o + new Vector2(19.5f, 5.5f); c = o + new Vector2(21.2f, 5.5f); }
-                else { a = o + new Vector2(3f, 5.5f); b = o + new Vector2(0.5f, 5.5f); c = o + new Vector2(-1.2f, 5.5f); }
-                yield return WalkTo(p, a, 0.5f);
-                yield return WalkTo(p, b, 0.3f);
+                // dveře jsou uprostřed stěn, chodby jednodlaždicové a rovné: stačí trefit osu dveří
+                Doors dir = next.Pos.Y > cur.Pos.Y ? Doors.North : next.Pos.Y < cur.Pos.Y ? Doors.South : next.Pos.X > cur.Pos.X ? Doors.East : Doors.West;
+                Doors back = dir == Doors.North ? Doors.South : dir == Doors.South ? Doors.North : dir == Doors.East ? Doors.West : Doors.East;
+                var v = World.DirVector(dir);
+                var door = World.DoorCell(cur.Pos, dir);
+                var a = door - v * 2.5f;
+                var c = World.DoorCell(next.Pos, back) + v * 1.5f;
+                yield return WalkTo(p, a, 0.35f);
+                yield return WalkTo(p, door, 0.25f);
                 yield return WalkTo(p, c, 0.4f);
             }
         }
@@ -168,7 +168,7 @@ namespace TFC.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync(name);
         }
 
-        [UnityTest, Timeout(1800000)]
+        [UnityTest, Timeout(900000)]
         public IEnumerator RecordPlaythrough()
         {
             outDir = System.Environment.GetEnvironmentVariable("TFC_OUT") ?? Path_(Application.temporaryCachePath, "tfc_out");
@@ -298,8 +298,7 @@ namespace TFC.Tests.PlayMode
             foreach (var chest in chests)
             {
                 if (chest == null) continue;
-                var gp = new GridPos(Mathf.FloorToInt(chest.transform.position.x / World.RoomW), Mathf.FloorToInt(chest.transform.position.y / World.RoomH));
-                var room = dg.Layout.At(gp);
+                var room = dg.Layout.At(World.GridOf(chest.transform.position));
                 yield return GoToRoom(dg, room);
                 yield return Fight(p, room.Id);
                 yield return UseInteractable(p, chest);

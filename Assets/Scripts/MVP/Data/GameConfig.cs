@@ -7,12 +7,11 @@ namespace TFC.Game
     [System.Serializable]
     public class GameArt
     {
+        /// <summary>Tobiasův zloděj otočený doprava / doleva (Assets/Textury/zlodej).</summary>
         public Sprite player;
-        public Sprite playerMove;
+        public Sprite playerLeft;
         public Sprite slash;
         public Sprite pixel;
-        public Sprite floor;
-        public Sprite wall;
         public Sprite rubble;
         public Sprite stairsDown;
         public Sprite wayUp;
@@ -55,6 +54,8 @@ namespace TFC.Game
         [Tooltip("Placeholder: počáteční mince nových her (v docs není číslo).")]
         public int startingCoins = 10;
         public GameArt art;
+        [Tooltip("Dlaždice z Tobiasovy tilemapy (Assets/Tilemaps/netilemap_cesta-rozborena 1.png), index = číslo v názvu spritu. Viz TileIdx.")]
+        public Sprite[] dungeonTiles;
 
         public FloorConfig FloorFor(int floor)
         {

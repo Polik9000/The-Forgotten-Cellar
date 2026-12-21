@@ -139,8 +139,9 @@ namespace TFC.EditorTools
             const string t = "Assets/Textury/";
             cfg.art = new GameArt
             {
-                player = S(t + "MVP/Kristof.png"), playerMove = S(t + "MVP/Kristof_Move.png"), slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"),
-                floor = S(t + "Dungeon/Floor.png"), wall = S(t + "Dungeon/Wall.png"), rubble = S(t + "Dungeon/Rubble.png"),
+                // hráč je Tobiasův zloděj (vpravo / vlevo), ne placeholder
+                player = S(t + "zlodej/SR.png"), playerLeft = S(t + "zlodej/SL.png"), slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"),
+                rubble = S(t + "Dungeon/Rubble.png"),
                 stairsDown = S(t + "Dungeon/StairsDown.png"), wayUp = S(t + "Dungeon/WayUp.png"), dungeonWell = S(t + "Dungeon/DungeonWell.png"),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
@@ -151,11 +152,26 @@ namespace TFC.EditorTools
                 skillMelee = S(t + "UI/Skill_Melee.png"), skillDefense = S(t + "UI/Skill_Defense.png"),
                 statusPoison = S(t + "UI/Status_Poison.png"), statusSlow = S(t + "UI/Status_Slow.png"), hotbar = S(t + "UI/Hotbar.png"),
             };
+            cfg.dungeonTiles = LoadTileset();
             EditorUtility.SetDirty(cfg);
             AssetDatabase.SaveAssets();
             var missing = cfg.MissingReferences();
             if (missing.Count > 0) Debug.LogWarning("[ArtTools] GameConfig má nevyplněno: " + string.Join(", ", missing));
             return cfg;
+        }
+
+        /// <summary>Dlaždice z Tobiasovy tilemapy seřazené podle čísla na konci názvu (netilemap_cesta-rozborena 1_N).</summary>
+        public static Sprite[] LoadTileset()
+        {
+            const string path = "Assets/Tilemaps/netilemap_cesta-rozborena 1.png";
+            var res = new Sprite[TileIdx.Count];
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (!(o is Sprite sp)) continue;
+                int us = sp.name.LastIndexOf('_');
+                if (us >= 0 && int.TryParse(sp.name.Substring(us + 1), out int i) && i >= 0 && i < res.Length) res[i] = sp;
+            }
+            return res;
         }
 
         [MenuItem("TFC/Art/Build scenes")]

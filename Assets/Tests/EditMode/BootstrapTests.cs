@@ -68,5 +68,54 @@ namespace TFC.Tests.EditMode
             }
             Assert.Greater(n, 30);
         }
+
+        [Test]
+        public void Tileset_HasEverySpriteUsedByTheDungeon()
+        {
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
+            Assert.AreEqual(TileIdx.Count, cfg.dungeonTiles.Length);
+            for (int i = 0; i < cfg.dungeonTiles.Length; i++) Assert.IsNotNull(cfg.dungeonTiles[i], "Chybí dlaždice " + i);
+        }
+
+        [Test]
+        public void Player_UsesTobiasThiefSprites()
+        {
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
+            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.art.player));
+            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.art.playerLeft));
+        }
+
+        [TestCase(0, 0)]
+        [TestCase(3, -2)]
+        [TestCase(-4, 5)]
+        public void WorldGeometry_RoomCenterMapsBackToItsGridCell(int gx, int gy)
+        {
+            var p = new TFC.Core.GridPos(gx, gy);
+            Assert.AreEqual(p, World.GridOf(World.RoomCenter(p)));
+            Assert.IsTrue(World.InsideRoom(World.RoomCenter(p), p));
+        }
+
+        [Test]
+        public void WorldGeometry_DoorCellsLieOnTheRimAndLineUpWithTheNeighbour()
+        {
+            var p = new TFC.Core.GridPos(1, 1);
+            var o = World.RoomOrigin(p);
+            foreach (var dir in new[] { TFC.Core.Doors.North, TFC.Core.Doors.East, TFC.Core.Doors.South, TFC.Core.Doors.West })
+            {
+                var c = World.DoorCell(p, dir);
+                Assert.IsTrue(World.InsideRoom(c, p), dir.ToString());
+                bool rim = c.x < o.x + 1 || c.x > o.x + World.RoomW - 1 || c.y < o.y + 1 || c.y > o.y + World.RoomH - 1;
+                Assert.IsTrue(rim, "Dveře nejsou v okraji: " + dir);
+            }
+            // dveře sousedů si navzájem odpovídají přes chodbu délky CorridorLen
+            var north = World.DoorCell(p, TFC.Core.Doors.North);
+            var neighbourSouth = World.DoorCell(p.Step(TFC.Core.Doors.North), TFC.Core.Doors.South);
+            Assert.AreEqual(north.x, neighbourSouth.x, 1e-4f);
+            Assert.AreEqual(World.CorridorLen + 1, neighbourSouth.y - north.y, 1e-4f);
+            var east = World.DoorCell(p, TFC.Core.Doors.East);
+            var neighbourWest = World.DoorCell(p.Step(TFC.Core.Doors.East), TFC.Core.Doors.West);
+            Assert.AreEqual(east.y, neighbourWest.y, 1e-4f);
+            Assert.AreEqual(World.CorridorLen + 1, neighbourWest.x - east.x, 1e-4f);
+        }
     }
 }

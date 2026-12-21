@@ -7,8 +7,15 @@ namespace TFC.Game
     public static class World
     {
         public const float SpriteScale = 100f / 15f;
-        public const int RoomW = 20;
-        public const int RoomH = 11;
+        /// <summary>Místnost vč. okrajového pásu (jako v Tobiasově tilemapě): lichý rozměr, aby dveře byly uprostřed.</summary>
+        public const int RoomW = 11;
+        public const int RoomH = 9;
+        /// <summary>Délka jednodlaždicové chodby mezi dvěma sousedními místnostmi.</summary>
+        public const int CorridorLen = 4;
+        public const int PitchX = RoomW + CorridorLen;
+        public const int PitchY = RoomH + CorridorLen;
+        public const int DoorX = RoomW / 2;
+        public const int DoorY = RoomH / 2;
 
         public static GameObject MakeSprite(string name, Sprite sprite, Vector3 pos, int order, Transform parent = null, bool scaled = true)
         {
@@ -50,16 +57,52 @@ namespace TFC.Game
             light.intensity = 1f;
         }
 
-        public static Vector2 RoomOrigin(TFC.Core.GridPos p) => new Vector2(p.X * RoomW, p.Y * RoomH);
+        public static Vector2 RoomOrigin(TFC.Core.GridPos p) => new Vector2(p.X * PitchX, p.Y * PitchY);
         public static Vector2 RoomCenter(TFC.Core.GridPos p) => RoomOrigin(p) + new Vector2(RoomW / 2f, RoomH / 2f);
+
+        /// <summary>Pole mřížky místností, do kterého bod patří (místnost + chodba za jejím východem/severem).</summary>
+        public static TFC.Core.GridPos GridOf(Vector2 pos) => new TFC.Core.GridPos(Mathf.FloorToInt(pos.x / PitchX), Mathf.FloorToInt(pos.y / PitchY));
+
+        /// <summary>Je bod uvnitř obdélníku místnosti (ne v chodbě)?</summary>
+        public static bool InsideRoom(Vector2 pos, TFC.Core.GridPos p)
+        {
+            var o = RoomOrigin(p);
+            return pos.x >= o.x && pos.x < o.x + RoomW && pos.y >= o.y && pos.y < o.y + RoomH;
+        }
+
+        public static Vector2 DirVector(TFC.Core.Doors dir)
+        {
+            switch (dir)
+            {
+                case TFC.Core.Doors.North: return Vector2.up;
+                case TFC.Core.Doors.South: return Vector2.down;
+                case TFC.Core.Doors.East: return Vector2.right;
+                default: return Vector2.left;
+            }
+        }
+
+        /// <summary>Střed dlaždice dveří v okraji místnosti.</summary>
+        public static Vector2 DoorCell(TFC.Core.GridPos p, TFC.Core.Doors dir)
+        {
+            var o = RoomOrigin(p);
+            switch (dir)
+            {
+                case TFC.Core.Doors.North: return o + new Vector2(DoorX + 0.5f, RoomH - 0.5f);
+                case TFC.Core.Doors.South: return o + new Vector2(DoorX + 0.5f, 0.5f);
+                case TFC.Core.Doors.East: return o + new Vector2(RoomW - 0.5f, DoorY + 0.5f);
+                default: return o + new Vector2(0.5f, DoorY + 0.5f);
+            }
+        }
     }
 
     /// <summary>Řadí sprite podle Y (nižší = víc vpředu).</summary>
     public class YSort : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer target;
-        private void Awake() { if (target == null) target = GetComponent<SpriteRenderer>(); }
-        private void LateUpdate() { target.sortingOrder = 1000 - Mathf.RoundToInt(transform.position.y * 10f); }
+        /// <summary>Podle čeho se řadí (výchozí vlastní transform); hráč řadí podle kořene, sprite je potomek.</summary>
+        public Transform anchor;
+        private void Awake() { if (target == null) target = GetComponentInChildren<SpriteRenderer>(); if (anchor == null) anchor = transform; }
+        private void LateUpdate() { target.sortingOrder = 1000 - Mathf.RoundToInt(anchor.position.y * 10f); }
     }
 
     /// <summary>Krátce žijící vizuální efekt (zásek, jazyk, …).</summary>

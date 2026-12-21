@@ -70,3 +70,10 @@ V `Assets/Textury/Prefaby/krysa.prefab` a `pavouk.prefab` jsem přidal 2 řádky
 - Nenapojeno: Matka pavouků (aréna, `BossScheduler`), patra 3+, ukládání, menu Continue, intro (položky 14 a 15 dál ruční).
 - Nahrávka bota není ruční test. Bot má pevný seed, míří automaticky a jednou si doplnil HP (`cheatHeals` v `bot.log`).
 - Nový PlayMode assembly `TFC.Tests.PlayMode` (jen editor) používá `UnityEditor.Media.MediaEncoder`; žádný nový balíček.
+
+## Dungeon ve stylu Tobiasovy tilemapy (vertikální řez, 2. iterace)
+- Dlaždice místností a chodeb jsou z `Assets/Tilemaps/netilemap_cesta-rozborena 1.png`, přiřazení indexů (`TileIdx`) jsem odvodil ze scény `Hra` (podlaha 37, okraj 22–29, dveře 30–33, chodba 0/6, černá 34). Rohy chodeb a křižovatky se nepoužívají, chodby jsou rovné. Zkontrolovat, že indexy odpovídají tomu, co Tobias zamýšlel.
+- Hráč je Tobiasův `zlodej` (SR/SL), bez animace chůze (jen lehké houpání). Placeholder Kristof, Floor a Wall smazány.
+- Místnosti 11×9 dlaždic s 1 dlaždici širokými chodbami délky 4; zatím obdélníky, ne ruční šablony. Velikost je placeholder.
+- Kamera plynule sleduje hráče (ortho 7). Nepřátelé v sousedních místnostech jsou vidět, ale aktivní jsou až po vstupu do jejich místnosti.
+- Nový záznam bota se nepodařilo dokončit: systém dvakrát zabil PlayMode běh kvůli nedostatku paměti (a předchozí běh se zasekl kvůli kolizi hráče, opraveno). EditMode 224/224 zelených, ale nová verze bota neprošla celá. Chybí ruční test.

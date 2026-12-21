@@ -242,24 +242,12 @@ add(UI + 'HungerIcon.png', (() => { const c = new Cv(9, 9); c.ellipse(5, 3, 3, 3
 add(UI + 'Hunger.png', (() => { const c = new Cv(52, 6); c.rect(0, 0, 52, 6, 'k'); c.rect(1, 1, 50, 4, 'g'); c.rect(1, 1, 50, 4, 'o'); c.rect(1, 1, 50, 1, 'y'); return c; })());
 add(UI + 'ShopPanel.png', (() => { const c = new Cv(129, 100); c.rect(0, 0, 129, 100, 'k'); c.rect(1, 1, 127, 98, 'd'); for (let x = 4; x < 125; x += 18) for (let y = 14; y < 90; y += 18) { c.rect(x, y, 16, 16, 'k'); c.rect(x + 1, y + 1, 14, 14, 'f'); } c.rect(2, 2, 125, 8, 'L'); return c; })());
 
-// ---------- Hráč ----------
-function kristof(step) {
-  const c = new Cv(15, 15);
-  c.ellipse(7, 4, 3, 3, 's'); c.rect(4, 1, 7, 2, 'h'); c.rect(4, 3, 1, 2, 'h'); c.rect(10, 3, 1, 2, 'h');
-  c.rect(5, 7, 5, 5, 'K'); c.rect(3, 7, 2, 4, 'K'); c.rect(10, 7, 2, 4, 'K'); c.px(3, 11, 's').px(11, 11, 's');
-  if (step) { c.rect(5, 12, 2, 2, 'k'); c.rect(8, 11, 2, 1, 'k'); } else { c.rect(5, 12, 2, 1, 'k'); c.rect(8, 12, 2, 2, 'k'); }
-  c.px(6, 5, 'k').px(9, 5, 'k'); c.px(7, 6, 'P');
-  return c.outline('k');
-}
-add(MVP + 'Kristof.png', kristof(false));
-add(MVP + 'Kristof_Move.png', strip([kristof(false), kristof(true)]));
+// ---------- Efekty (hráč je Tobiasův zloděj v Assets/Textury/zlodej, ne placeholder) ----------
 add(MVP + 'Slash.png', (() => { const c = new Cv(15, 15); c.ring(7, 7, 7, 7, 2, 'W', 220); for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) if (y < 7) c.clear(x, y); return c; })());
 add(MVP + 'Pixel.png', (() => { const c = new Cv(4, 4); c.rect(0, 0, 4, 4, '#FFFFFF'); return c; })());
 
 // ---------- Dungeon ----------
 setSeed(7);
-add(DNG + 'Floor.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, 'd'); for (let i = 0; i < 18; i++) c.px(Math.floor(rnd() * 15), Math.floor(rnd() * 15), rnd() < 0.5 ? 'D' : '#2B2B2B'); c.line(0, 7, 14, 7, 'D'); c.line(4, 0, 4, 6, 'D'); c.line(10, 8, 10, 14, 'D'); return c; })());
-add(DNG + 'Wall.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, 'L'); c.line(0, 4, 14, 4, 'K'); c.line(0, 9, 14, 9, 'K'); c.line(0, 14, 14, 14, 'K'); c.line(5, 0, 5, 3, 'K').line(11, 5, 11, 8, 'K').line(3, 10, 3, 13, 'K').line(9, 10, 9, 13, 'K'); c.rect(0, 0, 15, 1, '#5A5A5A'); for (let i = 0; i < 10; i++) c.px(Math.floor(rnd() * 15), Math.floor(rnd() * 15), '#3A3A3A'); return c; })());
 add(DNG + 'StairsDown.png', (() => { const c = new Cv(30, 30); c.rect(0, 0, 30, 30, 'L'); const shade = ['#3C3C3C', '#303030', '#242424', '#181818', '#0E0E0E', '#050505']; for (let i = 0; i < 6; i++) c.rect(2 + i * 2, 2 + i * 2, 26 - i * 4, 26 - i * 4, shade[i]); for (let i = 0; i < 6; i++) c.line(2 + i * 2, 2 + i * 2, 27 - i * 2, 2 + i * 2, '#5A5A5A'); c.rect(0, 0, 30, 1, 'K'); return c.outline('k'); })());
 add(DNG + 'WayUp.png', (() => { const c = new Cv(30, 30); c.rect(0, 0, 30, 30, 'L'); c.rect(3, 3, 24, 24, '#E8DDB0'); for (let y = 3; y < 27; y++) c.rect(3, y, 24, 1, y < 12 ? '#F4EBC8' : y < 20 ? '#E8DDB0' : '#B8AD84'); c.rect(8, 0, 2, 30, 'b').rect(20, 0, 2, 30, 'b'); for (let y = 2; y < 30; y += 5) c.rect(8, y, 14, 2, 'n'); return c.outline('k'); })());
 function well(stoneA, stoneB, water) { const c = new Cv(30, 30); c.ellipse(15, 18, 13, 9, stoneB); c.ellipse(15, 15, 13, 9, stoneA); c.ellipse(15, 15, 9, 6, 'K'); c.ellipse(15, 15, 8, 5, water); for (let a = 0; a < 16; a++) { const ang = (a * Math.PI) / 8; c.px(15 + Math.cos(ang) * 11, 15 + Math.sin(ang) * 7.5, stoneB); } c.rect(6, 4, 2, 10, 'b').rect(22, 4, 2, 10, 'b'); c.rect(5, 3, 20, 2, 'n'); c.line(15, 5, 15, 12, 'w'); c.rect(14, 12, 3, 3, 'b'); return c.outline('k'); }
