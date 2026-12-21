@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76d3e04d5fa849ea8bbf7c082065b79e, type: 3}
+  m_Name: Snake
+  m_EditorClassIdentifier: 
+  id: snake
+  displayName: Snake
+  maxHp: 8
+  dmg: 2
+  xp: 4
+  speed: 2
+  attackSpeed: 2
+  attackRange: 0.25
+  chaseRange: 3
+  sprite: {fileID: 21300000, guid: f7d7a445c513f154296bb7475f5d1dd3, type: 3}
+  behavior: 2
+  packMin: 1
+  packMax: 1
+  meatDropChance: 0.25
+  flightMin: 0
+  flightMax: 0
+  pauseMin: 0
+  pauseMax: 0
+  zigZagInterval: 0
+  telegraphTime: 0
+  chargeDuration: 0
+  stunTime: 0
+  idleTime: 0
+  chargeSpeed: 0
+  keepDistanceMin: 0
+  keepDistanceMax: 0
+  shotCooldown: 0
+  tongueRange: 0
+  tongueWindup: 0
+  tongueCooldown: 0
+  webInterval: 0
+  eggInterval: 0
+  eggHatchTime: 0
+  maxEggs: 0

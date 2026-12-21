@@ -331,6 +331,8 @@ MonoBehaviour:
   GainedDmg: 0
   XP: 0
   AttackSpeed: 0
+  definition: {fileID: 11400000, guid: 06d1f387d931422ba576f8dfb90990fa, type: 2}
+  Floor: 1
   CanAttack: 0
   Range: {fileID: 445893060949782416}
   PlayerIsNear: 0

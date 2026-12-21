@@ -1,7 +1,12 @@
 using UnityEngine;
 using System.Collections;
+using TFC.Game;
 public class Enemy : MonoBehaviour
 {
+    // Staty jdou z EnemyDefinition (assetu), ne z názvu objektu.
+    public EnemyDefinition definition;
+    // Patro, na kterém nepřítel vznikl (škálování HP a Dmg; dosazuje spawner z položky 5).
+    public int Floor = 1;
     public float HP;
     public float MaxHp;
     public float Dmg;
@@ -22,23 +27,27 @@ public class Enemy : MonoBehaviour
         }
         player = GameObject.FindGameObjectWithTag("Player");
         CanAttack = true;
-        if (gameObject.name.Contains("krysa"))
-        {
-            MaxHp = 5;
-            Dmg = 2;
-            AttackSpeed = 1;
-            Range.radius = 0.2f;
-            XP = 2;
-        }
-        if (gameObject.name.Contains("pavouk"))
-        {
-            MaxHp = 10;
-            Dmg = 4;
-            AttackSpeed = 3;
-            Range.radius = 0.25f;
-            XP = 5;
-        }
+        ApplyDefinition();
         HP = MaxHp;
+    }
+    void ApplyDefinition()
+    {
+        if (definition == null)
+        {
+            Debug.LogError("Enemy " + gameObject.name + " nemá přiřazený EnemyDefinition.", this);
+            return;
+        }
+        MaxHp = definition.MaxHpOnFloor(Floor);
+        Dmg = definition.DmgOnFloor(Floor);
+        AttackSpeed = definition.AttackSpeed;
+        XP = definition.Xp;
+        if (Range != null) Range.radius = definition.AttackRange;
+        EnemyAI ai = GetComponent<EnemyAI>();
+        if (ai != null)
+        {
+            ai.speed = definition.Speed;
+            ai.chaseRange = definition.ChaseRange;
+        }
     }
     // Update is called once per frame
     void Update()

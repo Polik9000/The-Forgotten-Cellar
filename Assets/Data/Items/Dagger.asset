@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5138734154c478da9dbc8b7418ca083, type: 3}
+  m_Name: Dagger
+  m_EditorClassIdentifier: 
+  id: dagger
+  displayName: Dagger
+  icon: {fileID: -2486521743634864436, guid: b706c8e51d3852049878c8ca71ea920e, type: 3}
+  type: 0
+  gearSlot: 4
+  rarity: 0
+  buyPrice: 0
+  origin: 0
+  nutrition: 0
+  healAmount: 0
+  damage: 2
+  defense: 0
+  poisonChance: 0
