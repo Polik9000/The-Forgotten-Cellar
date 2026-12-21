@@ -1,0 +1,271 @@
+using System.IO;
+using TFC.Core;
+using TFC.Game;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace TFC.EditorTools
+{
+    /// <summary>
+    /// Generuje šablony místností (prefaby v Assets/Prefabs/Rooms), RoomSet a přiřazuje ho do GameConfig.
+    /// Existující prefab se nepřepisuje (Tobias ho může upravovat), přepsání všeho je samostatná položka menu.
+    /// Z příkazové řádky: -executeMethod TFC.EditorTools.RoomTools.BuildRoomTemplates
+    /// </summary>
+    public static class RoomTools
+    {
+        public const string DataDir = "Assets/Data/Rooms";
+        public const string PrefabDir = "Assets/Prefabs/Rooms";
+        public const string WallTilePath = DataDir + "/WallTile.asset";
+        public const string RoomSetPath = DataDir + "/RoomSet.asset";
+        private const string ConfigPath = "Assets/Data/GameConfig.asset";
+
+        /// <summary>
+        /// Rozvržení vnitřku, první řádek textu je nahoře (y = výška - 2), první sloupec je x = 1.
+        /// . podlaha, X podlaha + překážka, e EnemySpawn, c ChestSpawn, u WayUp, d StairsDown, w Well, p PlayerEntry, B BossSpawn.
+        /// </summary>
+        public static readonly (string prefab, string[] rows)[] Normal =
+        {
+            ("Room_Hall", new[]
+            {
+                "e...c...e",
+                ".........",
+                "..w......",
+                "u.......d",
+                ".........",
+                ".......e.",
+                "c........",
+            }),
+            ("Room_Pillars", new[]
+            {
+                "e.......c",
+                ".XX...XX.",
+                ".XX...XX.",
+                "u.......d",
+                ".........",
+                "..w....e.",
+                "c.......e",
+            }),
+            // oproti zadání: studna z posledního řádku přesunuta na (8,2) a jedno e na (6,1), aby kolem studny 3×3 bylo volno
+            ("Room_Rubble", new[]
+            {
+                "e..X...ce",
+                ".........",
+                ".X.....X.",
+                "u.......d",
+                "...X.X...",
+                ".e.....w.",
+                "c..X.e...",
+            }),
+            // oproti zadání: u z (1,4) přesunuto na (1,3), aby nebylo pod studnou 3×3
+            ("Room_Split", new[]
+            {
+                "e..X.X..c",
+                "...X.X...",
+                ".w.X.X...",
+                "........d",
+                "u..X.X.e.",
+                ".e.X.X...",
+                "c..X.X..e",
+            }),
+        };
+
+        public const string ArenaPrefab = "BossArena";
+        public static readonly Vector2Int ArenaSize = new Vector2Int(19, 13);
+
+        public static readonly string[] ArenaRows =
+        {
+            "e...e.......e...e",
+            "........B........",
+            "..XX.........XX..",
+            "..XX.........XX..",
+            ".................",
+            "e...............e",
+            ".................",
+            "..XX.........XX..",
+            "..XX.........XX..",
+            "........p........",
+            "e.......u.......e",
+        };
+
+        [MenuItem("TFC/Dungeon/Build room templates")]
+        public static void BuildRoomTemplates() => Build(false);
+
+        [MenuItem("TFC/Dungeon/Rebuild room templates (overwrite)")]
+        public static void RebuildRoomTemplates() => Build(true);
+
+        private static void Build(bool overwrite)
+        {
+            EnsureFolder("Assets/Data");
+            EnsureFolder(DataDir);
+            EnsureFolder("Assets/Prefabs");
+            EnsureFolder(PrefabDir);
+
+            var tiles = LoadTiles();
+            var wallTile = EnsureWallTile(tiles);
+            AssetDatabase.SaveAssets();
+
+            var normalPaths = new string[Normal.Length];
+            for (int i = 0; i < Normal.Length; i++)
+            {
+                normalPaths[i] = PrefabDir + "/" + Normal[i].prefab + ".prefab";
+                SavePrefab(normalPaths[i], Normal[i].prefab, new Vector2Int(World.RoomW, World.RoomH), false, Normal[i].rows, tiles, wallTile, overwrite);
+            }
+            var arenaPath = PrefabDir + "/" + ArenaPrefab + ".prefab";
+            SavePrefab(arenaPath, ArenaPrefab, ArenaSize, true, ArenaRows, tiles, wallTile, overwrite);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            var set = AssetDatabase.LoadAssetAtPath<RoomSet>(RoomSetPath);
+            if (set == null) { set = ScriptableObject.CreateInstance<RoomSet>(); AssetDatabase.CreateAsset(set, RoomSetPath); }
+            set.templates = new RoomTemplate[normalPaths.Length];
+            for (int i = 0; i < normalPaths.Length; i++) set.templates[i] = AssetDatabase.LoadAssetAtPath<GameObject>(normalPaths[i]).GetComponent<RoomTemplate>();
+            set.bossArena = AssetDatabase.LoadAssetAtPath<GameObject>(arenaPath).GetComponent<RoomTemplate>();
+            set.tiles = tiles;
+            set.wallTile = wallTile;
+            EditorUtility.SetDirty(set);
+
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
+            if (cfg != null)
+            {
+                var so = new SerializedObject(cfg);
+                so.FindProperty("rooms").objectReferenceValue = set;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(cfg);
+            }
+            else Debug.LogError("[RoomTools] chybí " + ConfigPath);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[RoomTools] hotovo: " + Normal.Length + " šablon + aréna, overwrite=" + overwrite);
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            var parent = Path.GetDirectoryName(path).Replace('\\', '/');
+            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+        }
+
+        private static TileBase[] LoadTiles()
+        {
+            var tiles = new TileBase[TileIdx.Count];
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                tiles[i] = AssetDatabase.LoadAssetAtPath<TileBase>("Assets/Tilemaps/netilemap_cesta-rozborena 1_" + i + ".asset");
+                if (tiles[i] == null) Debug.LogError("[RoomTools] chybí dlaždice " + i);
+            }
+            return tiles;
+        }
+
+        /// <summary>Tmavá dlaždice s kolizí na celou buňku (Tobiasovy dlaždice mají collider podle spritu, což by u překážek nesedělo).</summary>
+        private static Tile EnsureWallTile(TileBase[] tiles)
+        {
+            var wall = AssetDatabase.LoadAssetAtPath<Tile>(WallTilePath);
+            if (wall == null)
+            {
+                wall = ScriptableObject.CreateInstance<Tile>();
+                AssetDatabase.CreateAsset(wall, WallTilePath);
+            }
+            wall.sprite = ((Tile)tiles[TileIdx.Dark]).sprite;
+            wall.colliderType = Tile.ColliderType.Grid;
+            EditorUtility.SetDirty(wall);
+            return wall;
+        }
+
+        private static void SavePrefab(string path, string name, Vector2Int size, bool arena, string[] rows, TileBase[] tiles, TileBase wallTile, bool overwrite)
+        {
+            if (!overwrite && AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) return;
+            var go = BuildTemplateObject(name, size, arena, rows, tiles, wallTile);
+            try { PrefabUtility.SaveAsPrefabAsset(go, path); }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>Sestaví šablonu jako objekt ve scéně (kořen s RoomTemplate, Grid s podlahou a překážkami, PatrolArea, kotvy).</summary>
+        public static GameObject BuildTemplateObject(string name, Vector2Int size, bool arena, string[] rows, TileBase[] tiles, TileBase wallTile)
+        {
+            if (rows.Length != size.y - 2) Debug.LogError("[RoomTools] " + name + ": rozvržení má " + rows.Length + " řádků, čekáno " + (size.y - 2));
+            int walls = LayerMask.NameToLayer("walls");
+            if (walls < 0) Debug.LogError("[RoomTools] chybí vrstva walls");
+
+            var root = new GameObject(name);
+            var tpl = root.AddComponent<RoomTemplate>();
+            tpl.size = size;
+            tpl.isBossArena = arena;
+
+            var grid = new GameObject("Grid");
+            grid.transform.SetParent(root.transform, false);
+            grid.AddComponent<Grid>().cellSize = new Vector3(0.15f, 0.15f, 0);
+            grid.transform.localScale = Vector3.one * World.SpriteScale;
+
+            var floorGo = new GameObject("Floor");
+            floorGo.transform.SetParent(grid.transform, false);
+            var floor = floorGo.AddComponent<Tilemap>();
+            floorGo.AddComponent<TilemapRenderer>().sortingOrder = -100;
+
+            var obstacleGo = new GameObject("Obstacles");
+            obstacleGo.transform.SetParent(grid.transform, false);
+            obstacleGo.layer = Mathf.Max(0, walls);
+            var obstacles = obstacleGo.AddComponent<Tilemap>();
+            obstacleGo.AddComponent<TilemapRenderer>().sortingOrder = -90;
+            obstacleGo.AddComponent<TilemapCollider2D>();
+
+            tpl.floor = floor;
+            tpl.obstacles = obstacles;
+
+            var doors = arena ? Doors.None : Doors.North | Doors.East | Doors.South | Doors.West;
+            for (int y = 0; y < size.y; y++)
+                for (int x = 0; x < size.x; x++)
+                {
+                    int border = RoomTiles.Border(x, y, size.x, size.y, doors);
+                    floor.SetTile(new Vector3Int(x, y, 0), tiles[border >= 0 ? border : TileIdx.Floor]);
+                }
+
+            for (int r = 0; r < rows.Length; r++)
+            {
+                int y = size.y - 2 - r;
+                for (int c = 0; c < rows[r].Length; c++)
+                {
+                    int x = c + 1;
+                    char ch = rows[r][c];
+                    if (ch == 'X') { obstacles.SetTile(new Vector3Int(x, y, 0), wallTile); continue; }
+                    if (ch == '.') continue;
+                    if (!TryKind(ch, out var kind)) { Debug.LogError("[RoomTools] " + name + ": neznámý znak '" + ch + "'"); continue; }
+                    var a = new GameObject("Anchor_" + kind);
+                    a.transform.SetParent(root.transform, false);
+                    a.transform.localPosition = new Vector3(x + 0.5f, y + 0.5f, 0);
+                    a.AddComponent<RoomAnchor>().kind = kind;
+                }
+            }
+            floor.CompressBounds();
+            obstacles.CompressBounds();
+
+            var pa = new GameObject("PatrolArea");
+            pa.transform.SetParent(root.transform, false);
+            var col = pa.AddComponent<PolygonCollider2D>();
+            col.isTrigger = true;
+            const float shrink = 0.1f;
+            col.SetPath(0, new[]
+            {
+                new Vector2(1 + shrink, 1 + shrink), new Vector2(size.x - 1 - shrink, 1 + shrink),
+                new Vector2(size.x - 1 - shrink, size.y - 1 - shrink), new Vector2(1 + shrink, size.y - 1 - shrink),
+            });
+            tpl.patrolArea = col;
+            return root;
+        }
+
+        private static bool TryKind(char ch, out RoomAnchorKind kind)
+        {
+            switch (ch)
+            {
+                case 'e': kind = RoomAnchorKind.EnemySpawn; return true;
+                case 'c': kind = RoomAnchorKind.ChestSpawn; return true;
+                case 'u': kind = RoomAnchorKind.WayUp; return true;
+                case 'd': kind = RoomAnchorKind.StairsDown; return true;
+                case 'w': kind = RoomAnchorKind.Well; return true;
+                case 'p': kind = RoomAnchorKind.PlayerEntry; return true;
+                case 'B': kind = RoomAnchorKind.BossSpawn; return true;
+                default: kind = default; return false;
+            }
+        }
+    }
+}
