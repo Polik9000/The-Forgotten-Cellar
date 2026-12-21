@@ -21,6 +21,8 @@ namespace TFC.Game
         public int CurrentRoomId { get; private set; } = -1;
         public FloorConfig FloorCfg { get; private set; }
         public HudController Hud { get; private set; }
+        public ChestUI ChestPanel { get; private set; }
+        public WellUI WellPanel { get; private set; }
         public IPlayerInput InputSource { get; set; }
         public List<EnemyController> Enemies { get; } = new List<EnemyController>();
         public List<Interactable> Chests { get; } = new List<Interactable>();
@@ -28,6 +30,9 @@ namespace TFC.Game
         public Interactable WayUp { get; private set; }
         public Interactable StairsDown { get; private set; }
         public bool Built { get; private set; }
+
+        /// <summary>Políčka schodů v místnosti (mimo oblast, kde se losují nepřátelé a truhly).</summary>
+        private static readonly Vector2Int UpCell = new Vector2Int(2, 6), DownCell = new Vector2Int(8, 6);
 
         private int wallLayer;
         private const float CameraOrtho = 7f;
@@ -71,6 +76,8 @@ namespace TFC.Game
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
             Hud.Init(config, Cam, Player, () => "Floor " + run.Floor);
+            ChestPanel = ChestUI.Create(config, Cam);
+            WellPanel = WellUI.Create(config, Cam, SendToWell);
 
             UpdateCurrentRoom();
             var pp = Player.transform.position;
@@ -79,7 +86,7 @@ namespace TFC.Game
         }
 
         /// <summary>Dlaždice místnosti na pozici (x, y) uvnitř jejího obdélníku vč. okraje a dveří.</summary>
-        private static int RoomTile(RoomNode r, int x, int y, System.Random rng)
+        private static int RoomTile(RoomNode r, int x, int y)
         {
             int W = World.RoomW, H = World.RoomH;
             bool top = y == H - 1, bottom = y == 0, left = x == 0, right = x == W - 1;
@@ -91,9 +98,6 @@ namespace TFC.Game
             if (bottom) return (r.Doors & Doors.South) != 0 && x == World.DoorX ? TileIdx.DoorBottom : TileIdx.EdgeBottom;
             if (left) return (r.Doors & Doors.West) != 0 && y == World.DoorY ? TileIdx.DoorLeft : TileIdx.EdgeLeft;
             if (right) return (r.Doors & Doors.East) != 0 && y == World.DoorY ? TileIdx.DoorRight : TileIdx.EdgeRight;
-            double d = rng.NextDouble();
-            if (d < 0.03) return TileIdx.FloorWornA;
-            if (d < 0.06) return TileIdx.FloorWornB;
             return TileIdx.Floor;
         }
 
@@ -101,14 +105,16 @@ namespace TFC.Game
         {
             var tiles = config.dungeonTiles;
             var cells = new Dictionary<Vector2Int, int>();
-            var rng = new System.Random(Layout.Seed * 7 + 11);
             foreach (var room in Layout.Rooms)
             {
                 var o = World.RoomOrigin(room.Pos);
                 var ox = Mathf.RoundToInt(o.x); var oy = Mathf.RoundToInt(o.y);
                 for (int y = 0; y < World.RoomH; y++)
                     for (int x = 0; x < World.RoomW; x++)
-                        cells[new Vector2Int(ox + x, oy + y)] = RoomTile(room, x, y, rng);
+                        cells[new Vector2Int(ox + x, oy + y)] = RoomTile(room, x, y);
+                // schody jsou jeho dlaždice přímo v podlaze: cesta nahoru ve startu, schody dolů v cílové místnosti
+                if (room.IsStart) cells[new Vector2Int(ox + UpCell.x, oy + UpCell.y)] = TileIdx.StairsUp;
+                if (room.HasStairsDown) cells[new Vector2Int(ox + DownCell.x, oy + DownCell.y)] = TileIdx.StairsDown;
                 // chodby: každá se staví jen z místnosti na severní/východní straně, druhý konec jsou dveře sousedovy
                 if ((room.Doors & Doors.North) != 0 && Layout.Neighbor(room, Doors.North) != null)
                     for (int k = 0; k < World.CorridorLen; k++) cells[new Vector2Int(ox + World.DoorX, oy + World.RoomH + k)] = TileIdx.CorridorVertical;
@@ -174,44 +180,57 @@ namespace TFC.Game
                 go.AddComponent<YSort>();
                 var it = go.AddComponent<Interactable>();
                 var sr = go.GetComponent<SpriteRenderer>();
-                bool opened = false;
+                List<ItemDefinition> contents = null;
                 it.radius = 1.4f;
-                it.prompt = () => opened ? null : "E: Open chest";
+                it.prompt = () => contents == null || contents.Count > 0 ? "E: Open chest" : null;
                 it.onUse = () =>
                 {
-                    if (opened) return;
-                    opened = true; it.enabledForUse = false; sr.sprite = config.art.chestOpen;
-                    var loot = table.Roll(GameSession.Rng);
-                    var names = new List<string>();
-                    foreach (var item in loot.Items)
+                    if (contents == null)
                     {
-                        var def = (ItemDefinition)item;
-                        if (!GameSession.State.Inventory.TryAdd(item))
-                        {
-                            var g = World.MakeSprite(def.DisplayName, def.Icon, pos + new Vector2(0.8f, -0.6f), 5);
-                            var p = g.AddComponent<Pickup>(); p.item = def; p.player = Player.transform;
-                        }
-                        names.Add(def.DisplayName);
+                        // první otevření: vylosuje se obsah, mince jdou hned hráči, předměty zůstanou v truhle
+                        sr.sprite = config.art.chestOpen;
+                        var loot = table.Roll(GameSession.Rng, AlreadyHaveGear);
+                        contents = new List<ItemDefinition>();
+                        foreach (var item in loot.Items) { contents.Add((ItemDefinition)item); run.MarkGearFound(item); }
+                        if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; GameSession.Say("Chest: " + loot.Coins + " coins"); }
                     }
-                    if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; names.Add(loot.Coins + " coins"); }
-                    GameSession.Say("Chest: " + (names.Count > 0 ? string.Join(", ", names) : "empty"));
+                    if (contents.Count > 0) ChestPanel.Open(contents);
+                    else it.enabledForUse = false;
                 };
+                it.openContents = () => contents;
                 Chests.Add(it);
             }
+        }
+
+        /// <summary>Interakce na jeho dlaždici schodů (vizuál je dlaždice v podlaze, tady je jen bod pro klávesu E).</summary>
+        private static Interactable MakeStairs(string name, GridPos room, Vector2Int cell)
+        {
+            var o = World.RoomOrigin(room);
+            var go = new GameObject(name);
+            go.transform.position = new Vector3(Mathf.RoundToInt(o.x) + cell.x + 0.5f, Mathf.RoundToInt(o.y) + cell.y + 0.5f, 0);
+            var it = go.AddComponent<Interactable>();
+            it.radius = 1.3f;
+            return it;
+        }
+
+        /// <summary>Výbava, která už hráči padla nebo ji má (v batohu, na sobě, v hotbaru, ve studni). Kopie bez trvanlivosti nemají smysl.</summary>
+        private static bool AlreadyHaveGear(IItem candidate)
+        {
+            var st = GameSession.State;
+            if (st.Run != null && st.Run.WasGearFound(candidate)) return true;
+            if (st.WellItem != null && st.WellItem.Id == candidate.Id) return true;
+            foreach (var it in st.Inventory.AllItems()) if (it.Id == candidate.Id) return true;
+            return false;
         }
 
         private void SpawnFeatures()
         {
             // Cesta nahoru ve startovní místnosti
-            var up = World.MakeSprite("WayUp", config.art.wayUp, World.RoomCenter(Layout.Start.Pos) + new Vector2(-3f, 2f), -40);
-            WayUp = up.AddComponent<Interactable>();
-            WayUp.radius = 2.0f;
+            WayUp = MakeStairs("WayUp", Layout.Start.Pos, UpCell);
             WayUp.prompt = () => "E: Climb up to the village";
             WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say("You climb back up."); SceneManager.LoadScene("Village"); };
 
-            var st = World.MakeSprite("StairsDown", config.art.stairsDown, World.RoomCenter(Layout.StairsDown.Pos) + new Vector2(3f, 1.5f), -40);
-            StairsDown = st.AddComponent<Interactable>();
-            StairsDown.radius = 2.0f;
+            StairsDown = MakeStairs("StairsDown", Layout.StairsDown.Pos, DownCell);
             StairsDown.prompt = () => "E: Descend";
             StairsDown.onUse = Descend;
 
@@ -221,22 +240,22 @@ namespace TFC.Game
                 w.AddComponent<YSort>();
                 Well = w.AddComponent<Interactable>();
                 Well.radius = 2.0f;
-                Well.prompt = () => GameSession.State.WellUsedThisRun ? "The well is spent" : "E: Send item up the well";
-                Well.onUse = () => SendSelectedUpTheWell();
+                Well.prompt = () => GameSession.State.WellUsedThisRun ? "The well is spent" : "E: Use the well";
+                Well.onUse = UseWell;
             }
         }
 
-        /// <summary>Pošle studnou předmět z vybraného slotu hotbaru, jinak první nenasazený předmět v batohu.</summary>
-        public WellSendResult SendSelectedUpTheWell()
+        /// <summary>E u studny: otevře menu s výběrem předmětu (jednou za výpravu, jeden předmět).</summary>
+        private void UseWell()
         {
-            var inv = GameSession.State.Inventory;
-            var slot = SlotRef.Hotbar(inv.SelectedHotbar - 1);
-            if (inv.Get(slot) == null)
-            {
-                slot = SlotRef.Backpack(0);
-                for (int i = 0; i < Inventory.BackpackSize; i++) if (inv.Get(SlotRef.Backpack(i)) != null) { slot = SlotRef.Backpack(i); break; }
-            }
-            return SendToWell(slot);
+            var st = GameSession.State;
+            if (st.WellUsedThisRun) { GameSession.Say("The well works once per run."); return; }
+            if (st.WellItem != null) { GameSession.Say("Something is already in the well."); return; }
+            bool any = false;
+            for (int i = 0; i < Inventory.BackpackSize && !any; i++) any = st.Inventory.Get(SlotRef.Backpack(i)) != null;
+            for (int i = 0; i < Inventory.HotbarSize && !any; i++) any = st.Inventory.Get(SlotRef.Hotbar(i)) != null;
+            if (!any) { GameSession.Say("You have nothing to send."); return; }
+            WellPanel.Open();
         }
 
         public WellSendResult SendToWell(SlotRef slot)

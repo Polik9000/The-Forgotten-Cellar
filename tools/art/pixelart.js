@@ -248,8 +248,6 @@ add(MVP + 'Pixel.png', (() => { const c = new Cv(4, 4); c.rect(0, 0, 4, 4, '#FFF
 
 // ---------- Dungeon ----------
 setSeed(7);
-add(DNG + 'StairsDown.png', (() => { const c = new Cv(30, 30); c.rect(0, 0, 30, 30, 'L'); const shade = ['#3C3C3C', '#303030', '#242424', '#181818', '#0E0E0E', '#050505']; for (let i = 0; i < 6; i++) c.rect(2 + i * 2, 2 + i * 2, 26 - i * 4, 26 - i * 4, shade[i]); for (let i = 0; i < 6; i++) c.line(2 + i * 2, 2 + i * 2, 27 - i * 2, 2 + i * 2, '#5A5A5A'); c.rect(0, 0, 30, 1, 'K'); return c.outline('k'); })());
-add(DNG + 'WayUp.png', (() => { const c = new Cv(30, 30); c.rect(0, 0, 30, 30, 'L'); c.rect(3, 3, 24, 24, '#E8DDB0'); for (let y = 3; y < 27; y++) c.rect(3, y, 24, 1, y < 12 ? '#F4EBC8' : y < 20 ? '#E8DDB0' : '#B8AD84'); c.rect(8, 0, 2, 30, 'b').rect(20, 0, 2, 30, 'b'); for (let y = 2; y < 30; y += 5) c.rect(8, y, 14, 2, 'n'); return c.outline('k'); })());
 function well(stoneA, stoneB, water) { const c = new Cv(30, 30); c.ellipse(15, 18, 13, 9, stoneB); c.ellipse(15, 15, 13, 9, stoneA); c.ellipse(15, 15, 9, 6, 'K'); c.ellipse(15, 15, 8, 5, water); for (let a = 0; a < 16; a++) { const ang = (a * Math.PI) / 8; c.px(15 + Math.cos(ang) * 11, 15 + Math.sin(ang) * 7.5, stoneB); } c.rect(6, 4, 2, 10, 'b').rect(22, 4, 2, 10, 'b'); c.rect(5, 3, 20, 2, 'n'); c.line(15, 5, 15, 12, 'w'); c.rect(14, 12, 3, 3, 'b'); return c.outline('k'); }
 add(DNG + 'DungeonWell.png', well('L', 'G', '#0F1A24'));
 add(VIL + 'VillageWell.png', well('#8A7E6A', '#5E5444', '#2A4A66'));

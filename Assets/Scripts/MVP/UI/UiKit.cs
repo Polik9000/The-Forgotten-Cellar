@@ -69,5 +69,75 @@ namespace TFC.Game
             var t = Text("Label", rt, font, label, fontSize, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, size, TextAlignmentOptions.Center);
             return b;
         }
+
+    }
+
+    /// <summary>
+    /// Pomocné funkce pro UI složené z Tobiasových pixel-art rámů: všechny souřadnice jsou v pixelech zdrojového PNG
+    /// (počátek vlevo nahoře), na obrazovce se násobí celým číslem Scale, aby zůstal ostrý pixel art.
+    /// </summary>
+    public static class PixelUi
+    {
+        public const int Scale = 3;
+        public static readonly Color Locked = new Color(0f, 0f, 0f, 0.6f);
+
+        public static RectTransform Frame(string name, Transform parent, Sprite sprite, Vector2 anchor, Vector2 pos, Vector2? pivot = null)
+        {
+            var rt = UiKit.Rect(name, parent, anchor, anchor, pivot ?? anchor, pos, new Vector2(sprite.rect.width, sprite.rect.height) * Scale);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = sprite; img.raycastTarget = false;
+            return rt;
+        }
+
+        /// <summary>Obdélník ve zdrojových pixelech uvnitř rámu (levý horní roh = pozice).</summary>
+        public static RectTransform Cell(Transform frame, string name, float x, float y, float w, float h)
+        {
+            var tl = new Vector2(0, 1);
+            return UiKit.Rect(name, frame, tl, tl, tl, new Vector2(x * Scale, -y * Scale), new Vector2(w * Scale, h * Scale));
+        }
+
+        public static Image Icon(Transform frame, float x, float y, float w, float h)
+        {
+            var rt = Cell(frame, "Icon", x, y, w, h);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.raycastTarget = false; img.preserveAspect = true; img.color = new Color(1, 1, 1, 0);
+            return img;
+        }
+
+        public static void Dim(Transform frame, float x, float y, float w, float h)
+        {
+            var img = Cell(frame, "Locked", x, y, w, h).gameObject.AddComponent<Image>();
+            img.color = Locked; img.raycastTarget = false;
+        }
+
+        /// <summary>Průhledné klikací pole nad slotem.</summary>
+        public static void Click(Transform frame, float x, float y, float w, float h, System.Action onClick)
+        {
+            var rt = Cell(frame, "Click", x, y, w, h);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = new Color(1, 1, 1, 0);
+            var b = rt.gameObject.AddComponent<Button>();
+            b.targetGraphic = img; b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() => onClick());
+        }
+
+        /// <summary>Obrys slotu (4 tenké pruhy), vrací kořen, který lze vypínat.</summary>
+        public static GameObject Outline(Transform frame, float x, float y, float w, float h, Color c)
+        {
+            var root = Cell(frame, "Selected", x, y, w, h);
+            void bar(float bx, float by, float bw, float bh)
+            {
+                var im = Cell(root, "Bar", bx, by, bw, bh).gameObject.AddComponent<Image>();
+                im.color = c; im.raycastTarget = false;
+            }
+            bar(0, 0, w, 1); bar(0, h - 1, w, 1); bar(0, 0, 1, h); bar(w - 1, 0, 1, h);
+            return root.gameObject;
+        }
+
+        public static void SetIcon(Image img, Sprite s)
+        {
+            img.sprite = s;
+            img.color = s != null ? Color.white : new Color(1, 1, 1, 0);
+        }
     }
 }

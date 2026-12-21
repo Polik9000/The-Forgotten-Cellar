@@ -2,7 +2,7 @@ namespace TFC.Game
 {
     /// <summary>
     /// Čísla dlaždic v Tobiasově tilemapě (Assets/Tilemaps/netilemap_cesta-rozborena 1.png, 15 px).
-    /// Přiřazení je odvozené z jeho ručně postavených pater ve scéně Hra: podlaha 37, okraj místnosti 22–29,
+    /// Přiřazení je odvozené z jeho ručně postavených pater ve scéně Hra: podlaha 37, schody 35 a 36, okraj místnosti 22–29,
     /// dveře v okraji 30–33, jednodlaždicová chodba 0 / 6, černá výplň 34.
     /// </summary>
     public static class TileIdx
@@ -22,8 +22,9 @@ namespace TFC.Game
         public const int DoorBottom = 32;
         public const int DoorTop = 33;
         public const int Dark = 34;
-        public const int FloorWornA = 35;
-        public const int FloorWornB = 36;
+        /// <summary>Jeho schody (dvě varianty). Která je dolů a která nahoru, je odhad, stačí prohodit čísla.</summary>
+        public const int StairsDown = 35;
+        public const int StairsUp = 36;
         public const int Floor = 37;
         public const int Count = 38;
     }

@@ -9,8 +9,6 @@ namespace TFC.Game
     /// <summary>HUD: HP, hlad, stavy, skilly, mince, hotbar, hlášky, nápověda k interakci a panel inventáře (Tab).</summary>
     public class HudController : MonoBehaviour
     {
-        private static readonly Color Dark = new Color(0.08f, 0.08f, 0.08f, 0.92f);
-        private static readonly Color Slot = new Color(0.2f, 0.2f, 0.2f, 1f);
 
         private GameConfig config;
         private PlayerController player;
@@ -19,12 +17,15 @@ namespace TFC.Game
         private RectTransform hpFill, hungerFill;
         private TextMeshProUGUI hpText, coinsText, locationText, skillsText, promptText, messageText, deathText;
         private Image poisonIcon, slowIcon;
-        private readonly Image[] hotbarIcons = new Image[4];
-        private readonly Image[] hotbarFrames = new Image[4];
+        private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
+        private readonly GameObject[] hotbarSelected = new GameObject[Inventory.HotbarSize];
         private GameObject invPanel;
+        private GameObject hotbarRoot;
         private readonly Image[] invIcons = new Image[Inventory.BackpackSize];
-        private readonly Image[] gearIcons = new Image[4];
-        private TextMeshProUGUI invInfo;
+        private readonly Image[] invHotbarIcons = new Image[Inventory.HotbarSize];
+        private readonly Image[] gearIcons = new Image[Inventory.GearSize];
+        private TextMeshProUGUI invInfo, invStats;
+        private static Sprite hotbarCrop;
         private bool invOpen;
 
         public bool InventoryOpen => invOpen;
@@ -58,45 +59,65 @@ namespace TFC.Game
             coinsText = UiKit.Text("Coins", canvas.transform, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-12, -10), new Vector2(220, 20), TextAlignmentOptions.TopRight);
             locationText = UiKit.Text("Location", canvas.transform, f, "", 14, Color.white, tr, new Vector2(-12, -32), new Vector2(220, 18), TextAlignmentOptions.TopRight);
 
-            for (int i = 0; i < 4; i++)
-            {
-                float x = (i - 1.5f) * 56f;
-                hotbarFrames[i] = UiKit.Image("HotbarFrame" + i, canvas.transform, bc, new Vector2(x, 10), new Vector2(52, 52), new Color(1f, 0.8f, 0.2f, 0f), null, new Vector2(0.5f, 0));
-                UiKit.Image("HotbarSlot" + i, canvas.transform, bc, new Vector2(x, 12), new Vector2(48, 48), Slot, null, new Vector2(0.5f, 0));
-                hotbarIcons[i] = UiKit.Image("HotbarIcon" + i, canvas.transform, bc, new Vector2(x, 12), new Vector2(44, 44), new Color(1, 1, 1, 0), null, new Vector2(0.5f, 0));
-                UiKit.Text("HotbarKey" + i, canvas.transform, f, (i + 1).ToString(), 11, new Color(1, 1, 1, 0.8f), bc, new Vector2(x - 21, 56), new Vector2(14, 12), TextAlignmentOptions.TopLeft, new Vector2(0.5f, 0));
-            }
+            BuildHotbar(f, art);
             promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
-            messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), bc, new Vector2(0, 126), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
+            // hláška nahoře uprostřed, aby ji nepřekrýval panel inventáře, truhly ani studny
+            messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 1));
             deathText = UiKit.Text("Death", canvas.transform, f, "YOU DIED", 56, new Color(0.9f, 0.1f, 0.1f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700, 80), TextAlignmentOptions.Center);
             deathText.gameObject.SetActive(false);
             BuildInventoryPanel(f);
             player.InventoryToggled += ToggleInventory;
         }
 
+        // Souřadnice slotů jsou ve pixelech Tobiasových PNG (Hotbar.png, Hrac_INV.png), počátek vlevo nahoře.
+        private const int CellInterior = 15;
+        private static readonly Color Selected = new Color(1f, 0.8f, 0.2f, 1f);
+
+        /// <summary>Hotbar dole uprostřed: první 4 sloty z jeho 8slotového Hotbar.png (zbytek MVP nemá).</summary>
+        private void BuildHotbar(TMP_FontAsset f, GameArt art)
+        {
+            var src = art.hotbar;
+            if (hotbarCrop == null)
+                hotbarCrop = Sprite.Create(src.texture, new Rect(src.rect.x, src.rect.y, 1 + 16 * Inventory.HotbarSize, src.rect.height), new Vector2(0.5f, 0), src.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            var bc = new Vector2(0.5f, 0);
+            var frame = PixelUi.Frame("Hotbar", canvas.transform, hotbarCrop, bc, new Vector2(0, 8), new Vector2(0.5f, 0));
+            hotbarRoot = frame.gameObject;
+            for (int i = 0; i < Inventory.HotbarSize; i++)
+            {
+                float x = 1 + 16 * i;
+                hotbarIcons[i] = PixelUi.Icon(frame, x, 1, CellInterior, CellInterior);
+                hotbarSelected[i] = PixelUi.Outline(frame, x - 1, 0, CellInterior + 2, CellInterior + 2, Selected);
+                UiKit.Text("Key" + i, frame, f, (i + 1).ToString(), 10, new Color(1, 1, 1, 0.9f), new Vector2(0, 1), new Vector2((x + 1) * PixelUi.Scale, -2 * PixelUi.Scale), new Vector2(14, 12));
+            }
+        }
+
         private void BuildInventoryPanel(TMP_FontAsset f)
         {
             var c = new Vector2(0.5f, 0.5f);
-            var rt = UiKit.Rect("InvPanel", canvas.transform, c, c, c, Vector2.zero, new Vector2(520, 300));
-            invPanel = rt.gameObject;
-            var bg = invPanel.AddComponent<Image>(); bg.color = Dark;
-            UiKit.Text("Title", rt, f, "Backpack", 20, Color.white, new Vector2(0, 1), new Vector2(14, -10), new Vector2(300, 24));
-            invInfo = UiKit.Text("Info", rt, f, "Click: equip gear / move to hotbar.  Tab: close", 11, new Color(0.7f, 0.7f, 0.7f), new Vector2(0, 0), new Vector2(14, 10), new Vector2(500, 14), TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
-            for (int i = 0; i < Inventory.BackpackSize; i++)
+            var frame = PixelUi.Frame("InvPanel", canvas.transform, config.art.inventoryFrame, c, new Vector2(0, 10));
+            invPanel = frame.gameObject;
+            UiKit.Text("Title", frame, f, "Backpack", 12, new Color(0.15f, 0.12f, 0.1f), new Vector2(0, 1), new Vector2(5 * PixelUi.Scale, -3 * PixelUi.Scale), new Vector2(240, 14));
+            // batoh 5×7 slotů; MVP má jen BackpackSize, zbytek je zamčený (větší batoh později)
+            for (int i = 0; i < 35; i++)
             {
+                float x = 1 + 16 * (i % 5), y = 25 + 16 * (i / 5);
+                if (i >= Inventory.BackpackSize) { PixelUi.Dim(frame, x, y, CellInterior, CellInterior); continue; }
                 int idx = i;
-                float x = 20 + (i % 4) * 56, y = -48 - (i / 4) * 56;
-                var b = UiKit.Button("Slot" + i, rt, f, "", 10, new Vector2(0, 1), new Vector2(x, y), new Vector2(52, 52), Slot, () => OnBackpackClick(idx));
-                invIcons[i] = UiKit.Image("Icon", b.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44, 44), new Color(1, 1, 1, 0));
+                invIcons[i] = PixelUi.Icon(frame, x, y, CellInterior, CellInterior);
+                PixelUi.Click(frame, x, y, CellInterior, CellInterior, () => OnBackpackClick(idx));
             }
-            string[] names = { "Head", "Body", "Legs", "Weapon" };
+            // vybavení: hlava nahoře, tělo uprostřed, nohy pod ním; zbraň v pravém panelu. Ruce a boty MVP nemá.
+            var gear = new (GearSlot slot, float x, float y)[] { (GearSlot.Head, 106, 23), (GearSlot.Body, 106, 40), (GearSlot.Legs, 106, 57), (GearSlot.Weapon, 146, 18) };
+            foreach (var g in gear) gearIcons[(int)g.slot - 1] = PixelUi.Icon(frame, g.x, g.y, 14, 14);
+            foreach (var p in new[] { (89f, 40f), (123f, 40f), (89f, 57f), (123f, 57f), (98f, 74f), (114f, 74f) }) PixelUi.Dim(frame, p.Item1, p.Item2, 14, 14);
+            // hotbar (jen zobrazení): první řada dolní mřížky uprostřed, druhá je zamčená
             for (int i = 0; i < 4; i++)
             {
-                float y = -48 - i * 56;
-                UiKit.Image("GearSlot" + i, rt, new Vector2(1, 1), new Vector2(-170, y), new Vector2(52, 52), Slot, null, new Vector2(1, 1));
-                gearIcons[i] = UiKit.Image("GearIcon" + i, rt, new Vector2(1, 1), new Vector2(-174, y - 4), new Vector2(44, 44), new Color(1, 1, 1, 0), null, new Vector2(1, 1));
-                UiKit.Text("GearLabel" + i, rt, f, names[i], 12, new Color(0.8f, 0.8f, 0.8f), new Vector2(1, 1), new Vector2(-100, y - 18), new Vector2(90, 16), TextAlignmentOptions.TopLeft, new Vector2(1, 1));
+                invHotbarIcons[i] = PixelUi.Icon(frame, 81 + 16 * i, 105, CellInterior, CellInterior);
+                PixelUi.Dim(frame, 81 + 16 * i, 121, CellInterior, CellInterior);
             }
+            invStats = UiKit.Text("Stats", frame, f, "", 11, new Color(0.15f, 0.12f, 0.1f), new Vector2(0, 1), new Vector2(147 * PixelUi.Scale, -36 * PixelUi.Scale), new Vector2(120, 80));
+            invInfo = UiKit.Text("Info", frame, f, "Click: equip / hotbar.  Tab: close.  Grey slots need a bigger backpack.", 11, new Color(0.8f, 0.8f, 0.8f), new Vector2(0.5f, 1), new Vector2(0, 6), new Vector2(700, 16), TextAlignmentOptions.Bottom, new Vector2(0.5f, 0));
             invPanel.SetActive(false);
         }
 
@@ -143,23 +164,26 @@ namespace TFC.Game
             locationText.text = location();
 
             var inv = GameSession.State.Inventory;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < Inventory.HotbarSize; i++)
             {
                 var item = inv.Get(SlotRef.Hotbar(i));
                 SetIcon(hotbarIcons[i], GameSession.Icon(item));
-                hotbarFrames[i].color = new Color(1f, 0.8f, 0.2f, inv.SelectedHotbar == i + 1 ? 1f : 0f);
+                hotbarSelected[i].SetActive(inv.SelectedHotbar == i + 1);
             }
+            // otevřený panel (inventář, truhla, studna) má hotbar vlastní, tak ten dolní nekreslíme dvakrát
+            hotbarRoot.SetActive(!GameSession.UiOpen);
             var it = player.NearestInteractable;
             string pr = it != null && it.prompt != null ? it.prompt() : null;
-            promptText.text = pr ?? "";
+            promptText.text = GameSession.UiOpen ? "" : pr ?? "";
             bool fresh = Time.unscaledTime - GameSession.LastMessageTime < 3f;
             messageText.text = fresh ? GameSession.LastMessage : "";
 
             if (invOpen)
             {
                 for (int i = 0; i < Inventory.BackpackSize; i++) SetIcon(invIcons[i], GameSession.Icon(inv.Get(SlotRef.Backpack(i))));
-                for (int g = 0; g < 4; g++) SetIcon(gearIcons[g], GameSession.Icon(inv.Get(SlotRef.Gear((GearSlot)(g + 1)))));
-                invInfo.text = "Click: equip gear / move to hotbar.  Tab: close   Defense " + inv.TotalDefense + "  Damage " + st.AttackDamage;
+                for (int g = 0; g < Inventory.GearSize; g++) SetIcon(gearIcons[g], GameSession.Icon(inv.Get(SlotRef.Gear((GearSlot)(g + 1)))));
+                for (int h = 0; h < Inventory.HotbarSize; h++) SetIcon(invHotbarIcons[h], GameSession.Icon(inv.Get(SlotRef.Hotbar(h))));
+                invStats.text = "Defense " + inv.TotalDefense + "\nDamage " + st.AttackDamage;
             }
         }
     }

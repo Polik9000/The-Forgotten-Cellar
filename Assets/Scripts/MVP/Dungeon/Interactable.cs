@@ -13,6 +13,8 @@ namespace TFC.Game
         public Func<string> prompt;
         public Action onUse;
         public bool enabledForUse = true;
+        /// <summary>Jen pro truhly: zbylý obsah (kvůli testům a botovi), jinak null.</summary>
+        public Func<List<ItemDefinition>> openContents;
 
         private void OnEnable() { All.Add(this); }
         private void OnDisable() { All.Remove(this); }

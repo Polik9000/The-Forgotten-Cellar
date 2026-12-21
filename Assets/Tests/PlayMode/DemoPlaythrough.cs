@@ -25,6 +25,7 @@ namespace TFC.Tests.PlayMode
         private ScriptedInput input;
         private int frameNo;
         private int cheatHeals;
+        private bool forceShot;
         private readonly List<string> log = new List<string>();
         private string outDir;
 
@@ -36,7 +37,8 @@ namespace TFC.Tests.PlayMode
             bool fightVisible = false;
             foreach (var e in EnemyController.All) if (e.Active) { fightVisible = true; break; }
             if (fightVisible && frameNo % 45 == 0) log.Add("fightframe " + rec.Frames);
-            if (cam != null) rec.Capture(cam, frameNo % 150 == 0 || (fightVisible && frameNo % 45 == 0));
+            if (cam != null) rec.Capture(cam, frameNo % 150 == 0 || forceShot || (fightVisible && frameNo % 45 == 0));
+            forceShot = false;
             frameNo++;
             yield return null;
         }
@@ -192,7 +194,7 @@ namespace TFC.Tests.PlayMode
                 var vp = village.Player;
                 L("village start, coins=" + GameSession.State.Coins);
                 yield return Wait(1.5f);
-                yield return WalkTo(vp, new Vector2(11.2f, 3.0f), 0.3f);
+                yield return WalkTo(vp, new Vector2(13.1f, 2.6f), 0.3f);
                 yield return Wait(0.3f);
                 input.Interact(); yield return Frame();
                 yield return Wait(1.2f);
@@ -222,6 +224,7 @@ namespace TFC.Tests.PlayMode
                 dg.InputSource = input;
                 yield return null; yield return null;
                 yield return Wait(1.0f);
+                forceShot = true; yield return Wait(0.3f); // snímek startovní místnosti s cestou nahoru
                 L("floor 1, rooms=" + dg.Layout.Rooms.Count + ", enemies=" + dg.Enemies.Count + ", chests=" + dg.Chests.Count);
                 yield return ExploreFloor(dg, 1);
 
@@ -244,7 +247,7 @@ namespace TFC.Tests.PlayMode
                 L("back in village, wellItem=" + (GameSession.State.WellItem != null));
                 yield return UseInteractable(vp, village.WellPoint);
                 yield return Wait(1.5f);
-                yield return WalkTo(vp, new Vector2(11.2f, 3.0f), 0.3f);
+                yield return WalkTo(vp, new Vector2(13.1f, 2.6f), 0.3f);
                 input.Interact(); yield return Frame();
                 yield return Wait(1.0f);
                 inv = GameSession.State.Inventory;
@@ -302,6 +305,20 @@ namespace TFC.Tests.PlayMode
                 yield return GoToRoom(dg, room);
                 yield return Fight(p, room.Id);
                 yield return UseInteractable(p, chest);
+                if (dg.ChestPanel.IsOpen)
+                {
+                    yield return Wait(1.8f);
+                    dg.ChestPanel.TakeAll();
+                    yield return Wait(1.0f);
+                    dg.ChestPanel.Close();
+                    // po první truhle ukázat inventář
+                    if (floor == 1 && chest == chests[0])
+                    {
+                        input.ToggleInventory(); yield return Wait(1.2f);
+                        forceShot = true; yield return Wait(1.2f);
+                        input.ToggleInventory(); yield return Wait(0.3f);
+                    }
+                }
                 yield return Wait(1.0f);
                 yield return EatIfHungry(floor == 1 ? 90f : 80f);
                 L("chest opened, coins=" + GameSession.State.Coins + ", hp=" + GameSession.PlayerHp);
@@ -315,17 +332,21 @@ namespace TFC.Tests.PlayMode
                 // poslat nejhodnotnější vynesenou věc: první dungeon gear v batohu, jinak cokoliv
                 int pick = -1;
                 for (int i = 0; i < Inventory.BackpackSize; i++) { var it = inv.Get(SlotRef.Backpack(i)); if (it != null && it.Origin == ItemOrigin.Dungeon && it.Type != ItemType.Food) { pick = i; break; } }
+                if (pick < 0) for (int i = 0; i < Inventory.BackpackSize; i++) if (inv.Get(SlotRef.Backpack(i)) != null) { pick = i; break; }
                 yield return WalkTo(p, dg.Well.transform.position + new Vector3(0, -1.6f, 0), 0.4f);
                 yield return Wait(0.5f);
+                // E otevře menu studny, první klik vybere předmět, druhý ho pošle
+                input.Interact(); yield return Frame();
+                yield return Wait(1.2f);
+                Assert.IsTrue(pick < 0 || dg.WellPanel.IsOpen, "Menu studny se neotevřelo");
                 if (pick >= 0)
                 {
-                    // vybrat do hotbaru a použít studnu klávesou E (studna bere vybraný slot)
-                    int h = -1;
-                    for (int k = 0; k < 4; k++) if (inv.Get(SlotRef.Hotbar(k)) == null) { h = k; break; }
-                    if (h >= 0) { inv.Move(SlotRef.Backpack(pick), SlotRef.Hotbar(h)); input.SelectHotbar(h + 1); yield return Wait(0.6f); }
+                    dg.WellPanel.Click(SlotRef.Backpack(pick)); yield return Wait(1.2f);
+                    forceShot = true; yield return Wait(0.5f);
+                    dg.WellPanel.Click(SlotRef.Backpack(pick)); yield return Wait(1.0f);
                 }
-                input.Interact(); yield return Frame();
-                yield return Wait(1.5f);
+                else { dg.WellPanel.Close(); yield return Wait(0.5f); }
+                yield return Wait(1.0f);
                 L("well used=" + GameSession.State.WellUsedThisRun + ", wellItem=" + (GameSession.State.WellItem != null ? GameSession.State.WellItem.Id : "none"));
             }
             // 3) patro 1: schody dolů; patro 2: cesta nahoru
@@ -333,6 +354,8 @@ namespace TFC.Tests.PlayMode
             {
                 yield return GoToRoom(dg, dg.Layout.StairsDown);
                 yield return Fight(p, dg.Layout.StairsDown.Id);
+                yield return WalkTo(p, dg.StairsDown.transform.position + new Vector3(-1.5f, -1.2f, 0), 0.4f);
+                forceShot = true; yield return Wait(0.4f); // snímek schodů dolů
                 yield return UseInteractable(p, dg.StairsDown);
             }
             else

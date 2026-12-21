@@ -117,5 +117,15 @@ namespace TFC.Tests.EditMode
             Assert.AreEqual(east.y, neighbourWest.y, 1e-4f);
             Assert.AreEqual(World.CorridorLen + 1, neighbourWest.x - east.x, 1e-4f);
         }
+
+        /// <summary>Souřadnice slotů v UI jsou natvrdo odvozené z rozměrů Tobiasových PNG; při změně rozměrů je potřeba je přepočítat.</summary>
+        [Test]
+        public void UiFrames_HaveTheSizesTheSlotCoordinatesAssume()
+        {
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
+            Assert.AreEqual(new Vector2(234, 137), cfg.art.inventoryFrame.rect.size);
+            Assert.AreEqual(new Vector2(129, 99), cfg.art.chestFrame.rect.size);
+            Assert.AreEqual(new Vector2(129, 17), cfg.art.hotbar.rect.size);
+        }
     }
 }

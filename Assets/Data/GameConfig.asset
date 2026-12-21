@@ -34,8 +34,6 @@ MonoBehaviour:
     slash: {fileID: 21300000, guid: c9bb06567f85f6c43a290f4981cc4648, type: 3}
     pixel: {fileID: 21300000, guid: 1aac034658fafd045bec40a87e213335, type: 3}
     rubble: {fileID: 21300000, guid: 78347e63ea119494eb2f67f1947963e6, type: 3}
-    stairsDown: {fileID: 21300000, guid: 310b743a43ccdf34782a9c47176fd709, type: 3}
-    wayUp: {fileID: 21300000, guid: 38fd744494d9705439e0536fc4c0fbc6, type: 3}
     dungeonWell: {fileID: 21300000, guid: 3799187ca3961314b9cb5d0b58ba2721, type: 3}
     chestClosed: {fileID: 8901121445482423661, guid: edfac48d6c394b1499426d90a4f02709, type: 3}
     chestOpen: {fileID: 6233541171952373190, guid: 53013064c6003664689b8a1a2d6e0ebf, type: 3}
@@ -55,6 +53,8 @@ MonoBehaviour:
     statusPoison: {fileID: 21300000, guid: b20dcb5d391907e4fa9a38b44fa09782, type: 3}
     statusSlow: {fileID: 21300000, guid: 91b2946463557f64782c11a4cad62080, type: 3}
     hotbar: {fileID: 3547523828866080421, guid: bdfd1960c1e90a248a4a4c95732c9be8, type: 3}
+    inventoryFrame: {fileID: -7507907947608166738, guid: 52d6fe2bfbbad6440b37f316db8294ea, type: 3}
+    chestFrame: {fileID: 8460401497469694435, guid: 650a7c59417c93842b6e3fd50b02140f, type: 3}
   dungeonTiles:
   - {fileID: 5256486478382571722, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}
   - {fileID: -2551229107571221459, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}

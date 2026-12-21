@@ -142,7 +142,7 @@ namespace TFC.EditorTools
                 // hráč je Tobiasův zloděj (vpravo / vlevo), ne placeholder
                 player = S(t + "zlodej/SR.png"), playerLeft = S(t + "zlodej/SL.png"), slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"),
                 rubble = S(t + "Dungeon/Rubble.png"),
-                stairsDown = S(t + "Dungeon/StairsDown.png"), wayUp = S(t + "Dungeon/WayUp.png"), dungeonWell = S(t + "Dungeon/DungeonWell.png"),
+                dungeonWell = S(t + "Dungeon/DungeonWell.png"),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
@@ -151,6 +151,7 @@ namespace TFC.EditorTools
                 shopPanel = S(t + "UI/ShopPanel.png"), hungerIcon = S(t + "UI/HungerIcon.png"),
                 skillMelee = S(t + "UI/Skill_Melee.png"), skillDefense = S(t + "UI/Skill_Defense.png"),
                 statusPoison = S(t + "UI/Status_Poison.png"), statusSlow = S(t + "UI/Status_Slow.png"), hotbar = S(t + "UI/Hotbar.png"),
+                inventoryFrame = S(t + "UI/Hrac_INV.png"), chestFrame = S(t + "UI/Chest_INV.png"),
             };
             cfg.dungeonTiles = LoadTileset();
             EditorUtility.SetDirty(cfg);

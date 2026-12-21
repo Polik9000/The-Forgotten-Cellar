@@ -35,12 +35,33 @@ namespace TFC.Core
             this.coinMax = coinMax;
         }
 
-        public LootResult Roll(Random rng)
+        /// <summary>
+        /// Vylosuje obsah truhly. Výbava (cokoli s GearSlot) je unikát: nepadne, pokud ji hráč už má
+        /// (isOwned), a nepadne dvakrát do jedné truhly. Bez trvanlivosti jsou kopie výbavy k ničemu.
+        /// Jídlo a spotřební věci se opakovat smějí. Když z poolu nezbude nic, truhla dá aspoň mince.
+        /// </summary>
+        public LootResult Roll(Random rng, Func<IItem, bool> isOwned = null)
         {
             int count = rng.Next(minItems, maxItems + 1);
             var items = new List<IItem>(count);
-            for (int i = 0; i < count; i++) items.Add(pool[rng.Next(pool.Count)]);
+            var candidates = new List<IItem>(pool.Count);
+            for (int i = 0; i < count; i++)
+            {
+                candidates.Clear();
+                foreach (var it in pool)
+                {
+                    if (it.GearSlot != GearSlot.None)
+                    {
+                        if (isOwned != null && isOwned(it)) continue;
+                        if (items.Exists(x => x.Id == it.Id)) continue;
+                    }
+                    candidates.Add(it);
+                }
+                if (candidates.Count == 0) break;
+                items.Add(candidates[rng.Next(candidates.Count)]);
+            }
             int coins = rng.NextDouble() < coinChance ? rng.Next(coinMin, coinMax + 1) : 0;
+            if (items.Count == 0 && coins == 0 && count > 0) coins = rng.Next(coinMin, coinMax + 1);
             return new LootResult(items, coins);
         }
     }
