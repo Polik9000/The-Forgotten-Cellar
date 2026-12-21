@@ -91,9 +91,10 @@ namespace TFC.Game
 
         public void Pull(Vector2 target) { pullTarget = target; pullTimer = 0.25f; }
 
-        public void Hurt(float raw)
+        /// <summary>Zásah od nepřítele. Vrací true, když hráč poškození skutečně utržil (ne při nesmrtelnosti po zásahu).</summary>
+        public bool Hurt(float raw)
         {
-            if (IsDead || invuln > 0) return;
+            if (IsDead || invuln > 0) return false;
             float dmg = Mathf.Max(1f, raw - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
             GameSession.PlayerHp -= dmg;
             GameSession.AwardHit();
@@ -106,6 +107,7 @@ namespace TFC.Game
                 rb.linearVelocity = Vector2.zero;
                 Died?.Invoke();
             }
+            return true;
         }
 
         /// <summary>Přímé poškození bez obrany (hlad, jed).</summary>
@@ -160,24 +162,24 @@ namespace TFC.Game
         {
             attackCd = AttackCooldown;
             // Zaměřit nejbližšího nepřítele v dosahu (auto-aim), jinak směr chůze.
-            EnemyController target = null;
+            IHittable target = null;
             float best = AttackReach;
-            foreach (var e in EnemyController.All)
+            foreach (var e in Hittables.All)
             {
                 if (!e.CanBeHit) continue;
-                float d = Vector2.Distance(transform.position, e.transform.position);
+                float d = Vector2.Distance(transform.position, e.Position);
                 if (d < best) { best = d; target = e; }
             }
             if (target != null)
             {
-                Facing = ((Vector2)(target.transform.position - transform.position)).normalized;
+                Facing = ((Vector2)(target.Position - transform.position)).normalized;
                 if (Mathf.Abs(Facing.x) > 0.1f) sr.sprite = Facing.x < 0 ? spriteLeft : spriteRight;
             }
             float dmg = Mathf.Max(1f, GameSession.Stats.AttackDamage);
-            foreach (var e in EnemyController.AllCopy())
+            foreach (var e in Hittables.Copy())
             {
                 if (!e.CanBeHit) continue;
-                Vector2 to = e.transform.position - transform.position;
+                Vector2 to = e.Position - transform.position;
                 if (to.magnitude <= AttackReach && Vector2.Dot(to.normalized, Facing) > -0.2f) e.TakeDamage(dmg, transform.position);
             }
             var fx = World.MakeSprite("Slash", art.slash, transform.position + (Vector3)(Facing * 0.9f) + Vector3.up * 0.5f, 2000, null);

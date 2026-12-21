@@ -25,6 +25,27 @@ namespace TFC.Core
         public static float SkillFill(SkillProgress p) =>
             p.IsMaxLevel ? 1f : (float)Math.Max(0, Math.Min(1, p.XpIntoLevel / p.Curve.XpToNext(p.Level)));
 
+        /// <summary>
+        /// Popis předmětu pro řádek panelu, např. „Dagger: Weapon, Damage 3, Village“. Jen ASCII (pixelový font).
+        /// Předmět nemá jméno (jen Id), proto ho volající může předat; bez něj se použije Id. Prázdný slot dá prázdný text.
+        /// </summary>
+        public static string ItemTooltip(IItem item, string displayName = null)
+        {
+            if (item == null) return "";
+            var sb = new System.Text.StringBuilder();
+            sb.Append(string.IsNullOrEmpty(displayName) ? item.Id : displayName).Append(": ");
+            sb.Append(item.Type == ItemType.Gear && item.GearSlot != GearSlot.None ? "Gear (" + item.GearSlot + ")" : item.Type.ToString());
+            if (item.Damage > 0) sb.Append(", Damage ").Append(Num(item.Damage));
+            if (item.Defense > 0) sb.Append(", Defense ").Append(Num(item.Defense));
+            if (item.Nutrition > 0) sb.Append(", Nutrition ").Append(item.Nutrition);
+            if (item.HealAmount > 0) sb.Append(", Heals ").Append(Num(item.HealAmount));
+            if (item.Rarity == Rarity.Rare) sb.Append(", Rare");
+            sb.Append(", ").Append(item.Origin);
+            return sb.ToString();
+        }
+
+        private static string Num(float v) => v.ToString("0.##", Inv);
+
         public static string LevelUp(string skillName, int level) => skillName + " is now level " + level + "!";
     }
 }

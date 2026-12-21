@@ -121,6 +121,20 @@ namespace TFC.Game
             b.onClick.AddListener(() => onClick());
         }
 
+        /// <summary>
+        /// Průhledný interaktivní slot nad polem (klik, tažení, najetí myší, puštění). Slot inventáře dostane slotRef,
+        /// pole truhly chestIndex (druhý z nich je prázdný).
+        /// </summary>
+        public static UiSlot Slot(Transform frame, float x, float y, float w, float h, TFC.Core.SlotRef? slotRef, int chestIndex, System.Func<TFC.Core.IItem> item, System.Action<UiSlot> onClick, System.Action<UiSlot, bool> onHover)
+        {
+            var rt = Cell(frame, "Slot", x, y, w, h);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = new Color(1, 1, 1, 0);
+            var slot = rt.gameObject.AddComponent<UiSlot>();
+            slot.Init(slotRef, chestIndex, item, onClick, onHover);
+            return slot;
+        }
+
         /// <summary>Obrys slotu (4 tenké pruhy), vrací kořen, který lze vypínat.</summary>
         public static GameObject Outline(Transform frame, float x, float y, float w, float h, Color c)
         {
