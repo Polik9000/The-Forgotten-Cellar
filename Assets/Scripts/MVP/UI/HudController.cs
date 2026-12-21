@@ -15,7 +15,8 @@ namespace TFC.Game
         private Func<string> location;
         private Canvas canvas;
         private RectTransform hpFill, hungerFill;
-        private TextMeshProUGUI hpText, coinsText, locationText, skillsText, promptText, messageText, deathText;
+        private TextMeshProUGUI hpText, hungerText, coinsText, locationText, skillsText, promptText, messageText, deathText;
+        private Image hungerFillImg;
         private Image poisonIcon, slowIcon;
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
         private readonly GameObject[] hotbarSelected = new GameObject[Inventory.HotbarSize];
@@ -48,8 +49,10 @@ namespace TFC.Game
             hpText = UiKit.Text("HpText", canvas.transform, f, "HP", 14, Color.white, tl, new Vector2(16, -13), new Vector2(190, 16));
 
             UiKit.Image("HungerBg", canvas.transform, tl, new Vector2(10, -34), new Vector2(204, 14), Color.black);
-            var hf = UiKit.Image("HungerFill", canvas.transform, tl, new Vector2(12, -36), new Vector2(200, 10), new Color(0.85f, 0.42f, 0.1f));
+            var hf = UiKit.Image("HungerFill", canvas.transform, tl, new Vector2(12, -36), new Vector2(200, 10), HungerColor);
             hungerFill = hf.rectTransform;
+            hungerFillImg = hf;
+            hungerText = UiKit.Text("HungerText", canvas.transform, f, "", 10, Color.white, tl, new Vector2(16, -35), new Vector2(190, 12));
             UiKit.Image("HungerIcon", canvas.transform, tl, new Vector2(218, -30), new Vector2(18, 18), Color.white, art.hungerIcon);
 
             poisonIcon = UiKit.Image("Poison", canvas.transform, tl, new Vector2(240, -8), new Vector2(18, 18), Color.white, art.statusPoison);
@@ -68,6 +71,9 @@ namespace TFC.Game
             BuildInventoryPanel(f);
             player.InventoryToggled += ToggleInventory;
         }
+
+        private static readonly Color HungerColor = new Color(0.85f, 0.42f, 0.1f);
+        private static readonly Color StarvingColor = new Color(0.9f, 0.1f, 0.1f);
 
         // Souřadnice slotů jsou ve pixelech Tobiasových PNG (Hotbar.png, Hrac_INV.png), počátek vlevo nahoře.
         private const int CellInterior = 15;
@@ -155,7 +161,12 @@ namespace TFC.Game
             float hp = Mathf.Max(0, GameSession.PlayerHp);
             hpFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(hp / st.MaxHp), 16);
             hpText.text = "HP " + Mathf.CeilToInt(hp) + "/" + Mathf.CeilToInt(st.MaxHp);
-            hungerFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(GameSession.Hunger.Value / GameSession.Hunger.Max), 10);
+            var hunger = GameSession.Hunger;
+            hungerFill.sizeDelta = new Vector2(200f * HudText.Fill(hunger.Value, hunger.Max), 10);
+            hungerText.text = HudText.Hunger(hunger.Value, hunger.Max);
+            // hladovění: prázdný pruh by nebyl vidět, tak bliká červeně celé pozadí pruhu
+            hungerFillImg.color = hunger.IsStarving ? StarvingColor : HungerColor;
+            if (hunger.IsStarving) hungerFill.sizeDelta = new Vector2(Mathf.FloorToInt(Time.time * 2) % 2 == 0 ? 200f : 0f, 10);
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             var sk = GameSession.State.Skills;

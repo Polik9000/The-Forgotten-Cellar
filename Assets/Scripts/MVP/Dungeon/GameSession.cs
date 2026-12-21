@@ -137,6 +137,14 @@ namespace TFC.Game
         {
             AutoSave.ReturnToVillage(State, Hunger);
             PlayerHp = Stats.MaxHp;
+            ClearStatuses();
+        }
+
+        /// <summary>Doma jed ani pavučina nepůsobí (vesnice je netiká), proto se po návratu a smrti zruší.</summary>
+        private static void ClearStatuses()
+        {
+            Poison = Config.status.CreatePoison();
+            Slow = Config.status.CreateWebSlow();
         }
 
         /// <summary>Smrt podle A3 (věci z kobky zmizí) a uložení. Přenos do vesnice dělá volající.</summary>
@@ -144,6 +152,7 @@ namespace TFC.Game
         {
             var lost = AutoSave.Die(State, Hunger);
             PlayerHp = Stats.MaxHp;
+            ClearStatuses();
             return lost;
         }
 
@@ -171,14 +180,17 @@ namespace TFC.Game
             var slot = SlotRef.Hotbar(inv.SelectedHotbar - 1);
             if (item.Type == ItemType.Food)
             {
+                // s plným hladem (vždy ve vesnici) se nejí, jídlo zůstane na výpravu
+                var res = FoodRules.TryEat(Hunger, item, Rng);
+                if (res == FoodResult.NotHungry) { Say("You are not hungry."); return false; }
                 inv.Remove(slot);
-                bool poisoned = FoodRules.Eat(Hunger, item, Rng);
-                if (poisoned) { Poison.Apply(); Say("You feel sick..."); }
-                else Say("Ate " + Name(item));
+                if (res == FoodResult.Poisoned) { Poison.Apply(); Say("Ate " + Name(item) + ". You feel sick..."); }
+                else Say("Ate " + Name(item) + " (+" + item.Nutrition + " hunger)");
                 return true;
             }
             if (item.Type == ItemType.Consumable && item.HealAmount > 0)
             {
+                if (PlayerHp >= Stats.MaxHp) { Say("You are already at full health."); return false; }
                 inv.Remove(slot);
                 PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + item.HealAmount);
                 Say("Healed " + item.HealAmount);

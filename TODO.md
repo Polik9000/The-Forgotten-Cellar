@@ -247,14 +247,14 @@ Závisí na: 2, 5
 - [x] Ukazatel 100 bodů. Na patře 1 ubude 1 bod za 3 s, na každém dalším patře o 20 % rychleji (násobič z `FloorConfig`).
 - [x] Na nule hráč ztrácí 1 HP za 2 s.
 - [x] Jídlo: chléb +40, suchar +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po 5 s).
-- [ ] Syrové maso padá z nepřátel (šance v assetu), suchar z truhel.
-- [ ] HUD ukazatel hladu.
+- [x] Syrové maso padá z nepřátel (šance v assetu), suchar z truhel. *(napojeno ve vertikálním řezu, hod přes `FoodRules.Roll`; ověřeno offline, ruční test čeká)*
+- [x] HUD ukazatel hladu. *(pruh + číslo „Hunger 73/100“, na nule bliká červeně; ověřeno offline: `HudText` testy + type-check, ruční test čeká)*
 
 **Hotovo když:**
 - EditMode testy: plný hlad na patře 1 vydrží 300 s (± 1 s); na patře 3 klesá 1,44× rychleji než na patře 1; na nule ubere 5 HP za 10 s; otrava z masa nastane v 20 % ± 1 % z 10 000 pokusů a ubere 5 HP,
 - ruční test: ukazatel klesá a snězení chleba ho zvedne o 40.
 
-Hotovo v Core: `HungerMeter`, `FoodRules` (jídlo, otrava), `HungerConfig`, šance dropu masa v `EnemyDefinition.MeatDropChance`, suchar v poolu truhel. Čeká na ruční test: ukazatel klesá a snězení chleba ho zvedne o 40. Nehotové: Unity napojení (HP hráče, aplikace jedu, skutečný drop masa po smrti nepřítele, spotřeba jídla z hotbaru) a HUD ukazatel (BLOCKED.md).
+Hotovo v Core: `HungerMeter`, `FoodRules` (jídlo, otrava), `HungerConfig`, šance dropu masa v `EnemyDefinition.MeatDropChance`, suchar v poolu truhel. Napojeno (vertikální řez + noc 2026-12-21, bez Unity): hlad tiká v kobce s násobičem patra a na nule ubírá HP, jídlo z vybraného slotu hotbaru klávesou F (`FoodRules.TryEat`: s plným hladem, tedy ve vesnici, se nejí a jídlo zůstane), maso otráví (jed tiká v kobce), maso padá z nepřátel jako sebratelný předmět, HUD ukazuje pruh i číslo. Jed a zpomalení se po návratu a smrti zruší. Čeká na ruční test: ukazatel klesá a snězení chleba ho zvedne o 40 (číslo v HUD).
 
 ## 9. Návrat nahoru `[B2: návrat nahoru]`
 Závisí na: 2, 5, 7

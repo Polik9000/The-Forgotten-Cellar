@@ -23,5 +23,21 @@ namespace TFC.Core
             hunger.Eat(food.Nutrition);
             return food.PoisonChance > 0 && Roll(food.PoisonChance, rng);
         }
+
+        /// <summary>Má smysl jíst? S plným ukazatelem by se jídlo jen vyhodilo (ve vesnici je hlad vždy plný).</summary>
+        public static bool IsHungry(HungerMeter hunger) => hunger.Value < hunger.Max - 1e-3f;
+
+        /// <summary>
+        /// Použití jídla z hotbaru: s plným ukazatelem se nesní a vrací NotHungry (předmět zůstane).
+        /// Jinak sní (<see cref="Eat"/>) a vrací Ate nebo Poisoned. Odebrání z inventáře a jed dělá volající.
+        /// </summary>
+        public static FoodResult TryEat(HungerMeter hunger, IItem food, Random rng)
+        {
+            if (food == null || food.Type != ItemType.Food) return FoodResult.NotFood;
+            if (!IsHungry(hunger)) return FoodResult.NotHungry;
+            return Eat(hunger, food, rng) ? FoodResult.Poisoned : FoodResult.Ate;
+        }
     }
+
+    public enum FoodResult { Ate, Poisoned, NotHungry, NotFood }
 }

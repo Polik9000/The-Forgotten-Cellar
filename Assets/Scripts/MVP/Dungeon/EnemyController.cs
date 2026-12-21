@@ -80,7 +80,8 @@ namespace TFC.Game
         private void Die()
         {
             GameSession.State.Skills.OnEnemyKilled(Definition.Xp, Floor);
-            if (Definition.MeatDropChance > 0 && config.rawMeat != null && rng.NextDouble() < Definition.MeatDropChance)
+            // syrové maso (TODO 8): šance je v assetu nepřítele, hod stejnou funkcí jako otrava (FoodRules.Roll)
+            if (Definition.MeatDropChance > 0 && config.rawMeat != null && FoodRules.Roll(Definition.MeatDropChance, rng))
             {
                 var g = World.MakeSprite("RawMeat", config.rawMeat.Icon, transform.position, 5);
                 var p = g.AddComponent<Pickup>(); p.item = config.rawMeat; p.player = player.transform;
