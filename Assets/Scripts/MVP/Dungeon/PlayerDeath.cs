@@ -12,8 +12,12 @@ namespace TFC.Game
     /// </summary>
     public static class PlayerDeath
     {
-        /// <summary>Jak dlouho je vidět „YOU DIED“, než prsten hráče přenese (reálné sekundy).</summary>
-        public const float SecondsBeforeVillage = 2.5f;
+        /// <summary>Pauza bez načteného <see cref="GameConfig"/> (stará scéna Hra spuštěná samostatně). Jinak platí <see cref="GameConfig.deathToVillageSeconds"/>.</summary>
+        public const float FallbackSecondsBeforeVillage = 2.5f;
+
+        /// <summary>Jak dlouho je vidět „YOU DIED“, než prsten hráče přenese (reálné sekundy, z GameConfig).</summary>
+        public static float SecondsBeforeVillage =>
+            GameSession.Config != null ? GameSession.Config.deathToVillageSeconds : FallbackSecondsBeforeVillage;
 
         /// <summary>
         /// Uplatní pravidla smrti a uloží. Vrací počet ztracených předmětů.
@@ -29,8 +33,11 @@ namespace TFC.Game
             return lost.Count;
         }
 
-        /// <summary>Po pauze načte vesnici. Spouští se jako coroutine na objektu ve scéně kobky.</summary>
-        public static IEnumerator ToVillage(float delay = SecondsBeforeVillage)
+        /// <summary>Po pauze z GameConfig načte vesnici. Spouští se jako coroutine na objektu ve scéně kobky.</summary>
+        public static IEnumerator ToVillage() => ToVillage(SecondsBeforeVillage);
+
+        /// <summary>Po zadané pauze načte vesnici.</summary>
+        public static IEnumerator ToVillage(float delay)
         {
             // stará pauza/inventář mohly nechat zastavený čas; přechod nesmí zamrznout
             Time.timeScale = 1f;

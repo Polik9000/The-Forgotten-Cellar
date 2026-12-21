@@ -14,8 +14,6 @@ namespace TFC.Game
     public class IntroController : MonoBehaviour
     {
         [SerializeField] private GameConfig config;
-        [Tooltip("Za jak dlouho (s) po zobrazení stránky jde přejít na další, aby rychlý dvojklik nepřeskočil dvě stránky.")]
-        [SerializeField] private float minSecondsPerPage = 0.3f;
 
         public GameConfig Config => config;
         public IntroSequence Sequence { get; private set; }
@@ -47,7 +45,7 @@ namespace TFC.Game
         {
             if (leaving || Sequence == null) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { Skip(); return; }
-            if (Time.unscaledTime - shownAt < minSecondsPerPage) return;
+            if (Time.unscaledTime - shownAt < config.introMinSecondsPerPage) return;
             if (!Input.anyKeyDown) return;
             // kliknutí na tlačítko Skip nemá zároveň otočit stránku
             if (Input.GetMouseButtonDown(0) && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;

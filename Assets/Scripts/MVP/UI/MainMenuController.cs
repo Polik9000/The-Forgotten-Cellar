@@ -20,8 +20,6 @@ namespace TFC.Game
         [SerializeField] private Button playButton;
         [Tooltip("O kolik výš (v jednotkách canvasu menu) leží Continue nad New Game. Rozestup tlačítek v menu je asi 80.")]
         [SerializeField] private float continueOffset = 80f;
-        [Tooltip("Jak dlouho (s) platí výzva k potvrzení New Game, když už existuje uložená hra.")]
-        [SerializeField] private float confirmSeconds = 3f;
 
         private const string NewGameLabel = "New Game";
         private const string ConfirmLabel = "Overwrite save?";
@@ -78,7 +76,7 @@ namespace TFC.Game
         {
             if (GameSession.HasSave && confirmUntil < 0)
             {
-                confirmUntil = Time.unscaledTime + confirmSeconds;
+                confirmUntil = Time.unscaledTime + config.newGameConfirmSeconds;
                 if (newGameText != null) newGameText.text = ConfirmLabel;
                 return;
             }

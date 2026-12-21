@@ -54,6 +54,12 @@ namespace TFC.Game
         public TMP_FontAsset font;
         [Tooltip("Placeholder: počáteční mince nových her (v docs není číslo).")]
         public int startingCoins = 10;
+        [Tooltip("Placeholder: jak dlouho (reálné s) je po smrti vidět YOU DIED, než prsten přenese hráče do vesnice.")]
+        public float deathToVillageSeconds = 2.5f;
+        [Tooltip("Placeholder: jak dlouho (s) platí výzva „Overwrite save?“ u New Game, když už existuje uložená hra.")]
+        public float newGameConfirmSeconds = 3f;
+        [Tooltip("Placeholder: za jak dlouho (s) po zobrazení stránky intra jde přejít na další, aby dvojklik nepřeskočil dvě stránky.")]
+        public float introMinSecondsPerPage = 0.3f;
         public GameArt art;
         [Tooltip("Dlaždice z Tobiasovy tilemapy (Assets/Tilemaps/netilemap_cesta-rozborena 1.png), index = číslo v názvu spritu. Viz TileIdx.")]
         public Sprite[] dungeonTiles;
