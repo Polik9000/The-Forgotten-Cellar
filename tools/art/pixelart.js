@@ -34,6 +34,7 @@ const P = {
   e: '#5C8A2E', E: '#2E4A1A', s: '#E0A672', S: '#B97F4D', h: '#8A5A2B', c: '#E8DDB0', C: '#C9B27A', o: '#C25A1E',
   m: '#7A1E2E', M: '#B83A4A', t: '#6B4A2B', T: '#4A3A22', u: '#5A5E66', U: '#3A3E46', d: '#292929', D: '#242424', L: '#464646',
   a: '#6B5A4A', A: '#4F4236', z: '#8FB8D8',
+  q: '#2B2626', i: '#3A4636', I: '#27301F', j: '#566652', v: '#3E352E', V: '#26201C', O: '#3B4430', N: '#2A3222', Z: '#66705A',
 };
 function rgba(hex, alpha) {
   const h = P[hex] || hex;
@@ -119,52 +120,127 @@ const out = {}; // relativní cesta -> Cv
 function add(rel, cv) { out[rel] = cv; }
 const ENEMY = 'Assets/Textury/Nepřátelé/', ITEMS = 'Assets/Textury/Items/', DNG = 'Assets/Textury/Dungeon/', VIL = 'Assets/Textury/Village/', UI = 'Assets/Textury/UI/', MVP = 'Assets/Textury/MVP/';
 
-// ---------- Nepřátelé (15x15, hlava dolů jako Krysa.png) ----------
-function bat(up) {
+// ---------- Nepřátelé (15x15, pohled shora, hlava dolů jako Krysa.png / Pavouk.png) ----------
+// Tmavá tlumená paleta jako Tobiasovy sprity: téměř černá těla, 1px černý obrys, drobné barevné akcenty.
+// Pomocník: sprite z textové mapy. '.' = průhledné, ostatní znaky = klíče do palety P.
+// mirror = true: řádky mají 8 znaků (levá polovina včetně středového sloupce), pravá se zrcadlí.
+function mapCv(rows, mirror) {
   const c = new Cv(15, 15);
-  const wing = up ? [[6, 6], [1, 0], [3, 6], [3, 9], [6, 9]] : [[6, 6], [0, 4], [1, 9], [3, 8], [4, 11], [6, 10]];
-  c.poly(wing, 'G'); c.ellipse(7, 7, 2, 3, 'g'); c.ellipse(7, 5, 2, 2, 'g');
-  c.px(6, 2, 'g').px(6, 3, 'g'); c.px(5, 2, 'g');
-  c.mirror();
-  c.px(6, 6, 'p').px(8, 6, 'p'); c.px(7, 9, 'w');
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x]; if (ch === '.') continue;
+      c.px(x, y, ch); if (mirror) c.px(14 - x, y, ch);
+    }
+  });
+  return c;
+}
+
+// Netopýr shora: malé tělo, hlava dole s ouškami a červenýma očima, křídla roztažená do stran.
+// up = false: křídla široce rozpažená, up = true: křídla zdvižená (užší, špičky vzhůru).
+function bat(up) {
+  const rows = up ? [
+    '........',
+    '..G.....',
+    '..GG....',
+    '.GGGG...',
+    '.GGGGGgg',
+    '..GGGGgg',
+    '..GGGGgg',
+    '...GGGgg',
+    '....Gggg',
+    '.....Ggg',
+    '.....ggg',
+    '......gg',
+    '........',
+  ] : [
+    '........',
+    '........',
+    'G.......',
+    'GGG.....',
+    'GGGGG.gg',
+    'GGGGGGgg',
+    '.GGGGGgg',
+    '.G.GGGgg',
+    '.....Ggg',
+    '.....Ggg',
+    '.....ggg',
+    '......gg',
+    '........',
+  ];
+  const c = mapCv(rows, true);
+  c.px(6, 10, 'r').px(8, 10, 'r'); // oči
+  c.px(7, 6, 'q'); // tmavší skvrna na zádech
+  c.px(7, 12, 'P'); // čumáček
   return c.outline('k');
 }
 add(ENEMY + 'Bat.png', bat(false));
 add(ENEMY + 'Bat_Move.png', strip([bat(false), bat(true)]));
 
+// Had shora, stočený do S, hlava dole. Tlumená zelenošedá, tmavé pruhy na hřbetě, rozdvojený jazyk.
 add(ENEMY + 'Snake.png', (() => {
   const c = new Cv(15, 15);
-  c.ring(7, 9, 5, 4, 2, 'e'); c.ring(7, 9, 2, 1, 1, 'e');
-  c.ellipse(9, 4, 2, 2, 'e'); c.rect(6, 5, 4, 2, 'e');
-  for (let i = 0; i < 8; i++) c.px(3 + i, 7 + (i % 2) * 4, 'E');
-  c.px(9, 3, 'y').px(10, 3, 'y'); c.px(9, 1, 'r').px(10, 1, 'r');
-  c.px(2, 9, 'E').px(12, 9, 'E').px(7, 12, 'E');
+  // trup po cestě S (ocas vpravo nahoře -> hlava dole), ocas je tenčí
+  const path = [[12, 1, 1], [9, 2, 2], [5, 2, 3], [3, 4, 3], [5, 6, 3], [10, 7, 3], [12, 9, 3], [9, 11, 3]];
+  for (let i = 0; i < path.length - 1; i++) {
+    const [x0, y0, t0] = path[i], [x1, y1] = path[i + 1];
+    c.line(x0, y0, x1, y1, 'i', t0);
+  }
+  c.rect(6, 10, 4, 3, 'i'); c.px(6, 13, 'i').px(7, 13, 'i').px(8, 13, 'i'); // hlava
+  // hřbetní vzor: tmavé proužky přes trup
+  [[8, 2], [5, 2], [3, 4], [5, 6], [8, 7], [11, 8], [12, 9]].forEach(([x, y]) => c.px(x, y, 'I'));
+  [[6, 3], [4, 5], [7, 6]].forEach(([x, y]) => c.px(x, y, 'j'));
+  c.px(6, 12, 'r').px(8, 12, 'r'); // oči
+  c.px(7, 14, 'P'); // jazyk
   return c.outline('k');
 })());
 
+// Sklepní pes shora: zavalitý, tmavá šedohnědá, hlava dole s klopenýma ušima a vyceněnými tesáky.
+// stunned = true: stejná silueta, oči jako X, vyplazený jazyk a hvězdičky u hlavy.
 function dog(stunned) {
-  const c = new Cv(15, 15);
-  c.ellipse(7, 9, 4, 5, 'a'); c.ellipse(7, 4, 3, 3, 'a');
-  c.rect(2, 7, 2, 3, 'A').rect(11, 7, 2, 3, 'A').rect(3, 12, 2, 2, 'A').rect(10, 12, 2, 2, 'A');
-  c.rect(3, 1, 2, 3, 'A').rect(10, 1, 2, 3, 'A');
-  c.ellipse(7, 6, 1, 1, 'w'); c.px(7, 7, 'k'); c.px(6, 8, 'W').px(8, 8, 'W');
-  if (stunned) { c.px(5, 3, 'k').px(6, 4, 'k').px(6, 3, 'k').px(5, 4, 'k').px(8, 3, 'k').px(9, 4, 'k').px(9, 3, 'k').px(8, 4, 'k'); c.px(3, 0, 'y').px(7, 0, 'y').px(11, 0, 'y'); }
-  else { c.px(5, 3, 'r').px(9, 3, 'r'); }
-  c.px(7, 12, 'A').px(7, 13, 'A');
+  const c = mapCv([
+    '.......A',
+    '.......A',
+    '.....vvv',
+    '...AAvvv',
+    '...AAvAv',
+    '.....vvv',
+    '.....vAv',
+    '...AAvvv',
+    '...AAvvv',
+    '..VVvvvv',
+    '..VVvvvv',
+    '..Vvvvvv',
+    '.....aaa',
+    '......aa',
+  ], true);
+  if (stunned) {
+    // oči jako X (světlé), vyplazený jazyk
+    [[3, 9], [5, 9], [4, 10], [3, 11], [5, 11]].forEach(([x, y]) => { c.px(x, y, 'w'); c.px(14 - x, y, 'w'); });
+    c.px(7, 13, 'p').px(7, 14, 'P');
+    c.px(1, 8, 'y').px(13, 8, 'y').px(7, 8, 'y'); // hvězdičky
+  } else {
+    c.px(5, 10, 'r').px(9, 10, 'r'); // rudé oči
+    c.px(6, 13, 'W').px(8, 13, 'W'); // tesáky
+  }
+  c.px(7, 12, 'k'); // nos
   return c.outline('k');
 }
 add(ENEMY + 'Dog.png', dog(false));
 add(ENEMY + 'Dog_Stunned.png', dog(true));
 add(ENEMY + 'TelegraphMark.png', (() => { const c = new Cv(7, 15); c.rect(2, 0, 3, 9, 'r'); c.rect(2, 11, 3, 3, 'r'); return c.outline('k'); })());
 
+// Obří ropucha shora: široká a zavalitá, tmavě olivová, bledší skvrny, vypouklé oči u hlavy (dole).
 add(ENEMY + 'Toad.png', (() => {
   const c = new Cv(15, 15);
-  c.ellipse(7, 9, 6, 4, 'e'); c.ellipse(4, 4, 2, 2, 'e'); c.ellipse(10, 4, 2, 2, 'e'); c.ellipse(7, 7, 4, 3, 'e');
-  c.ellipse(7, 11, 4, 2, 'c');
-  c.rect(1, 11, 3, 3, 'E').rect(11, 11, 3, 3, 'E');
-  [[4, 8], [10, 9], [6, 6], [2, 9]].forEach(([x, y]) => c.px(x, y, 'E'));
-  c.px(4, 4, 'y').px(10, 4, 'y'); c.px(4, 5, 'k').px(10, 5, 'k');
-  for (let x = 4; x <= 10; x++) c.px(x, 9, 'k');
+  c.ellipse(7, 7, 5, 4, 'O'); c.ellipse(7, 11, 3, 2, 'O'); // trup a hlava
+  c.ellipse(2, 4, 2, 3, 'N'); c.rect(0, 6, 3, 2, 'N'); // zadní noha (stehno a chodidlo)
+  c.ellipse(3, 10, 1, 1, 'N'); // přední noha
+  c.ellipse(4, 9, 1, 1, 'O'); // vypouklé oko
+  c.mirror();
+  [[5, 3], [9, 4], [6, 6], [8, 6], [10, 7]].forEach(([x, y]) => c.px(x, y, 'Z')); // bledší skvrny
+  [[7, 4], [4, 6], [10, 5], [7, 8]].forEach(([x, y]) => c.px(x, y, 'N')); // tmavé skvrny
+  c.px(4, 9, 'Y').px(10, 9, 'Y'); c.px(4, 10, 'k').px(10, 10, 'k'); // oči (žlutavé, černá zornice)
+  for (let x = 5; x <= 9; x++) c.px(x, 12, 'k'); // tlama
   return c.outline('k');
 })());
 add(ENEMY + 'Toad_Tongue.png', (() => { const c = new Cv(15, 5); c.rect(0, 1, 11, 3, 'p'); c.ellipse(12, 2, 2, 2, 'p'); c.px(12, 2, 'P'); return c.outline('k'); })());
