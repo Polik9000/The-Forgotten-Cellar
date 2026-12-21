@@ -13,8 +13,6 @@ namespace TFC.Game
         public Sprite slash;
         public Sprite pixel;
         public Sprite rubble;
-        /// <summary>Schody dolů: placeholder, jeho tilemapa má jen schody nahoru.</summary>
-        public Sprite stairsDown;
         public Sprite dungeonWell;
         public Sprite chestClosed;
         public Sprite chestOpen;

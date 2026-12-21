@@ -59,7 +59,6 @@ Existing rat and spider need a 2-frame move strip too (`Krysa_Move.png`, `Pavouk
 ### C. Dungeon objects (`Assets/Textury/Dungeon/`, new folder)
 | File | Size | What it is |
 |---|---|---|
-| `StairsDown.png` | 15x15 | One floor tile with stone steps leading down, in the style of the tilemap (his tilemap only has stairs going up). |
 | `DungeonWell.png` | 30x30 | Old stone well in a dungeon room (the player can send one item up through it). |
 | `Rubble.png` | 15x15 | Pile of rubble where the snake hides (a few variants: `Rubble_2.png`, `Rubble_3.png`). |
 | `Door_Open.png` / `Door_Closed.png` | 15x30 | Doorway between rooms in the same brick style, open and closed. |

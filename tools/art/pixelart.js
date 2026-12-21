@@ -249,7 +249,6 @@ add(MVP + 'Pixel.png', (() => { const c = new Cv(4, 4); c.rect(0, 0, 4, 4, '#FFF
 // ---------- Dungeon ----------
 setSeed(7);
 function well(stoneA, stoneB, water) { const c = new Cv(30, 30); c.ellipse(15, 18, 13, 9, stoneB); c.ellipse(15, 15, 13, 9, stoneA); c.ellipse(15, 15, 9, 6, 'K'); c.ellipse(15, 15, 8, 5, water); for (let a = 0; a < 16; a++) { const ang = (a * Math.PI) / 8; c.px(15 + Math.cos(ang) * 11, 15 + Math.sin(ang) * 7.5, stoneB); } c.rect(6, 4, 2, 10, 'b').rect(22, 4, 2, 10, 'b'); c.rect(5, 3, 20, 2, 'n'); c.line(15, 5, 15, 12, 'w'); c.rect(14, 12, 3, 3, 'b'); return c.outline('k'); }
-add(DNG + 'StairsDown.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, '#2A2A2A'); const shade = ['#3C3C3C', '#303030', '#242424', '#181818', '#0E0E0E', '#050505']; for (let i = 0; i < 6; i++) c.rect(1 + i, 1 + i, 13 - i * 2, 13 - i * 2, shade[i]); for (let i = 0; i < 5; i++) c.line(1 + i, 1 + i, 13 - i, 1 + i, '#4A4A4A'); return c; })());
 add(DNG + 'DungeonWell.png', well('L', 'G', '#0F1A24'));
 add(VIL + 'VillageWell.png', well('#8A7E6A', '#5E5444', '#2A4A66'));
 add(VIL + 'CellarEntrance.png', (() => { const c = new Cv(30, 30); c.poly([[3, 8], [27, 8], [29, 26], [1, 26]], 'T'); c.poly([[5, 10], [14, 10], [14, 25], [4, 25]], 't'); c.poly([[16, 10], [25, 10], [26, 25], [16, 25]], 't'); for (let x = 5; x < 26; x += 4) c.line(x, 10, x + (x < 15 ? -1 : 1), 25, 'T'); c.rect(13, 16, 4, 4, 'Y'); c.ring(15, 18, 2, 2, 1, 'k'); c.rect(2, 6, 26, 3, '#5E5444'); return c.outline('k'); })());
