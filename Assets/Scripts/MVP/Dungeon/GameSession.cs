@@ -32,14 +32,81 @@ namespace TFC.Game
             Message?.Invoke(text);
         }
 
+        /// <summary>
+        /// Soubor s uloženou hrou. null = neukládat a nenačítat (bot, PlayMode testy), aby se nepřepsal hráčův save.
+        /// Výchozí je Application.persistentDataPath/save.json.
+        /// </summary>
+        public static SaveFile Saves
+        {
+            get { if (!savesSet) { saves = SaveFile.AtDefaultPath(); savesSet = true; } return saves; }
+            set { saves = value; savesSet = true; }
+        }
+        private static SaveFile saves;
+        private static bool savesSet;
+
+        /// <summary>Akce, po kterých se ukládá (TODO 13). Zapisuje do <see cref="Saves"/>.</summary>
+        public static AutoSave AutoSave { get; } = new AutoSave(WriteSave);
+        /// <summary>Důvod posledního úspěšného uložení (pro testy a ladění).</summary>
+        public static SaveReason? LastSave { get; private set; }
+
+        private static void WriteSave(GameState state, SaveReason reason)
+        {
+            var file = Saves;
+            if (file == null) return;
+            try
+            {
+                file.Write(state);
+                LastSave = reason;
+            }
+            catch (Exception e)
+            {
+                // chyba disku nesmí shodit hru; stav zůstane v paměti a uloží se při další akci
+                Debug.LogWarning("[Save] " + reason + " se nepodařilo uložit: " + e.Message);
+            }
+        }
+
+        public static bool HasSave => Saves != null && Saves.Exists;
+
+        /// <summary>
+        /// Připraví stav pro scénu. Když už stav běží, nic nedělá. Bez stavu (scéna spuštěná přímo v editoru, ne z menu)
+        /// načte uloženou hru jako Continue, jinak začne novou. forceNew = vždy nová hra (bot).
+        /// </summary>
         public static void Init(GameConfig config, bool forceNew = false)
         {
             if (!forceNew && State != null && Config == config) return;
+            if (forceNew) NewGame(config);
+            else Continue(config);
+        }
+
+        /// <summary>New Game v menu: nový stav (počáteční mince a dýka) a hned se uloží, intro ještě neviděno.</summary>
+        public static void NewGame(GameConfig config)
+        {
+            SetState(config, GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, config.startingWeapon));
+            AutoSave.Save(State, SaveReason.NewGame);
+        }
+
+        /// <summary>
+        /// Continue v menu: načte uloženou hru. Uložení během výpravy se při načtení vyhodnotí jako smrt (SaveSerializer).
+        /// Vrací false, když save chybí nebo je nečitelný; pak začne nová hra.
+        /// </summary>
+        public static bool Continue(GameConfig config)
+        {
+            bool loaded = false;
+            GameState state = null;
+            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded);
+            if (!loaded)
+            {
+                NewGame(config);
+                return false;
+            }
+            SetState(config, state);
+            return true;
+        }
+
+        private static void SetState(GameConfig config, GameState state)
+        {
             Config = config;
-            State = new GameState(config.skills.CreateSkillSet());
-            State.Coins = config.startingCoins;
-            State.Inventory.TryAdd(config.startingWeapon);
-            State.Inventory.Equip(0);
+            State = state;
             Shop = config.shop.CreateShop();
             Hunger = config.hunger.Create();
             Poison = config.status.CreatePoison();
@@ -48,12 +115,19 @@ namespace TFC.Game
             Rng = new System.Random(NextRunSeed != 0 ? NextRunSeed : Environment.TickCount);
             PlayerHp = Stats.MaxHp;
             UiOpen = false;
+            if (!quitHooked)
+            {
+                quitHooked = true;
+                // Odchod ze hry (i konec Play módu v editoru): uložit. Během výpravy se to při načtení počítá jako smrt.
+                Application.quitting += () => { if (State != null) AutoSave.Save(State, SaveReason.Quit); };
+            }
         }
+        private static bool quitHooked;
 
         public static void StartRun()
         {
             int seed = NextRunSeed != 0 ? NextRunSeed : Rng.Next(1, int.MaxValue);
-            RunFlow.StartRun(State, seed);
+            AutoSave.StartRun(State, seed);
             Hunger.Refill();
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
@@ -61,15 +135,31 @@ namespace TFC.Game
 
         public static void ReturnToVillage()
         {
-            RunFlow.ReturnToVillage(State, Hunger);
+            AutoSave.ReturnToVillage(State, Hunger);
             PlayerHp = Stats.MaxHp;
         }
 
+        /// <summary>Smrt podle A3 (věci z kobky zmizí) a uložení. Přenos do vesnice dělá volající.</summary>
         public static System.Collections.Generic.List<IItem> Die()
         {
-            var lost = RunFlow.ApplyDeath(State, Hunger);
+            var lost = AutoSave.Die(State, Hunger);
             PlayerHp = Stats.MaxHp;
             return lost;
+        }
+
+        /// <summary>Schody dolů (uloží). Vrací false na bossově patře.</summary>
+        public static bool Descend() => AutoSave.Descend(State);
+
+        public static TradeResult Buy(IItem item) => AutoSave.Buy(Shop, State, item);
+        public static TradeResult Sell(SlotRef slot) => AutoSave.Sell(Shop, State, slot);
+        public static TradeResult CollectFromWell() => AutoSave.CollectFromWell(State);
+        public static WellSendResult SendToWell(SlotRef slot) => AutoSave.SendToWell(State, slot);
+
+        /// <summary>Konec intra (dočteno nebo Skip).</summary>
+        public static void FinishIntro()
+        {
+            MenuFlow.FinishIntro(State);
+            AutoSave.Save(State, SaveReason.IntroSeen);
         }
 
         /// <summary>Spotřebuje předmět ve vybraném slotu hotbaru (jídlo, lektvar). Vrací false, když nejde.</summary>

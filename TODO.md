@@ -313,15 +313,15 @@ Hotovo v Core: `SkillProgress`, `SkillSet`, `SkillConfig` (základ XP = 10 je v�
 Závisí na: 7, 10, 11, 12
 
 - [x] `SaveData` v JSON v `Application.persistentDataPath`: mince, vesnické předměty a gear (podle id), předmět ve studni, XP a levely skillů, příznak „intro viděno“.
-- [ ] Ukládá se při návratu do vesnice a po každém nákupu nebo prodeji.
+- [x] Ukládá se při návratu do vesnice a po každém nákupu nebo prodeji. *(ověřeno offline: Core testy + type-check; EditMode `SessionSaveTests` čeká na běh v Unity)*
 - [x] Odchod ze hry během výpravy se po dalším spuštění vyhodnotí jako smrt (`ApplyDeath`).
-- [ ] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game.
+- [ ] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game. *(kód hotový: `MainMenuController`; do scény ho přidá Tobias přes TFC/Art/Build scenes)*
 
 **Hotovo když:**
 - EditMode test: serializace a deserializace vrátí stejný stav; poškozený nebo chybějící soubor vrátí nový stav bez výjimky,
 - ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly.
 
-Hotovo v Core/Game: `SaveData`, `SaveSerializer`, `SaveFile` (zápis přes .tmp, poškozený soubor → nový stav), `ItemCatalog`, vyhodnocení „uloženo během výpravy“ jako smrti při načtení. Čeká na ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly. Nehotové: volání uložení při návratu a po nákupu/prodeji, uložení snímku při sestupu (`inRun`), menu Continue / New Game v `Uvodni_Obrazovka` (BLOCKED.md).
+Hotovo v Core/Game: `SaveData`, `SaveSerializer`, `SaveFile` (zápis přes .tmp, poškozený soubor → nový stav), `ItemCatalog`, vyhodnocení „uloženo během výpravy“ jako smrti při načtení. Napojeno (noc 2026-12-21, bez Unity): `AutoSave` (Core) ukládá po úspěšném nákupu, prodeji, vyzvednutí ze studny, návratu, smrti a během výpravy (sestup, další patro, studna, odchod ze hry); odmítnutá akce neukládá. `GameSession.NewGame/Continue`, `MenuFlow`, `MainMenuController` (převezme tlačítko Play, Continue nad ním, New Game se při existujícím save potvrzuje druhým kliknutím). Čeká na ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly. Čeká na krok v editoru: TFC/Art/Build scenes (OVERNIGHT-REPORT.md).
 
 ## 14. Textové intro `[B2: krátké textové intro]`
 Závisí na: 0, 13

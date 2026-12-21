@@ -101,6 +101,7 @@ namespace UnityEngine
         public T GetComponentInChildren<T>() => default;
         public T[] GetComponents<T>() => new T[0];
         public T[] GetComponentsInChildren<T>() => new T[0];
+        public T[] GetComponentsInChildren<T>(bool includeInactive) => new T[0];
         public bool CompareTag(string tag) => false;
         public static GameObject Find(string name) => null;
     }

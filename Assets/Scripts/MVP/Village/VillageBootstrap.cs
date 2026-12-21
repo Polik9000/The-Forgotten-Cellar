@@ -112,7 +112,7 @@ namespace TFC.Game
         public TradeResult CollectFromWell()
         {
             var item = GameSession.State.WellItem;
-            var res = VillageWell.TryCollect(GameSession.State);
+            var res = GameSession.CollectFromWell();
             if (res == TradeResult.Ok) GameSession.Say("Took " + GameSession.Name(item) + " from the well.");
             else if (res == TradeResult.InventoryFull) GameSession.Say("Your backpack is full.");
             else GameSession.Say("The well is empty.");
@@ -122,7 +122,7 @@ namespace TFC.Game
         public void Descend()
         {
             GameSession.StartRun();
-            SceneManager.LoadScene("Dungeon");
+            SceneManager.LoadScene(SceneNames.Dungeon);
         }
     }
 }

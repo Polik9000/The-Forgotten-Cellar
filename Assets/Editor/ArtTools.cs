@@ -182,9 +182,31 @@ namespace TFC.EditorTools
             if (cfg == null) { Debug.LogError("[ArtTools] GameConfig.asset nenalezen"); return; }
             EnsureBootstrap("Assets/Scenes/Village.unity", "VillageBootstrap", typeof(VillageBootstrap), cfg);
             EnsureBootstrap("Assets/Scenes/Dungeon.unity", "DungeonBootstrap", typeof(DungeonBootstrap), cfg);
+            // Hlavní menu: převezme Tobiasovo tlačítko Play (to jediné volá SwitchScene), viz MainMenuController.
+            EnsureBootstrap("Assets/Scenes/Uvodni_Obrazovka.unity", "MainMenu", typeof(MainMenuController), cfg, (scene, so) =>
+            {
+                var prop = so.FindProperty("playButton");
+                if (prop.objectReferenceValue != null) return;
+                var play = FindSceneSwitchButton(scene);
+                if (play != null) prop.objectReferenceValue = play;
+                else Debug.LogWarning("[ArtTools] V Uvodni_Obrazovka nenalezeno právě jedno tlačítko se SwitchScene; přiřaď Play(button) do MainMenu ručně.");
+            });
         }
 
-        private static void EnsureBootstrap(string scenePath, string goName, System.Type type, GameConfig cfg)
+        /// <summary>Tlačítko, jehož akce v editoru volá SwitchScene (v menu je to jen Play). Vrací null, když jich není právě jedno.</summary>
+        private static UnityEngine.UI.Button FindSceneSwitchButton(UnityEngine.SceneManagement.Scene scene)
+        {
+            UnityEngine.UI.Button found = null;
+            int count = 0;
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var b in root.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+                    for (int i = 0; i < b.onClick.GetPersistentEventCount(); i++)
+                        if (b.onClick.GetPersistentMethodName(i) == "SwitchScene") { found = b; count++; break; }
+            return count == 1 ? found : null;
+        }
+
+        private static void EnsureBootstrap(string scenePath, string goName, System.Type type, GameConfig cfg,
+            System.Action<UnityEngine.SceneManagement.Scene, SerializedObject> extra = null)
         {
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             // OpenScene(Single) uvolní nepoužívané assety, proto se config znovu načte až teď.
@@ -194,6 +216,7 @@ namespace TFC.EditorTools
             if (go == null) { go = new GameObject(goName); go.AddComponent(type); }
             var so = new SerializedObject(go.GetComponent(type));
             so.FindProperty("config").objectReferenceValue = cfg;
+            extra?.Invoke(scene, so);
             so.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log("[ArtTools] " + goName + " config=" + (so.FindProperty("config").objectReferenceValue != null) + " cfg=" + (cfg != null));
             EditorUtility.SetDirty(go.GetComponent(type));

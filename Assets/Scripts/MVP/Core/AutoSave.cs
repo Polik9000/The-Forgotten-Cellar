@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+
+namespace TFC.Core
+{
+    /// <summary>Proč se hra uložila (pro testy a log).</summary>
+    public enum SaveReason
+    {
+        NewGame,
+        IntroSeen,
+        Bought,
+        Sold,
+        WellCollected,
+        ReturnedToVillage,
+        Died,
+        RunStarted,
+        FloorChanged,
+        WellSent,
+        Quit,
+    }
+
+    /// <summary>
+    /// Herní akce, po kterých se ukládá (TODO 13): návrat do vesnice, smrt, každý nákup a prodej, vyzvednutí ze studny,
+    /// a během výpravy sestup, další patro a poslání studnou. Zápis dělá předaný delegát (v Unity SaveFile, v testech záznam).
+    /// Odmítnutá akce (málo mincí, plný batoh…) nic neuloží.
+    /// Uložení během výpravy má Run != null, takže se při dalším načtení vyhodnotí jako smrt (odchod ze hry = smrt);
+    /// díky průběžnému ukládání přitom zůstanou mince, levely skillů a předmět poslaný studnou.
+    /// </summary>
+    public sealed class AutoSave
+    {
+        private readonly Action<GameState, SaveReason> write;
+
+        /// <param name="write">Zápis stavu. null = neukládat (bot, testy, které nechtějí sahat na soubor).</param>
+        public AutoSave(Action<GameState, SaveReason> write)
+        {
+            this.write = write;
+        }
+
+        public bool Enabled => write != null;
+
+        public void Save(GameState state, SaveReason reason)
+        {
+            if (state == null) throw new ArgumentNullException(nameof(state));
+            write?.Invoke(state, reason);
+        }
+
+        public TradeResult Buy(Shop shop, GameState state, IItem item)
+        {
+            var r = shop.TryBuy(state, item);
+            if (r == TradeResult.Ok) Save(state, SaveReason.Bought);
+            return r;
+        }
+
+        public TradeResult Sell(Shop shop, GameState state, SlotRef slot)
+        {
+            var r = shop.TrySell(state, slot);
+            if (r == TradeResult.Ok) Save(state, SaveReason.Sold);
+            return r;
+        }
+
+        public TradeResult CollectFromWell(GameState state)
+        {
+            var r = VillageWell.TryCollect(state);
+            if (r == TradeResult.Ok) Save(state, SaveReason.WellCollected);
+            return r;
+        }
+
+        public RunState StartRun(GameState state, int seed)
+        {
+            var run = RunFlow.StartRun(state, seed);
+            Save(state, SaveReason.RunStarted);
+            return run;
+        }
+
+        /// <summary>Schody dolů. Vrací false mimo výpravu a na bossově patře (pak se nic neukládá).</summary>
+        public bool Descend(GameState state)
+        {
+            if (!state.IsOnRun || !state.Run.Descend()) return false;
+            Save(state, SaveReason.FloorChanged);
+            return true;
+        }
+
+        public WellSendResult SendToWell(GameState state, SlotRef slot)
+        {
+            var r = WellSend.TrySend(state, slot);
+            if (r == WellSendResult.Ok) Save(state, SaveReason.WellSent);
+            return r;
+        }
+
+        public void ReturnToVillage(GameState state, HungerMeter hunger = null)
+        {
+            RunFlow.ReturnToVillage(state, hunger);
+            Save(state, SaveReason.ReturnedToVillage);
+        }
+
+        /// <summary>Smrt: nejdřív pravidla A3 (<see cref="RunFlow.ApplyDeath"/>), pak uložení už bez věcí z kobky.</summary>
+        public List<IItem> Die(GameState state, HungerMeter hunger = null)
+        {
+            var lost = RunFlow.ApplyDeath(state, hunger);
+            Save(state, SaveReason.Died);
+            return lost;
+        }
+    }
+}
