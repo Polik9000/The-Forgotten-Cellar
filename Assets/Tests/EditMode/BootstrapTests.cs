@@ -23,6 +23,8 @@ namespace TFC.Tests.EditMode
 
         [TestCase("Assets/Scenes/Village.unity", typeof(VillageBootstrap))]
         [TestCase("Assets/Scenes/Dungeon.unity", typeof(DungeonBootstrap))]
+        [TestCase("Assets/Scenes/Intro.unity", typeof(IntroController))]
+        [TestCase("Assets/Scenes/Uvodni_Obrazovka.unity", typeof(MainMenuController))]
         public void Scene_HasBootstrapWithConfig(string scenePath, System.Type type)
         {
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
@@ -31,6 +33,18 @@ namespace TFC.Tests.EditMode
             Assert.IsNotNull(found, "Ve scéně " + scenePath + " chybí " + type.Name);
             var so = new SerializedObject(found.GetComponent(type));
             Assert.IsNotNull(so.FindProperty("config").objectReferenceValue, "Bootstrap nemá GameConfig");
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        }
+
+        /// <summary>Menu (TODO 13) převezme Tobiasovo tlačítko Play jako New Game; bez něj by Continue/New Game nefungovalo.</summary>
+        [Test]
+        public void MainMenu_HasPlayButtonAssigned()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Uvodni_Obrazovka.unity", OpenSceneMode.Single);
+            MainMenuController menu = null;
+            foreach (var root in scene.GetRootGameObjects()) if (root.GetComponent<MainMenuController>() != null) menu = root.GetComponent<MainMenuController>();
+            Assert.IsNotNull(menu);
+            Assert.IsNotNull(new SerializedObject(menu).FindProperty("playButton").objectReferenceValue, "MainMenu nemá tlačítko Play");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
 

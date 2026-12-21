@@ -315,7 +315,7 @@ Závisí na: 7, 10, 11, 12
 - [x] `SaveData` v JSON v `Application.persistentDataPath`: mince, vesnické předměty a gear (podle id), předmět ve studni, XP a levely skillů, příznak „intro viděno“.
 - [x] Ukládá se při návratu do vesnice a po každém nákupu nebo prodeji. *(ověřeno offline: Core testy + type-check; EditMode `SessionSaveTests` čeká na běh v Unity)*
 - [x] Odchod ze hry během výpravy se po dalším spuštění vyhodnotí jako smrt (`ApplyDeath`).
-- [ ] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game. *(kód hotový: `MainMenuController`; do scény ho přidá Tobias přes TFC/Art/Build scenes)*
+- [x] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game. *(`MainMenuController` ve scéně přes TFC/Art/Build scenes spuštěné v batch módu, převzal tlačítko Play; hlídá `BootstrapTests`; ruční test čeká)*
 
 **Hotovo když:**
 - EditMode test: serializace a deserializace vrátí stejný stav; poškozený nebo chybějící soubor vrátí nový stav bez výjimky,
@@ -326,7 +326,7 @@ Hotovo v Core/Game: `SaveData`, `SaveSerializer`, `SaveFile` (zápis přes .tmp,
 ## 14. Textové intro `[B2: krátké textové intro]`
 Závisí na: 0, 13
 
-- [ ] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten). *(kód a text hotové: `IntroController`, 4 stránky v `IntroSequence.DefaultPages`; do scény ho přidá Tobias přes TFC/Art/Build scenes)*
+- [x] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten). *(`IntroController` se 4 stránkami z `IntroSequence.DefaultPages` ve scéně přes TFC/Art/Build scenes; hlídá `BootstrapTests`; ruční test čeká)*
 - [x] Pokračování klávesou nebo kliknutím, tlačítko Skip. *(Skip i Esc; ověřeno offline: `IntroTests` + type-check, ruční test čeká)*
 - [x] Ukáže se jen po New Game. *(`MenuFlow`: New Game → Intro → Village, Continue → Village; ověřeno offline)*
 
