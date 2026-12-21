@@ -33,7 +33,7 @@ namespace TFC.Game
             }
             else if (tongue.Phase != TonguePhase.Windup)
             {
-                if (dist > EnemyController.BodyRadius * 1.1f) Body.Move(Body.DirToPlayer * def.Speed * dt);
+                if (dist > Body.Radius * 1.1f) Body.Move(Body.DirToPlayer * def.Speed * dt);
             }
             else Body.Renderer.color = new Color(1f, 0.85f, 0.4f);
             Body.ContactAttack();

@@ -19,7 +19,7 @@ namespace TFC.Tests
         public void EveryNonBossEnemy_HasPrefabWithControllerAndMatchingBrain()
         {
             var defs = NonBossEnemies();
-            Assert.AreEqual(6, defs.Length);
+            Assert.AreEqual(7, defs.Length); // 6 nepřátel z B3 + Spiderling bosse
             foreach (var def in defs)
             {
                 Assert.IsNotNull(def.Prefab, "Chybí prefab u " + def.Id);
@@ -41,7 +41,7 @@ namespace TFC.Tests
             Assert.AreEqual(typeof(DogAI), EnemyBrain.TypeFor(EnemyBehavior.Charger));
             Assert.AreEqual(typeof(SpiderAI), EnemyBrain.TypeFor(EnemyBehavior.Ranged));
             Assert.AreEqual(typeof(ToadAI), EnemyBrain.TypeFor(EnemyBehavior.Puller));
-            Assert.IsNull(EnemyBrain.TypeFor(EnemyBehavior.Boss));
+            Assert.AreEqual(typeof(BossAI), EnemyBrain.TypeFor(EnemyBehavior.Boss));
         }
 
         [Test]

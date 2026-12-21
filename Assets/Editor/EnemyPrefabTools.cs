@@ -26,7 +26,7 @@ namespace TFC.EditorTools
             {
                 var defPath = AssetDatabase.GUIDToAssetPath(guid);
                 var def = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(defPath);
-                if (def == null || def.Behavior == EnemyBehavior.Boss) continue;
+                if (def == null) continue;
 
                 var path = PrefabDir + "/" + def.Id + ".prefab";
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);

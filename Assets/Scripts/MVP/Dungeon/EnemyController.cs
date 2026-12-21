@@ -15,17 +15,19 @@ namespace TFC.Game
         public static readonly List<EnemyController> All = new List<EnemyController>();
         public static List<EnemyController> AllCopy() => new List<EnemyController>(All);
 
-        /// <summary>Poloměr těla pro kontaktní zásah (jednotky = dlaždice).</summary>
-        public const float BodyRadius = 0.55f;
         /// <summary>Poloměr kruhu, kterým se při pohybu testuje kolize se zdí.</summary>
         private const float WallProbeRadius = 0.3f;
 
         public EnemyDefinition Definition { get; private set; }
+        /// <summary>Poloměr těla pro kontaktní zásah (jednotky = dlaždice), z assetu.</summary>
+        public float Radius => Definition.BodyRadius;
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public float Hp { get; private set; }
         public bool Active { get; set; }
         public bool CanBeHit => Definition != null && (brain == null || brain.CanBeHit);
+        /// <summary>Volá se v Die() před zničením objektu (boss tím uklízí arénu).</summary>
+        public event System.Action<EnemyController> Died;
 
         public PlayerController Player => player;
         public GameConfig Config => config;
@@ -93,13 +95,14 @@ namespace TFC.Game
 
         private void Die()
         {
-            GameSession.AwardKill(Definition.Xp, Floor);
+            GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor));
             // syrové maso (TODO 8): šance je v assetu nepřítele, hod stejnou funkcí jako otrava (FoodRules.Roll)
             if (Definition.MeatDropChance > 0 && config.rawMeat != null && FoodRules.Roll(Definition.MeatDropChance, rng))
             {
                 var g = World.MakeSprite("RawMeat", config.rawMeat.Icon, transform.position, 5);
                 var p = g.AddComponent<Pickup>(); p.item = config.rawMeat; p.player = player.transform;
             }
+            Died?.Invoke(this);
             Destroy(gameObject);
         }
 
@@ -143,7 +146,7 @@ namespace TFC.Game
             float dt = Time.deltaTime;
             atkCd -= dt;
             flash -= dt;
-            if (brain == null) return; // boss zatím nemá mozek
+            if (brain == null) return;
             if (!brain.OwnsColor)
                 sr.color = flash > 0 ? new Color(1f, 0.6f, 0.6f) : Color.white;
             if (DirToPlayer.x != 0) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
@@ -154,7 +157,7 @@ namespace TFC.Game
         public void Chase(float dt, float speed)
         {
             if (Dist > Definition.ChaseRange) return;
-            if (Dist > BodyRadius * 1.1f) Move(DirToPlayer * speed * dt);
+            if (Dist > Radius * 1.1f) Move(DirToPlayer * speed * dt);
             ContactAttack();
         }
 
@@ -162,7 +165,7 @@ namespace TFC.Game
         public bool ContactAttack()
         {
             if (atkCd > 0) return false;
-            if (Dist <= BodyRadius + Definition.AttackRange + 0.35f)
+            if (Dist <= Radius + Definition.AttackRange + 0.35f)
             {
                 atkCd = Definition.AttackSpeed;
                 return player.Hurt(Definition.DmgOnFloor(Floor));

@@ -46,7 +46,7 @@ namespace TFC.Game
                 case ChargerPhase.Charge:
                     ClearMark();
                     if (Body.Move(dirLock * def.ChargeSpeed * dt)) charger.NotifyWallHit();
-                    if (Body.Dist < EnemyController.BodyRadius + 0.35f && charger.RegisterPlayerHit()) Body.Player.Hurt(def.DmgOnFloor(Body.Floor));
+                    if (Body.Dist < Body.Radius + 0.35f && charger.RegisterPlayerHit()) Body.Player.Hurt(def.DmgOnFloor(Body.Floor));
                     break;
                 case ChargerPhase.Stunned:
                     ClearMark();

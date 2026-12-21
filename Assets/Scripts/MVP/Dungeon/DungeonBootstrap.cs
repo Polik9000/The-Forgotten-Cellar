@@ -34,6 +34,7 @@ namespace TFC.Game
         public Interactable Well { get; private set; }
         public Interactable WayUp { get; private set; }
         public Interactable StairsDown { get; private set; }
+        public BossHealthBar BossBar { get; private set; }
         public bool Built { get; private set; }
 
         private const float CameraOrtho = 7f;
@@ -82,6 +83,7 @@ namespace TFC.Game
                 SpawnEnemies(run);
                 SpawnChests(run);
             }
+            else SpawnBoss(run);
             SpawnFeatures();
 
             var hudGo = new GameObject("HUD");
@@ -111,6 +113,20 @@ namespace TFC.Game
                 var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Interior, pos, Player, run.CurrentFloorSeed + n++);
                 Enemies.Add(e);
             }
+        }
+
+        /// <summary>Bossovo patro: Matka pavouků z poolu patra se postaví na kotvu BossSpawn a dostane pruh HP.</summary>
+        private void SpawnBoss(RunState run)
+        {
+            EnemyDefinition def = null;
+            foreach (var d in FloorCfg.EnemyPool) if (d != null && d.Behavior == EnemyBehavior.Boss) { def = d; break; }
+            if (def == null) { Debug.LogError("[DungeonBootstrap] Pool bossova patra neobsahuje bosse."); return; }
+            var room = Floor.Rooms[0];
+            var e = EnemyController.Create(config, def, run.Floor, 0, room.Interior, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
+            Enemies.Add(e);
+            if (e.Brain is BossAI ai) ai.Setup(this);
+            else Debug.LogError("[DungeonBootstrap] Boss nemá mozek BossAI.");
+            BossBar = BossHealthBar.Create(config, Cam, e);
         }
 
         private void SpawnChests(RunState run)
@@ -207,7 +223,7 @@ namespace TFC.Game
 
         /// <summary>
         /// Boss padl: na kotvě WayUp v aréně se položí dlaždice schodů a cesta nahoru se otevře.
-        /// Volá ji logika bosse (doplní další položka).
+        /// Volá ji BossAI po smrti bosse.
         /// </summary>
         public void OnBossDefeated()
         {
@@ -215,8 +231,7 @@ namespace TFC.Game
             var room = Floor.Rooms[0];
             foreach (var c in room.AnchorCells(RoomAnchorKind.WayUp))
                 room.Template.floor.SetTile(new Vector3Int(c.x, c.y, 0), config.rooms.tiles[TileIdx.StairsUp]);
-            WayUp.enabledForUse = true;
-            GameSession.Say("The way up is open.");
+            WayUp.enabledForUse = true; // hlášku „cesta nahoru je otevřená“ říká BossAI
         }
 
         /// <summary>E u studny: otevře menu s výběrem předmětu (jednou za výpravu, jeden předmět).</summary>

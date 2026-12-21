@@ -46,7 +46,7 @@ namespace TFC.Game
                 return;
             }
             if (Body.Dist > Body.Definition.ChaseRange) return;
-            if (Body.Dist > EnemyController.BodyRadius * 1.1f) Body.Move(Body.DirToPlayer * Body.Definition.Speed * dt);
+            if (Body.Dist > Body.Radius * 1.1f) Body.Move(Body.DirToPlayer * Body.Definition.Speed * dt);
             Strike();
         }
 
