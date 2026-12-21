@@ -181,6 +181,7 @@ namespace TFC.Tests.PlayMode
             Time.captureFramerate = Fps;
             Application.runInBackground = true;
             GameSession.NextRunSeed = 20260101;
+            GameSession.Saves = null; // bot nesmí číst ani přepsat hráčův save
 
             // ---------- Vesnice ----------
             yield return LoadScene("Village");

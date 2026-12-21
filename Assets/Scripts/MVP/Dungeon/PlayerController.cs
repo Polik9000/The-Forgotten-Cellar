@@ -96,7 +96,7 @@ namespace TFC.Game
             if (IsDead || invuln > 0) return;
             float dmg = Mathf.Max(1f, raw - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
             GameSession.PlayerHp -= dmg;
-            GameSession.State.Skills.OnPlayerHit();
+            GameSession.AwardHit();
             invuln = HurtInvulnerability;
             flash = 0.2f;
             if (GameSession.PlayerHp <= 0)

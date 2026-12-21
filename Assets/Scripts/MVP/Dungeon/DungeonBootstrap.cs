@@ -228,7 +228,7 @@ namespace TFC.Game
             // Cesta nahoru ve startovní místnosti
             WayUp = MakeStairs("WayUp", Layout.Start.Pos, UpCell);
             WayUp.prompt = () => "E: Climb up to the village";
-            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say("You climb back up."); SceneManager.LoadScene("Village"); };
+            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say("You climb back up."); SceneManager.LoadScene(SceneNames.Village); };
 
             StairsDown = MakeStairs("StairsDown", Layout.StairsDown.Pos, DownCell);
             StairsDown.prompt = () => "E: Descend";
@@ -261,7 +261,7 @@ namespace TFC.Game
         public WellSendResult SendToWell(SlotRef slot)
         {
             var item = GameSession.State.Inventory.Get(slot);
-            var res = WellSend.TrySend(GameSession.State, slot);
+            var res = GameSession.SendToWell(slot);
             switch (res)
             {
                 case WellSendResult.Ok: GameSession.Say("Sent " + GameSession.Name(item) + " up the well."); break;
@@ -277,23 +277,17 @@ namespace TFC.Game
             var run = GameSession.State.Run;
             if (run.Floor >= 2 && config.FloorFor(run.Floor + 1) == null) { GameSession.Say("The way down is sealed."); return; }
             if (run.Floor >= 3) { GameSession.Say("Deeper floors are not part of this vertical slice."); return; }
-            run.Descend();
+            if (!GameSession.Descend()) return;
             GameSession.Say("You descend to floor " + run.Floor);
-            SceneManager.LoadScene("Dungeon");
+            SceneManager.LoadScene(SceneNames.Dungeon);
         }
 
+        /// <summary>Smrt (TODO 10): pravidla A3 + uložení, „YOU DIED“ a prsten přenese hráče do vesnice.</summary>
         private void OnPlayerDied()
         {
-            var lost = GameSession.Die();
-            GameSession.Say("You died. Lost " + lost.Count + " item(s).");
+            PlayerDeath.Apply();
             Hud.ShowDeath();
-            StartCoroutine(ToVillageAfter(2.5f));
-        }
-
-        private System.Collections.IEnumerator ToVillageAfter(float s)
-        {
-            yield return new WaitForSeconds(s);
-            SceneManager.LoadScene("Village");
+            StartCoroutine(PlayerDeath.ToVillage());
         }
 
         /// <summary>Aktuální místnost se mění jen uvnitř obdélníku místnosti; v chodbě platí poslední. Řídí, kteří nepřátelé jsou aktivní.</summary>

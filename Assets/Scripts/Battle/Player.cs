@@ -13,12 +13,11 @@ public class Player : MonoBehaviour
     public bool enemyIsNear;
     public bool CanAttack;
     public float AttackSpeed;
+    // DeadPanel se v MVP už neukazuje (smrt = přenos do vesnice, TODO 10); jen se při startu schová.
     public GameObject DeadPanel;
     private StatsManager statsManager;
     public Image postava;
-    [SerializeField] private GameObject deadPanel;
-    [SerializeField] private TMP_Text youDiedText;
-    [SerializeField] private TMP_Text tryAgainText;
+    private bool dead;
     private void Start()
     {
         MaxHp = 10;
@@ -26,7 +25,7 @@ public class Player : MonoBehaviour
         CanAttack = true;
         AttackSpeed = 2;
         Armor = 0;
-        DeadPanel.SetActive(false);
+        if (DeadPanel != null) DeadPanel.SetActive(false);
         statsManager = FindAnyObjectByType<StatsManager>();
         postava.GetComponent<Image>().sprite = gameObject.GetComponent<SpriteRenderer>().sprite;
     }
@@ -71,15 +70,13 @@ public class Player : MonoBehaviour
             Die();
         }
     }
+    /// <summary>MVP (TODO 10): místo zastavení času a DeadPanelu pravidla smrti a přenos do vesnice (prsten).</summary>
     private void Die()
     {
-        Time.timeScale = 0f;
-        if (!deadPanel.activeSelf)
-        {
-            youDiedText.text = "You Died";
-            tryAgainText.text = "Try Again";
-            deadPanel.SetActive(true);
-        }
+        if (dead) return;
+        dead = true;
+        TFC.Game.PlayerDeath.Apply();
+        StartCoroutine(TFC.Game.PlayerDeath.ToVillage());
     }
     IEnumerator Wait()
     {

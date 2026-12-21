@@ -68,7 +68,7 @@ namespace TFC.Game
 
         public TradeResult Buy(ItemDefinition item)
         {
-            var res = GameSession.Shop.TryBuy(GameSession.State, item);
+            var res = GameSession.Buy(item); // uloží se po úspěšném nákupu
             messageText.text = res == TradeResult.Ok ? "Bought " + item.DisplayName + " for " + item.BuyPrice : Describe(res);
             Refresh();
             return res;
@@ -80,7 +80,7 @@ namespace TFC.Game
             var item = GameSession.State.Inventory.Get(slot);
             int price = item != null ? GameSession.Shop.SellPrice(item) : 0;
             string name = item != null ? GameSession.Name(item) : "";
-            var res = GameSession.Shop.TrySell(GameSession.State, slot);
+            var res = GameSession.Sell(slot); // uloží se po úspěšném prodeji
             messageText.text = res == TradeResult.Ok ? "Sold " + name + " for " + price : Describe(res);
             Refresh();
             return res;

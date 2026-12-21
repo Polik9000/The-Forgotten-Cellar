@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Offline kontrola typů Unity vrstvy (TFC.Core + TFC.Game), editorových skriptů (Assets/Editor)
+    a všech EditMode testů proti stubům v stubs/.
+    Jen kompilace, nic se nespouští. Nenahrazuje kompilaci v Unity (příkaz v CLAUDE.md).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>GameTypecheck</AssemblyName>
+    <NoWarn>CS0649;CS0414;CS0169;CS0618;CS0067</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../stubs/**/*.cs" />
+    <Compile Include="../../../Assets/Scripts/MVP/**/*.cs" />
+    <Compile Include="../../../Assets/Editor/**/*.cs" />
+    <Compile Include="../../../Assets/Tests/EditMode/**/*.cs" />
+    <!-- legacy skript upravený v TODO 10; ostatní legacy třídy jsou v stubs/LegacyStubs.cs -->
+    <Compile Include="../../../Assets/Scripts/Battle/Player.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.13.3" />
+  </ItemGroup>
+</Project>

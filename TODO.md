@@ -247,14 +247,14 @@ Závisí na: 2, 5
 - [x] Ukazatel 100 bodů. Na patře 1 ubude 1 bod za 3 s, na každém dalším patře o 20 % rychleji (násobič z `FloorConfig`).
 - [x] Na nule hráč ztrácí 1 HP za 2 s.
 - [x] Jídlo: chléb +40, suchar +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po 5 s).
-- [ ] Syrové maso padá z nepřátel (šance v assetu), suchar z truhel.
-- [ ] HUD ukazatel hladu.
+- [x] Syrové maso padá z nepřátel (šance v assetu), suchar z truhel. *(napojeno ve vertikálním řezu, hod přes `FoodRules.Roll`; ověřeno offline, ruční test čeká)*
+- [x] HUD ukazatel hladu. *(pruh + číslo „Hunger 73/100“, na nule bliká červeně; ověřeno offline: `HudText` testy + type-check, ruční test čeká)*
 
 **Hotovo když:**
 - EditMode testy: plný hlad na patře 1 vydrží 300 s (± 1 s); na patře 3 klesá 1,44× rychleji než na patře 1; na nule ubere 5 HP za 10 s; otrava z masa nastane v 20 % ± 1 % z 10 000 pokusů a ubere 5 HP,
 - ruční test: ukazatel klesá a snězení chleba ho zvedne o 40.
 
-Hotovo v Core: `HungerMeter`, `FoodRules` (jídlo, otrava), `HungerConfig`, šance dropu masa v `EnemyDefinition.MeatDropChance`, suchar v poolu truhel. Čeká na ruční test: ukazatel klesá a snězení chleba ho zvedne o 40. Nehotové: Unity napojení (HP hráče, aplikace jedu, skutečný drop masa po smrti nepřítele, spotřeba jídla z hotbaru) a HUD ukazatel (BLOCKED.md).
+Hotovo v Core: `HungerMeter`, `FoodRules` (jídlo, otrava), `HungerConfig`, šance dropu masa v `EnemyDefinition.MeatDropChance`, suchar v poolu truhel. Napojeno (vertikální řez + noc 2026-12-21, bez Unity): hlad tiká v kobce s násobičem patra a na nule ubírá HP, jídlo z vybraného slotu hotbaru klávesou F (`FoodRules.TryEat`: s plným hladem, tedy ve vesnici, se nejí a jídlo zůstane), maso otráví (jed tiká v kobce), maso padá z nepřátel jako sebratelný předmět, HUD ukazuje pruh i číslo. Jed a zpomalení se po návratu a smrti zruší. Čeká na ruční test: ukazatel klesá a snězení chleba ho zvedne o 40 (číslo v HUD).
 
 ## 9. Návrat nahoru `[B2: návrat nahoru]`
 Závisí na: 2, 5, 7
@@ -272,13 +272,13 @@ Hotovo v Core: `RunFlow.ReturnToVillage` (inventář a mince zůstanou, `Run` se
 Závisí na: 2, 5, 7
 
 - [x] Čistá funkce `ApplyDeath(state)` podle A3: zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Zmizí výbava z kobky, jídlo a spotřební věci z kobky.
-- [ ] Smrt přenese hráče do vesnice (prsten). Nahradí `Time.timeScale = 0` a DeadPanel v `Player.cs`.
+- [x] Smrt přenese hráče do vesnice (prsten). Nahradí `Time.timeScale = 0` a DeadPanel v `Player.cs`. *(ověřeno offline: kontrola zdrojáků + type-check; EditMode `DeathFlowTests` čeká na běh v Unity)*
 
 **Hotovo když:**
 - EditMode test pro každý řádek tabulky A3 (bez run a odčarování, ty nejsou v MVP),
 - ruční test: umřu s dungeon dýkou a 10 mincemi, ve vesnici mám 10 mincí a dýku ne.
 
-Čeká na ruční test: umřu s dungeon dýkou a 10 mincemi, ve vesnici mám 10 mincí a dýku ne. Nehotové: napojení v `Player.cs` (nahradit `Time.timeScale = 0` a DeadPanel přenosem do scény Village), rozhodnutí o vesnickém jídle viz BLOCKED.md.
+Napojeno (noc 2026-12-21, bez Unity): `PlayerDeath` (pravidla A3 + uložení, hláška o prstenu, po 2,5 s reálného času scéna Village) používá nový hráč v `DungeonBootstrap` i starý `Player.cs` (scéna Hra); `Player.cs` už nezastavuje čas ani neukazuje DeadPanel. Čeká na ruční test: umřu s výbavou z kobky a 10 mincemi, ve vesnici mám 10 mincí a tu výbavu ne (dýka z kobky v MVP není, startovní dýka je vesnická a zůstává). Rozhodnutí o vesnickém jídle viz BLOCKED.md.
 
 ## 11. Studna v kobce `[B2: studna]`
 Závisí na: 2, 4, 5, 7, 10
@@ -301,37 +301,39 @@ Závisí na: 1, 3
 - [x] Obrana dostává XP za zásahy, které hráč dostane (XP za zásah je číslo k ladění v assetu).
 - [x] Level 1–10, potřebné XP rostou o 10 % za level (základ v assetu).
 - [x] Bonus: Boj na blízko +3 % dmg za level, Obrana +1 Max HP za level.
-- [ ] UI panel skillů (level, XP do dalšího levelu).
+- [x] UI panel skillů (level, XP do dalšího levelu). *(řádky v HUD: ikona, „Melee Lv 3“, pruh a „XP 4.0/12.1“; ověřeno offline: `HudText` testy + type-check, ruční test čeká)*
 
 **Hotovo když:**
 - EditMode testy: křivka XP roste o 10 % za level; nad level 10 se nejde dostat; bonusy na levelu 5 jsou +12 % dmg a +4 HP (level 1 = bez bonusu); XP z krysy na patře 3 je 2,88,
 - ruční test: po jedné výpravě bez grindu je Boj na blízko na levelu 3–4 (zapsat do playtest logu).
 
-Hotovo v Core: `SkillProgress`, `SkillSet`, `SkillConfig` (základ XP = 10 je výchozí odhad k ladění). Čeká na ruční test: po jedné výpravě bez grindu je Boj na blízko na levelu 3–4 (zapsat do playtest logu). Nehotové: UI panel skillů, napojení XP na zabití nepřítele a zásah hráče a bonusů na Player (BLOCKED.md).
+Hotovo v Core: `SkillProgress`, `SkillSet`, `SkillConfig` (základ XP = 10 je výchozí odhad k ladění). Napojeno (vertikální řez + noc 2026-12-21, bez Unity): XP za zabití (`GameSession.AwardKill`, XP × 1,2^(patro − 1)) a za zásah, který hráč dostane (`AwardHit`; hlad a jed se nepočítají), bonusy přes `PlayerStats` (dmg zbraně × Boj na blízko, Max HP + Obrana; nový level Obrany přidá i aktuální HP), hláška „Melee is now level 3!“, panel skillů v HUD. Skilly se ukládají (TODO 13). Čeká na ruční test: po jedné výpravě bez grindu je Boj na blízko na levelu 3–4 (zapsat do playtest logu).
 
 ## 13. Ukládání `[B2: ukládání postupu]`
 Závisí na: 7, 10, 11, 12
 
 - [x] `SaveData` v JSON v `Application.persistentDataPath`: mince, vesnické předměty a gear (podle id), předmět ve studni, XP a levely skillů, příznak „intro viděno“.
-- [ ] Ukládá se při návratu do vesnice a po každém nákupu nebo prodeji.
+- [x] Ukládá se při návratu do vesnice a po každém nákupu nebo prodeji. *(ověřeno offline: Core testy + type-check; EditMode `SessionSaveTests` čeká na běh v Unity)*
 - [x] Odchod ze hry během výpravy se po dalším spuštění vyhodnotí jako smrt (`ApplyDeath`).
-- [ ] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game.
+- [ ] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game. *(kód hotový: `MainMenuController`; do scény ho přidá Tobias přes TFC/Art/Build scenes)*
 
 **Hotovo když:**
 - EditMode test: serializace a deserializace vrátí stejný stav; poškozený nebo chybějící soubor vrátí nový stav bez výjimky,
 - ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly.
 
-Hotovo v Core/Game: `SaveData`, `SaveSerializer`, `SaveFile` (zápis přes .tmp, poškozený soubor → nový stav), `ItemCatalog`, vyhodnocení „uloženo během výpravy“ jako smrti při načtení. Čeká na ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly. Nehotové: volání uložení při návratu a po nákupu/prodeji, uložení snímku při sestupu (`inRun`), menu Continue / New Game v `Uvodni_Obrazovka` (BLOCKED.md).
+Hotovo v Core/Game: `SaveData`, `SaveSerializer`, `SaveFile` (zápis přes .tmp, poškozený soubor → nový stav), `ItemCatalog`, vyhodnocení „uloženo během výpravy“ jako smrti při načtení. Napojeno (noc 2026-12-21, bez Unity): `AutoSave` (Core) ukládá po úspěšném nákupu, prodeji, vyzvednutí ze studny, návratu, smrti a během výpravy (sestup, další patro, studna, odchod ze hry); odmítnutá akce neukládá. `GameSession.NewGame/Continue`, `MenuFlow`, `MainMenuController` (převezme tlačítko Play, Continue nad ním, New Game se při existujícím save potvrzuje druhým kliknutím). Čeká na ruční test: koupím chléb, vypnu hru, zapnu Continue a mám stejné mince, chléb a skilly. Čeká na krok v editoru: TFC/Art/Build scenes (OVERNIGHT-REPORT.md).
 
 ## 14. Textové intro `[B2: krátké textové intro]`
 Závisí na: 0, 13
 
-- [ ] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten).
-- [ ] Pokračování klávesou nebo kliknutím, tlačítko Skip.
-- [ ] Ukáže se jen po New Game.
+- [ ] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten). *(kód a text hotové: `IntroController`, 4 stránky v `IntroSequence.DefaultPages`; do scény ho přidá Tobias přes TFC/Art/Build scenes)*
+- [x] Pokračování klávesou nebo kliknutím, tlačítko Skip. *(Skip i Esc; ověřeno offline: `IntroTests` + type-check, ruční test čeká)*
+- [x] Ukáže se jen po New Game. *(`MenuFlow`: New Game → Intro → Village, Continue → Village; ověřeno offline)*
 
 **Hotovo když:**
 - ruční test: New Game → intro → vesnice; Continue jde rovnou do vesnice; Skip přeskočí celé intro.
+
+Napojeno (noc 2026-12-21, bez Unity): `IntroSequence` (Core), `IntroController` (stránky, počítadlo, nápověda, Skip, na konci uloží „intro viděno“ a načte Village). Výjimka: kdo odejde ze hry dřív, než intro dočte nebo přeskočí, uvidí ho po Continue znovu. Text je v kódu jako ostatní herní texty (jen ASCII kvůli pixelovému fontu). Čeká na krok v editoru (TFC/Art/Build scenes) a na ruční test výše.
 
 ## 15. Playtest build `[B1: ověření smyčky]`
 Závisí na: 0–14

@@ -39,9 +39,11 @@ namespace TFC.Core
         /// <summary>XP za zabitého nepřítele: XP nepřítele × 1,2^(patro − 1).</summary>
         public static float MeleeXpForKill(float enemyXp, int floor) => EnemyScaling.Scale(enemyXp, floor);
 
-        public void OnEnemyKilled(float enemyXp, int floor) => Melee.AddXp(MeleeXpForKill(enemyXp, floor));
+        /// <summary>Zabitý nepřítel: XP do Boje na blízko. Vrací počet nových levelů (pro hlášku v HUD).</summary>
+        public int OnEnemyKilled(float enemyXp, int floor) => Melee.AddXp(MeleeXpForKill(enemyXp, floor));
 
-        public void OnPlayerHit() => Defense.AddXp(Rules.DefenseXpPerHit);
+        /// <summary>Zásah, který hráč dostal: XP do Obrany. Vrací počet nových levelů.</summary>
+        public int OnPlayerHit() => Defense.AddXp(Rules.DefenseXpPerHit);
 
         /// <summary>Násobič poškození z Boje na blízko (level 1 = ×1,0).</summary>
         public float MeleeDamageMultiplier => 1f + Rules.MeleeDamagePerLevel * (Melee.Level - 1);

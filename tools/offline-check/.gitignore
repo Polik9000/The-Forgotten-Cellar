@@ -1,0 +1,5 @@
+bin/
+obj/
+*.trx
+CoreTests.generated.props
+!*.csproj

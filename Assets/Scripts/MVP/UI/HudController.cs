@@ -15,7 +15,9 @@ namespace TFC.Game
         private Func<string> location;
         private Canvas canvas;
         private RectTransform hpFill, hungerFill;
-        private TextMeshProUGUI hpText, coinsText, locationText, skillsText, promptText, messageText, deathText;
+        private TextMeshProUGUI hpText, hungerText, coinsText, locationText, promptText, messageText, deathText;
+        private SkillRowUi meleeRow, defenseRow;
+        private Image hungerFillImg;
         private Image poisonIcon, slowIcon;
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
         private readonly GameObject[] hotbarSelected = new GameObject[Inventory.HotbarSize];
@@ -48,13 +50,17 @@ namespace TFC.Game
             hpText = UiKit.Text("HpText", canvas.transform, f, "HP", 14, Color.white, tl, new Vector2(16, -13), new Vector2(190, 16));
 
             UiKit.Image("HungerBg", canvas.transform, tl, new Vector2(10, -34), new Vector2(204, 14), Color.black);
-            var hf = UiKit.Image("HungerFill", canvas.transform, tl, new Vector2(12, -36), new Vector2(200, 10), new Color(0.85f, 0.42f, 0.1f));
+            var hf = UiKit.Image("HungerFill", canvas.transform, tl, new Vector2(12, -36), new Vector2(200, 10), HungerColor);
             hungerFill = hf.rectTransform;
+            hungerFillImg = hf;
+            hungerText = UiKit.Text("HungerText", canvas.transform, f, "", 10, Color.white, tl, new Vector2(16, -35), new Vector2(190, 12));
             UiKit.Image("HungerIcon", canvas.transform, tl, new Vector2(218, -30), new Vector2(18, 18), Color.white, art.hungerIcon);
 
             poisonIcon = UiKit.Image("Poison", canvas.transform, tl, new Vector2(240, -8), new Vector2(18, 18), Color.white, art.statusPoison);
             slowIcon = UiKit.Image("Slow", canvas.transform, tl, new Vector2(262, -8), new Vector2(18, 18), Color.white, art.statusSlow);
-            skillsText = UiKit.Text("Skills", canvas.transform, f, "", 12, new Color(0.85f, 0.85f, 0.85f), tl, new Vector2(12, -54), new Vector2(300, 16));
+            // panel skillů (TODO 12): level a XP do dalšího levelu, pod hladem
+            meleeRow = SkillRow(GameSession.MeleeName, canvas.transform, f, art.skillMelee, -54);
+            defenseRow = SkillRow(GameSession.DefenseName, canvas.transform, f, art.skillDefense, -74);
 
             coinsText = UiKit.Text("Coins", canvas.transform, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-12, -10), new Vector2(220, 20), TextAlignmentOptions.TopRight);
             locationText = UiKit.Text("Location", canvas.transform, f, "", 14, Color.white, tr, new Vector2(-12, -32), new Vector2(220, 18), TextAlignmentOptions.TopRight);
@@ -68,6 +74,38 @@ namespace TFC.Game
             BuildInventoryPanel(f);
             player.InventoryToggled += ToggleInventory;
         }
+
+        /// <summary>Řádek panelu skillů: ikona, „Melee Lv 3“, pruh XP do dalšího levelu a „XP 4.0/12.1“.</summary>
+        private class SkillRowUi
+        {
+            public TextMeshProUGUI level, xp;
+            public RectTransform fill;
+        }
+
+        private const float SkillBarWidth = 80f;
+        private static readonly Color SkillXpColor = new Color(0.35f, 0.65f, 0.95f);
+
+        private static SkillRowUi SkillRow(string name, Transform parent, TMP_FontAsset f, Sprite icon, float y)
+        {
+            var tl = new Vector2(0, 1);
+            var row = new SkillRowUi();
+            UiKit.Image(name + "Icon", parent, tl, new Vector2(12, y), new Vector2(16, 16), Color.white, icon).preserveAspect = true;
+            row.level = UiKit.Text(name + "Level", parent, f, "", 11, new Color(0.9f, 0.9f, 0.9f), tl, new Vector2(32, y - 2), new Vector2(80, 14));
+            UiKit.Image(name + "XpBg", parent, tl, new Vector2(112, y - 4), new Vector2(SkillBarWidth + 4, 10), Color.black);
+            row.fill = UiKit.Image(name + "XpFill", parent, tl, new Vector2(114, y - 6), new Vector2(SkillBarWidth, 6), SkillXpColor).rectTransform;
+            row.xp = UiKit.Text(name + "Xp", parent, f, "", 10, new Color(0.8f, 0.8f, 0.8f), tl, new Vector2(200, y - 3), new Vector2(110, 12));
+            return row;
+        }
+
+        private static void UpdateRow(SkillRowUi row, string name, SkillProgress p)
+        {
+            row.level.text = HudText.SkillLevel(name, p);
+            row.fill.sizeDelta = new Vector2(SkillBarWidth * HudText.SkillFill(p), 6);
+            row.xp.text = HudText.SkillXp(p);
+        }
+
+        private static readonly Color HungerColor = new Color(0.85f, 0.42f, 0.1f);
+        private static readonly Color StarvingColor = new Color(0.9f, 0.1f, 0.1f);
 
         // Souřadnice slotů jsou ve pixelech Tobiasových PNG (Hotbar.png, Hrac_INV.png), počátek vlevo nahoře.
         private const int CellInterior = 15;
@@ -155,11 +193,17 @@ namespace TFC.Game
             float hp = Mathf.Max(0, GameSession.PlayerHp);
             hpFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(hp / st.MaxHp), 16);
             hpText.text = "HP " + Mathf.CeilToInt(hp) + "/" + Mathf.CeilToInt(st.MaxHp);
-            hungerFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(GameSession.Hunger.Value / GameSession.Hunger.Max), 10);
+            var hunger = GameSession.Hunger;
+            hungerFill.sizeDelta = new Vector2(200f * HudText.Fill(hunger.Value, hunger.Max), 10);
+            hungerText.text = HudText.Hunger(hunger.Value, hunger.Max);
+            // hladovění: prázdný pruh by nebyl vidět, tak bliká červeně celé pozadí pruhu
+            hungerFillImg.color = hunger.IsStarving ? StarvingColor : HungerColor;
+            if (hunger.IsStarving) hungerFill.sizeDelta = new Vector2(Mathf.FloorToInt(Time.time * 2) % 2 == 0 ? 200f : 0f, 10);
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             var sk = GameSession.State.Skills;
-            skillsText.text = "Melee Lv" + sk.Melee.Level + "   Defense Lv" + sk.Defense.Level;
+            UpdateRow(meleeRow, GameSession.MeleeName, sk.Melee);
+            UpdateRow(defenseRow, GameSession.DefenseName, sk.Defense);
             coinsText.text = "Coins " + GameSession.State.Coins;
             locationText.text = location();
 
