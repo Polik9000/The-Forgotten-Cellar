@@ -41,3 +41,25 @@ Metrika = odškrtnuté body TODO u položek 13, 10, 8, 12, 14. Ověření: `bash
 | 4 | 12 Skilly | 4/5 → 5/5 | 0 / 69 z 69 | panel skillů v HUD, hláška o levelu |
 | 5 | 14 Intro | 0/3 → 2/3 | 0 / 73 z 73 | `IntroSequence`, `IntroController`; scénu doplní TFC/Art/Build scenes |
 | 6 | čísla do `GameConfig` | – | 0 / 73 z 73 | časy přechodů z kódu do SO |
+
+## Noc 2026-12-22 (`overnight/2026-12-21`, s Unity 6000.3.14f1)
+Metrika = odškrtnuté body v TODO.md (`- [x]`), 0× `error CS`, všechny EditMode testy zelené. Ověření: `Unity.exe -batchmode -nographics -projectPath <projekt> -runTests -testPlatform EditMode -testResults <mimo repo> -logFile <soubor>`. Místnosti a boss vznikaly paralelně v git worktree (`overnight/rooms`), pak se sloučily.
+
+| Iterace | Položka | Odškrtnuto v TODO | EditMode (zelených / celkem) | Poznámka |
+|---|---|---|---|---|
+| 0 (baseline) | – | 46 | 268 / 268 | větev z `origin/main` (PR #2–#4) |
+| 1 | 13 menu, 14 intro (TFC/Art/Build scenes) | 48 | 271 / 271 | `MainMenuController` a `IntroController` ve scénách |
+| 2 | 6a–6f nepřátelé (komponenty, prefaby) | 56 | 279 / 279 | `EnemyBrain` + 6 mozků, `Hittables`, `LineOfSight` (vrstva `walls`) |
+| 3 | grafika nepřátel (předběžná) | 56 | – | netopýr, had, pes, ropucha shora (`tools/art/pixelart.js`) |
+| 4 | 2b UI inventáře a truhly, 3 zbytek | 62 | 304 / 304 | drag & drop, truhla vedle inventáře, popis předmětu |
+| 5 | legacy úklid (2b, 3) | 64 | 320 / 320 | `Inventorz` → `Legacy/`, `PlayerLevelManager` pryč ze scény Hra |
+| 6 | 4 + 5 místnosti a patra (worktree) | – | 280 / 280 (worktree) | 4 šablony + aréna ze skriptu, `FloorBuilder`, spawner na kotvy |
+| 7 | 6g Matka pavouků (worktree) | – | 328 / 328 (worktree) | `BossAI`, `BossAttack` (Core), pavučiny, vajíčka, pavoučci |
+| 8 | sloučení worktree + TODO 4, 5, 6g, 7, 9 | 75 | 344 / 344 | bez konfliktů v kódu (jen `Assets/Prefabs.meta`) |
+| 9 | 15 příprava: Windows build + docs/playtest.md | 75 | 344 / 344 | batch build Succeeded, 0 errors; spuštění exe zablokoval Windows Application Control |
+| 10 | bod 7 ladicí log + bod 9 AudioManager | 75 | 379 / 379 | `GameEvents`, `PlaytestJournal` (Core), `PlaytestLogger`, prázdné zvukové sloty; PlayMode `GameLoopSmokeTest` 1/1 |
+| 11 | bod 8 balanční bot (worktree) | 75 | 345 / 345 (worktree) | `BalanceBot` 50/50 doběhlo; boss s uhýbáním 4/5, výprava 0/10 |
+| 12 | sloučení + závěrečné ověření | 75 | **380 / 380** | PlayMode na finální větvi 51/51; boss s uhýbáním 5/5, výprava 0/10 (smrt na patrech 2–3) |
+| 13 | kouřový test arény (smrt bosse → cesta nahoru → vesnice) | 75 | 380 / 380 | PlayMode `GameLoopSmokeTest` 2/2; `RecordPlaythrough` je `[Explicit]` |
+
+Metrika se v iteracích 9–13 nezvýšila, protože zbylé body TODO potřebují lidi (playtest, spuštění buildu, rozhodnutí F vs. LMB). Body 6–9 ze zadání noci jsou hotové, proto běh končí.

@@ -27,6 +27,8 @@ namespace TFC.Game
 
         private void Build()
         {
+            PlaytestLogger.Install(config);
+            AudioManager.Ensure(config, true);
             GameSession.Init(config);
             if (GameSession.State.IsOnRun) GameSession.ReturnToVillage();
             GameSession.PlayerHp = GameSession.Stats.MaxHp;

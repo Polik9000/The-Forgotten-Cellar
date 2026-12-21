@@ -23,6 +23,7 @@ MonoBehaviour:
   chaseRange: 8
   sprite: {fileID: 21300000, guid: d824492253469864cb09ef0ada10c717, type: 3}
   behavior: 5
+  prefab: {fileID: 46357580144494430, guid: db6ac63ce1cf40a4e8892fae11c6f3f2, type: 3}
   packMin: 1
   packMax: 1
   meatDropChance: 0.25

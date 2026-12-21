@@ -154,6 +154,7 @@ namespace TFC.EditorTools
                 inventoryFrame = S(t + "UI/Hrac_INV.png"), chestFrame = S(t + "UI/Chest_INV.png"),
             };
             cfg.dungeonTiles = LoadTileset();
+            cfg.rooms = L<RoomSet>("Assets/Data/Rooms/RoomSet.asset");
             EditorUtility.SetDirty(cfg);
             AssetDatabase.SaveAssets();
             var missing = cfg.MissingReferences();

@@ -170,7 +170,9 @@ namespace TFC.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync(name);
         }
 
-        [UnityTest, Timeout(900000)]
+        // Jen ručně: nahrává video (hrozí nedostatek paměti) a navigace rovnou čarou ke dveřím je z doby před šablonami
+        // místností s pilíři. Hratelnost smyčky hlídají GameLoopSmokeTest a BalanceBot (navigace BotNav).
+        [UnityTest, Explicit("Nahrávka videa vertikálního řezu, spouštět jen ručně"), Timeout(900000)]
         public IEnumerator RecordPlaythrough()
         {
             outDir = System.Environment.GetEnvironmentVariable("TFC_OUT") ?? Path_(Application.temporaryCachePath, "tfc_out");

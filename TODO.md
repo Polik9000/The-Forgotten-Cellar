@@ -82,9 +82,9 @@ Závisí na: 0
 ## 2b. UI inventáře, truhly a hotbaru `[B2: Zloděj]`
 Závisí na: 2a
 
-- [ ] Nové UI inventáře, truhly a hotbaru nad modelem z 2a (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat.
-- [ ] Truhly berou obsah z `LootTable`.
-- [ ] Hotbar na klávesách 1–4, použití levým tlačítkem.
+- [x] Nové UI inventáře, truhly a hotbaru nad modelem z 2a (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat. *(`UiSlot` drag & drop, `ChestTransfer`, `HudText.ItemTooltip`; celé `Inventorz` je v `Assets/Scripts/Legacy/Inventorz`; testy `ChestTransferTests`, `ItemTooltipTests`, `LegacyCleanupTests`; ruční test čeká)*
+- [x] Truhly berou obsah z `LootTable`. *(`DungeonBootstrap`: `config.chestLoot.Create().Roll` při prvním otevření; `LootTableTests`)*
+- [ ] Hotbar na klávesách 1–4, použití levým tlačítkem. *(1–4 hotovo a hlídá `InputSourceTests`; použití je na **F**, protože levé tlačítko útočí zbraní z gear slotu podle bodu 3. Rozpor k rozhodnutí v BLOCKED.md)*
 
 **Hotovo když:**
 - v UI kódu nejsou `name.Contains`, `PartAfter` ani přejmenování objektů,
@@ -93,50 +93,50 @@ Závisí na: 2a
 ## 3. Zloděj Kryštof `[B2: 1 třída: Zloděj Kryštof]`
 Závisí na: 1, 2
 
-- [ ] Hráč má 20 HP (hodnota v `PlayerDefinition` SO). *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
-- [ ] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`.
-- [ ] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
-- [ ] Sprite z `Assets/Textury/zlodej/`.
-- [ ] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12).
-- [ ] Pravé tlačítko nic nedělá (úskok do MVP nepatří).
+- [x] Hráč má 20 HP (hodnota v `PlayerDefinition` SO). *(nový hráč `PlayerController` bere Max HP z `PlayerStats(config.player.MaxHp, …)`; `PlayerStatsTests`; ruční test čeká)*
+- [x] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`. *(`PlayerController.Attack`: LMB nebo mezerník, poškození `PlayerStats.AttackDamage` = zbraň v gear slotu × Boj na blízko, auto-aim na nejbližší cíl místo kurzoru; ruční test čeká)*
+- [x] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(`PlayerStats`; `PlayerStatsTests`)*
+- [x] Sprite z `Assets/Textury/zlodej/`. *(`GameConfig.art.player/playerLeft` = `zlodej/SR.png`, `SL.png`; test `Player_UsesTobiasThiefSprites`)*
+- [x] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12). *(skript smazán, komponenta a pruh levelu odstraněny ze scény Hra nástrojem `TFC/Legacy/Clean up Hra scene`; legacy `Player.cs` bere Max HP z `PlayerDefinition`; `LegacyCleanupTests`)*
+- [x] Pravé tlačítko nic nedělá (úskok do MVP nepatří). *(`InputSourceTests`: `Assets/Scripts/MVP` pravé tlačítko nečte)*
 
 **Hotovo když:**
 - ruční test: hráč začíná na 20/20 HP,
 - dýka zabije krysu (5 HP) a XP z ní se nepřičte do levelu postavy,
 - nasazení kusu výbavy zvýší Obranu přesně o hodnotu z jejího assetu (vidět v panelu statů).
 
-Hotovo v Core a ověřeno testy: `PlayerDefinition` (20 HP), `PlayerStats` (Obrana ze slotů, dmg zbraně × skill, dýka zabije krysu na 3 zásahy). Čeká na ruční test: hráč začíná na 20/20 HP, dýka zabije krysu a XP z ní jde do skillu, ne do levelu postavy, nasazení výbavy zvýší Obranu v panelu statů. Nehotové (Unity/scény, viz BLOCKED.md): `Player.cs` na `PlayerDefinition`, útok LMB zbraní z gear slotu, sprite z `Assets/Textury/zlodej/`, odstranění `PlayerLevelManager` a jeho UI, pravé tlačítko nic nedělá.
+Napojeno (vertikální řez + noc 2026-12-22): nový hráč `PlayerController` (20 HP z `PlayerDefinition`, útok LMB/mezerník zbraní z gear slotu, Obrana z výbavy, Tobiasův zloděj), legacy `Player.cs` bere Max HP z `PlayerDefinition`, `PlayerLevelManager` odstraněn. Čeká na ruční test: hráč začíná na 20/20 HP, dýka zabije krysu a XP z ní jde do skillu Melee, ne do levelu postavy, nasazení výbavy zvýší Obranu v panelu statů o hodnotu z assetu.
 
 ## 4. Generátor pater `[B2: generování pater z ručních místností]`
 Závisí na: 0
 
-- [ ] `RoomTemplate` prefab: dveře N/E/S/W, spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru.
-- [ ] Aspoň 4 ručně kreslené místnosti z existující tilemapy (`Assets/Tilemaps/`) a 1 aréna pro bosse.
+- [x] `RoomTemplate` prefab: dveře N/E/S/W, spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru. *(`RoomTemplate`, `RoomAnchor`, `RoomSet`; `RoomTemplateTests`)*
+- [x] Aspoň 4 ručně kreslené místnosti z existující tilemapy (`Assets/Tilemaps/`) a 1 aréna pro bosse. *(Hall, Pillars, Rubble, Split + BossArena 19×13 z Tobiasových dlaždic; podle zadání noci je negeneruje ruka, ale skript `TFC/Dungeon/Build room templates`, rozvržení jde v prefabech dokreslit)*
 - [x] Čistý algoritmus v `TFC.Core`: graf 6–8 místností na mřížce, startovní místnost s cestou nahoru, schody dolů v nejvzdálenější místnosti (BFS), všechno určuje seed.
-- [ ] Unity vrstva postaví patro z grafu (instancuje místnosti, propojí dveře).
-- [ ] `EnemyAI.patrolArea` se nastaví z místnosti, ve které nepřítel vznikl (dnes `GameObject.Find("PatrolArea" + …)`).
+- [x] Unity vrstva postaví patro z grafu (instancuje místnosti, propojí dveře). *(`FloorBuilder`, nepoužité dveře se zazdí; `FloorBuilderTests`: průchodnost flood-fillem)*
+- [x] `EnemyAI.patrolArea` se nastaví z místnosti, ve které nepřítel vznikl (dnes `GameObject.Find("PatrolArea" + …)`). *(nový `EnemyController` dostane `Interior` z `PatrolArea` své místnosti a z něj neodejde; legacy `EnemyAI` zůstává jen ve scéně Hra)*
 
 **Hotovo když:**
 - EditMode test na 1000 seedech: vždy 6–8 místností, graf je souvislý, schody jsou v místnosti s maximální BFS vzdáleností od startu, stejný seed dá stejný graf,
 - ruční test: 3 sestupy po sobě dají 3 různé mapy a všechny dveře vedou do místnosti.
 
 Čeká na ruční test: 3 sestupy po sobě dají 3 různé mapy a všechny dveře vedou do místnosti (až bude existovat Unity vrstva a ručně kreslené místnosti).
-Nehotové body (potřebují editor, viz BLOCKED.md): `RoomTemplate` prefab, 4 místnosti + aréna z tilemapy, Unity vrstva `FloorBuilder`, `EnemyAI.patrolArea` z místnosti. Hotová je čistá logika v `TFC.Core` (`FloorGenerator`, `FloorLayout`).
+Napojeno (noc 2026-12-22): šablony místností, `FloorBuilder`, `EnemyPlacement`, kotvy. Čeká na ruční test: vzhled místností a okrajů, kolize s pilíři, 3 sestupy = 3 různé mapy.
 
 ## 5. The Cellar: 3 patra a boss místnost `[B2: The Cellar: 3 patra + místnost s bossem]`
 Závisí na: 1, 4
 
 - [x] `FloorConfig` SO pro patra 1, 2, 3 a boss patro: pool nepřátel, počet nepřátel 6–10, násobič hladu, šance nebo seznam pater pro studnu, počet truhel.
 - [x] Pool podle B3: patro 1 krysa a netopýr, patro 2 + had a pes, patro 3 všichni, boss patro Matka pavouků.
-- [x] `RunState`: aktuální patro, seed výpravy. Schody dolů zvýší patro, patro 4 načte boss arénu. *(jen Core + test, ve hře nenapojeno)*
-- [ ] Spawner rozmístí nepřátele na spawn body (mimo startovní místnost) se škálováním z položky 1.
+- [x] `RunState`: aktuální patro, seed výpravy. Schody dolů zvýší patro, patro 4 načte boss arénu. *(napojeno: schody z patra 3 vedou do arény)*
+- [x] Spawner rozmístí nepřátele na spawn body (mimo startovní místnost) se škálováním z položky 1. *(`EnemyPlacement` podle `EnemySpawnPlanner` na kotvy `EnemySpawn`, smečky kolem kotvy; HP/dmg přes `MaxHpOnFloor`/`DmgOnFloor`)*
 
 **Hotovo když:**
 - EditMode test: patro 1 spawne jen krysy a netopýry, patro 2 nic mimo krysa/netopýr/had/pes, patro 3 všech 6 typů, počet nepřátel na patře je vždy 6–10, ve startovní místnosti nikdo,
 - ruční test: projdu patra 1 → 2 → 3 → boss aréna bez chyb v konzoli.
 
 Čeká na ruční test: průchod 1 → 2 → 3 → boss aréna bez chyb v konzoli.
-Nehotové: Unity spawner, který podle `EnemySpawnPlanner` (hotový v Core, plán dle místností a smeček) instancuje prefaby na spawn body, a načtení boss arény po schodech z patra 3. Potřebuje prefaby místností (viz BLOCKED.md).
+Napojeno (noc 2026-12-22): spawner na kotvy, aréna bosse po schodech z patra 3.
 
 ## 6. Nepřátelé
 Každý nepřítel je samostatná položka `[B2: 6 nepřátel sklepa + Matka pavouků]`. Ověřuje se ve vlastní testovací scéně `Assets/Scenes/Test/EnemyTest.unity` (není v buildu). Sprity jsou placeholder. Pohyb a hlídkování staví na `EnemyAI.cs`.
@@ -156,81 +156,81 @@ Závisí na: 1, 5
 ### 6b. Netopýr
 Závisí na: 1, 5
 
-- [ ] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví. *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
-- [ ] Neopustí svou místnost.
+- [x] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví. *(`BatAI` nad `BatFlight`, prefab `Assets/Prefabs/Enemies/bat.prefab`; ruční test čeká)*
+- [x] Neopustí svou místnost. *(`EnemyController.Move` drží nepřítele uvnitř místnosti a mimo zdi; test `Enemy_CannotLeaveItsRoom`)*
 
 **Hotovo když:**
 - EditMode test: časovač střídá fázi letu (2–3 s) a pauzy (≥ 0,5 s),
 - ruční test: netopýra jde spolehlivě trefit během pauzy a za letu jen obtížně.
 
-Čeká na ruční test: netopýra jde trefit během pauzy a za letu jen obtížně. Nehotové: Unity komponenta `BatAI`, která použije `BatFlight` k pohybu, prefab a sprite netopýra, zákaz opuštění místnosti (viz BLOCKED.md).
+Napojeno (noc 2026-12-22): komponenta `BatAI`, prefab z `TFC/Dungeon/Build enemy prefabs`, sprite shora v Tobiasově stylu (předběžný). Čeká na ruční test: netopýra jde trefit během pauzy a za letu jen obtížně.
 
 ### 6c. Had
 Závisí na: 1, 5
 
-- [ ] Je schovaný v suti (sprite skrytý nebo jen náznak) a nedá se trefit.
-- [ ] Když se hráč přiblíží pod daný dosah, vyskočí a zaútočí: 2 dmg + jed (1 HP/s po 5 s, stejný efekt jako otrava z masa).
+- [x] Je schovaný v suti (sprite skrytý nebo jen náznak) a nedá se trefit. *(`SnakeAI`: schovaný ukazuje sprite suti, `CanBeHit` je false)*
+- [x] Když se hráč přiblíží pod daný dosah, vyskočí a zaútočí: 2 dmg + jed (1 HP/s po 5 s, stejný efekt jako otrava z masa). *(`SnakeAI`: zásah = dmg z assetu + `GameSession.Poison.Apply()`)*
 
 **Hotovo když:**
 - EditMode test: jed ubere přesně 5 HP v 5 tikách, nový jed během běžícího jen obnoví délku,
 - ruční test: hada není vidět, dokud nevyskočí, a po výskoku ho jde zabít.
 
-Hotovo v Core a ověřeno testy: jed (`PoisonStatus`, `StatusEffectConfig`, 5 HP v 5 tikách, obnova bez sčítání), logika schování a výskoku (`AmbushState`). Čeká na ruční test: hada není vidět, dokud nevyskočí, a po výskoku ho jde zabít. Nehotové: Unity komponenta hada, prefab a sprite (BLOCKED.md).
+Hotovo v Core a ověřeno testy: jed (`PoisonStatus`, `StatusEffectConfig`, 5 HP v 5 tikách, obnova bez sčítání), logika schování a výskoku (`AmbushState`). Napojeno (noc 2026-12-22): `SnakeAI`, prefab `snake.prefab`, sprite shora (předběžný). Čeká na ruční test: hada není vidět, dokud nevyskočí (jen hromádka suti), a po výskoku ho jde zabít; kousnutí otráví (ikona jedu v HUD).
 
 ### 6d. Sklepní pes
 Závisí na: 1, 5
 
 - [x] Stavový automat Idle → Telegraph (viditelné znamení ≥ 0,5 s) → Charge (rozběh rovně) → Stunned (≥ 1 s bezbranný) → Idle.
-- [ ] Zásah během rozběhu dá 4 dmg.
+- [x] Zásah během rozběhu dá 4 dmg. *(`DogAI`: jeden zásah za rozběh přes `RegisterPlayerHit`, dmg z `Dog.asset`)*
 
 **Hotovo když:**
 - EditMode test: přechody automatu a délky fází sedí s assetem,
 - ruční test: když uhnu chůzí stranou, rozběhu se vyhnu a ve fázi Stunned psa trefím bez protiútoku.
 
-Čeká na ruční test: úhyb chůzí stranou a bezbranný pes ve fázi Stunned. Nehotové: Unity komponenta psa (zamknutí směru při `ChargeJustStarted`, pohyb `chargeSpeed`, detekce zdi a hráče), prefab a sprite, telegraf (viditelné znamení). Zásah za rozběhu (4 dmg) je v Core jako `RegisterPlayerHit()`.
+Napojeno (noc 2026-12-22): `DogAI` (telegraf vykřičníkem, rozběh `chargeSpeed` se zamknutým směrem, náraz do zdi ukončí rozběh), prefab `dog.prefab`. Čeká na ruční test: úhyb chůzí stranou a bezbranný pes ve fázi Stunned.
 
 ### 6e. Pavouk
 Závisí na: 1, 5
 
-- [ ] Drží odstup od hráče a plive pavučinu (projektil).
-- [ ] Zásah pavučinou zpomalí hráče o 50 % na 2 s. Zpomalení se nesčítá, jen obnoví.
+- [x] Drží odstup od hráče a plive pavučinu (projektil). *(`SpiderAI` nad `KiteBehavior`, `WebProjectile`)*
+- [x] Zásah pavučinou zpomalí hráče o 50 % na 2 s. Zpomalení se nesčítá, jen obnoví. *(`WebProjectile` → `GameSession.Slow.Apply()`; nový hráč `PlayerController` násobí rychlost `Slow.SpeedMultiplier`. Legacy `Pohyb.moveSpeed` se nemění, scéna Hra není v buildu.)*
 - [x] Dmg 3 podle B3 (starý kód měl 4).
 
 **Hotovo když:**
 - EditMode test: zpomalení skončí přesně po 2 s a dvě pavučiny po sobě nedají víc než 50 %,
 - ruční test: projektilu jde uhnout a pavouk se vzdaluje, když k němu jdu.
 
-Hotovo v Core: `SlowStatus` (−50 % na 2 s, bez sčítání), `KiteBehavior` (odstup a pauza mezi střelami), čísla v assetech. Čeká na ruční test: projektilu jde uhnout a pavouk se vzdaluje. Nehotové: Unity projektil pavučiny, napojení zpomalení na pohyb hráče (`Pohyb.moveSpeed`) a komponenta pavouka (BLOCKED.md).
+Hotovo v Core: `SlowStatus` (−50 % na 2 s, bez sčítání), `KiteBehavior` (odstup a pauza mezi střelami), čísla v assetech. Napojeno (vertikální řez + noc 2026-12-22): `SpiderAI`, prefab `spider.prefab` s Tobiasovým spritem. Čeká na ruční test: projektilu jde uhnout a pavouk se vzdaluje.
 
 ### 6f. Obří ropucha
 Závisí na: 1, 5
 
-- [ ] Když je hráč v dosahu jazyka a mezi nimi není zeď (raycast na vrstvu `walls`), po krátkém nápřahu ho jazykem přitáhne k sobě.
+- [x] Když je hráč v dosahu jazyka a mezi nimi není zeď (raycast na vrstvu `walls`), po krátkém nápřahu ho jazykem přitáhne k sobě. *(`ToadAI` + `LineOfSight.Blocked` = `Physics2D.Linecast` na vrstvu `walls`; testy `LineOfSight_*`)*
 
 **Hotovo když:**
 - EditMode test: podmínka přitažení vrátí false, když je mezi ropuchou a hráčem zeď nebo je hráč mimo dosah,
 - ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano.
 
-Hotovo v Core: `TongueAttack.CanPull` (dosah + zeď) a nápřah/pauza jazyka, čísla v `Toad.asset`. Čeká na ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano. Nehotové: Unity komponenta (raycast na vrstvu `walls`, přitažení hráče), prefab a sprite (BLOCKED.md).
+Hotovo v Core: `TongueAttack.CanPull` (dosah + zeď) a nápřah/pauza jazyka, čísla v `Toad.asset`. Napojeno (noc 2026-12-22): `ToadAI`, prefab `toad.prefab`, sprite shora (předběžný). Čeká na ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano.
 
 ### 6g. Matka pavouků
 Závisí na: 1, 4, 5, 6e, 7, 12
 
-- [ ] Boss v aréně: 150 HP, 6 dmg, 50 XP. *(jen Core + test, ve hře nenapojeno)*
-- [ ] Zapřádá arénu pavučinami (zóny, které zpomalí jako pavučina z 6e).
-- [ ] Klade vajíčka, ze kterých se po N s vylíhnou malí pavouci. Vajíčko jde rozbít dřív.
-- [ ] Po smrti se otevře cesta nahoru. Návrat do vesnice se napojí v položce 9.
+- [x] Boss v aréně: 150 HP, 6 dmg, 50 XP. *(neškáluje se podle patra: `scalesWithFloor=false`; `BossTests2`)*
+- [x] Zapřádá arénu pavučinami (zóny, které zpomalí jako pavučina z 6e). *(`WebZone` → `GameSession.Slow`, nejvýš 6 zón)*
+- [x] Klade vajíčka, ze kterých se po N s vylíhnou malí pavouci. Vajíčko jde rozbít dřív. *(`SpiderEggObject` nad Core `SpiderEgg`, `Spiderling.asset` s placeholder čísly)*
+- [x] Po smrti se otevře cesta nahoru. Návrat do vesnice se napojí v položce 9. *(`DungeonBootstrap.OnBossDefeated`, schody nahoru v aréně vrací do vesnice)*
 
 **Hotovo když:**
 - EditMode test: vajíčko se vylíhne přesně po N s, rozbité vajíčko nevylíhne nic,
 - ruční test: se skilly na levelu 3 a vesnickou výbavou jde boss porazit; na levelu 10 je boj výrazně kratší (oba časy zapsat do playtest logu).
 
-Hotovo v Core: `SpiderEgg` (líhne přesně po N s, rozbité nic), `BossScheduler` (pavučiny a vejce v intervalech, strop vajec), čísla bosse v `MotherOfSpiders.asset`. Čeká na ruční test: boss jde porazit se skilly na levelu 3 a výbavou z vesnice, na levelu 10 je boj kratší (oba časy do playtest logu). Nehotové: Unity boss aréna, AI, zóny pavučin, objekty vajec, otevření cesty nahoru (BLOCKED.md).
+Hotovo v Core: `SpiderEgg` (líhne přesně po N s, rozbité nic), `BossScheduler` (pavučiny a vejce v intervalech, strop vajec), čísla bosse v `MotherOfSpiders.asset`. Čeká na ruční test: boss jde porazit se skilly na levelu 3 a výbavou z vesnice, na levelu 10 je boj kratší (oba časy do playtest logu). Napojeno (noc 2026-12-22): `BossAI` (nápřah 0,6 s, hráč může uhnout), pavučiny, vajíčka, pruh HP, otevření cesty nahoru. Balanční bot (`BalanceBot`, 5 seedů): s dýkou a skilly 3 i 4 vyhraje 4–5/5 s uhýbáním (asi 40 s), na levelu 10 5/5 (asi 35 s), bez uhýbání 0/5; data v `docs/balance-bot-2026-12-22.md`.
 
 ## 7. Vesnice `[B2: vesnice jako jedna obrazovka: obchodník a studna]`
 Závisí na: 2
 
-- [ ] Scéna `Village`: jedna obrazovka, obchodník Martin, studna, tlačítko Sestup do kobky.
+- [x] Scéna `Village`: jedna obrazovka, obchodník Martin, studna, tlačítko Sestup do kobky. *(`VillageBootstrap` + `ShopUI`; sestup je místo u vstupu do sklepa s klávesou E, ne tlačítko v UI)*
 - [x] Nákup: chléb 3, lektvar léčení 10, 3–4 kusy vesnické výbavy za 15–40 mincí.
 - [x] Výkup výbavy z kobky: běžná 5, vzácná 20. Vesnickou výbavu obchodník nevykoupí.
 - [x] Studna: vyzvednutí poslaného předmětu do inventáře.
@@ -239,7 +239,7 @@ Závisí na: 2
 - EditMode testy: nákup odečte přesně cenu; bez dost mincí se nákup odmítne a nic se nezmění; prodej dungeon předmětu dá 5 nebo 20 podle rarity; prodej vesnického předmětu se odmítne,
 - ruční test celé smyčky: vesnice → kobka → návrat → prodej → nákup → kobka.
 
-Hotovo v Core: `GameState`, `Shop` (nákup/prodej, odmítnutí bez mincí, vesnická výbava a jídlo se neodkoupí), `VillageWell.TryCollect`, `ShopConfig` s 4 kusy vesnické výbavy (placeholder názvy a ceny 15–40). Čeká na ruční test smyčky vesnice → kobka → návrat → prodej → nákup → kobka. Nehotové: scéna `Village` (obrazovka, Martin, studna, tlačítko Sestup) a UI obchodu (BLOCKED.md).
+Hotovo v Core: `GameState`, `Shop` (nákup/prodej, odmítnutí bez mincí, vesnická výbava a jídlo se neodkoupí), `VillageWell.TryCollect`, `ShopConfig` s 4 kusy vesnické výbavy (placeholder názvy a ceny 15–40). Čeká na ruční test smyčky vesnice → kobka → návrat → prodej → nákup → kobka. Napojeno (vertikální řez): scéna `Village` (Martin s obchodem, studna, vstup do sklepa).
 
 ## 8. Hlad `[B2: hlad]`
 Závisí na: 2, 5
@@ -259,14 +259,14 @@ Hotovo v Core: `HungerMeter`, `FoodRules` (jídlo, otrava), `HungerConfig`, šan
 ## 9. Návrat nahoru `[B2: návrat nahoru]`
 Závisí na: 2, 5, 7
 
-- [ ] Ve startovní místnosti každého patra je cesta nahoru. Interakce (klávesa F) vrátí hráče do vesnice se vším, co nese.
+- [x] Ve startovní místnosti každého patra je cesta nahoru. Interakce (klávesa F) vrátí hráče do vesnice se vším, co nese. *(kotva `WayUp` ve startovní místnosti; interakce je na **E** jako u truhel a schodů, F je použití předmětu; rozpor v BLOCKED.md)*
 - [x] Výprava se ukončí (`RunState` se vynuluje, hlad se doplní).
 
 **Hotovo když:**
 - ruční test: předmět z truhly na patře 2 je po návratu v inventáři ve vesnici,
 - další sestup začíná zase na patře 1 s novou mapou.
 
-Hotovo v Core: `RunFlow.ReturnToVillage` (inventář a mince zůstanou, `Run` se vynuluje, hlad se doplní, další `StartRun` začíná patrem 1). Čeká na ruční test: předmět z truhly na patře 2 je po návratu v inventáři ve vesnici. Nehotové: cesta nahoru ve startovní místnosti s interakcí F a načtení scény Village (BLOCKED.md).
+Hotovo v Core: `RunFlow.ReturnToVillage` (inventář a mince zůstanou, `Run` se vynuluje, hlad se doplní, další `StartRun` začíná patrem 1). Čeká na ruční test: předmět z truhly na patře 2 je po návratu v inventáři ve vesnici. Napojeno: cesta nahoru (E) načte Village přes `GameSession.ReturnToVillage`.
 
 ## 10. Pravidla smrti `[B2: pravidla smrti]`
 Závisí na: 2, 5, 7
@@ -315,7 +315,7 @@ Závisí na: 7, 10, 11, 12
 - [x] `SaveData` v JSON v `Application.persistentDataPath`: mince, vesnické předměty a gear (podle id), předmět ve studni, XP a levely skillů, příznak „intro viděno“.
 - [x] Ukládá se při návratu do vesnice a po každém nákupu nebo prodeji. *(ověřeno offline: Core testy + type-check; EditMode `SessionSaveTests` čeká na běh v Unity)*
 - [x] Odchod ze hry během výpravy se po dalším spuštění vyhodnotí jako smrt (`ApplyDeath`).
-- [ ] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game. *(kód hotový: `MainMenuController`; do scény ho přidá Tobias přes TFC/Art/Build scenes)*
+- [x] Menu v `Uvodni_Obrazovka`: Continue (jen když save existuje) a New Game. *(`MainMenuController` ve scéně přes TFC/Art/Build scenes spuštěné v batch módu, převzal tlačítko Play; hlídá `BootstrapTests`; ruční test čeká)*
 
 **Hotovo když:**
 - EditMode test: serializace a deserializace vrátí stejný stav; poškozený nebo chybějící soubor vrátí nový stav bez výjimky,
@@ -326,7 +326,7 @@ Hotovo v Core/Game: `SaveData`, `SaveSerializer`, `SaveFile` (zápis přes .tmp,
 ## 14. Textové intro `[B2: krátké textové intro]`
 Závisí na: 0, 13
 
-- [ ] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten). *(kód a text hotové: `IntroController`, 4 stránky v `IntroSequence.DefaultPages`; do scény ho přidá Tobias přes TFC/Art/Build scenes)*
+- [x] Scéna `Intro`: 3–5 obrazovek textu v angličtině podle A9 (učitel dá mapu k opuštěnému baráku se studnou, uvnitř vstup do podzemí a prsten). *(`IntroController` se 4 stránkami z `IntroSequence.DefaultPages` ve scéně přes TFC/Art/Build scenes; hlídá `BootstrapTests`; ruční test čeká)*
 - [x] Pokračování klávesou nebo kliknutím, tlačítko Skip. *(Skip i Esc; ověřeno offline: `IntroTests` + type-check, ruční test čeká)*
 - [x] Ukáže se jen po New Game. *(`MenuFlow`: New Game → Intro → Village, Continue → Village; ověřeno offline)*
 
@@ -338,9 +338,9 @@ Napojeno (noc 2026-12-21, bez Unity): `IntroSequence` (Core), `IntroController` 
 ## 15. Playtest build `[B1: ověření smyčky]`
 Závisí na: 0–14
 
-- [ ] Windows build.
-- [ ] Playtest log (`docs/playtest-log.md`): délka výpravy k bossovi, level skillů u bosse, kde byla studna, jestli tester sám chce jít znovu dolů.
-- [ ] Doladit čísla v assetech podle výsledků.
+- [ ] Windows build. *(připraveno: `TFC/Build/Windows playtest (Development)`, batch build prošel bez chyb; spuštění exe na tomto stroji zablokovalo Windows Application Control, „spustí se na počítači bez Unity“ musí ověřit Tobias)*
+- [ ] Playtest log (`docs/playtest-log.md`): délka výpravy k bossovi, level skillů u bosse, kde byla studna, jestli tester sám chce jít znovu dolů. *(hra teď sama zapisuje `playtest-log.txt` s délkami pater, smrtí, jídlem, studnou, skilly a bossem; návod pro testery v `docs/playtest.md`)*
+- [ ] Doladit čísla v assetech podle výsledků. *(první data z bota: `docs/balance-bot-2026-12-22.md`; bot celou výpravu se skilly 3–4 neprošel, rozhodnutí v BLOCKED.md „Vyvážení“)*
 
 **Hotovo když:**
 - build se spustí na počítači bez Unity,
