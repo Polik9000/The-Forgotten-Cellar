@@ -224,6 +224,7 @@ namespace TFC.Tests.PlayMode
                 dg.InputSource = input;
                 yield return null; yield return null;
                 yield return Wait(1.0f);
+                forceShot = true; yield return Wait(0.3f); // snímek startovní místnosti s cestou nahoru
                 L("floor 1, rooms=" + dg.Layout.Rooms.Count + ", enemies=" + dg.Enemies.Count + ", chests=" + dg.Chests.Count);
                 yield return ExploreFloor(dg, 1);
 
@@ -353,6 +354,8 @@ namespace TFC.Tests.PlayMode
             {
                 yield return GoToRoom(dg, dg.Layout.StairsDown);
                 yield return Fight(p, dg.Layout.StairsDown.Id);
+                yield return WalkTo(p, dg.StairsDown.transform.position + new Vector3(-1.5f, -1.2f, 0), 0.4f);
+                forceShot = true; yield return Wait(0.4f); // snímek schodů dolů
                 yield return UseInteractable(p, dg.StairsDown);
             }
             else

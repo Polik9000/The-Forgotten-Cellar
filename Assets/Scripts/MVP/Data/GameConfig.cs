@@ -13,8 +13,6 @@ namespace TFC.Game
         public Sprite slash;
         public Sprite pixel;
         public Sprite rubble;
-        public Sprite stairsDown;
-        public Sprite wayUp;
         public Sprite dungeonWell;
         public Sprite chestClosed;
         public Sprite chestOpen;

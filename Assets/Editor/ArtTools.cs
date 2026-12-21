@@ -142,7 +142,7 @@ namespace TFC.EditorTools
                 // hráč je Tobiasův zloděj (vpravo / vlevo), ne placeholder
                 player = S(t + "zlodej/SR.png"), playerLeft = S(t + "zlodej/SL.png"), slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"),
                 rubble = S(t + "Dungeon/Rubble.png"),
-                stairsDown = S(t + "Dungeon/StairsDown.png"), wayUp = S(t + "Dungeon/WayUp.png"), dungeonWell = S(t + "Dungeon/DungeonWell.png"),
+                dungeonWell = S(t + "Dungeon/DungeonWell.png"),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
