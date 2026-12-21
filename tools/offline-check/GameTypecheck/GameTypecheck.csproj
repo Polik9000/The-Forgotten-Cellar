@@ -19,6 +19,8 @@
     <Compile Include="../../../Assets/Scripts/MVP/**/*.cs" />
     <Compile Include="../../../Assets/Editor/**/*.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/**/*.cs" />
+    <!-- legacy skript upravený v TODO 10; ostatní legacy třídy jsou v stubs/LegacyStubs.cs -->
+    <Compile Include="../../../Assets/Scripts/Battle/Player.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.13.3" />

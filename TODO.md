@@ -272,13 +272,13 @@ Hotovo v Core: `RunFlow.ReturnToVillage` (inventář a mince zůstanou, `Run` se
 Závisí na: 2, 5, 7
 
 - [x] Čistá funkce `ApplyDeath(state)` podle A3: zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Zmizí výbava z kobky, jídlo a spotřební věci z kobky.
-- [ ] Smrt přenese hráče do vesnice (prsten). Nahradí `Time.timeScale = 0` a DeadPanel v `Player.cs`.
+- [x] Smrt přenese hráče do vesnice (prsten). Nahradí `Time.timeScale = 0` a DeadPanel v `Player.cs`. *(ověřeno offline: kontrola zdrojáků + type-check; EditMode `DeathFlowTests` čeká na běh v Unity)*
 
 **Hotovo když:**
 - EditMode test pro každý řádek tabulky A3 (bez run a odčarování, ty nejsou v MVP),
 - ruční test: umřu s dungeon dýkou a 10 mincemi, ve vesnici mám 10 mincí a dýku ne.
 
-Čeká na ruční test: umřu s dungeon dýkou a 10 mincemi, ve vesnici mám 10 mincí a dýku ne. Nehotové: napojení v `Player.cs` (nahradit `Time.timeScale = 0` a DeadPanel přenosem do scény Village), rozhodnutí o vesnickém jídle viz BLOCKED.md.
+Napojeno (noc 2026-12-21, bez Unity): `PlayerDeath` (pravidla A3 + uložení, hláška o prstenu, po 2,5 s reálného času scéna Village) používá nový hráč v `DungeonBootstrap` i starý `Player.cs` (scéna Hra); `Player.cs` už nezastavuje čas ani neukazuje DeadPanel. Čeká na ruční test: umřu s výbavou z kobky a 10 mincemi, ve vesnici mám 10 mincí a tu výbavu ne (dýka z kobky v MVP není, startovní dýka je vesnická a zůstává). Rozhodnutí o vesnickém jídle viz BLOCKED.md.
 
 ## 11. Studna v kobce `[B2: studna]`
 Závisí na: 2, 4, 5, 7, 10

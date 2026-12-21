@@ -282,18 +282,12 @@ namespace TFC.Game
             SceneManager.LoadScene(SceneNames.Dungeon);
         }
 
+        /// <summary>Smrt (TODO 10): pravidla A3 + uložení, „YOU DIED“ a prsten přenese hráče do vesnice.</summary>
         private void OnPlayerDied()
         {
-            var lost = GameSession.Die();
-            GameSession.Say("You died. Lost " + lost.Count + " item(s).");
+            PlayerDeath.Apply();
             Hud.ShowDeath();
-            StartCoroutine(ToVillageAfter(2.5f));
-        }
-
-        private System.Collections.IEnumerator ToVillageAfter(float s)
-        {
-            yield return new WaitForSeconds(s);
-            SceneManager.LoadScene(SceneNames.Village);
+            StartCoroutine(PlayerDeath.ToVillage());
         }
 
         /// <summary>Aktuální místnost se mění jen uvnitř obdélníku místnosti; v chodbě platí poslední. Řídí, kteří nepřátelé jsou aktivní.</summary>
