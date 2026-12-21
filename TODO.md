@@ -225,7 +225,7 @@ Závisí na: 1, 4, 5, 6e, 7, 12
 - EditMode test: vajíčko se vylíhne přesně po N s, rozbité vajíčko nevylíhne nic,
 - ruční test: se skilly na levelu 3 a vesnickou výbavou jde boss porazit; na levelu 10 je boj výrazně kratší (oba časy zapsat do playtest logu).
 
-Hotovo v Core: `SpiderEgg` (líhne přesně po N s, rozbité nic), `BossScheduler` (pavučiny a vejce v intervalech, strop vajec), čísla bosse v `MotherOfSpiders.asset`. Čeká na ruční test: boss jde porazit se skilly na levelu 3 a výbavou z vesnice, na levelu 10 je boj kratší (oba časy do playtest logu). Napojeno (noc 2026-12-22): `BossAI` (nápřah 0,6 s, hráč může uhnout), pavučiny, vajíčka, pruh HP, otevření cesty nahoru.
+Hotovo v Core: `SpiderEgg` (líhne přesně po N s, rozbité nic), `BossScheduler` (pavučiny a vejce v intervalech, strop vajec), čísla bosse v `MotherOfSpiders.asset`. Čeká na ruční test: boss jde porazit se skilly na levelu 3 a výbavou z vesnice, na levelu 10 je boj kratší (oba časy do playtest logu). Napojeno (noc 2026-12-22): `BossAI` (nápřah 0,6 s, hráč může uhnout), pavučiny, vajíčka, pruh HP, otevření cesty nahoru. Balanční bot (`BalanceBot`, 5 seedů): s dýkou a skilly 3 i 4 vyhraje 4/5 s uhýbáním (asi 40 s), na levelu 10 5/5 (asi 35 s), bez uhýbání 0/5; data v `docs/balance-bot-2026-12-22.md`.
 
 ## 7. Vesnice `[B2: vesnice jako jedna obrazovka: obchodník a studna]`
 Závisí na: 2
@@ -339,8 +339,8 @@ Napojeno (noc 2026-12-21, bez Unity): `IntroSequence` (Core), `IntroController` 
 Závisí na: 0–14
 
 - [ ] Windows build. *(připraveno: `TFC/Build/Windows playtest (Development)`, batch build prošel bez chyb; spuštění exe na tomto stroji zablokovalo Windows Application Control, „spustí se na počítači bez Unity“ musí ověřit Tobias)*
-- [ ] Playtest log (`docs/playtest-log.md`): délka výpravy k bossovi, level skillů u bosse, kde byla studna, jestli tester sám chce jít znovu dolů.
-- [ ] Doladit čísla v assetech podle výsledků.
+- [ ] Playtest log (`docs/playtest-log.md`): délka výpravy k bossovi, level skillů u bosse, kde byla studna, jestli tester sám chce jít znovu dolů. *(hra teď sama zapisuje `playtest-log.txt` s délkami pater, smrtí, jídlem, studnou, skilly a bossem; návod pro testery v `docs/playtest.md`)*
+- [ ] Doladit čísla v assetech podle výsledků. *(první data z bota: `docs/balance-bot-2026-12-22.md`; bot celou výpravu se skilly 3–4 neprošel, rozhodnutí v BLOCKED.md „Vyvážení“)*
 
 **Hotovo když:**
 - build se spustí na počítači bez Unity,
