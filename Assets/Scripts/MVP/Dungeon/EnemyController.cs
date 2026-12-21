@@ -79,7 +79,7 @@ namespace TFC.Game
 
         private void Die()
         {
-            GameSession.State.Skills.OnEnemyKilled(Definition.Xp, Floor);
+            GameSession.AwardKill(Definition.Xp, Floor);
             // syrové maso (TODO 8): šance je v assetu nepřítele, hod stejnou funkcí jako otrava (FoodRules.Roll)
             if (Definition.MeatDropChance > 0 && config.rawMeat != null && FoodRules.Roll(Definition.MeatDropChance, rng))
             {

@@ -164,6 +164,27 @@ namespace TFC.Game
         public static TradeResult CollectFromWell() => AutoSave.CollectFromWell(State);
         public static WellSendResult SendToWell(SlotRef slot) => AutoSave.SendToWell(State, slot);
 
+        public const string MeleeName = "Melee";
+        public const string DefenseName = "Defense";
+
+        /// <summary>Hráč zabil nepřítele: XP do Boje na blízko (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
+        public static void AwardKill(float enemyXp, int floor)
+        {
+            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0) Say(HudText.LevelUp(MeleeName, State.Skills.Melee.Level));
+        }
+
+        /// <summary>
+        /// Hráč dostal zásah: XP do Obrany. Nový level zvedne Max HP (+1 za level) a o stejně se zvedne i aktuální HP,
+        /// aby to v pruhu nevypadalo jako zranění. Smrtelný zásah se tím nezachrání.
+        /// </summary>
+        public static void AwardHit()
+        {
+            float maxBefore = Stats.MaxHp;
+            if (State.Skills.OnPlayerHit() <= 0) return;
+            if (PlayerHp > 0) PlayerHp += Stats.MaxHp - maxBefore;
+            Say(HudText.LevelUp(DefenseName, State.Skills.Defense.Level));
+        }
+
         /// <summary>Konec intra (dočteno nebo Skip).</summary>
         public static void FinishIntro()
         {

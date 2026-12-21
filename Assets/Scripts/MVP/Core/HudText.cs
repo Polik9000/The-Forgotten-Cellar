@@ -13,5 +13,18 @@ namespace TFC.Core
 
         /// <summary>Podíl 0–1 pro délku pruhu.</summary>
         public static float Fill(float value, float max) => max <= 0 ? 0f : Math.Max(0f, Math.Min(1f, value / max));
+
+        /// <summary>Řádek panelu skillů, např. „Melee Lv 3“.</summary>
+        public static string SkillLevel(string skillName, SkillProgress p) => skillName + " Lv " + p.Level;
+
+        /// <summary>XP v aktuálním levelu z potřebných, např. „XP 4.0/12.1“; na maximu „MAX“.</summary>
+        public static string SkillXp(SkillProgress p) =>
+            p.IsMaxLevel ? "MAX" : "XP " + p.XpIntoLevel.ToString("0.0", Inv) + "/" + p.Curve.XpToNext(p.Level).ToString("0.0", Inv);
+
+        /// <summary>Podíl XP do dalšího levelu (0–1); na maximu plný pruh.</summary>
+        public static float SkillFill(SkillProgress p) =>
+            p.IsMaxLevel ? 1f : (float)Math.Max(0, Math.Min(1, p.XpIntoLevel / p.Curve.XpToNext(p.Level)));
+
+        public static string LevelUp(string skillName, int level) => skillName + " is now level " + level + "!";
     }
 }
