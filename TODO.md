@@ -83,8 +83,8 @@ Závisí na: 0
 Závisí na: 2a
 
 - [ ] Nové UI inventáře, truhly a hotbaru nad modelem z 2a (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat.
-- [ ] Truhly berou obsah z `LootTable`.
-- [ ] Hotbar na klávesách 1–4, použití levým tlačítkem.
+- [x] Truhly berou obsah z `LootTable`. *(`DungeonBootstrap`: `config.chestLoot.Create().Roll` při prvním otevření; `LootTableTests`)*
+- [ ] Hotbar na klávesách 1–4, použití levým tlačítkem. *(1–4 hotovo a hlídá `InputSourceTests`; použití je na **F**, protože levé tlačítko útočí zbraní z gear slotu podle bodu 3. Rozpor k rozhodnutí v BLOCKED.md)*
 
 **Hotovo když:**
 - v UI kódu nejsou `name.Contains`, `PartAfter` ani přejmenování objektů,
@@ -93,12 +93,12 @@ Závisí na: 2a
 ## 3. Zloděj Kryštof `[B2: 1 třída: Zloděj Kryštof]`
 Závisí na: 1, 2
 
-- [ ] Hráč má 20 HP (hodnota v `PlayerDefinition` SO). *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
-- [ ] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`.
-- [ ] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
-- [ ] Sprite z `Assets/Textury/zlodej/`.
+- [x] Hráč má 20 HP (hodnota v `PlayerDefinition` SO). *(nový hráč `PlayerController` bere Max HP z `PlayerStats(config.player.MaxHp, …)`; `PlayerStatsTests`; ruční test čeká)*
+- [x] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`. *(`PlayerController.Attack`: LMB nebo mezerník, poškození `PlayerStats.AttackDamage` = zbraň v gear slotu × Boj na blízko, auto-aim na nejbližší cíl místo kurzoru; ruční test čeká)*
+- [x] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(`PlayerStats`; `PlayerStatsTests`)*
+- [x] Sprite z `Assets/Textury/zlodej/`. *(`GameConfig.art.player/playerLeft` = `zlodej/SR.png`, `SL.png`; test `Player_UsesTobiasThiefSprites`)*
 - [ ] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12).
-- [ ] Pravé tlačítko nic nedělá (úskok do MVP nepatří).
+- [x] Pravé tlačítko nic nedělá (úskok do MVP nepatří). *(`InputSourceTests`: `Assets/Scripts/MVP` pravé tlačítko nečte)*
 
 **Hotovo když:**
 - ruční test: hráč začíná na 20/20 HP,
