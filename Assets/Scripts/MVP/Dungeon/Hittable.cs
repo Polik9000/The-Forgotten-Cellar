@@ -1,0 +1,25 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TFC.Game
+{
+    /// <summary>Cokoli, co hráč může zasáhnout útokem na blízko (nepřítel, později boss a vajíčka).</summary>
+    public interface IHittable
+    {
+        Vector3 Position { get; }
+        bool CanBeHit { get; }
+        void TakeDamage(float dmg, Vector2 from);
+    }
+
+    /// <summary>Registr zásahových cílů. Registrují se v OnEnable, odregistrují v OnDisable.</summary>
+    public static class Hittables
+    {
+        public static readonly List<IHittable> All = new List<IHittable>();
+
+        public static void Register(IHittable h) { if (h != null && !All.Contains(h)) All.Add(h); }
+        public static void Unregister(IHittable h) { All.Remove(h); }
+
+        /// <summary>Kopie seznamu: poškození může cíl zničit uprostřed průchodu.</summary>
+        public static List<IHittable> Copy() => new List<IHittable>(All);
+    }
+}

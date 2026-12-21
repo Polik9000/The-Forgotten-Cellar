@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using TFC.Core;
 using UnityEngine;
@@ -6,66 +5,81 @@ using UnityEngine;
 namespace TFC.Game
 {
     /// <summary>
-    /// Nepřítel v kobce. Tenká vrstva nad Core stavovými automaty (BatFlight, ChargerStateMachine, AmbushState,
-    /// KiteBehavior, TongueAttack). Čísla (HP, poškození, rychlosti, časy) jsou v EnemyDefinition assetu.
+    /// Nepřítel v kobce: HP, poškození, smrt (XP, drop masa), pohyb s ohledem na zdi, kontaktní útok a záblesk.
+    /// Samotné chování řeší komponenta <see cref="EnemyBrain"/> (RatAI, BatAI, …) nad Core stavovými automaty.
+    /// Čísla (HP, poškození, rychlosti, časy) jsou v EnemyDefinition assetu.
     /// Nepřítel je aktivní jen ve své místnosti a nevyjde z jejího vnitřku.
     /// </summary>
-    public class EnemyController : MonoBehaviour
+    public class EnemyController : MonoBehaviour, IHittable
     {
         public static readonly List<EnemyController> All = new List<EnemyController>();
         public static List<EnemyController> AllCopy() => new List<EnemyController>(All);
 
         /// <summary>Poloměr těla pro kontaktní zásah (jednotky = dlaždice).</summary>
-        private const float BodyRadius = 0.55f;
-        /// <summary>Rychlost střely pavouka (není v B3, placeholder).</summary>
-        private const float WebSpeed = 6f;
+        public const float BodyRadius = 0.55f;
+        /// <summary>Poloměr kruhu, kterým se při pohybu testuje kolize se zdí.</summary>
+        private const float WallProbeRadius = 0.3f;
 
         public EnemyDefinition Definition { get; private set; }
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public float Hp { get; private set; }
         public bool Active { get; set; }
-        public bool CanBeHit => ambush == null || ambush.CanBeHit;
+        public bool CanBeHit => Definition != null && (brain == null || brain.CanBeHit);
+
+        public PlayerController Player => player;
+        public GameConfig Config => config;
+        public Rect Bounds => bounds;
+        public SpriteRenderer Renderer => sr;
+        public System.Random Rng => rng;
+        public EnemyBrain Brain => brain;
+        public Vector3 Position => transform.position;
 
         private PlayerController player;
         private GameConfig config;
         private Rect bounds;
         private SpriteRenderer sr;
-        private float atkCd, flash, bob;
-        private Vector2 dirLock;
-
-        private BatFlight bat;
-        private ChargerStateMachine charger;
-        private AmbushState ambush;
-        private KiteBehavior kite;
-        private TongueAttack tongue;
-        private GameObject mark;
-        private float lungeTimer;
+        private EnemyBrain brain;
+        private float atkCd, flash;
         private System.Random rng;
 
         public static EnemyController Create(GameConfig config, EnemyDefinition def, int floor, int roomId, Rect interior, Vector2 pos, PlayerController player, int seed)
         {
-            var go = World.MakeSprite(def.DisplayName, def.Sprite, pos, 0);
-            go.AddComponent<YSort>();
-            var e = go.AddComponent<EnemyController>();
+            GameObject go;
+            if (def.Prefab != null)
+            {
+                // Prefab (Tobias ho může upravit); chybějící komponenty se doplní, ať instance funguje vždy.
+                go = Instantiate(def.Prefab, pos, Quaternion.identity);
+                go.name = def.DisplayName;
+                if (go.GetComponent<SpriteRenderer>() == null)
+                {
+                    var psr = go.AddComponent<SpriteRenderer>();
+                    psr.sprite = def.Sprite;
+                    go.transform.localScale = Vector3.one * World.SpriteScale;
+                }
+                if (go.GetComponent<YSort>() == null) go.AddComponent<YSort>();
+            }
+            else
+            {
+                go = World.MakeSprite(def.DisplayName, def.Sprite, pos, 0);
+                go.AddComponent<YSort>();
+            }
+            var e = go.GetComponent<EnemyController>();
+            if (e == null) e = go.AddComponent<EnemyController>();
             e.config = config; e.Definition = def; e.Floor = floor; e.RoomId = roomId; e.bounds = interior; e.player = player;
             e.sr = go.GetComponent<SpriteRenderer>();
             e.Hp = def.MaxHpOnFloor(floor);
             e.rng = new System.Random(seed);
             e.atkCd = 0.6f;
-            switch (def.Behavior)
-            {
-                case EnemyBehavior.Erratic: e.bat = new BatFlight(def.BatFlight, e.rng); break;
-                case EnemyBehavior.Charger: e.charger = new ChargerStateMachine(def.Charger); break;
-                case EnemyBehavior.Ambusher: e.ambush = new AmbushState(def.ChaseRange); e.sr.color = new Color(1, 1, 1, 0f); break;
-                case EnemyBehavior.Ranged: e.kite = def.CreateKite(); break;
-                case EnemyBehavior.Puller: e.tongue = def.CreateTongue(); break;
-            }
+            e.brain = go.GetComponent<EnemyBrain>();
+            if (e.brain == null) e.brain = EnemyBrain.AddFor(go, def.Behavior);
+            // Init až teď: mozek potřebuje definici, hráče, hranice a rng
+            if (e.brain != null) e.brain.Init(e);
             return e;
         }
 
-        private void OnEnable() { All.Add(this); }
-        private void OnDisable() { All.Remove(this); }
+        private void OnEnable() { All.Add(this); Hittables.Register(this); }
+        private void OnDisable() { All.Remove(this); Hittables.Unregister(this); }
 
         public void TakeDamage(float dmg, Vector2 from)
         {
@@ -86,150 +100,74 @@ namespace TFC.Game
                 var g = World.MakeSprite("RawMeat", config.rawMeat.Icon, transform.position, 5);
                 var p = g.AddComponent<Pickup>(); p.item = config.rawMeat; p.player = player.transform;
             }
-            if (mark != null) Destroy(mark);
             Destroy(gameObject);
         }
 
-        private float Dist => Vector2.Distance(transform.position, player.transform.position);
-        private Vector2 DirToPlayer => ((Vector2)(player.transform.position - transform.position)).normalized;
+        public float Dist => Vector2.Distance(transform.position, player.transform.position);
+        public Vector2 DirToPlayer => ((Vector2)(player.transform.position - transform.position)).normalized;
 
-        /// <summary>Posun s omezením na vnitřek místnosti. Vrací true, když se narazilo na zeď.</summary>
-        private bool Move(Vector2 delta)
+        private Vector2 ClampToRoom(Vector2 p)
         {
-            Vector2 p = (Vector2)transform.position + delta;
-            float margin = 0.5f;
-            var clamped = new Vector2(Mathf.Clamp(p.x, bounds.xMin + margin, bounds.xMax - margin), Mathf.Clamp(p.y, bounds.yMin + margin, bounds.yMax - margin));
-            transform.position = clamped;
-            return (clamped - p).sqrMagnitude > 1e-6f;
+            const float margin = 0.5f;
+            return new Vector2(Mathf.Clamp(p.x, bounds.xMin + margin, bounds.xMax - margin), Mathf.Clamp(p.y, bounds.yMin + margin, bounds.yMax - margin));
+        }
+
+        private static bool WallAt(Vector2 p) => Physics2D.OverlapCircle(p, WallProbeRadius, LineOfSight.WallsMask) != null;
+
+        /// <summary>
+        /// Posun s omezením na vnitřek místnosti a na zdi. Když by cíl kolidoval se zdí, zkusí se posun jen v ose X, pak jen v Y.
+        /// Vrací true, když se narazilo (na okraj místnosti nebo zeď).
+        /// </summary>
+        public bool Move(Vector2 delta)
+        {
+            Vector2 from = transform.position;
+            Vector2 wanted = from + delta;
+            Vector2 target = ClampToRoom(wanted);
+            bool hit = (target - wanted).sqrMagnitude > 1e-6f;
+            if (WallAt(target))
+            {
+                hit = true;
+                var tx = ClampToRoom(from + new Vector2(delta.x, 0));
+                var ty = ClampToRoom(from + new Vector2(0, delta.y));
+                if (Mathf.Abs(delta.x) > 1e-5f && !WallAt(tx)) target = tx;
+                else if (Mathf.Abs(delta.y) > 1e-5f && !WallAt(ty)) target = ty;
+                else target = from;
+            }
+            transform.position = target;
+            return hit;
         }
 
         private void Update()
         {
-            if (!Active || player == null || player.IsDead) return;
+            if (Definition == null || !Active || player == null || player.IsDead) return;
             float dt = Time.deltaTime;
             atkCd -= dt;
             flash -= dt;
-            bob += dt * 6f;
-            if (ambush == null || !ambush.IsHidden)
+            if (brain == null) return; // boss zatím nemá mozek
+            if (!brain.OwnsColor)
                 sr.color = flash > 0 ? new Color(1f, 0.6f, 0.6f) : Color.white;
             if (DirToPlayer.x != 0) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
-
-            switch (Definition.Behavior)
-            {
-                case EnemyBehavior.Erratic: TickBat(dt); break;
-                case EnemyBehavior.Ambusher: TickAmbusher(dt); break;
-                case EnemyBehavior.Charger: TickCharger(dt); break;
-                case EnemyBehavior.Ranged: TickRanged(dt); break;
-                case EnemyBehavior.Puller: TickPuller(dt); break;
-                default: Chase(dt, Definition.Speed); break;
-            }
+            brain.Tick(dt);
         }
 
-        private void Chase(float dt, float speed)
+        /// <summary>Honí hráče v dosahu a při kontaktu zaútočí.</summary>
+        public void Chase(float dt, float speed)
         {
             if (Dist > Definition.ChaseRange) return;
             if (Dist > BodyRadius * 1.1f) Move(DirToPlayer * speed * dt);
             ContactAttack();
         }
 
-        private void ContactAttack()
+        /// <summary>Kontaktní útok, když je hráč na dosah a útok je nabitý. Vrací true, když hráč utržil zásah.</summary>
+        public bool ContactAttack()
         {
-            if (atkCd > 0) return;
+            if (atkCd > 0) return false;
             if (Dist <= BodyRadius + Definition.AttackRange + 0.35f)
             {
-                player.Hurt(Definition.DmgOnFloor(Floor));
                 atkCd = Definition.AttackSpeed;
+                return player.Hurt(Definition.DmgOnFloor(Floor));
             }
-        }
-
-        private void TickBat(float dt)
-        {
-            bat.Tick(dt);
-            if (bat.Phase == BatPhase.Flying && Dist <= Definition.ChaseRange)
-            {
-                // cik-cak: hlavní směr k hráči stočený o ±40°
-                var dir = Quaternion.Euler(0, 0, 40f * bat.ZigZagSign) * (Vector3)DirToPlayer;
-                Move((Vector2)dir * Definition.Speed * dt);
-                transform.position += Vector3.up * (Mathf.Sin(bob) * 0.01f);
-            }
-            ContactAttack();
-        }
-
-        private void TickAmbusher(float dt)
-        {
-            ambush.Update(Dist);
-            if (ambush.IsHidden) return;
-            if (ambush.JustEmerged) { sr.color = Color.white; lungeTimer = 0.25f; dirLock = DirToPlayer; GameSession.Say("A snake lunges out!"); }
-            if (lungeTimer > 0) { lungeTimer -= dt; Move(dirLock * Definition.Speed * 3f * dt); ContactAttack(); return; }
-            Chase(dt, Definition.Speed);
-        }
-
-        private void TickCharger(float dt)
-        {
-            charger.Update(dt, Dist);
-            switch (charger.Phase)
-            {
-                case ChargerPhase.Idle:
-                    sr.transform.rotation = Quaternion.identity;
-                    if (Dist < Definition.ChaseRange * 0.6f) Move(DirToPlayer * Definition.Speed * dt);
-                    break;
-                case ChargerPhase.Telegraph:
-                    dirLock = DirToPlayer;
-                    if (mark == null) mark = World.MakeSprite("Telegraph", config.art.telegraphMark, transform.position, 1500);
-                    mark.transform.position = transform.position + (Vector3)(dirLock * 1.3f);
-                    mark.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dirLock.y, dirLock.x) * Mathf.Rad2Deg - 90f);
-                    sr.color = new Color(1f, 0.75f, 0.75f);
-                    break;
-                case ChargerPhase.Charge:
-                    if (mark != null) { Destroy(mark); mark = null; }
-                    if (Move(dirLock * Definition.ChargeSpeed * dt)) charger.NotifyWallHit();
-                    if (Dist < BodyRadius + 0.35f && charger.RegisterPlayerHit()) player.Hurt(Definition.DmgOnFloor(Floor));
-                    break;
-                case ChargerPhase.Stunned:
-                    if (mark != null) { Destroy(mark); mark = null; }
-                    sr.transform.rotation = Quaternion.Euler(0, 0, 90f);
-                    sr.color = new Color(0.7f, 0.9f, 1f);
-                    break;
-            }
-        }
-
-        private void TickRanged(float dt)
-        {
-            if (Dist > Definition.ChaseRange) return;
-            switch (kite.Decide(Dist))
-            {
-                case KiteMove.Approach: Move(DirToPlayer * Definition.Speed * dt); break;
-                case KiteMove.Retreat: Move(-DirToPlayer * Definition.Speed * dt); break;
-            }
-            if (kite.Tick(dt, Dist))
-            {
-                var g = World.MakeSprite("Web", config.art.webProjectile, transform.position, 1600);
-                var w = g.AddComponent<WebProjectile>();
-                w.velocity = DirToPlayer * WebSpeed; w.player = player; w.bounds = new Rect(bounds.x - 1, bounds.y - 1, bounds.width + 2, bounds.height + 2);
-            }
-            ContactAttack();
-        }
-
-        private void TickPuller(float dt)
-        {
-            if (Dist > Definition.ChaseRange) return;
-            if (tongue.Update(dt, Dist, false))
-            {
-                var dir = DirToPlayer;
-                var g = World.MakeSprite("Tongue", config.art.tongue, transform.position + (Vector3)(dir * 1.0f), 1600, null, false);
-                g.transform.localScale = new Vector3(Dist / 0.15f, World.SpriteScale, 1);
-                g.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-                g.transform.position = transform.position + (Vector3)(dir * Dist * 0.5f);
-                g.AddComponent<TimedVisual>().life = 0.25f;
-                player.Pull((Vector2)transform.position + dir * 0.9f);
-                GameSession.Say("The toad's tongue pulls you in!");
-            }
-            else if (tongue.Phase != TonguePhase.Windup)
-            {
-                if (Dist > BodyRadius * 1.1f) Move(DirToPlayer * Definition.Speed * dt);
-            }
-            else sr.color = new Color(1f, 0.85f, 0.4f);
-            ContactAttack();
+            return false;
         }
     }
 }

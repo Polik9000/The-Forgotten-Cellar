@@ -18,6 +18,8 @@ namespace TFC.Game
         [SerializeField] private float chaseRange;
         [SerializeField] private Sprite sprite;
         [SerializeField] private EnemyBehavior behavior;
+        [Tooltip("Prefab nepřítele (sprite, EnemyController, mozek). Když chybí, postaví se objekt za běhu.")]
+        [SerializeField] private GameObject prefab;
         [SerializeField] private int packMin = 1;
         [SerializeField] private int packMax = 1;
         [SerializeField, Range(0f, 1f)] private float meatDropChance;
@@ -65,6 +67,7 @@ namespace TFC.Game
         public float ChaseRange => chaseRange;
         public Sprite Sprite => sprite;
         public EnemyBehavior Behavior => behavior;
+        public GameObject Prefab => prefab;
         /// <summary>Velikost smečky při spawnu (1–1 = samotář).</summary>
         public int PackMin => packMin;
         public int PackMax => packMax;

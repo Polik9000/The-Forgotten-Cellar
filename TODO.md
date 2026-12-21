@@ -156,62 +156,62 @@ Závisí na: 1, 5
 ### 6b. Netopýr
 Závisí na: 1, 5
 
-- [ ] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví. *(Core + test; napojeno ve vertikálním řezu, ověřeno jen bot nahrávkou, čeká na ruční test)*
-- [ ] Neopustí svou místnost.
+- [x] Letí cik-cak (střídá směr), po 2–3 s letu se na ≥ 0,5 s zastaví. *(`BatAI` nad `BatFlight`, prefab `Assets/Prefabs/Enemies/bat.prefab`; ruční test čeká)*
+- [x] Neopustí svou místnost. *(`EnemyController.Move` drží nepřítele uvnitř místnosti a mimo zdi; test `Enemy_CannotLeaveItsRoom`)*
 
 **Hotovo když:**
 - EditMode test: časovač střídá fázi letu (2–3 s) a pauzy (≥ 0,5 s),
 - ruční test: netopýra jde spolehlivě trefit během pauzy a za letu jen obtížně.
 
-Čeká na ruční test: netopýra jde trefit během pauzy a za letu jen obtížně. Nehotové: Unity komponenta `BatAI`, která použije `BatFlight` k pohybu, prefab a sprite netopýra, zákaz opuštění místnosti (viz BLOCKED.md).
+Napojeno (noc 2026-12-22): komponenta `BatAI`, prefab z `TFC/Dungeon/Build enemy prefabs`, sprite shora v Tobiasově stylu (předběžný). Čeká na ruční test: netopýra jde trefit během pauzy a za letu jen obtížně.
 
 ### 6c. Had
 Závisí na: 1, 5
 
-- [ ] Je schovaný v suti (sprite skrytý nebo jen náznak) a nedá se trefit.
-- [ ] Když se hráč přiblíží pod daný dosah, vyskočí a zaútočí: 2 dmg + jed (1 HP/s po 5 s, stejný efekt jako otrava z masa).
+- [x] Je schovaný v suti (sprite skrytý nebo jen náznak) a nedá se trefit. *(`SnakeAI`: schovaný ukazuje sprite suti, `CanBeHit` je false)*
+- [x] Když se hráč přiblíží pod daný dosah, vyskočí a zaútočí: 2 dmg + jed (1 HP/s po 5 s, stejný efekt jako otrava z masa). *(`SnakeAI`: zásah = dmg z assetu + `GameSession.Poison.Apply()`)*
 
 **Hotovo když:**
 - EditMode test: jed ubere přesně 5 HP v 5 tikách, nový jed během běžícího jen obnoví délku,
 - ruční test: hada není vidět, dokud nevyskočí, a po výskoku ho jde zabít.
 
-Hotovo v Core a ověřeno testy: jed (`PoisonStatus`, `StatusEffectConfig`, 5 HP v 5 tikách, obnova bez sčítání), logika schování a výskoku (`AmbushState`). Čeká na ruční test: hada není vidět, dokud nevyskočí, a po výskoku ho jde zabít. Nehotové: Unity komponenta hada, prefab a sprite (BLOCKED.md).
+Hotovo v Core a ověřeno testy: jed (`PoisonStatus`, `StatusEffectConfig`, 5 HP v 5 tikách, obnova bez sčítání), logika schování a výskoku (`AmbushState`). Napojeno (noc 2026-12-22): `SnakeAI`, prefab `snake.prefab`, sprite shora (předběžný). Čeká na ruční test: hada není vidět, dokud nevyskočí (jen hromádka suti), a po výskoku ho jde zabít; kousnutí otráví (ikona jedu v HUD).
 
 ### 6d. Sklepní pes
 Závisí na: 1, 5
 
 - [x] Stavový automat Idle → Telegraph (viditelné znamení ≥ 0,5 s) → Charge (rozběh rovně) → Stunned (≥ 1 s bezbranný) → Idle.
-- [ ] Zásah během rozběhu dá 4 dmg.
+- [x] Zásah během rozběhu dá 4 dmg. *(`DogAI`: jeden zásah za rozběh přes `RegisterPlayerHit`, dmg z `Dog.asset`)*
 
 **Hotovo když:**
 - EditMode test: přechody automatu a délky fází sedí s assetem,
 - ruční test: když uhnu chůzí stranou, rozběhu se vyhnu a ve fázi Stunned psa trefím bez protiútoku.
 
-Čeká na ruční test: úhyb chůzí stranou a bezbranný pes ve fázi Stunned. Nehotové: Unity komponenta psa (zamknutí směru při `ChargeJustStarted`, pohyb `chargeSpeed`, detekce zdi a hráče), prefab a sprite, telegraf (viditelné znamení). Zásah za rozběhu (4 dmg) je v Core jako `RegisterPlayerHit()`.
+Napojeno (noc 2026-12-22): `DogAI` (telegraf vykřičníkem, rozběh `chargeSpeed` se zamknutým směrem, náraz do zdi ukončí rozběh), prefab `dog.prefab`. Čeká na ruční test: úhyb chůzí stranou a bezbranný pes ve fázi Stunned.
 
 ### 6e. Pavouk
 Závisí na: 1, 5
 
-- [ ] Drží odstup od hráče a plive pavučinu (projektil).
-- [ ] Zásah pavučinou zpomalí hráče o 50 % na 2 s. Zpomalení se nesčítá, jen obnoví.
+- [x] Drží odstup od hráče a plive pavučinu (projektil). *(`SpiderAI` nad `KiteBehavior`, `WebProjectile`)*
+- [x] Zásah pavučinou zpomalí hráče o 50 % na 2 s. Zpomalení se nesčítá, jen obnoví. *(`WebProjectile` → `GameSession.Slow.Apply()`; nový hráč `PlayerController` násobí rychlost `Slow.SpeedMultiplier`. Legacy `Pohyb.moveSpeed` se nemění, scéna Hra není v buildu.)*
 - [x] Dmg 3 podle B3 (starý kód měl 4).
 
 **Hotovo když:**
 - EditMode test: zpomalení skončí přesně po 2 s a dvě pavučiny po sobě nedají víc než 50 %,
 - ruční test: projektilu jde uhnout a pavouk se vzdaluje, když k němu jdu.
 
-Hotovo v Core: `SlowStatus` (−50 % na 2 s, bez sčítání), `KiteBehavior` (odstup a pauza mezi střelami), čísla v assetech. Čeká na ruční test: projektilu jde uhnout a pavouk se vzdaluje. Nehotové: Unity projektil pavučiny, napojení zpomalení na pohyb hráče (`Pohyb.moveSpeed`) a komponenta pavouka (BLOCKED.md).
+Hotovo v Core: `SlowStatus` (−50 % na 2 s, bez sčítání), `KiteBehavior` (odstup a pauza mezi střelami), čísla v assetech. Napojeno (vertikální řez + noc 2026-12-22): `SpiderAI`, prefab `spider.prefab` s Tobiasovým spritem. Čeká na ruční test: projektilu jde uhnout a pavouk se vzdaluje.
 
 ### 6f. Obří ropucha
 Závisí na: 1, 5
 
-- [ ] Když je hráč v dosahu jazyka a mezi nimi není zeď (raycast na vrstvu `walls`), po krátkém nápřahu ho jazykem přitáhne k sobě.
+- [x] Když je hráč v dosahu jazyka a mezi nimi není zeď (raycast na vrstvu `walls`), po krátkém nápřahu ho jazykem přitáhne k sobě. *(`ToadAI` + `LineOfSight.Blocked` = `Physics2D.Linecast` na vrstvu `walls`; testy `LineOfSight_*`)*
 
 **Hotovo když:**
 - EditMode test: podmínka přitažení vrátí false, když je mezi ropuchou a hráčem zeď nebo je hráč mimo dosah,
 - ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano.
 
-Hotovo v Core: `TongueAttack.CanPull` (dosah + zeď) a nápřah/pauza jazyka, čísla v `Toad.asset`. Čeká na ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano. Nehotové: Unity komponenta (raycast na vrstvu `walls`, přitažení hráče), prefab a sprite (BLOCKED.md).
+Hotovo v Core: `TongueAttack.CanPull` (dosah + zeď) a nápřah/pauza jazyka, čísla v `Toad.asset`. Napojeno (noc 2026-12-22): `ToadAI`, prefab `toad.prefab`, sprite shora (předběžný). Čeká na ruční test: za překážkou mě ropucha nepřitáhne, v otevřeném prostoru ano.
 
 ### 6g. Matka pavouků
 Závisí na: 1, 4, 5, 6e, 7, 12
