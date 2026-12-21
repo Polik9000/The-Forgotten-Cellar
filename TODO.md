@@ -82,7 +82,7 @@ Závisí na: 0
 ## 2b. UI inventáře, truhly a hotbaru `[B2: Zloděj]`
 Závisí na: 2a
 
-- [ ] Nové UI inventáře, truhly a hotbaru nad modelem z 2a (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat.
+- [x] Nové UI inventáře, truhly a hotbaru nad modelem z 2a (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat. *(`UiSlot` drag & drop, `ChestTransfer`, `HudText.ItemTooltip`; celé `Inventorz` je v `Assets/Scripts/Legacy/Inventorz`; testy `ChestTransferTests`, `ItemTooltipTests`, `LegacyCleanupTests`; ruční test čeká)*
 - [x] Truhly berou obsah z `LootTable`. *(`DungeonBootstrap`: `config.chestLoot.Create().Roll` při prvním otevření; `LootTableTests`)*
 - [ ] Hotbar na klávesách 1–4, použití levým tlačítkem. *(1–4 hotovo a hlídá `InputSourceTests`; použití je na **F**, protože levé tlačítko útočí zbraní z gear slotu podle bodu 3. Rozpor k rozhodnutí v BLOCKED.md)*
 
@@ -97,7 +97,7 @@ Závisí na: 1, 2
 - [x] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`. *(`PlayerController.Attack`: LMB nebo mezerník, poškození `PlayerStats.AttackDamage` = zbraň v gear slotu × Boj na blízko, auto-aim na nejbližší cíl místo kurzoru; ruční test čeká)*
 - [x] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(`PlayerStats`; `PlayerStatsTests`)*
 - [x] Sprite z `Assets/Textury/zlodej/`. *(`GameConfig.art.player/playerLeft` = `zlodej/SR.png`, `SL.png`; test `Player_UsesTobiasThiefSprites`)*
-- [ ] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12).
+- [x] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12). *(skript smazán, komponenta a pruh levelu odstraněny ze scény Hra nástrojem `TFC/Legacy/Clean up Hra scene`; legacy `Player.cs` bere Max HP z `PlayerDefinition`; `LegacyCleanupTests`)*
 - [x] Pravé tlačítko nic nedělá (úskok do MVP nepatří). *(`InputSourceTests`: `Assets/Scripts/MVP` pravé tlačítko nečte)*
 
 **Hotovo když:**
@@ -105,7 +105,7 @@ Závisí na: 1, 2
 - dýka zabije krysu (5 HP) a XP z ní se nepřičte do levelu postavy,
 - nasazení kusu výbavy zvýší Obranu přesně o hodnotu z jejího assetu (vidět v panelu statů).
 
-Hotovo v Core a ověřeno testy: `PlayerDefinition` (20 HP), `PlayerStats` (Obrana ze slotů, dmg zbraně × skill, dýka zabije krysu na 3 zásahy). Čeká na ruční test: hráč začíná na 20/20 HP, dýka zabije krysu a XP z ní jde do skillu, ne do levelu postavy, nasazení výbavy zvýší Obranu v panelu statů. Nehotové (Unity/scény, viz BLOCKED.md): `Player.cs` na `PlayerDefinition`, útok LMB zbraní z gear slotu, sprite z `Assets/Textury/zlodej/`, odstranění `PlayerLevelManager` a jeho UI, pravé tlačítko nic nedělá.
+Napojeno (vertikální řez + noc 2026-12-22): nový hráč `PlayerController` (20 HP z `PlayerDefinition`, útok LMB/mezerník zbraní z gear slotu, Obrana z výbavy, Tobiasův zloděj), legacy `Player.cs` bere Max HP z `PlayerDefinition`, `PlayerLevelManager` odstraněn. Čeká na ruční test: hráč začíná na 20/20 HP, dýka zabije krysu a XP z ní jde do skillu Melee, ne do levelu postavy, nasazení výbavy zvýší Obranu v panelu statů o hodnotu z assetu.
 
 ## 4. Generátor pater `[B2: generování pater z ručních místností]`
 Závisí na: 0
