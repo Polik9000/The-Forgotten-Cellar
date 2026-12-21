@@ -1,71 +1,169 @@
-# OVERNIGHT-REPORT (noc 2026-12-21)
+# OVERNIGHT-REPORT: noc 2026-12-22
 
-Větev `claude/overnight-unity-wiring` (z `main`, ffc636b). Draft PR, nemergovat.
-Úkol: napojit hotovou logiku z `TFC.Core` do Unity vrstvy, položky TODO 13, 10, 8, 12, 14 (v tomto pořadí).
-Boj s novými nepřáteli ani bosse jsem nezačal.
-Předchozí report (běh na `feature/mvp-cellar`) je v historii gitu, commit ffc636b.
+Větev `overnight/2026-12-21` (z `origin/main`), draft PR do `main`, nic není mergnuté. Report z předchozí noci (2026-12-21, bez Unity) je v historii gitu.
 
-## Nejdůležitější: tenhle běh neviděl Unity
-V cloudovém kontejneru Unity není a žádný tvůj počítač nebyl připojený. **Oficiální příkaz z CLAUDE.md jsem nespustil.**
-Místo něj jsem postavil offline kontrolu `tools/offline-check/` (.NET 8, NUnit, stuby Unity API, popis v jejím README):
-- **type-check:** přeloží celé `Assets/Scripts/MVP/**`, `Assets/Editor/**`, `Assets/Tests/EditMode/**` a `Battle/Player.cs` proti stubům. Chybu typu `error CS` najde (ověřeno vloženou chybou), ale stuby nejsou skutečné Unity. Co Unity udělá za běhu (scény, serializace, UI layout), tím neověří.
-- **Core testy:** spustí EditMode testy, které nepotřebují Unity.
+**Výsledek v číslech**
+- **TODO.md:** 46 → **75** odškrtnutých bodů, otevřených zbývá 7:
+  - 2b: použití předmětu levým tlačítkem (rozhodnutí v BLOCKED.md),
+  - 15: build se spustí, log testerů, doladění čísel (potřebují lidi),
+  - 3 body „mimo kritickou cestu“.
+- **Překlad:** 0× `error CS`.
+- **EditMode testy:** 268 → **380, všechny zelené**.
+- **PlayMode:** kouřový test celé smyčky 1/1 a balanční bot 50/50 doběhlo (výsledky níže), výsledek posledního běhu je v sekci „Jak bylo ověřeno“.
+- Unity bylo k dispozici, všechno je ověřené v Unity 6000.3.14f1 (batch mód). `tools/offline-check/` nebylo potřeba.
+- Žádná položka se nezablokovala (3 pokusy nebyly potřeba nikde).
+- Práce běžela paralelně: hlavní strom a git worktree `.worktrees/rooms` (větev `overnight/rooms`, místnosti, boss, bot), který se do hlavní větve sloučil bez konfliktů v kódu.
 
-Výsledek po každém commitu: **0 chyb překladu, Core testy 39 → 73/73 zelených.**
-5 nových testů běží jen v Unity, takže je mám jen přeložené: `SessionSaveTests` (4) a `DeathFlowTests` (1).
-**První krok pro tebe:** spustit příkaz z CLAUDE.md a ověřit 0× `error CS` a `failed="0"`.
+## 1. Hotovo
+Podle bodů zadání:
+1. **Nepřátelé 6a–6f:**
+   - `EnemyController` + mozky `RatAI`, `BatAI`, `SnakeAI`, `DogAI`, `SpiderAI`, `ToadAI` nad Core logikou.
+   - Had tráví (`PoisonStatus`), pavouk střílí pavučinu (zpomalí přes `SlowStatus`), ropucha táhne jazykem jen bez zdi mezi (raycast na vrstvu `walls`), pes má rozběh, omráčení a náraz do zdi.
+   - Prefaby v `Assets/Prefabs/Enemies/` vytváří menu `TFC/Dungeon/Build enemy prefabs`, odkaz na prefab je v `EnemyDefinition`.
+   - Nepřítel neopustí svou místnost a obchází zdi i překážky.
+2. **Položky 4 a 5: patra a aréna:**
+   - Skript `TFC/Dungeon/Build room templates` složí z Tobiasových dlaždic (`TileIdx`) 4 šablony místností (Hall, Pillars, Rubble, Split) a arénu bosse 19×13. Šablony mají kotvy (spawn nepřátel a truhel, schody, studna, cesta nahoru, vstup, boss), `PatrolArea` a překážky s kolizí.
+   - `FloorBuilder` staví patro z `FloorGenerator` (nepoužité dveře zazdí) a `EnemyPlacement` rozmístí nepřátele podle `EnemySpawnPlanner` na kotvy se škálováním 1,2^(patro−1).
+   - Schody z patra 3 vedou do arény.
+3. **6g Matka pavouků:**
+   - `BossAI` s nápřahem 0,6 s (Core `BossAttack`, hráč může uhnout).
+   - Pavučiny `WebZone` zpomalí hráče. Vajíčka `SpiderEggObject` jdou rozbít, jinak se vylíhne malý pavouk.
+   - Pruh HP bosse.
+   - Po smrti zmizí pavučiny, vajíčka i pavoučci a otevře se cesta nahoru do vesnice.
+   - Boss se neškáluje podle patra (150 HP / 6 dmg / 50 XP).
+4. **Zbytek z BLOCKED.md (legacy):**
+   - `Inventorz` je přesunuté do `Assets/Scripts/Legacy/`.
+   - `PlayerLevelManager` a jeho pruh levelu zmizely ze scény Hra (`TFC/Legacy/Clean up Hra scene`).
+   - Legacy `Player.cs` bere Max HP z `PlayerDefinition`.
+   - Hráč v MVP je Tobiasův zloděj.
+   - K tomu nové UI inventáře a truhly (drag & drop, popis předmětu, truhla vedle inventáře) a menu a intro ve scénách (TODO 13, 14).
+5. **Grafika (předběžná):**
+   - Netopýr (+ let), had, pes (+ omráčený) a ropucha jsou nově shora a tmaví, aby ladili s tilemapou (`tools/art/pixelart.js`, náhled `tools/art/preview/enemies.png`).
+   - Matka pavouků, vajíčka, pavučina a malý pavouk používají placeholdery z dřívějška.
+   - Zloděje, Martina, UI rámy ani tilemapu jsem neměnil.
+6. **Položka 15, příprava:**
+   - Menu `TFC/Build/Windows playtest (Development)` a `Windows release` vytvoří `Builds/Windows/TheForgottenCellar2.exe` ze 4 scén Build Settings. Batch build prošel (Succeeded, 0 errors).
+   - Návod pro testery je v `docs/playtest.md`.
+7. **Ladicí log:**
+   - Sběrnice `GameEvents` a `PlaytestLogger` zapisují do `%USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\playtest-log.txt`: začátek výpravy, vstup a délku každého patra, smrt (patro, místnost, x/y, příčina = id nepřítele / hunger / poison, Max HP, skilly), návrat, jídlo, lektvar, studnu, level skillů, truhly a boss (začátek, délku boje, zbylé HP).
+   - `GameConfig → Playtest Log` (Off / DevelopmentOnly / Always), výchozí DevelopmentOnly. Bot a testy do logu nepíšou.
+8. **Druhý průchod čísly:**
+   - `BalanceBot` (PlayMode, A* navigace, bez nahrávání a cheat-léčení) a `BalanceEstimateTests` (analytický odhad).
+   - Výsledky jsou v `docs/balance-bot-2026-12-22.md`, shrnutí v tabulkách níže.
+9. **Zvuk:**
+   - V repu je jen `Assets/Hudba/2.wav` (smyčka z menu první hry). Zvukové efekty chybí, takže je připravený `AudioManager` napojený na události a v `GameConfig → Audio` jsou prázdné sloty: útok, zásah hráče, zásah nepřítele, smrt nepřítele a hráče, truhla, studna, boss, level, hudba.
 
-## Metrika (odškrtnuté body TODO)
-| Položka | Před | Po | Co zbývá |
+**Druhý průchod čísly: co vyšlo** (dýka, 5 seedů, podrobně v `docs/balance-bot-2026-12-22.md`)
+
+| Skilly | Boss, uhýbá nápřahu | Boss, stojí a bije | Celá výprava (bez cheatu) |
 |---|---|---|---|
-| 13 Ukládání | 2/4 | 3/4 | bod „Menu v `Uvodni_Obrazovka`“: kód hotový, do scény ho dostane krok v editoru (níže) |
-| 10 Smrt | 1/2 | 2/2 | ruční test |
-| 8 Hlad | 3/5 | 5/5 | ruční test |
-| 12 Skilly | 4/5 | 5/5 | ruční test |
-| 14 Intro | 0/3 | 2/3 | bod „Scéna `Intro`“: kód a text hotové, do scény ho dostane krok v editoru |
+| 3/3 | 4/5 výher, asi 41 s, medián 10 HP zbylo | 0/5 (smrt za 9 s) | 0/5, smrt na patře 2–3, jednou u bosse |
+| 4/4 | 4/5 výher, asi 40 s, medián 11 HP | 0/5 | 0/5, stejné trasy jako 3/3 |
+| 10/10 | 5/5 výher, asi 35 s, medián 17 HP | 0/5 (12 s) | netestováno |
 
-Celkem +7 bodů. Každá položka metriku zlepšila, takže stop pravidlo se nespustilo. Žádná položka nepotřebovala víc než 1 pokus, proto v `BLOCKED.md` není žádná zablokovaná položka, jen rozhodnutí k potvrzení.
+- **Boss je splnitelný** s dýkou na skillech 3–4, ale jen když hráč uhýbá nápřahu. Hráč vydrží 4 zásahy, dýka potřebuje 60–71 zásahů.
+- **Celé MVP s dýkou a skilly 3–4 bot neprošel.** Umírá na patrech 2–3 na hada a jed, psa a ropuchu. Hráč má 22 HP a v kobce se nemá jak léčit. Bot je pesimistický, protože běžným nepřátelům neuhýbá. Rozhodnutí je v BLOCKED.md, sekce „Vyvážení“. B3 čísla jsem neměnil.
+- **Délka výpravy 12–15 min se z bota ověřit nedá.** Patro mu trvá 10–50 s, člověk bude mnohem pomalejší. Ověří to až playtest a log.
 
-## Co je hotové (commity)
-| Commit | Co |
-|---|---|
-| 1fce209 | Offline kontrola bez Unity (`tools/offline-check/`, spuštění `bash tools/offline-check/run.sh`). |
-| 1f99fd3 | **13:** `AutoSave` (Core) ukládá jen po úspěšné akci: nákup, prodej, vyzvednutí ze studny, návrat, smrt. Během výpravy (sestup, další patro, poslání studnou, odchod ze hry) uloží snímek, který se po načtení vyhodnotí jako smrt. `GameSession.NewGame/Continue/HasSave`, `MenuFlow`, `MainMenuController` (převezme tlačítko Play jako New Game, nad ním přidá Continue, jen když existuje save). |
-| 1c37d82 | **10:** `PlayerDeath`: pravidla A3, uložení a hláška o prstenu, po 2,5 s reálného času scéna Village. Používá ho nový hráč (`DungeonBootstrap`) i starý `Player.cs`. Ten už nedělá `Time.timeScale = 0` ani nezobrazuje DeadPanel (hlídá to test nad zdrojáky). |
-| ca879db | **8:** HUD hladu má pruh i číslo „Hunger 73/100“ a na nule bliká červeně. Jídlo se jí klávesou F z vybraného slotu hotbaru (`FoodRules.TryEat`). Syrové maso padá z nepřátel se šancí z `EnemyDefinition.MeatDropChance`. Otrava masa tiká v kobce. Jed a zpomalení se po návratu i smrti zruší. |
-| df80dcd | **12:** XP za zabití (`AwardKill`, XP × 1,2^(patro − 1)) a za zásah, který hráč dostane (`AwardHit`). Panel skillů v HUD: ikona, „Melee Lv 3“, pruh, „XP 4.0/12.1“. Hláška „Melee is now level 2!“. |
-| 6d95dd5 | **14:** `IntroSequence` (Core, 4 stránky podle A9) a `IntroController`: klik nebo klávesa = další stránka, Skip/Esc, na konci uloží „intro viděno“ a načte Village. New Game → Intro → Village, Continue → Village. |
-| 1d1cbcd | Časy přechodů (pauza po smrti, potvrzení New Game, minimum stránky intra) přesunuty do `GameConfig` podle pravidla „čísla do SO assetů“. |
+## 2. Čeká na ruční test v Play módu
+Bot a testy neověří pocit ze hry. Vyzkoušej v editoru (scéna `Uvodni_Obrazovka`, Play) nebo v Development buildu:
+1. **Menu → New Game → intro → vesnice:** tlačítka, text intra, Skip. Smyčku automaticky prošel `GameLoopSmokeTest`, vzhled ne.
+2. **Místnosti:**
+   - vzhled šablon (okraj není přemalovaný tmavou zdí, dveře a zazděné dveře, schody 35/36),
+   - studna uprostřed volného místa,
+   - kolize s pilíři a překážkami,
+   - 3 sestupy po sobě dají 3 různé mapy.
+3. **Nepřátelé:**
+   - netopýr létá cik-cak a dělá pauzy,
+   - had vyskočí z „hromádky suti“ a otráví,
+   - pes se rozběhne, po nárazu do zdi je omráčený a při rozběhu jde zasáhnout,
+   - pavouk drží odstup a jeho pavučina zpomalí,
+   - ropucha za pilířem nepřitáhne,
+   - krysy chodí ve smečkách.
+4. **Matka pavouků (patro 4):**
+   - pruh HP, zčervenání při nápřahu (uhnout jde),
+   - pavučiny zpomalí, vajíčko jde rozbít, jinak se vylíhne pavouček,
+   - po smrti hláška a schody nahoru do vesnice,
+   - jestli se boss vizuálně nepřekrývá se zdí (kolizní sonda má poloměr 0,3).
+5. **Inventář a truhla:** přetahování myší, popis předmětu, truhla vedle inventáře, nasazení výbavy zvýší Obranu.
+6. **Smrt a ukládání:** po smrti zůstanou mince, vesnická výbava, studna a skilly. Continue po restartu načte stav.
+7. **Playtest log:** po hře zkontroluj `playtest-log.txt` (řádky odpovídají tomu, co jsi dělal). `Playtest Log = Off` zápis zastaví.
+8. **Stará scéna `Hra.unity`:** HUD bez pruhu levelu vypadá v pořádku a hráč má 20 HP.
 
-Každý nový soubor je commitnutý i s `.meta`. Scény, prefaby ani `.asset` soubory jsem ručně neupravoval. Nový kód nehledá objekty podle `gameObject.name` (bootstrap se pozná podle komponenty, tlačítko Play podle akce `SwitchScene`).
+## 3. Tobiasovy úkoly
+- **Playtest:** build přes `TFC/Build/Windows playtest (Development)`, ZIP bez složky `*_DoNotShip`, testeři podle `docs/playtest.md`, výsledky do `docs/playtest-log.md` (3–5 testerů).
+- **Ověřit, že se exe spustí** na počítači bez Unity. Tady ho zablokovalo Windows Application Control, protože není podepsaný.
+- **Odsouhlasit placeholdery a rozhodnutí v BLOCKED.md** (sekce „Noc 2026-12-22“):
+  - F vs. levé tlačítko pro použití předmětu, E vs. F pro cestu nahoru,
+  - čísla bosse (nápřah 0,6 s, poloměry, max 6 pavučin) a malého pavouka (3 HP / 1 dmg),
+  - truhla na 10 předmětů,
+  - **vyvážení** (bot umírá na patrech 2–3: lektvar do truhel, víc mincí, nebo nejdřív playtest).
+- **Předělat předběžnou grafiku:** netopýr, had, pes, ropucha, Matka pavouků, vajíčka, pavučina, malý pavouk. Přepsáním PNG se zachová GUID, takže odkazy přežijí.
+- **Zvuk:** až budou zvuky, přetáhni je do `GameConfig → Audio`. Hudba `2.wav` jde do slotu Music.
+- **Místnosti:** šablony jde dokreslit v `Assets/Prefabs/Rooms/`. Pak už nespouštěj `Rebuild room templates (overwrite)`, ruční úpravy by přepsal.
 
-## Co musíš udělat v editoru (jednou, asi 2 minuty)
-1. Otevři projekt a počkej na import.
-2. Spusť menu **TFC/Art/Build scenes**. Nástroj (`Assets/Editor/ArtTools.cs`) teď navíc:
-   - do `Assets/Scenes/Intro.unity` přidá objekt `Intro` s `IntroController` a vyplní mu `config`,
-   - do `Assets/Scenes/Uvodni_Obrazovka.unity` přidá objekt `MainMenu` s `MainMenuController` a vyplní `config` a `playButton` (tlačítko, které jako jediné volá `SwitchScene`),
-   - obě scény uloží.
-3. Když v konzoli uvidíš `[ArtTools] V Uvodni_Obrazovka nenalezeno právě jedno tlačítko se SwitchScene`, přetáhni ručně `Play(button)` do pole `Play Button` na objektu `MainMenu` a scénu ulož.
-4. Volitelně: pokud Continue nesedí nad New Game, uprav `Continue Offset` na `MainMenu` (výchozí 80). Nové časy najdeš v `Assets/Data/GameConfig.asset` (`Death To Village Seconds` 2,5, `New Game Confirm Seconds` 3, `Intro Min Seconds Per Page` 0,3). Do assetu je Unity zapíše při dalším uložení.
-5. Spusť EditMode testy příkazem z CLAUDE.md. Pak můžeš odškrtnout body „Menu v `Uvodni_Obrazovka`“ (13) a „Scéna `Intro`“ (14).
+---
 
-## Co čeká na ruční test v Play módu (začni z `Uvodni_Obrazovka`)
-1. **Ukládání (13):** New Game → projdi intro → ve vesnici kup chléb → vypni hru → zapni → Continue. Mince, chléb a skilly jsou stejné a intro se neukáže.
-2. **Menu (13):** bez save (smaž `save.json` v `Application.persistentDataPath`) není Continue vidět. Se save první klik na New Game ukáže „Overwrite save?“ a teprve druhý klik do 3 s začne novou hru.
-3. **Smrt (10):** vezmi v kobce výbavu, měj 10 mincí a umři. Uvidíš „YOU DIED“ a hlášku o prstenu a po 2,5 s jsi ve vesnici s 10 mincemi, bez výbavy z kobky, se startovní dýkou. Hra nezamrzne. Pokud ještě používáš starou scénu `Hra`, umři i tam: přenese tě do vesnice a DeadPanel se neukáže.
-4. **Hlad (8):** v kobce číslo „Hunger“ klesá. Až bude pod 60, vyber chléb na hotbaru (1–4) a stiskni F: číslo stoupne o 40. Ve vesnici (plný hlad) se nejí a chléb zůstane. Občas padne syrové maso z nepřítele, po snězení někdy otráví.
-5. **Skilly (12):** po jedné výpravě bez grindu je Boj na blízko na levelu 3–4 (zapsat do playtest logu). Pruh XP Boje na blízko roste po zabití, pruh Obrany po zásahu.
-6. **Intro (14):** New Game → 4 stránky → vesnice. Skip (i Esc) přeskočí celé intro. Continue jde rovnou do vesnice.
+## Změněné soubory
+Celkem 211 souborů (včetně `.meta` a 35 přesunů), `git diff --stat origin/main...HEAD`. Bez `.meta`:
+- **Kód hry (`Assets/Scripts/MVP`):**
+  - Core: `BossAttack`, `ChestTransfer`, `PlaytestJournal`, `PlaytestLogPolicy` (nové); `BossMechanics`, `HudText` (změněné).
+  - Data: `EnemyDefinition`, `GameConfig`.
+  - Dungeon:
+    - nové: `EnemyBrain`, `Enemies/{Rat,Bat,Snake,Dog,Spider,Toad,Boss}AI`, `Boss/{SpiderEggObject,WebZone}`, `Rooms/{RoomTemplate,RoomAnchor,RoomSet,RoomTiles,FloorBuilder,EnemyPlacement}`, `Hittable`, `LineOfSight`, `GameEvents`, `PlaytestLogger`, `AudioManager`,
+    - změněné: `EnemyController`, `DungeonBootstrap`, `PlayerController`, `GameSession`.
+  - UI: `UiSlot`, `BossHealthBar` (nové); `ChestUI`, `HudController`, `UiKit`, `MainMenuController`, `IntroController` (změněné).
+  - Village: `VillageBootstrap`.
+- **Legacy:**
+  - `Assets/Scripts/Inventorz/**` → `Assets/Scripts/Legacy/Inventorz/**` (git mv, GUID zůstaly),
+  - `Battle/Player.cs`, `Battle/Enemy.cs` (změněné), `Battle/PlayerLevelManager.cs` (smazaný).
+- **Editor (`Assets/Editor`):** `RoomTools`, `EnemyPrefabTools`, `BossTools`, `BuildTools`, `LegacyCleanupTools` (nové), `ArtTools` (změněný).
+- **Data:**
+  - `Assets/Data/Enemies/*.asset` (prefab, poloměr, škálování; nový `Spiderling.asset`),
+  - `Assets/Data/Rooms/{RoomSet,WallTile}.asset`,
+  - `GameConfig.asset` (pole `rooms`).
+- **Prefaby:** `Assets/Prefabs/Enemies/*` (8), `Assets/Prefabs/Rooms/*` (5). Všechny vytvořené skriptem.
+- **Scény (měněné skriptem):** `Uvodni_Obrazovka`, `Intro` (`TFC/Art/Build scenes`), `Hra` (`TFC/Legacy/Clean up Hra scene`).
+- **Sprity:** `Assets/Textury/Nepřátelé/{Bat,Bat_Move,Snake,Dog,Dog_Stunned,Toad}.png`, `tools/art/pixelart.js`, `tools/art/preview/enemies.png`.
+- **Testy:**
+  - EditMode:
+    - nové: `EnemyComponentTests`, `ChestTransferTests`, `InputSourceTests`, `LegacyCleanupTests`, `RoomTemplateTests`, `FloorBuilderTests`, `BossTests2`, `PlaytestJournalTests`, `PlaytestLoggerTests`, `AudioAndLogConfigTests`, `BalanceEstimateTests`,
+    - změněný: `BootstrapTests`.
+  - PlayMode: `GameLoopSmokeTest`, `BalanceBot`, `BotNav`.
+- **Dokumentace:** `TODO.md`, `BLOCKED.md`, `PROGRESS.md`, `docs/playtest.md`, `docs/balance-bot-2026-12-22.md`, tento report.
 
-## Rozhodnutí, která jsem udělal sám (k potvrzení, detail v BLOCKED.md)
-- S plným hladem se nejí a lektvar se nepije při plném HP (předmět zůstane, místo toho hláška).
-- Jed a zpomalení se po návratu do vesnice i po smrti zruší.
-- Kdo odejde ze hry dřív, než intro dočte nebo přeskočí, uvidí ho po Continue znovu.
-- New Game se při existujícím save potvrzuje druhým kliknutím (bez dialogu).
-- Hra se uloží i při zavření okna (během výpravy to znamená smrt při dalším načtení, podle A3).
-- Text intra je v kódu (`IntroSequence.DefaultPages`) jako ostatní herní texty, ne v assetu. Je jen v ASCII kvůli pixelovému fontu.
-- Nový level Obrany přidá +1 Max HP a hned i +1 aktuální HP.
-- Layout UI (pozice, šířky pruhů, `continueOffset`) zůstal v kódu a na komponentě stejně jako zbytek HUD. Do `GameConfig` šla jen čísla, která ovlivňují hraní.
+## Jak bylo ověřeno
+Všechno v Unity 6000.3.14f1 v batch módu. Výsledky jsou zapsané mimo repo (scratchpad), log se kontroluje na `error CS`.
 
-## Co je v BLOCKED.md
-Žádná položka z této noci není zablokovaná. Přibyla sekce „Noc 2026-12-21: rozhodnutí k potvrzení“ (seznam výše) a poznámka, že offline kontrola nenahrazuje běh Unity. Starší rozhodnutí (stealth set, Obrana, co maže smrt, vesnické jídlo) zůstala beze změny. V přehledové tabulce Unity vrstvy jsou řádky Player.cs (smrt), Hlad, Skilly a Ukládání označené jako napojené.
+- **EditMode:**
+  - Příkaz: `Unity.exe -batchmode -nographics -projectPath <projekt> -runTests -testPlatform EditMode -testResults <xml> -logFile <log>`
+  - Průběh: 268 (baseline) → 271 → 279 → 304 → 320 → 344 (po sloučení s worktree) → 379 → **380/380, 0 failed, 0× `error CS`** (poslední běh na finální větvi).
+  - Worktree zvlášť: 280/280 (místnosti), 328/328 (boss), 345/345 (bot).
+- **PlayMode** (bez nahrávacích testů `RecordPlaythrough` a `RecordingPipelineTests`):
+  - Příkaz: `-runTests -testPlatform PlayMode -testFilter "TFC.Tests.PlayMode.GameLoopSmokeTest;TFC.Tests.PlayMode.BalanceBot"`
+  - `GameLoopSmokeTest` 1/1: menu → New Game → intro → vesnice (nákup) → kobka (patro 1, 6–10 nepřátel) → smrt → vesnice (mince a chléb zůstaly) → menu → Continue, playtest log obsahuje výpravu a smrt.
+  - `BalanceBot` ve worktree: 50/50 doběhlo bez výjimky (asi 10 min).
+  - Poslední běh na finální větvi: FINAL_PLAY_RESULT.
+- **Editor skripty** (`-executeMethod … -quit`), bez chyb v logu:
+  - `TFC.EditorTools.ArtTools.BuildScenes`, `RoomTools.BuildRoomTemplates`, `BossTools.BuildBossAssets`, `LegacyCleanupTools.CleanUpHraScene`,
+  - `BuildTools.BuildPlaytest`: `[Build] Succeeded errors=0`, 225 MB, 4 scény.
+- **Spuštění buildu:** `TheForgottenCellar2.exe` nešel spustit, Windows hlásí „An Application Control policy has blocked this file“. Neověřeno.
+- **Známý šum:** `Burst … error code 4551` v každém logu Unity (Application Control blokuje nepodepsanou Burst DLL). Testy ani build neovlivňuje. Jeden běh bota ve worktree kvůli němu jednou shodil náhodný test, při opakování prošel.
+
+## Otevřená rozhodnutí
+Viz [BLOCKED.md](BLOCKED.md), sekce „Noc 2026-12-22“:
+- použití předmětu (F vs. levé tlačítko),
+- cesta nahoru (E vs. F),
+- zpomalení na novém hráči, ne na legacy `Pohyb`,
+- místnosti ze skriptu,
+- placeholder čísla bosse, pavoučka a truhly,
+- **vyvážení podle bota**,
+- předběžná grafika, zvuk,
+- spuštění buildu, log v editoru.
+
+## Co může udělat jen uživatel
+- Spustit a hrát hru: pocit z boje, vzhled, čitelnost nápřahu bosse, drag & drop (seznam v sekci 2).
+- Ověřit spuštění exe na jiném počítači a rozeslat build testerům, sebrat 3–5 playtestů (TODO 15).
+- Odsouhlasit nebo změnit placeholder čísla a vyvážení (BLOCKED.md).
+- Nakreslit finální sprity a dodat zvuky.
+- Zkontrolovat a mergnout draft PR.
