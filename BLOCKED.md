@@ -1,5 +1,33 @@
 # BLOCKED
 
+## Noc 2026-12-22 (větev `overnight/2026-12-21`): rozhodnutí k potvrzení
+Žádná položka se nezablokovala (všechny prošly na 1. pokus). Unity bylo k dispozici, všechno je ověřené v Unity 6000.3.14f1 v batch módu (viz OVERNIGHT-REPORT.md). Níže jsou rozhodnutí, která jsem udělal sám a která čekají na tvoje odsouhlasení. U každého je doporučení.
+
+**Rozpory se zadáním TODO**
+- **Použití předmětu z hotbaru je na F, ne na levém tlačítku (2b).** Levé tlačítko útočí zbraní z gear slotu (bod 3), takže obojí najednou nejde. Možnosti: (a) nechat F (doporučuji), (b) levé tlačítko použije jídlo nebo lektvar, když je ve vybraném slotu hotbaru, jinak útočí, (c) útok jen mezerníkem a levé tlačítko jen na použití. TODO 2b, bod „Hotbar … použití levým tlačítkem“ je proto neodškrtnutý.
+- **Cesta nahoru je na E, ne na F (9).** E je interakce (truhla, schody, studna, Martin), F je použití předmětu. Doporučuji nechat E. Položku jsem odškrtl s poznámkou.
+- **Zpomalení pavučinou** působí na nového hráče (`PlayerController`: rychlost × `SlowStatus.SpeedMultiplier`), ne na legacy `Pohyb.moveSpeed`. `Pohyb` patří ke staré scéně `Hra`, a tak jsem ho neměnil.
+- **Místnosti nejsou kreslené ručně**, podle zadání noci je skládá skript `TFC/Dungeon/Build room templates` z Tobiasových dlaždic. Prefaby `Assets/Prefabs/Rooms/*.prefab` jde v editoru dokreslit (Tile Palette). **Pozor:** menu `Rebuild room templates (overwrite)` ruční úpravy přepíše, menu `Build room templates` existující prefaby nechá být. U dvou místností jsem kvůli pravidlům (3×3 kolem studny, kotvy mimo okraj) posunul kotvy: Rubble (studna na (8,2), spawn na (6,1)), Split (cesta nahoru na (1,3)).
+
+**Placeholder čísla (nejsou v B3), všechna v assetech**
+- **Matka pavouků** (`MotherOfSpiders.asset`): B3 čísla 150 HP / 6 dmg / 50 XP zůstala a **neškálují se podle patra** (`scalesWithFloor = false`, jinak by měla na patře 4 259 HP a XP by bylo 86). Nové: poloměr těla 1,0, dosah útoku 1,2, **nápřah 0,6 s** (boss zčervená a udeří, jen když je hráč pořád na dosah, takže jde uhnout), nejvýš 6 pavučin o poloměru 1,2, prasklé vajíčko posledních 2 s. První úder nejdřív 0,6 s po začátku boje (konstanta v `BossAI`). Boj začne, až boss hráče uvidí (v `chaseRange` a bez zdi mezi nimi).
+- **Malý pavouk** (`Spiderling.asset`, nový): 3 HP, 1 dmg, 1 XP, rychlost 4,5, útok každou 1 s, dosah 0,3, neškáluje se. Chová se jako krysa. Po smrti bosse zmizí (bez XP).
+- **Truhla** pojme 10 předmětů. Při otevření se vedle ní ukáže inventář ve 2/3 velikosti.
+- **Smečky:** členové se rozmístí 0,25–0,7 dlaždice kolem kotvy `EnemySpawn`. Hráč začíná uprostřed startovní místnosti.
+- **Rychlost střely pavouka 6** je pořád konstanta v `SpiderAI` (jako dřív ve vertikálním řezu). Pokud ji chceš ladit, přesunu ji do `Spider.asset`.
+
+**Grafika (předběžná, k předělání)**
+- Netopýr (+ animace letu), had, pes (+ omráčený), ropucha: nově shora a tmavší, aby ladili s tilemapou (`tools/art/pixelart.js`, náhled `tools/art/preview/enemies.png`). Matka pavouků, vajíčko, prasklé vajíčko, malý pavouk a pavučina jsou placeholdery z dřívějška. Silueta psa a ropuchy je nejslabší. Zloděje, Martina, UI rámy a tilemapu jsem neměnil.
+- Schovaný had vypadá jako hromádka suti (`art.rubble`), aby byl past. Jestli má být vidět, stačí v `SnakeAI` nechat jeho sprite.
+
+**Zvuk**
+- V repu je jen `Assets/Hudba/2.wav` (smyčka z menu první hry, hraje v `Uvodni_Obrazovka`). Zvukové efekty nejsou, takže sloty v `GameConfig → Audio` jsou prázdné a nic jsem nevymýšlel. Hudbu do hry dáš přetažením klipu do slotu `Music`.
+
+**Technické**
+- **Windows build** vznikne (`TFC/Build/Windows playtest (Development)`), ale spustit `TheForgottenCellar2.exe` na tomto stroji zablokovalo Windows Application Control (Smart App Control nepustí nepodepsaný exe). Ověřit spuštění musíš ty (TODO 15 zůstává neodškrtnuté).
+- **Ladicí log** je ve výchozím stavu zapnutý v Development buildu **i v editoru** (`Debug.isDebugBuild`). Vypnout jde v `GameConfig → Playtest Log`. Bot a PlayMode testy do logu nepíšou.
+- Chyba `Burst ... error code 4551` v logu Unity je způsobená Windows Application Control (blokuje nepodepsanou Burst DLL). Testy ani build neovlivňuje.
+
 ## Noc 2026-12-21 (větev `claude/overnight-unity-wiring`): rozhodnutí k potvrzení
 Položky 13, 10, 8, 12 a 14 jsou napojené, žádná nebyla zablokovaná (každá napoprvé). **Běh neměl Unity:** ověřeno jen offline kontrolou `tools/offline-check/` (type-check proti stubům + Core testy, 73/73). `SessionSaveTests` a `DeathFlowTests` běží jen v Unity. Zbývající body 13 (menu) a 14 (scéna Intro) potřebují spustit TFC/Art/Build scenes (OVERNIGHT-REPORT.md).
 - **Jídlo a lektvar:** s plným hladem se nejí, při plném HP se lektvar nepije. Předmět zůstane a hra to oznámí. Ve vesnici je hlad vždy plný, takže se tam nejí. Jestli má jít jíst kdykoli (a hodnota se jen ořízne na 100), stačí v `FoodRules.TryEat` vypustit podmínku `IsHungry` (a upravit test ve `FoodUseTests`).
@@ -21,7 +49,7 @@ Položky 13, 10, 8, 12 a 14 jsou napojené, žádná nebyla zablokovaná (každ�
 - **Dýka** má origin `Village` (startovní zbraň, nevykoupí se a po smrti zůstává). Chléb má origin `Village`, suchar a syrové maso `Dungeon`.
 - Pool truhlí (`Assets/Data/Loot/ChestLoot.asset`) je zatím suchar, čepice a kalhoty (syrové maso padá z nepřátel, ne z truhel, podle položky 8). Lektvar do truhel nepatří, dokud o tom nerozhodne uživatel.
 
-## Položka 4: co musí udělat Tobias v editoru
+## Položka 4: co musí udělat Tobias v editoru *(vyřešeno nocí 2026-12-22: šablony místností a aréna vznikly skriptem, viz výše)*
 - Nakreslit z tilemapy v `Assets/Tilemaps/` aspoň 4 místnosti a 1 bossovu arénu jako prefaby (`RoomTemplate`): se čtyřmi průchody N/E/S/W (nepoužité dveře se zazdí), spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru. Bez toho nejde ověřit Unity vrstva, která staví patro z `FloorLayout`.
 - Generátor je hotový a otestovaný (`TFC.Core/FloorGenerator.cs`). `RoomNode.TemplateIndex` je index do seznamu těchto šablon.
 
@@ -43,11 +71,11 @@ Položky 13, 10, 8, 12 a 14 jsou napojené, žádná nebyla zablokovaná (každ�
 
 Všechna logika, kterou jde ověřit bez editoru, je v `TFC.Core` (a data v `Assets/Data/`) a pokrytá EditMode testy. Zbývá Unity vrstva: scény, prefaby, MonoBehaviours a UI. Do scén a prefabů jsem nesahal (kromě 2 řádků v prefabech `krysa` a `pavouk`, viz níže), takže ověření prakticky vždy vyžaduje otevřít editor.
 
-## Zablokované položky (nedělal jsem je, protože potřebují editor)
+## Zablokované položky (nedělal jsem je, protože potřebují editor) *(2b vyřešeno 2026-12-22; 14 hotovo 2026-12-21; 15 připraveno 2026-12-22)*
 - **2b UI inventáře, truhly a hotbaru:** nová UI nad `Inventory` (drag & drop, popis, staty, truhly z `LootTable`, hotbar 1–4) je celé UI/scéna/prefab práce a nahrazuje legacy skripty (`ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`) závislé na jménech objektů ve scéně `Hra.unity`. Naslepo se to bezpečně udělat nedá. Model je hotový: `Inventory`, `SlotRef`, `LootTable`, `PlayerStats`.
 - **14 Textové intro** a **15 Playtest build:** čistě ruční (scéna `Intro`, text podle A9, Windows build, playtest log s 3–5 testery).
 
-## Unity vrstva, která navazuje na hotové Core (v editoru)
+## Unity vrstva, která navazuje na hotové Core (v editoru) *(celá tabulka napojena do noci 2026-12-22)*
 | Co | Napojit na |
 |---|---|
 | Room prefaby (4 + aréna), `RoomTemplate`, `FloorBuilder` (staví patro z `FloorLayout`), `EnemyAI.patrolArea` z místnosti | `FloorGenerator`, `FloorLayout`, `EnemySpawnPlanner` |
