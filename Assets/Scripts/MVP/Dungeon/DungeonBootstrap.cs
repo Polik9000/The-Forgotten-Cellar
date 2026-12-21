@@ -112,9 +112,8 @@ namespace TFC.Game
                 for (int y = 0; y < World.RoomH; y++)
                     for (int x = 0; x < World.RoomW; x++)
                         cells[new Vector2Int(ox + x, oy + y)] = RoomTile(room, x, y);
-                // schody jsou jeho dlaždice přímo v podlaze: cesta nahoru ve startu, schody dolů v cílové místnosti
+                // cesta nahoru je jeho dlaždice schodů přímo v podlaze startovní místnosti
                 if (room.IsStart) cells[new Vector2Int(ox + UpCell.x, oy + UpCell.y)] = TileIdx.StairsUp;
-                if (room.HasStairsDown) cells[new Vector2Int(ox + DownCell.x, oy + DownCell.y)] = TileIdx.StairsDown;
                 // chodby: každá se staví jen z místnosti na severní/východní straně, druhý konec jsou dveře sousedovy
                 if ((room.Doors & Doors.North) != 0 && Layout.Neighbor(room, Doors.North) != null)
                     for (int k = 0; k < World.CorridorLen; k++) cells[new Vector2Int(ox + World.DoorX, oy + World.RoomH + k)] = TileIdx.CorridorVertical;
@@ -202,7 +201,7 @@ namespace TFC.Game
             }
         }
 
-        /// <summary>Interakce na jeho dlaždici schodů (vizuál je dlaždice v podlaze, tady je jen bod pro klávesu E).</summary>
+        /// <summary>Bod pro klávesu E na políčku schodů místnosti (vizuál řeší dlaždice v podlaze nebo sprite).</summary>
         private static Interactable MakeStairs(string name, GridPos room, Vector2Int cell)
         {
             var o = World.RoomOrigin(room);
@@ -231,6 +230,10 @@ namespace TFC.Game
             WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say("You climb back up."); SceneManager.LoadScene("Village"); };
 
             StairsDown = MakeStairs("StairsDown", Layout.StairsDown.Pos, DownCell);
+            // schody dolů: jeho tilemapa je nemá, tak jedna dlaždice placeholderu v podlaze
+            var downSr = StairsDown.gameObject.AddComponent<SpriteRenderer>();
+            downSr.sprite = config.art.stairsDown; downSr.sortingOrder = -90;
+            StairsDown.transform.localScale = Vector3.one * World.SpriteScale;
             StairsDown.prompt = () => "E: Descend";
             StairsDown.onUse = Descend;
 

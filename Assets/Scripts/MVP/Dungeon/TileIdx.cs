@@ -22,8 +22,7 @@ namespace TFC.Game
         public const int DoorBottom = 32;
         public const int DoorTop = 33;
         public const int Dark = 34;
-        /// <summary>Jeho schody (dvě varianty). Která je dolů a která nahoru, je odhad, stačí prohodit čísla.</summary>
-        public const int StairsDown = 35;
+        /// <summary>Jeho schody nahoru (dlaždice 35 a 36 jsou dvě varianty). Schody dolů v tilemapě nejsou.</summary>
         public const int StairsUp = 36;
         public const int Floor = 37;
         public const int Count = 38;
