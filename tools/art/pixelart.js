@@ -471,6 +471,16 @@ add(DNG + 'StoneBlock.png', (() => { const c = new Cv(60, 60); for (let r = 0; r
 add(VIL + 'Martin.png', (() => { const c = new Cv(18, 27); c.ellipse(9, 7, 4, 4, 's'); c.rect(4, 2, 10, 3, 'T'); c.rect(6, 0, 6, 3, 'T'); c.line(6, 9, 12, 9, 'B', 2); c.px(7, 7, 'k').px(11, 7, 'k'); c.rect(4, 12, 10, 11, 'b'); c.rect(6, 14, 6, 9, 'c'); c.rect(2, 13, 3, 7, 'b').rect(13, 13, 3, 7, 'b'); c.px(2, 20, 's').px(15, 20, 's'); c.rect(5, 23, 3, 3, 'B').rect(10, 23, 3, 3, 'B'); return c.outline('k'); })());
 add(VIL + 'Martin_Idle.png', (() => { const a = readMartin(); return strip([a, a.shifted(0, 1)]); })());
 function readMartin() { return out[VIL + 'Martin.png']; }
+// Runotepec za kamenným stolem se zářící runou (předběžný).
+add(VIL + 'Runesmith.png', (() => {
+  const c = new Cv(28, 29);
+  c.ellipse(13, 7, 5, 5, '#3E4A63').rect(8, 8, 11, 12, '#3E4A63').rect(6, 12, 15, 8, '#3E4A63').rect(9, 3, 9, 1, '#55648A').rect(6, 12, 1, 7, '#2C3548').rect(20, 12, 1, 7, '#2C3548'); // kápě a plášť
+  c.rect(10, 6, 7, 5, 's').px(11, 7, 'k').px(15, 7, 'k').rect(10, 9, 7, 3, 'W').rect(11, 12, 5, 3, 'W').rect(12, 15, 3, 1, 'w'); // obličej a vousy
+  c.rect(4, 18, 4, 2, 's').rect(19, 18, 4, 2, 's').rect(21, 11, 2, 8, 'b').rect(19, 9, 6, 3, 'u').rect(19, 9, 6, 1, 'w'); // ruce a kladivo
+  c.rect(1, 20, 26, 3, '#8A8378').rect(1, 20, 26, 1, '#A9A195').rect(3, 23, 22, 5, '#5F5952').rect(3, 23, 22, 1, '#46413C').rect(9, 23, 1, 5, '#4E4943').rect(18, 23, 1, 5, '#4E4943'); // stůl
+  c.rect(11, 17, 6, 4, 'U').rect(12, 18, 4, 2, '#7FE0D0').px(13, 17, '#CFFFF5').px(14, 20, '#CFFFF5'); // runa v práci
+  return c.outline('k');
+})());
 // Stánek má dvě vrstvy. Zadní (tmavý vnitřek, police, sloupky) je v pozadí vesnice. Přední (plachta, stín pod ní, pult a zboží)
 // je StallFront.png a ve hře se kreslí PŘES Martina, takže Martin stojí za pultem a ne na něm.
 // STALL = levý horní roh předního spritu v pixelech pozadí (stejná čísla má VillageBootstrap.StallFrontX/Y).
@@ -588,6 +598,24 @@ add(ITEMS + 'DustyPotion.png', item(3, [
 add(ITEMS + 'ElvenBread.png', item(5, [
   '.....ccccc.....', '....cCcCcCc....', '...eecCcCcee...', '...eeeeeeeee...', '....EEEEEEE....',
 ]));
+
+// ---------- Runy (A8) ----------
+// Kamenná destička se znakem v barvě runy, dole tečky podle stupně (1-3). Soubory Rune_Fire1.png až Rune_Wind3.png.
+const RUNES = {
+  Fire: ['#E8742E', ['..#..', '.##..', '.###.', '##.##', '.###.']],
+  Poison: ['#8FCB5E', ['..#..', '..#..', '.###.', '#####', '.###.']],
+  Ice: ['#93D3F2', ['#.#.#', '.###.', '#####', '.###.', '#.#.#']],
+  Blood: ['#D8414F', ['.#.#.', '#####', '#####', '.###.', '..#..']],
+  Stone: ['#C9C1B4', ['#####', '#...#', '#.#.#', '#...#', '#####']],
+  Wind: ['#CDEBDD', ['.###.', '....#', '####.', '...#.', '.##..']],
+};
+for (const [name, [color, glyph]] of Object.entries(RUNES)) for (let tier = 1; tier <= 3; tier++) {
+  const c = new Cv(15, 15);
+  c.rect(3, 1, 9, 13, 'U').rect(2, 2, 11, 11, 'U').rect(3, 2, 9, 1, 'u').rect(2, 3, 1, 9, 'u').rect(3, 12, 9, 1, '#2A2E35');
+  glyph.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') c.px(5 + x, 4 + y, color); }));
+  for (let i = 0; i < tier; i++) c.px(8 - tier + 2 * i, 11, color);
+  add(ITEMS + 'Rune_' + name + tier + '.png', c.outline('k'));
+}
 
 // ---------- The Elven Crypts: nepřátelé ----------
 // Postavy stojí a hledí doleva (hra je zrcadlí), jsou velké jako hráč a pivot mají u nohou (seznam Standing v ArtTools.cs).
