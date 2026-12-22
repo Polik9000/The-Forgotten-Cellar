@@ -16,8 +16,19 @@ namespace TFC.Game
         public static SlowStatus Slow { get; private set; }
         public static System.Random Rng { get; private set; }
         public static float PlayerHp { get; set; }
-        /// <summary>Otevřené okno (obchod, inventář): hráč se nehýbe.</summary>
-        public static bool UiOpen { get; set; }
+        /// <summary>Otevřené okno (obchod, inventář, truhla, studna): hráč se nehýbe.</summary>
+        public static bool UiOpen
+        {
+            get => uiOpen;
+            set { if (uiOpen && !value) uiClosedFrame = Time.frameCount; uiOpen = value; }
+        }
+        private static bool uiOpen;
+        private static int uiClosedFrame = -1;
+        /// <summary>
+        /// Hráč neposlouchá klávesy: okno je otevřené, nebo se zavřelo v tomhle snímku. Bez toho by stejné stisknutí E nebo Tab
+        /// okno zavřelo a hned zase něco otevřelo, podle toho, která komponenta má Update dřív.
+        /// </summary>
+        public static bool UiBlocksInput => uiOpen || uiClosedFrame == Time.frameCount;
         /// <summary>Seed další výpravy (0 = náhodný). Test/bot ho nastaví kvůli opakovatelnosti.</summary>
         public static int NextRunSeed { get; set; }
 
@@ -93,13 +104,19 @@ namespace TFC.Game
         {
             bool loaded = false;
             GameState state = null;
-            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded);
+            System.Collections.Generic.List<IItem> lost = null;
+            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded, out lost);
             if (!loaded)
             {
+                if (HasSave) Saves.KeepUnreadable();
                 NewGame(config);
                 return false;
             }
             SetState(config, state);
+            // bez vysvětlení by to vypadalo, že hra věci z kobky prostě ztratila
+            if (lost != null) Say(lost.Count > 0
+                ? "You quit during a run, so the cellar kept " + lost.Count + " item(s)."
+                : "You quit during a run. The ring pulled you back home.");
             return true;
         }
 
@@ -219,7 +236,7 @@ namespace TFC.Game
         {
             var inv = State.Inventory;
             var item = inv.SelectedHotbarItem;
-            if (item == null) return false;
+            if (item == null) { Say("Hotbar slot " + inv.SelectedHotbar + " is empty."); return false; }
             var slot = SlotRef.Hotbar(inv.SelectedHotbar - 1);
             if (item.Type == ItemType.Food)
             {
@@ -242,6 +259,7 @@ namespace TFC.Game
                 GameEvents.RaisePotionUsed(item.Id, PlayerHp - before);
                 return true;
             }
+            Say("Equip " + Name(item) + " in the inventory (Tab).");
             return false;
         }
 

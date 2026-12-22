@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using TFC.Core;
 using UnityEngine;
@@ -42,9 +43,14 @@ namespace TFC.Game
         /// Pokud byla hra uložená během výpravy, vyhodnotí se jako smrt (<see cref="RunFlow.ApplyDeath"/>).
         /// Neznámé id předmětů se přeskočí.
         /// </summary>
-        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave)
+        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave) =>
+            FromJson(json, catalog, skills, out loadedFromSave, out _);
+
+        /// <summary>Jako výše; <paramref name="lost"/> jsou věci ztracené odchodem ze hry během výpravy (null, když hráč na výpravě nebyl).</summary>
+        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
         {
             loadedFromSave = false;
+            lost = null;
             try
             {
                 if (string.IsNullOrWhiteSpace(json)) return NewGame(skills);
@@ -62,13 +68,14 @@ namespace TFC.Game
                 s.Skills.Melee.Restore(d.meleeLevel, d.meleeXp);
                 s.Skills.Defense.Restore(d.defenseLevel, d.defenseXp);
 
-                if (d.inRun) RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
+                if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
                 loadedFromSave = true;
                 return s;
             }
             catch (Exception)
             {
                 loadedFromSave = false;
+                lost = null;
                 return NewGame(skills);
             }
         }
@@ -99,15 +106,30 @@ namespace TFC.Game
         {
             string tmp = Path + ".tmp";
             File.WriteAllText(tmp, SaveSerializer.ToJson(state));
-            if (File.Exists(Path)) File.Delete(Path);
-            File.Move(tmp, Path); // atomičtější než přepis přímo: poškozený soubor jen při pádu OS
+            // výměna najednou: starý save nikdy nezmizí dřív, než je na jeho místě nový
+            if (File.Exists(Path)) File.Replace(tmp, Path, null);
+            else File.Move(tmp, Path);
         }
 
-        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave)
+        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave) =>
+            Load(catalog, skills, out loadedFromSave, out _);
+
+        /// <summary><paramref name="lost"/>: věci ztracené odchodem ze hry během výpravy, null, když hráč na výpravě nebyl.</summary>
+        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
         {
             string json = null;
             try { if (Exists) json = File.ReadAllText(Path); } catch (Exception) { json = null; }
-            return SaveSerializer.FromJson(json, catalog, skills, out loadedFromSave);
+            return SaveSerializer.FromJson(json, catalog, skills, out loadedFromSave, out lost);
+        }
+
+        /// <summary>Kam se odloží save, který nejde přečíst.</summary>
+        public string UnreadablePath => Path + ".unreadable";
+
+        /// <summary>Zkopíruje nečitelný save stranou, aby ho nová hra nepřepsala a dal se třeba zachránit.</summary>
+        public void KeepUnreadable()
+        {
+            try { if (Exists) File.Copy(Path, UnreadablePath, true); }
+            catch (Exception e) { Debug.LogWarning("[Save] nečitelný save se nepodařilo zálohovat: " + e.Message); }
         }
 
         public void Delete()

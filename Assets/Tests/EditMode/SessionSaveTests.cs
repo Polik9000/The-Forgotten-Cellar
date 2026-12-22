@@ -27,6 +27,7 @@ namespace TFC.Tests
             GameSession.Saves = null;
             if (File.Exists(path)) File.Delete(path);
             if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp");
+            if (File.Exists(path + ".unreadable")) File.Delete(path + ".unreadable");
         }
 
         private static string[] Ids(GameState s) => s.Inventory.AllItems().Select(i => i.Id).OrderBy(x => x).ToArray();
@@ -100,6 +101,18 @@ namespace TFC.Tests
             CollectionAssert.DoesNotContain(Ids(GameSession.State), "raw_meat");
             Assert.AreEqual(cap.Id, GameSession.State.WellItem.Id);
             Assert.AreSame(config.startingWeapon, GameSession.State.Inventory.Get(SlotRef.Gear(GearSlot.Weapon)), "vesnická dýka zůstane");
+            StringAssert.Contains("the cellar kept 1 item", GameSession.LastMessage, "hráč se musí dozvědět, proč o maso přišel");
+        }
+
+        /// <summary>Nečitelný save nahradí nová hra, ale jeho kopie zůstane vedle, aby se dal zachránit.</summary>
+        [Test]
+        public void Continue_WithUnreadableSave_KeepsACopyOfIt()
+        {
+            const string broken = "{\"version\":1,\"coins\":";
+            File.WriteAllText(path, broken);
+            Assert.IsFalse(GameSession.Continue(config));
+            Assert.AreEqual(broken, File.ReadAllText(GameSession.Saves.UnreadablePath));
+            Assert.IsTrue(GameSession.Continue(config), "nová hra se uložila a jde načíst");
         }
     }
 }

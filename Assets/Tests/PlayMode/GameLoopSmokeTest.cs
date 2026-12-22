@@ -81,6 +81,11 @@ namespace TFC.Tests.PlayMode
                 ItemDefinition bread = null;
                 foreach (var i in cfg.shop.Stock) if (i.Id == "bread") bread = i;
                 Assert.IsNotNull(bread, "Martin neprodává chléb");
+                // Martin stojí uvnitř stánku: pult se kreslí přes něj, hráč u pultu zase přes pult
+                Assert.Less(village.MartinTalk.GetComponent<SpriteRenderer>().sortingOrder, village.StallFront.sortingOrder, "Martin se kreslí přes pult");
+                village.Player.GetComponent<Rigidbody2D>().position = new Vector2(village.MartinTalk.transform.position.x, 2.8f);
+                yield return new WaitForFixedUpdate(); yield return null; yield return null;
+                Assert.Greater(village.Player.Renderer.sortingOrder, village.StallFront.sortingOrder, "Hráč u pultu je za pultem");
                 int coins = GameSession.State.Coins;
                 Assert.AreEqual(TradeResult.Ok, GameSession.Buy(bread));
                 Assert.AreEqual(coins - bread.BuyPrice, GameSession.State.Coins, "Nákup neodečetl přesnou cenu");
@@ -100,11 +105,21 @@ namespace TFC.Tests.PlayMode
                 Assert.That(dg.Enemies.Count, Is.InRange(6, 10), "Počet nepřátel na patře 1 mimo 6–10");
 
                 // ---------- Smrt: návrat do vesnice, mince a vesnický chléb zůstanou ----------
+                // ... a to i u otevřené truhly: ta se musí zavřít, jinak by šlo brát věci až po uplatnění pravidel smrti
+                dg.ChestPanel.Open(new System.Collections.Generic.List<ItemDefinition> { bread });
+                Assert.IsFalse(dg.Hud.InventoryOpen, "Vedle truhly se otevřel i inventář");
+                // maso ležící u nohou mrtvý hráč nesebere (odnesl by si ho domů i přes pravidla smrti)
+                var meat = new GameObject("Meat").AddComponent<Pickup>();
+                meat.item = cfg.rawMeat; meat.player = dg.Player;
+                meat.transform.position = dg.Player.transform.position;
                 dg.Player.HurtTrue(1000f);
+                Assert.IsFalse(dg.ChestPanel.IsOpen, "Truhla zůstala po smrti otevřená");
+                Assert.IsFalse(GameSession.UiOpen);
                 yield return WaitForScene(SceneNames.Village);
                 Assert.IsNull(GameSession.State.Run, "Po smrti výprava pořád běží");
                 Assert.AreEqual(coinsAfterBuy, GameSession.State.Coins, "Smrt změnila mince");
                 Assert.AreEqual(1, CountItem("bread"), "Vesnický chléb po smrti zmizel");
+                Assert.AreEqual(0, CountItem(cfg.rawMeat.Id), "Mrtvý hráč sebral maso");
                 Assert.AreEqual(GameSession.Stats.MaxHp, GameSession.PlayerHp, 0.001f, "Po smrti není plné HP");
 
                 // ---------- Continue: stav se načte ze save ----------
@@ -112,6 +127,9 @@ namespace TFC.Tests.PlayMode
                 yield return null; yield return null;
                 menu = Find<MainMenuController>();
                 Assert.IsTrue(menu.ContinueButton.gameObject.activeSelf, "Continue není vidět, i když save existuje");
+                menu.NewGameButton.onClick.Invoke(); menu.NewGameButton.onClick.Invoke(); // dvojklik
+                yield return null; yield return null;
+                Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name, "Dvojklik na New Game přepsal uloženou hru");
                 menu.ContinueButton.onClick.Invoke();
                 yield return WaitForScene(SceneNames.Village);
                 Assert.AreEqual(coinsAfterBuy, GameSession.State.Coins, "Continue nenačetl mince");
@@ -161,7 +179,17 @@ namespace TFC.Tests.PlayMode
 
                 // ---------- Sestup rovnou do arény (patro 1 → 4) ----------
                 GameSession.StartRun();
-                for (int i = 0; i < 3; i++) Assert.IsTrue(GameSession.Descend(), "Sestup " + (i + 1) + " se nepovedl");
+                // první sestup přes skutečné schody; zásah v tomtéž snímku už hráče nesmí zabít a zahodit výpravu
+                yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
+                var first = Find<DungeonBootstrap>();
+                for (float w = 0; !first.Built && w < 10f; w += Time.unscaledDeltaTime) yield return null;
+                first.Descend();
+                first.Player.HurtTrue(1000f);
+                Assert.IsFalse(first.Player.IsDead, "Hráč umřel ve snímku, kdy už sestupoval");
+                yield return null; yield return null;
+                Assert.IsNotNull(GameSession.State.Run, "Sestup zahodil výpravu");
+                Assert.AreEqual(2, GameSession.State.Run.Floor);
+                for (int i = 1; i < 3; i++) Assert.IsTrue(GameSession.Descend(), "Sestup " + (i + 1) + " se nepovedl");
                 Assert.IsFalse(GameSession.Descend(), "Z bossova patra jde sestoupit níž");
                 Assert.AreEqual(4, GameSession.State.Run.Floor);
                 yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
