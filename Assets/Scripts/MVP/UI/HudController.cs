@@ -35,8 +35,6 @@ namespace TFC.Game
         private Inventory subscribedInv;
         private bool dirty = true;
         private UiSlot hoveredSlot;
-        private const string PointHelp = "Point at an item to see what it does.";
-        private const string KeyHelp = "Click: equip or move\nDrag: put anywhere\nTab / Esc: close";
 
         public bool InventoryOpen => invOpen;
         public Canvas Canvas => canvas;
@@ -55,7 +53,7 @@ namespace TFC.Game
             UiKit.Image("HpBg", canvas.transform, tl, new Vector2(10, -10), new Vector2(204, 20), Color.black);
             var hpFillImg = UiKit.Image("HpFill", canvas.transform, tl, new Vector2(12, -12), new Vector2(200, 16), new Color(0.8f, 0.12f, 0.15f));
             hpFill = hpFillImg.rectTransform;
-            hpText = UiKit.Text("HpText", canvas.transform, f, "HP", 14, Color.white, tl, new Vector2(16, -13), new Vector2(190, 16));
+            hpText = UiKit.Text("HpText", canvas.transform, f, "", 14, Color.white, tl, new Vector2(16, -13), new Vector2(190, 16));
 
             UiKit.Image("HungerBg", canvas.transform, tl, new Vector2(10, -34), new Vector2(204, 14), Color.black);
             var hf = UiKit.Image("HungerFill", canvas.transform, tl, new Vector2(12, -36), new Vector2(200, 10), HungerColor);
@@ -79,7 +77,7 @@ namespace TFC.Game
             promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
             // hláška nahoře uprostřed, aby ji nepřekrýval panel inventáře, truhly ani studny
             messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 1));
-            deathText = UiKit.Text("Death", canvas.transform, f, "YOU DIED", 56, new Color(0.9f, 0.1f, 0.1f), new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(700, 80), TextAlignmentOptions.Center);
+            deathText = UiKit.Text("Death", canvas.transform, f, "", 56, new Color(0.9f, 0.1f, 0.1f), new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(700, 80), TextAlignmentOptions.Center).Localize("YOU DIED");
             deathText.gameObject.SetActive(false);
             BuildInventoryPanel(f);
             player.InventoryToggled += ToggleInventory;
@@ -171,8 +169,8 @@ namespace TFC.Game
         {
             var frame = PixelUi.Frame("InvPanel", canvas.transform, config.art.inventoryFrame, new Vector2(0.5f, 0.5f), Vector2.zero);
             invPanel = frame.gameObject;
-            foreach (var (text, x, w) in new[] { ("Backpack", 1f, 79f), ("Gear", 81f, 63f), ("Compare", 145f, 44f), ("Stats", 190f, 43f) })
-                PixelUi.Label(frame, f, x, 1, w, 15, 14, TextAlignmentOptions.Center).text = text;
+            foreach (var (text, x, w) in new[] { (Loc.Key("Backpack"), 1f, 79f), (Loc.Key("Gear"), 81f, 63f), (Loc.Key("Compare"), 145f, 44f), (Loc.Key("Stats"), 190f, 43f) })
+                PixelUi.Label(frame, f, x, 1, w, 15, 14, TextAlignmentOptions.Center).Localize(text);
             PixelUi.SetIcon(PixelUi.Icon(frame, 2, 17, 7, 7), config.art.coin);
             invCoins = PixelUi.Label(frame, f, 11, 17, 68, 7, 12, TextAlignmentOptions.Left);
             // batoh 5×7 slotů; MVP má jen BackpackSize, zbytek je zamčený (větší batoh později)
@@ -218,7 +216,7 @@ namespace TFC.Game
             if (item.GearSlot != GearSlot.None) { inv.Equip(index); return; }
             for (int h = 0; h < Inventory.HotbarSize; h++)
                 if (inv.Get(SlotRef.Hotbar(h)) == null && inv.Move(SlotRef.Backpack(index), SlotRef.Hotbar(h))) return;
-            GameSession.Say("Your hotbar is full.");
+            GameSession.Say(Loc.T("Your hotbar is full."));
         }
 
         /// <summary>Klik na vybavený kus nebo kus v hotbaru: vrátí ho do prvního volného slotu batohu.</summary>
@@ -228,7 +226,7 @@ namespace TFC.Game
             if (inv.Get(from) == null) return;
             for (int i = 0; i < Inventory.BackpackSize; i++)
                 if (inv.Get(SlotRef.Backpack(i)) == null && inv.Move(from, SlotRef.Backpack(i))) return;
-            GameSession.Say("Your backpack is full.");
+            GameSession.Say(Loc.T("Your backpack is full."));
         }
 
         private void OnSlotHover(UiSlot slot, bool enter)
@@ -244,8 +242,8 @@ namespace TFC.Game
             var item = hoveredSlot != null ? hoveredSlot.Item : null;
             if (item == null)
             {
-                pointed.Show(null, PointHelp);
-                equipped.Show(null, KeyHelp);
+                pointed.Show(null, Loc.T("Point at an item to see what it does."));
+                equipped.Show(null, Loc.T("Click: equip or move\nDrag: put anywhere\nTab / Esc: close"));
                 return;
             }
             pointed.Show(item, HudText.ItemDetails(item));
@@ -256,8 +254,8 @@ namespace TFC.Game
             var mine = weapon ? inv.HeldWeapon : inv.Get(SlotRef.Gear(item.GearSlot));
             var at = weapon ? SlotRef.Hotbar(inv.SelectedHotbar - 1) : SlotRef.Gear(item.GearSlot);
             if (hoveredSlot.Inv.HasValue && hoveredSlot.Inv.Value.Equals(at)) { equipped.Show(null, ""); return; }
-            if (mine == null) equipped.Show(null, weapon ? "No weapon in your hand." : "Nothing equipped in this slot.");
-            else equipped.Show(mine, (weapon ? "In your hand\n" : "Equipped now\n") + HudText.ItemDetails(mine));
+            if (mine == null) equipped.Show(null, weapon ? Loc.T("No weapon in your hand.") : Loc.T("Nothing equipped in this slot."));
+            else equipped.Show(mine, (weapon ? Loc.T("In your hand") : Loc.T("Equipped now")) + "\n" + HudText.ItemDetails(mine));
         }
 
         public void ToggleInventory()
@@ -322,14 +320,14 @@ namespace TFC.Game
             // po smrti už stav hry patří vesnici (plné HP i hlad); pod nápisem YOU DIED má ale zůstat prázdný pruh
             float hp = player.IsDead ? 0 : Mathf.Max(0, GameSession.PlayerHp);
             hpFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(hp / st.MaxHp), 16);
-            hpText.text = "HP " + Mathf.CeilToInt(hp) + "/" + Mathf.CeilToInt(st.MaxHp);
+            hpText.text = Loc.F("HP {0}/{1}", Mathf.CeilToInt(hp), Mathf.CeilToInt(st.MaxHp));
             if (!player.IsDead) UpdateHunger(GameSession.Hunger);
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             var sk = GameSession.State.Skills;
             UpdateRow(meleeRow, GameSession.MeleeName, sk.Melee);
             UpdateRow(defenseRow, GameSession.DefenseName, sk.Defense);
-            coinsText.text = "Coins " + GameSession.State.Coins;
+            coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
             locationText.text = location();
 
             // ikony se překreslují jen po změně inventáře (Inventory.Changed), ne každý snímek
@@ -363,7 +361,7 @@ namespace TFC.Game
             messageText.text = fresh ? GameSession.LastMessage : "";
 
             if (!invOpen) return;
-            invCoins.text = "Coins " + GameSession.State.Coins;
+            invCoins.text = Loc.F("Coins {0}", GameSession.State.Coins);
             invStats.text = HudText.StatsColumn(st, sk, GameSession.MeleeName, GameSession.DefenseName);
             if (Input.GetKeyDown(KeyCode.Escape)) CloseInventory();
         }

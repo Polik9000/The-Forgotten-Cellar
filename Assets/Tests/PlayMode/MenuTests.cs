@@ -1,0 +1,239 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using TFC.Core;
+using TFC.Game;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace TFC.Tests.PlayMode
+{
+    /// <summary>Menu a okna očima hráče s myší: kurzor je vidět, na tlačítka jde kliknout, jazyk se přepne hned. Hráčův save se nepoužije.</summary>
+    public class MenuTests
+    {
+        private GameConfig config;
+        private string savedLanguage;
+        private bool hadLanguage;
+
+        [SetUp]
+        public void SetUp()
+        {
+            hadLanguage = PlayerPrefs.HasKey("Language");
+            savedLanguage = PlayerPrefs.GetString("Language", "");
+            config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
+            GameSession.Saves = null;
+            Loc.Set(Language.English);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.timeScale = 1f;
+            if (hadLanguage) PlayerPrefs.SetString("Language", savedLanguage); else PlayerPrefs.DeleteKey("Language");
+            Loc.Set(Language.English);
+        }
+
+        /// <summary>
+        /// Klikne myší doprostřed tlačítka s daným nápisem. Kliknutí jde přes EventSystem, takže tlačítko, které něco zakrývá,
+        /// test shodí stejně, jako by na něj nemohl kliknout hráč.
+        /// </summary>
+        private static IEnumerator Click(string label)
+        {
+            yield return null; // okno otevřené v tomhle snímku ještě nejde trefit, stejně jako u hráče
+            Canvas.ForceUpdateCanvases();
+            var button = Object.FindObjectsByType<Button>(FindObjectsSortMode.None)
+                .SingleOrDefault(b => b.GetComponentInChildren<TMP_Text>() is TMP_Text t && t.text == label);
+            Assert.IsNotNull(button, "na obrazovce není tlačítko „" + label + "“, jsou tam: " + string.Join(", ", Labels()));
+            var rt = (RectTransform)button.transform;
+            var canvas = button.GetComponentInParent<Canvas>().rootCanvas;
+            var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var at = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center)) };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(at, hits);
+            Assert.IsNotEmpty(hits, "„" + label + "“: v místě tlačítka " + at.position + " kliknutí nic nezachytí");
+            Assert.AreSame(button, hits[0].gameObject.GetComponentInParent<Button>(), "„" + label + "“ zakrývá " + hits[0].gameObject.name);
+            ExecuteEvents.Execute(button.gameObject, at, ExecuteEvents.pointerClickHandler);
+            yield return null;
+            yield return null;
+        }
+
+        private static IEnumerable<string> Labels() =>
+            Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Select(b => b.GetComponentInChildren<TMP_Text>()).Where(t => t != null).Select(t => t.text);
+
+        private static IEnumerator Load(string scene)
+        {
+            yield return SceneManager.LoadSceneAsync(scene);
+            yield return null;
+            yield return null;
+        }
+
+        /// <summary>Menu si systémový kurzor schovávalo a hra ho nevrátila: v obchodě, inventáři a truhle nebylo vidět, kam se kliká.</summary>
+        [UnityTest]
+        public IEnumerator Cursor_IsVisibleInTheGameAfterTheMenu()
+        {
+            GameSession.NewGame(config);
+            yield return Load(SceneNames.Menu);
+            yield return Load(SceneNames.Village);
+            Assert.IsTrue(Cursor.visible, "ve vesnici není vidět kurzor");
+            GameSession.StartRun();
+            yield return Load(SceneNames.Dungeon);
+            Assert.IsTrue(Cursor.visible, "v kobce není vidět kurzor");
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_SwitchTheWholeMenuToCzechAtOnce()
+        {
+            yield return Load(SceneNames.Menu);
+            var menu = Object.FindAnyObjectByType<MainMenuController>();
+            yield return Click("Settings");
+            Assert.IsTrue(menu.Settings.IsOpen);
+            yield return Click("Čeština");
+            Assert.AreEqual(Language.Czech, Loc.Language);
+            CollectionAssert.Contains(Labels(), "Nová hra", "menu pod oknem se nepřeložilo");
+            yield return Click("Zpět");
+            Assert.IsFalse(menu.Settings.IsOpen);
+            yield return Click("Tutoriál");
+            Assert.IsTrue(menu.Tutorial.IsOpen);
+            yield return Click("Zpět");
+            Assert.IsFalse(menu.Tutorial.IsOpen);
+            CollectionAssert.AreEquivalent(new[] { "Nová hra", "Tutoriál", "Nastavení", "Konec" }, Labels());
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_VolumeButtonsChangeTheVolume()
+        {
+            float before = GameSettings.Volume;
+            bool hadVolume = PlayerPrefs.HasKey("Volume");
+            try
+            {
+                GameSettings.SetVolume(0.5f);
+                yield return Load(SceneNames.Menu);
+                yield return Click("Settings");
+                yield return Click("+");
+                Assert.AreEqual(0.6f, AudioListener.volume, 1e-3f);
+                yield return Click("-");
+                yield return Click("-");
+                Assert.AreEqual(0.4f, AudioListener.volume, 1e-3f);
+            }
+            finally
+            {
+                GameSettings.SetVolume(before);
+                if (!hadVolume) PlayerPrefs.DeleteKey("Volume");
+            }
+        }
+
+        /// <summary>Pauza zastaví svět i hráče, projde se z ní do nastavení a zpátky a po zavření hra běží dál.</summary>
+        [UnityTest]
+        public IEnumerator Pause_StopsTheGameAndOpensSettings()
+        {
+            GameSession.NewGame(config);
+            yield return Load(SceneNames.Village);
+            var pause = Object.FindAnyObjectByType<VillageBootstrap>().Pause;
+            pause.Open();
+            yield return null;
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(GameSession.UiBlocksInput);
+            yield return Click("Settings");
+            Assert.IsFalse(pause.Window.IsOpen, "pauza je vidět pod nastavením");
+            Assert.AreEqual(0f, Time.timeScale, "nastavení pustilo čas");
+            yield return Click("Back");
+            Assert.IsTrue(pause.Window.IsOpen);
+            yield return Click("Continue");
+            Assert.IsFalse(pause.IsOpen);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsFalse(GameSession.UiBlocksInput);
+        }
+
+        [UnityTest]
+        public IEnumerator Pause_DoesNotOpenOverAnotherWindow()
+        {
+            GameSession.NewGame(config);
+            yield return Load(SceneNames.Village);
+            var village = Object.FindAnyObjectByType<VillageBootstrap>();
+            village.Hud.OpenInventory();
+            village.Pause.Open();
+            Assert.IsFalse(village.Pause.IsOpen);
+            village.Hud.CloseInventory(); // Esc, který zavřel inventář, nesmí ve stejném snímku otevřít pauzu
+            village.Pause.Open();
+            Assert.IsFalse(village.Pause.IsOpen);
+            yield return null;
+            village.Pause.Open();
+            Assert.IsTrue(village.Pause.IsOpen);
+        }
+
+        /// <summary>Odchod do menu uprostřed výpravy znamená smrt podle pravidel, jedno kliknutí ho nesmí spustit.</summary>
+        [UnityTest]
+        public IEnumerator Pause_LeavingTheCellarNeedsASecondClick()
+        {
+            GameSession.NewGame(config);
+            GameSession.StartRun();
+            yield return Load(SceneNames.Dungeon);
+            Object.FindAnyObjectByType<DungeonBootstrap>().Pause.Open();
+            yield return Click("Main menu");
+            Assert.AreEqual(SceneNames.Dungeon, SceneManager.GetActiveScene().name);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Click("Lose the loot?");
+            yield return null;
+            Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        /// <summary>
+        /// Česká hra nesmí ukázat anglický text: na obrazovce není žádné slovo, které je v anglických textech a v českých ne.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Czech_LeavesNoEnglishOnTheScreen()
+        {
+            Loc.Set(Language.Czech);
+            yield return Load(SceneNames.Menu);
+            var menu = Object.FindAnyObjectByType<MainMenuController>();
+            menu.Tutorial.Open();
+            menu.Settings.Open();
+            AssertNoEnglish("menu", "English");
+            GameSession.NewGame(config);
+            yield return Load(SceneNames.Intro);
+            AssertNoEnglish("intro");
+            yield return Load(SceneNames.Village);
+            var village = Object.FindAnyObjectByType<VillageBootstrap>();
+            village.Shop.Open();
+            yield return null;
+            AssertNoEnglish("obchod");
+            village.Shop.Close();
+            village.Hud.OpenInventory();
+            yield return null;
+            AssertNoEnglish("inventář");
+            village.Hud.CloseInventory();
+            GameSession.StartRun();
+            yield return Load(SceneNames.Dungeon);
+            var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
+            dungeon.ChestPanel.Open(new List<ItemDefinition> { config.catalog.Find("rusk") });
+            yield return null;
+            AssertNoEnglish("truhla");
+            dungeon.ChestPanel.Close();
+            yield return null;
+            dungeon.Pause.Open();
+            yield return null;
+            AssertNoEnglish("pauza v kobce");
+        }
+
+        private static void AssertNoEnglish(string where, params string[] allowed)
+        {
+            HashSet<string> Words(IEnumerable<string> texts) => new HashSet<string>(texts.SelectMany(t => t.ToLowerInvariant().Split(" \n.,:;!?()/+-„“\"".ToCharArray())).Where(w => w.Length > 2));
+            var english = Words(CzechTexts.All.Keys);
+            english.ExceptWith(Words(CzechTexts.All.Values));
+            english.ExceptWith(Words(allowed));
+            var texts = Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Select(t => t.text).Where(t => !string.IsNullOrEmpty(t)).ToList();
+            Assert.IsNotEmpty(texts, where);
+            var bad = texts.Where(t => Words(new[] { t }).Overlaps(english)).ToList();
+            Assert.IsEmpty(bad, where + " má anglicky: " + string.Join(" | ", bad));
+        }
+    }
+}
+#endif

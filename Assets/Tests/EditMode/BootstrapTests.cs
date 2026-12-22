@@ -36,32 +36,18 @@ namespace TFC.Tests.EditMode
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
 
-        /// <summary>Menu (TODO 13) převezme Tobiasovo tlačítko Play jako New Game; bez něj by Continue/New Game nefungovalo.</summary>
-        [Test]
-        public void MainMenu_HasPlayButtonAssigned()
+        /// <summary>Menu (TODO 13) převezme Tobiasova tlačítka; nepřiřazené by po kliknutí nedělalo nic.</summary>
+        [TestCase("playButton")]
+        [TestCase("tutorialButton")]
+        [TestCase("settingsButton")]
+        [TestCase("quitButton")]
+        public void MainMenu_HasButtonAssigned(string field)
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Uvodni_Obrazovka.unity", OpenSceneMode.Single);
             MainMenuController menu = null;
             foreach (var root in scene.GetRootGameObjects()) if (root.GetComponent<MainMenuController>() != null) menu = root.GetComponent<MainMenuController>();
             Assert.IsNotNull(menu);
-            Assert.IsNotNull(new SerializedObject(menu).FindProperty("playButton").objectReferenceValue, "MainMenu nemá tlačítko Play");
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
-        }
-
-        /// <summary>Nápověda v menu (tlačítko Tutorial) musí sedět s KeyboardInput.</summary>
-        [Test]
-        public void MainMenu_TutorialDescribesTheRealControls()
-        {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Uvodni_Obrazovka.unity", OpenSceneMode.Single);
-            string text = null;
-            foreach (var root in scene.GetRootGameObjects())
-                foreach (var t in root.GetComponentsInChildren<TMPro.TMP_Text>(true))
-                    if (t.text.StartsWith("Movement:")) text = t.text;
-            Assert.IsNotNull(text, "V menu chybí text nápovědy");
-            StringAssert.Contains("Inventory: Tab", text);
-            StringAssert.Contains("Interact: E", text);
-            StringAssert.Contains("Take in your hand: 1-4 or mouse wheel", text);
-            StringAssert.Contains("Use what you hold: left mouse button or Space", text);
+            Assert.IsNotNull(new SerializedObject(menu).FindProperty(field).objectReferenceValue, "MainMenu nemá " + field);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
 

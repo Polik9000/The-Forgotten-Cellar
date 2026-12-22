@@ -17,7 +17,6 @@ namespace TFC.Game
         private const int Cols = 5, ChestRows = 2, PackRows = 3, HotbarCells = 8, Cell = 15;
         /// <summary>Kolik předmětů se vejde do truhly (pole v jejím rámu).</summary>
         public const int Capacity = Cols * ChestRows;
-        private const string DefaultTitle = "Chest: click an item to move it, or drag it.  E / Esc / Tab: close";
 
         private GameObject panel;
         private TextMeshProUGUI title;
@@ -47,7 +46,6 @@ namespace TFC.Game
             canvas.transform.SetParent(transform, false);
             var frame = PixelUi.ChestFrame("ChestPanel", canvas.transform, cfg, out title);
             panel = frame.gameObject;
-            title.text = DefaultTitle;
             for (int i = 0; i < Capacity; i++)
             {
                 float x = 17 + 16 * (i % Cols), y = 1 + 16 * (i / Cols);
@@ -119,7 +117,8 @@ namespace TFC.Game
         private void UpdateTitle()
         {
             var item = hovered != null ? hovered.Item : null;
-            title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item)) : DefaultTitle;
+            title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item))
+                : Loc.T("Chest: click an item to move it, or drag it.  E / Esc / Tab: close");
         }
 
         /// <summary>Klik: předmět z truhly do prvního volného slotu batohu.</summary>
@@ -129,9 +128,9 @@ namespace TFC.Game
             var item = contents[index];
             var res = ChestTransfer.TakeFirstFree(contents, index, GameSession.State.Inventory);
             dirty = true;
-            if (res == TransferResult.BackpackFull) { GameSession.Say("Your backpack is full."); return false; }
+            if (res == TransferResult.BackpackFull) { GameSession.Say(Loc.T("Your backpack is full.")); return false; }
             if (res != TransferResult.Ok) return false;
-            GameSession.Say("Took " + item.DisplayName);
+            GameSession.Say(Loc.F("Took {0}", item.DisplayName));
             return true;
         }
 
@@ -143,7 +142,7 @@ namespace TFC.Game
             var res = ChestTransfer.TakeTo(contents, index, GameSession.State.Inventory, target);
             dirty = true;
             if (res == TransferResult.Ok) return true;
-            GameSession.Say(item.DisplayName + " does not fit there.");
+            GameSession.Say(Loc.F("{0} does not fit there.", item.DisplayName));
             return false;
         }
 
@@ -156,7 +155,7 @@ namespace TFC.Game
             var item = GameSession.State.Inventory.Get(source);
             if (item == null) return false;
             if (item.Origin == ItemOrigin.Dungeon) return PutFrom(source, -1);
-            GameSession.Say(GameSession.Name(item) + " is from home. Drag it in if you want to leave it here.");
+            GameSession.Say(Loc.F("{0} is from home. Drag it in if you want to leave it here.", GameSession.Name(item)));
             return false;
         }
 
@@ -168,7 +167,7 @@ namespace TFC.Game
             dirty = true;
             if (res == TransferResult.Ok) return true;
             if (item == null) return false;
-            GameSession.Say(res == TransferResult.ChestFull ? "The chest is full." : GameSession.Name(item) + " does not fit there.");
+            GameSession.Say(res == TransferResult.ChestFull ? Loc.T("The chest is full.") : Loc.F("{0} does not fit there.", GameSession.Name(item)));
             return false;
         }
 

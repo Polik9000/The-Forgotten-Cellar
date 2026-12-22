@@ -28,6 +28,7 @@ namespace TFC.EditorTools
     {
         private const string ManifestPath = "tools/art/manifest.json";
         public const string StoneBlockPng = "Assets/Textury/Dungeon/StoneBlock.png";
+        private const string CursorPng = "Assets/Textury/UI/CursorGame.png";
         /// <summary>Listy dlaždic: cesta a hrana dlaždice v px. Importují se rozřezané, ostatní PNG z manifestu jsou jeden sprite.</summary>
         private static readonly Dictionary<string, int> Sheets = new Dictionary<string, int> { { StoneBlockPng, 15 } };
 
@@ -52,6 +53,10 @@ namespace TFC.EditorTools
             s.spriteAlignment = (int)SpriteAlignment.Center;
             s.spriteMeshType = SpriteMeshType.FullRect;
             ti.SetTextureSettings(s);
+            if (ti.assetPath != CursorPng) return;
+            // kurzor pro Cursor.SetCursor musí být čitelná textura, ne sprite
+            ti.textureType = TextureImporterType.Cursor;
+            ti.isReadable = true;
         }
 
         /// <summary>
@@ -201,6 +206,8 @@ namespace TFC.EditorTools
                 skillMelee = S(t + "UI/Skill_Melee.png"), skillDefense = S(t + "UI/Skill_Defense.png"),
                 statusPoison = S(t + "UI/Status_Poison.png"), statusSlow = S(t + "UI/Status_Slow.png"), hotbar = S(t + "UI/Hotbar.png"),
                 inventoryFrame = S(t + "UI/Hrac_INV.png"), chestFrame = S(t + "UI/Chest_INV.png"),
+                mouseLeft = S(t + "UI/MouseLeft.png"), mouseWheel = S(t + "UI/MouseWheel.png"), ring = S(t + "UI/Ring.png"),
+                cursor = L<Texture2D>(CursorPng),
             };
             cfg.dungeonTiles = LoadTileset();
             cfg.rooms = L<RoomSet>("Assets/Data/Rooms/RoomSet.asset");

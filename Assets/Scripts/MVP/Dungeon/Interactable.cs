@@ -1,3 +1,4 @@
+using TFC.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -53,10 +54,10 @@ namespace TFC.Game
             // mrtvý hráč nic nesebere: pravidla smrti už proběhla a věc z kobky by si odnesl domů
             if (player == null || player.IsDead || age < 0.4f) return;
             if (Vector2.Distance(player.transform.position, transform.position) > 0.8f) return;
-            if (coins > 0) { GameSession.State.Coins += coins; GameSession.Say("+" + coins + " coins"); Destroy(gameObject); return; }
+            if (coins > 0) { GameSession.State.Coins += coins; GameSession.Say(Loc.F("+{0} coins", coins)); Destroy(gameObject); return; }
             if (item == null) return;
-            if (GameSession.State.Inventory.TryTake(item)) { GameSession.Say("Picked up " + item.DisplayName); Destroy(gameObject); }
-            else if (age >= nextFullNotice) { nextFullNotice = age + FullNoticeEvery; GameSession.Say("Your backpack is full."); }
+            if (GameSession.State.Inventory.TryTake(item)) { GameSession.Say(Loc.F("Picked up {0}", item.DisplayName)); Destroy(gameObject); }
+            else if (age >= nextFullNotice) { nextFullNotice = age + FullNoticeEvery; GameSession.Say(Loc.T("Your backpack is full.")); }
         }
     }
 
@@ -84,7 +85,7 @@ namespace TFC.Game
             if (player != null && Vector2.Distance(p, player.transform.position) < 0.55f)
             {
                 GameSession.Slow.Apply();
-                GameSession.Say("Webbed! You are slowed.");
+                GameSession.Say(Loc.T("Webbed! You are slowed."));
                 return false;
             }
             return true;

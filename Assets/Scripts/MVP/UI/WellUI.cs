@@ -123,8 +123,8 @@ namespace TFC.Game
             var item = selected.HasValue ? inv.Get(selected.Value) : null;
             PixelUi.SetIcon(previewIcon, GameSession.Icon(item));
             title.text = item != null
-                ? "Send " + GameSession.Name(item) + " up? Click it again to confirm.  Esc: cancel"
-                : "Pick ONE item to send up to the village. Once per run!  Esc: close";
+                ? Loc.F("Send {0} up? Click it again to confirm.  Esc: cancel", GameSession.Name(item))
+                : Loc.T("Pick ONE item to send up to the village. Once per run!  Esc: close");
         }
     }
 }

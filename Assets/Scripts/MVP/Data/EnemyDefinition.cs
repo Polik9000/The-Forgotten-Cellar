@@ -77,7 +77,7 @@ namespace TFC.Game
         [SerializeField] private float eggCrackTime = 2f;
 
         public string Id => id;
-        public string DisplayName => displayName;
+        public string DisplayName => Loc.T(displayName);
         public float MaxHp => maxHp;
         public float Dmg => dmg;
         public int Xp => xp;

@@ -230,7 +230,7 @@ namespace TFC.Tests
         public void Food_ShowsNutrition()
         {
             var t = HudText.ItemTooltip(new FakeItem { Id = "bread", Type = ItemType.Food, Nutrition = 40, Origin = ItemOrigin.Village }, "Bread");
-            Assert.AreEqual("Bread: Food, Nutrition 40, Village", t);
+            Assert.AreEqual("Bread: Food, Hunger +40, Village", t);
         }
 
         [Test]

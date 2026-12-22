@@ -1,51 +1,88 @@
-using TMPro;
+using System.Collections.Generic;
+using System.Linq;
+using TFC.Game;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace TFC.EditorTools
 {
     /// <summary>
-    /// Text nápovědy (tlačítko Tutorial) v hlavním menu. Panel je Tobiasův z první hry a popisoval její ovládání
-    /// (inventář E, truhla F, zbraň v hotbaru), v nové hře je jiné. Mění se jen text, vzhled panelu zůstává.
-    /// Z příkazové řádky: -executeMethod TFC.EditorTools.MenuTools.UpdateTutorialText
+    /// Připraví scénu hlavního menu: přiřadí Tobiasova tlačítka do MainMenuController a odstraní, co nahradil nový kód (panely Tutorial
+    /// a Settings z první hry, jejich otevírací objekty, vlastní kreslení kurzoru, které systémový kurzor nevracelo).
+    /// Tlačítka pozná podle toho, co po kliknutí dělala, ne podle jmen. Opakované spuštění nic nezmění.
+    /// Z příkazové řádky: -executeMethod TFC.EditorTools.MenuTools.SetUpMenuScene
     /// </summary>
     public static class MenuTools
     {
         public const string MenuScene = "Assets/Scenes/Uvodni_Obrazovka.unity";
+        /// <summary>Rozměr, na který Tobias menu rozložil: na větší obrazovce se celé zvětší, dřív zůstávala malá tlačítka uprostřed.</summary>
+        private static readonly Vector2 Reference = new Vector2(1280, 720);
 
-        /// <summary>První řádek zůstal stejný jako ve staré hře, podle něj se text ve scéně najde.</summary>
-        private const string FirstLine = "Movement: W, A, S, D";
-
-        /// <summary>Třetí a čtvrtý řádek musí být krátké: po stranách mají Tobiasovy obrázky dýk.</summary>
-        public const string Tutorial = FirstLine + @"
-Take in your hand: 1-4 or mouse wheel
-Interact: E
-Inventory: Tab
-Use what you hold: left mouse button or Space
-
-Hold a weapon to hit, food to eat it, a potion to drink it. Armor goes on in the inventory. E opens chests, uses wells and stairs, and talks to Martin.
-
-Loot the cellar, watch your hunger and decide: deeper, or back home? Every floor has a way up in its first room and stairs down in the farthest one.
-If you die, you lose everything you found in the cellar. Coins, village gear and skills stay with you.";
-
-        [MenuItem("TFC/Menu/Update tutorial text")]
-        public static void UpdateTutorialText()
+        [MenuItem("TFC/Menu/Set up menu scene")]
+        public static void SetUpMenuScene()
         {
             var scene = EditorSceneManager.OpenScene(MenuScene, OpenSceneMode.Single);
-            int found = 0;
-            foreach (var root in scene.GetRootGameObjects())
-                foreach (var t in root.GetComponentsInChildren<TMP_Text>(true))
-                {
-                    if (!t.text.StartsWith(FirstLine)) continue;
-                    found++;
-                    t.text = Tutorial.Replace("\r", "");
-                    EditorUtility.SetDirty(t);
-                }
-            if (found != 1) { Debug.LogError("[MenuTools] text nápovědy nalezen " + found + "×, čekán jednou; scéna se neuložila"); return; }
+            var menu = All<MainMenuController>(scene).Single();
+            var so = new SerializedObject(menu);
+            var buttons = All<Button>(scene);
+            var old = new HashSet<GameObject>();
+
+            foreach (var b in buttons)
+            {
+                var panel = OpenedPanel(b, out string method);
+                if (method == "QuitGame") so.FindProperty("quitButton").objectReferenceValue = b;
+                if (panel == null) continue;
+                // nastavení je panel s posuvníkem hlasitosti, ten druhý je tutoriál
+                so.FindProperty(panel.GetComponentInChildren<Slider>(true) != null ? "settingsButton" : "tutorialButton").objectReferenceValue = b;
+                old.Add(panel);
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            foreach (var c in All<CursorVisualController>(scene)) { old.Add(c.cursorImage.gameObject); old.Add(c.gameObject); }
+            foreach (var c in All<PanelTurnOff>(scene)) old.Add(c.gameObject);
+            foreach (var c in All<Scaling>(scene)) old.Add(c.gameObject);
+            foreach (var c in All<SceneSwitchWithoutPanel>(scene)) old.Add(c.gameObject);
+            foreach (var c in All<Quit>(scene)) old.Add(c.gameObject);
+            foreach (var c in All<PanelTurnOn>(scene))
+                if (c.GetComponent<Image>() != null) Object.DestroyImmediate(c); // pozadí menu s tlačítky zůstává
+                else old.Add(c.gameObject);
+            foreach (var go in old) if (go != null) Object.DestroyImmediate(go);
+
+            // akce tlačítek dává MainMenuController, ty z první hry mířily na odstraněné objekty
+            foreach (var b in All<Button>(scene))
+                while (b.onClick.GetPersistentEventCount() > 0) UnityEventTools.RemovePersistentListener(b.onClick, 0);
+
+            var scaler = All<CanvasScaler>(scene).Single();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = Reference;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[MenuTools] nápověda v menu přepsaná");
+            Debug.Log("[MenuTools] menu připravené, odstraněno objektů: " + old.Count);
+        }
+
+        private static List<T> All<T>(Scene scene) where T : Component =>
+            scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true)).ToList();
+
+        /// <summary>Panel, který tlačítko otevírá přes PanelTurnOn.ShowPanel (null = žádný), a jméno volané metody.</summary>
+        private static GameObject OpenedPanel(Button button, out string method)
+        {
+            method = null;
+            var calls = new SerializedObject(button).FindProperty("m_OnClick.m_PersistentCalls.m_Calls");
+            for (int i = 0; i < calls.arraySize; i++)
+            {
+                var call = calls.GetArrayElementAtIndex(i);
+                method = call.FindPropertyRelative("m_MethodName").stringValue;
+                if (call.FindPropertyRelative("m_Target").objectReferenceValue is PanelTurnOn)
+                    return call.FindPropertyRelative("m_Arguments.m_ObjectArgument").objectReferenceValue as GameObject;
+            }
+            return null;
         }
     }
 }

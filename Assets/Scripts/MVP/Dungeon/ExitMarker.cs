@@ -9,7 +9,8 @@ namespace TFC.Game
     /// </summary>
     public class ExitMarker : MonoBehaviour
     {
-        private static readonly Color Down = new Color(1f, 0.55f, 0.2f), Up = new Color(0.55f, 0.9f, 0.45f);
+        /// <summary>Stejné barvy ukazuje tutoriál.</summary>
+        public static readonly Color DownColor = new Color(1f, 0.55f, 0.2f), UpColor = new Color(0.55f, 0.9f, 0.45f);
         /// <summary>Nad postavami (nejvýš kolem 1000) i střelami.</summary>
         private const int SortingOrder = 1900;
         private const float BobHeight = 0.1f, BobSpeed = 4f;
@@ -29,7 +30,7 @@ namespace TFC.Game
             var m = go.AddComponent<ExitMarker>();
             m.target = target; m.cam = cam; m.up = up; m.guide = guide; m.lift = lift;
             m.sr = go.GetComponent<SpriteRenderer>();
-            m.sr.color = up ? Up : Down;
+            m.sr.color = up ? UpColor : DownColor;
             m.sr.enabled = false;
             return m;
         }

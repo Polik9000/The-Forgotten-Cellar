@@ -135,7 +135,7 @@ namespace TFC.Game
                 if (from.Inv.Value.Equals(to.Inv.Value)) return;
                 var item = inv.Get(from.Inv.Value);
                 if (!inv.Move(from.Inv.Value, to.Inv.Value) && item != null)
-                    GameSession.Say(GameSession.Name(item) + " does not fit there.");
+                    GameSession.Say(Loc.F("{0} does not fit there.", GameSession.Name(item)));
                 return;
             }
             var chest = ActiveChest;

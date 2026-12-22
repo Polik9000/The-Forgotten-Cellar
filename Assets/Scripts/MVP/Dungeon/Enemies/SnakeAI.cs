@@ -37,7 +37,7 @@ namespace TFC.Game
                 sr.color = Color.white;
                 lungeTimer = 0.25f;
                 dirLock = Body.DirToPlayer;
-                GameSession.Say("A snake lunges out!");
+                GameSession.Say(Loc.T("A snake lunges out!"));
             }
             if (lungeTimer > 0)
             {

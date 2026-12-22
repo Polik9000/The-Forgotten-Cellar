@@ -117,13 +117,48 @@ namespace TFC.Tests.PlayMode
                 }
         }
 
-        /// <summary>Panel nápovědy v menu (tlačítko Tutorial): pozná se podle textu, ne podle jména objektu.</summary>
-        private static GameObject TutorialPanel()
+        /// <summary>Stiskne tlačítko s daným nápisem (nahrávka běží bez myši).</summary>
+        private static void Press(string label)
         {
-            foreach (var t in Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (t.text.StartsWith("Movement:")) return t.transform.parent.gameObject;
-            Assert.Fail("V menu chybí nápověda");
-            return null;
+            foreach (var b in Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None))
+                if (b.GetComponentInChildren<TMPro.TMP_Text>() is TMPro.TMP_Text t && t.text == label) { b.onClick.Invoke(); return; }
+            Assert.Fail("Na obrazovce není tlačítko " + label);
+        }
+
+        private static readonly bool HadLanguage = PlayerPrefs.HasKey("Language");
+        private static readonly string PlayerLanguage = PlayerPrefs.GetString("Language", "");
+
+        /// <summary>Nahrávka přepíná jazyk opravdovým tlačítkem v nastavení, takže po ní vrátí, co měl nastavené hráč.</summary>
+        private static void RestoreLanguage()
+        {
+            if (HadLanguage) PlayerPrefs.SetString("Language", PlayerLanguage); else PlayerPrefs.DeleteKey("Language");
+            Loc.Set(Language.English);
+        }
+
+        /// <summary>Jazyk nahrávky: proměnná TFC_LANG=cs zapne češtinu, jinak angličtina.</summary>
+        private static Language RecordingLanguage =>
+            Environment.GetEnvironmentVariable("TFC_LANG") == "cs" ? Language.Czech : Language.English;
+
+        /// <summary>Všechny šablony místností vedle sebe: na jednom patře se nemusí potkat každá.</summary>
+        private IEnumerator RoomSheet()
+        {
+            var root = new GameObject("RoomSheet").transform;
+            var at = new Vector3(500, 500, 0);
+            for (int i = 0; i < config.rooms.templates.Length; i++)
+                Object.Instantiate(config.rooms.templates[i], at + new Vector3(i % 2 * 12, -(i / 2) * 10, 0), Quaternion.identity, root);
+            var cam = Camera.main;
+            float size = cam.orthographicSize;
+            var from = cam.transform.position;
+            dg.enabled = false; // jinak by kamera ujela zpátky k hráči
+            dg.Hud.Canvas.enabled = false;
+            cam.orthographicSize = 10f;
+            cam.transform.position = at + new Vector3(11.5f, -0.5f, -10);
+            yield return Shot("ui-07c-all-rooms");
+            cam.orthographicSize = size;
+            cam.transform.position = from;
+            dg.Hud.Canvas.enabled = true;
+            dg.enabled = true;
+            Object.Destroy(root.gameObject);
         }
 
         // ---------------- vesnice a menu ----------------
@@ -194,12 +229,17 @@ namespace TFC.Tests.PlayMode
                 yield return Idle(1.0f);
                 ShowcaseShotOnce("01-menu");
                 yield return Idle(1.0f);
-                var tutorial = TutorialPanel();
-                tutorial.SetActive(true);
+                Press("Settings");
+                yield return Idle(1.5f);
+                ShowcaseShotOnce("01a-settings");
+                if (RecordingLanguage == Language.Czech) { Press("Čeština"); yield return Idle(1.5f); }
+                menu.Settings.Close();
+                yield return Idle(1.0f);
+                menu.Tutorial.Open();
                 yield return Idle(1.0f);
                 ShowcaseShotOnce("01b-tutorial");
-                yield return Idle(2.5f);
-                tutorial.SetActive(false);
+                yield return Idle(4.0f);
+                menu.Tutorial.Close();
                 yield return Idle(0.5f);
                 L("menu → New Game");
                 menu.NewGameButton.onClick.Invoke();
@@ -307,6 +347,7 @@ namespace TFC.Tests.PlayMode
             }
             finally
             {
+                RestoreLanguage();
                 showcase.Dispose();
                 showcase = null;
                 File.WriteAllLines(Path.Combine(outDir, "showcase.log"), log);
@@ -360,8 +401,17 @@ namespace TFC.Tests.PlayMode
                 // ---------- Menu ----------
                 yield return SceneManager.LoadSceneAsync(SceneNames.Menu);
                 yield return null;
-                TutorialPanel().SetActive(true);
+                Loc.Set(RecordingLanguage);
+                var menu = FindIn<MainMenuController>();
+                yield return Shot("ui-00-menu");
+                menu.Settings.Open();
+                yield return Shot("ui-00b-settings");
+                menu.Settings.Close();
+                menu.Tutorial.Open();
                 yield return Shot("ui-01-tutorial");
+                yield return SceneManager.LoadSceneAsync(SceneNames.Intro);
+                yield return null;
+                yield return Shot("ui-01b-intro");
 
                 // ---------- Vesnice, obchod, inventář ----------
                 NewGame(config, ShowcaseSeed, 3);
@@ -407,8 +457,13 @@ namespace TFC.Tests.PlayMode
                     dg.Player.transform.position = World.RoomCenter(room.Pos);
                     yield return Shot("ui-07-room-" + dg.Floor.Rooms[room.Id].Template.name.Replace("(Clone)", ""), 1.2f);
                 }
+                yield return RoomSheet();
                 dg.Player.transform.position = dg.StairsDown.transform.position + new Vector3(-1.5f, -1f, 0);
                 yield return Shot("ui-07b-stairs-down", 1.2f);
+                dg.Pause.Open();
+                yield return Shot("ui-07d-pause");
+                dg.Pause.Window.Close();
+                yield return Tick();
                 dg.ChestPanel.Open(new List<ItemDefinition> { Item("rusk"), Item("cap_of_stealth"), Item("rusk"), Item("pants_of_stealth"), Item("raw_meat") });
                 yield return Shot("ui-08-chest");
                 Hover(SlotRef.Backpack(2), true);
@@ -444,7 +499,7 @@ namespace TFC.Tests.PlayMode
                 var boss = FindBoss();
                 dg.Player.transform.position = boss.transform.position + new Vector3(0, -3f, 0);
                 yield return Shot("ui-12-boss", 1.5f);
-                GameSession.Say("Webbed! You are slowed.");
+                GameSession.Say(Loc.T("Webbed! You are slowed."));
                 yield return Shot("ui-13-boss-message", 0.2f);
                 dg.Player.Invulnerable = false;
                 dg.Player.HurtTrue(1000f, "gallery");
@@ -455,6 +510,7 @@ namespace TFC.Tests.PlayMode
             }
             finally
             {
+                RestoreLanguage();
                 showcase.Dispose();
                 showcase = null;
                 autoShots = true;

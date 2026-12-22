@@ -151,7 +151,7 @@ namespace TFC.Game
             foreach (var e in eggs) if (e != null) e.Discard();
             foreach (var s in spiderlings) if (s != null) Destroy(s.gameObject); // zmizí bez XP a dropu
             webs.Clear(); eggs.Clear(); spiderlings.Clear();
-            GameSession.Say("The Mother of Spiders is dead. The way up is open.");
+            GameSession.Say(Loc.T("The Mother of Spiders is dead. The way up is open."));
             if (arena != null) arena.OnBossDefeated();
             GameEvents.RaiseBossDefeated(fightTime); // délka boje v sekundách
         }

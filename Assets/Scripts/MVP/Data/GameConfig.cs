@@ -39,6 +39,12 @@ namespace TFC.Game
         /// <summary>Tobiasovy rámy inventáře: Hrac_INV (234×137), Chest_INV (129×99), Hotbar (129×17, 8 slotů).</summary>
         public Sprite inventoryFrame;
         public Sprite chestFrame;
+        /// <summary>Obrázky do tutoriálu: myš s levým tlačítkem, myš s kolečkem, prsten.</summary>
+        public Sprite mouseLeft;
+        public Sprite mouseWheel;
+        public Sprite ring;
+        /// <summary>Kurzor myši ve hře (Tobiasova dýka z menu), hrot je vlevo nahoře.</summary>
+        public Texture2D cursor;
     }
 
     /// <summary>

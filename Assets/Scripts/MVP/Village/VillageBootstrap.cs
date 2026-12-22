@@ -13,6 +13,7 @@ namespace TFC.Game
         public PlayerController Player { get; private set; }
         public ShopUI Shop { get; private set; }
         public HudController Hud { get; private set; }
+        public PauseMenu Pause { get; private set; }
         public Interactable MartinTalk { get; private set; }
         public Interactable WellPoint { get; private set; }
         public Interactable CellarEntrance { get; private set; }
@@ -31,6 +32,7 @@ namespace TFC.Game
         {
             PlaytestLogger.Install(config);
             AudioManager.Ensure(config, true);
+            GameCursor.Show(config);
             GameSession.Init(config);
             if (GameSession.State.IsOnRun) GameSession.ReturnToVillage();
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
@@ -47,13 +49,13 @@ namespace TFC.Game
             well.AddComponent<YSort>();
             WellPoint = well.AddComponent<Interactable>();
             WellPoint.radius = 1.9f;
-            WellPoint.prompt = () => GameSession.State.WellItem != null ? "E: Take " + GameSession.Name(GameSession.State.WellItem) + " from the well" : "The well is empty";
+            WellPoint.prompt = () => GameSession.State.WellItem != null ? Loc.F("E: Take {0} from the well", GameSession.Name(GameSession.State.WellItem)) : Loc.T("The well is empty");
             WellPoint.onUse = () => CollectFromWell();
 
             var cellar = World.MakeSprite("CellarEntrance", art.cellarEntrance, new Vector3(8f, 5.0f, 0), -20);
             CellarEntrance = cellar.AddComponent<Interactable>();
             CellarEntrance.radius = 1.7f;
-            CellarEntrance.prompt = () => "E: Descend into the cellar";
+            CellarEntrance.prompt = () => Loc.T("E: Descend into the cellar");
             CellarEntrance.onUse = Descend;
             ExitMarker.Create(config, cam, CellarEntrance, up: false, lift: 1.5f);
 
@@ -63,7 +65,7 @@ namespace TFC.Game
             martin.AddComponent<YSort>();
             MartinTalk = martin.AddComponent<Interactable>();
             MartinTalk.radius = 2.7f;
-            MartinTalk.prompt = () => "E: Talk to Martin (shop)";
+            MartinTalk.prompt = () => Loc.T("E: Talk to Martin (shop)");
 
             Player = PlayerController.Create(config, new Vector2(8, 2.4f), InputSource);
             Shop = ShopUI.Create(config, cam);
@@ -71,7 +73,8 @@ namespace TFC.Game
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
-            Hud.Init(config, cam, Player, () => "Village");
+            Hud.Init(config, cam, Player, () => Loc.T("Village"));
+            Pause = PauseMenu.Create(config, cam, Player);
             Built = true;
         }
 
@@ -116,9 +119,9 @@ namespace TFC.Game
         {
             var item = GameSession.State.WellItem;
             var res = GameSession.CollectFromWell();
-            if (res == TradeResult.Ok) GameSession.Say("Took " + GameSession.Name(item) + " from the well.");
-            else if (res == TradeResult.InventoryFull) GameSession.Say("Your backpack is full.");
-            else GameSession.Say("The well is empty.");
+            if (res == TradeResult.Ok) GameSession.Say(Loc.F("Took {0} from the well.", GameSession.Name(item)));
+            else if (res == TradeResult.InventoryFull) GameSession.Say(Loc.T("Your backpack is full."));
+            else GameSession.Say(Loc.T("The well is empty."));
             return res;
         }
 
