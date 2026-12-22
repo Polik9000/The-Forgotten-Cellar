@@ -364,6 +364,103 @@ Přidáno po noci na přání uživatele: placeholder grafika (`tools/art/pixela
 - [x] Sloupy v místnostech souměrně. *(`RoomTools.Normal`; `RoomTemplateTests`)*
 - [x] Kurzor myši je vidět i po odchodu z menu. *(`GameCursor`; `MenuTests`)*
 
+# Rozšíření za MVP (část A konceptu, noc 2026-12-22)
+
+Zadal Tobias 22. 12. 2026: po MVP pokračovat podle [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část A (A4 postavy, A6 vrstvy, A8 postup). Pořadí je podle zadání, dřívější položka má přednost. Čísla, která nejsou v B3, jsou **předběžná** (v assetech, seznam v BLOCKED.md) a grafika taky.
+
+## 16. Vyvážení MVP podle bota `[B1, B3]`
+Závisí na: 15 (data z bota)
+
+- [ ] Bot změří úpravy dat bez zásahu do čísel z B3: lektvar v truhlách, startovní mince, drop jídla (5 seedů, skilly 3 a 4).
+- [ ] Úprava, která splní podmínku, je v assetech; ostatní ne. Čísla jsou v `docs/balance-bot-<datum>.md`.
+- [ ] Rychlost střely pavouka je v `Spider.asset`, ne v kódu.
+
+**Hotovo když:**
+- celá výprava projde aspoň u 3 z 5 seedů a boss pořád nejde vyhrát bez uhýbání (0 z 5), nebo žádná úprava v assetech nezůstane,
+- čísla z B3 se nezměnila (hlídají je testy assetů).
+
+## 17. Druhá třída: Rytíř `[A4]`
+Závisí na: 3, 13, 14
+
+Rytíř je podle A4 nejjednodušší: víc HP a obrany, pomalejší, bojuje zblízka jako zloděj. Mág potřebuje manu a kouzla, lukostřelec střelbu.
+
+- [ ] `PlayerDefinition` pro každou třídu: HP, rychlost, vlastní obrana, sprity, startovní výbava, první stránka intra.
+- [ ] Výběr postavy po New Game, před intrem (A9). Volba se ukládá a po Continue platí.
+- [ ] Startovní výbava rytíře je vesnická: po smrti zůstane a Martin ji nevykoupí.
+- [ ] Předběžný sprite rytíře (vlevo, vpravo) v měřítku Tobiasova zloděje.
+
+**Hotovo když:**
+- EditMode testy: zloděj má pořád čísla z B3, rytíř má víc HP a obrany a je pomalejší; save bez třídy se načte jako zloděj, save s rytířem jako rytíř,
+- PlayMode test: menu → New Game → výběr → intro → vesnice, hráč má staty a sprite vybrané třídy,
+- ruční test: obě třídy jdou vybrat myší a rytíř se hraje pomaleji, ale víc vydrží.
+
+Schopnosti na pravém tlačítku (blok, úskok) sem nepatří, viz BLOCKED.md.
+
+## 18. Druhá vrstva: The Elven Crypts `[A5, A6]`
+Závisí na: 5, 6g, 9
+
+### 18a. Napojení vrstev
+- [ ] Vrstva je asset (`LayerConfig`): jméno, sada místností, truhly. Každé patro (`FloorConfig`) ví, do které vrstvy patří.
+- [ ] Po smrti Matky pavouků se místo cesty nahoru otevře cesta dolů na patro 5. Domů se jde z jeho startovní místnosti (A2, bod 4). Nová výprava začíná vždy na patře 1 (A2, bod 2).
+- [ ] Po smrti posledního bosse se otevře cesta nahoru.
+
+**Hotovo když:** EditMode test: z bossova patra se dolů jde až po smrti bosse, z posledního patra vůbec; PlayMode test: boss → dolů → patro 5 → nahoru → vesnice.
+
+### 18b. Místnosti krypt
+- [ ] Dlaždice krypt jsou Tobiasova tilemapa v tónu bílého kamene, sloupy jsou zarostlé kořeny (skript, předběžné).
+- [ ] Aspoň 4 šablony místností a aréna s urnou na kraji (`TFC/Dungeon/Build crypt rooms`, existující prefaby nepřepisuje).
+
+**Hotovo když:** testy šablon a stavby pater (rozměry, dveře, kotvy, souměrné sloupy, dosažitelnost, 30 seedů) projdou i pro krypty.
+
+### 18c–18h. Nepřátelé krypt
+Každý má mechaniku z A6, čísla v assetu, prefab ze skriptu a předběžný sprite.
+
+- [ ] 18c. Kostlivec voják: štít zepředu s vlastními životy, otáčí se pomalu.
+- [ ] 18d. Kostlivec lučištník: drží odstup, viditelně natáhne luk a vystřelí; šíp zastaví překážka.
+- [ ] 18e. Sliz: po smrti se rozdělí na 2 menší.
+- [ ] 18f. Duch: prochází zdmi, nehmotného zraní zbraň napůl, při vlastním útoku se zhmotní.
+- [ ] 18g. Hrobník: oživuje padlé kostlivce ve své místnosti.
+- [ ] 18h. Mimik: vypadá jako truhla, dokud se hráč nepřiblíží nebo do něj neudeří.
+- [ ] Patra 5–7 (`Floor5`–`Floor7`): 6–10 nepřátel, první tři druhy, pak duch a hrobník, na patře 7 všichni.
+
+**Hotovo když:** EditMode test pravidla každého nepřítele a složení pater (1000 seedů), PlayMode test, že jde každý zabít podle sloupce „Jak na něj“; ruční test: každý nutí hrát jinak.
+
+### 18i. Kostěný rytíř
+- [ ] Boss na patře 8: po „smrti“ se jednou složí zpátky, pokud hráč nerozbije urnu na kraji arény.
+
+**Hotovo když:** EditMode test všech cest (urna rozbitá předem, během rozpadu, vůbec); PlayMode test arény; bot ho umí porazit s výbavou z krypt.
+
+### 18j. Kořist krypt
+- [ ] Truhly krypt mají lepší výbavu než sklep, včetně vzácné (výkup 20 mincí z B3 konečně může nastat), a jídlo.
+
+**Hotovo když:** EditMode test: každý kus výbavy z krypt je lepší než ze sklepa a truhly krypt dávají jen věci z kobky.
+
+## 19. Další skilly: Chůze a Lootění `[A8]`
+Závisí na: 12, 13
+
+- [ ] Chůze roste chozením: rychlost a menší spotřeba jídla.
+- [ ] Lootění roste otevíráním truhel: víc a lepší předměty.
+- [ ] Oba skilly jsou v HUD, ve sloupci Postava a v uložené hře.
+
+**Hotovo když:** EditMode testy: bonus na levelu 1 je nula, na levelu 10 sedí s assetem; starý save bez nich se načte s levelem 1; Boj a Obrana mají pořád čísla z B3.
+
+## 20. Runy `[A7, A8]`
+Závisí na: 18j, 19
+
+- [ ] Zbraně a brnění mají 0–3 sloty, lepší předměty víc. Runa je součástí předmětu: při smrti zmizí s ním, studnou i do uložené hry jde s ním.
+- [ ] Oheň, Jed, Led, Krev, Kámen a Vítr dělají, co říká A8. Oheň spálí slize bez rozdělení (A6).
+- [ ] Runy padají z truhel krypt a vkládá je runotepec ve vesnici za mince.
+- [ ] Tři stejné runy se spojí do silnější.
+
+**Hotovo když:** EditMode testy každého bodu a ukládání; ruční test: runa jde koupit, vložit a její účinek je v boji vidět.
+
+## 21. Ladicí log a návod pro testery
+Závisí na: 17–20
+
+- [ ] Log zapisuje nové události (třída, vrstva, urna, oživení, mimik, runy) a `docs/playtest.md` popisuje, co je nového.
+
+---
+
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.
 - [ ] Zvuky a hudba.
