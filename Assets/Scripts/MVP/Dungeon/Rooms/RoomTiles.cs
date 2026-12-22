@@ -1,11 +1,25 @@
 using TFC.Core;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace TFC.Game
 {
     /// <summary>Sdílená logika dlaždic okraje místnosti (používá ji FloorBuilder za běhu i editor skript při tvorbě šablon).</summary>
     public static class RoomTiles
     {
+        /// <summary>O kolik je dlaždice kreslená větší než její buňka.</summary>
+        private const float Overlap = 1.02f;
+
+        /// <summary>
+        /// Sousední dlaždice se o vlásek překryjí. Kamera se pohybuje plynule a dlaždice nevychází na celé pixely obrazovky,
+        /// takže mezi přesně na sebe navazujícími dlaždicemi občas probleskla černá čára přes celou místnost.
+        /// </summary>
+        public static void HideSeams(Tilemap map)
+        {
+            map.orientation = Tilemap.Orientation.Custom;
+            map.orientationMatrix = Matrix4x4.Scale(new Vector3(Overlap, Overlap, 1f));
+        }
+
         /// <summary>Buňka dveří v okraji místnosti dané velikosti.</summary>
         public static Vector2Int DoorCell(Vector2Int size, Doors dir)
         {

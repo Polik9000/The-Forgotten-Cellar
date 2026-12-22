@@ -16,8 +16,19 @@ namespace TFC.Game
         public static SlowStatus Slow { get; private set; }
         public static System.Random Rng { get; private set; }
         public static float PlayerHp { get; set; }
-        /// <summary>Otevřené okno (obchod, inventář): hráč se nehýbe.</summary>
-        public static bool UiOpen { get; set; }
+        /// <summary>Otevřené okno (obchod, inventář, truhla, studna): hráč se nehýbe.</summary>
+        public static bool UiOpen
+        {
+            get => uiOpen;
+            set { if (uiOpen && !value) uiClosedFrame = Time.frameCount; uiOpen = value; }
+        }
+        private static bool uiOpen;
+        private static int uiClosedFrame = -1;
+        /// <summary>
+        /// Hráč neposlouchá klávesy: okno je otevřené, nebo se zavřelo v tomhle snímku. Bez toho by stejné stisknutí E nebo Tab
+        /// okno zavřelo a hned zase něco otevřelo, podle toho, která komponenta má Update dřív.
+        /// </summary>
+        public static bool UiBlocksInput => uiOpen || uiClosedFrame == Time.frameCount;
         /// <summary>Seed další výpravy (0 = náhodný). Test/bot ho nastaví kvůli opakovatelnosti.</summary>
         public static int NextRunSeed { get; set; }
 
@@ -74,8 +85,15 @@ namespace TFC.Game
         public static void Init(GameConfig config, bool forceNew = false)
         {
             if (!forceNew && State != null && Config == config) return;
-            if (forceNew) NewGame(config);
-            else Continue(config);
+            if (forceNew) { NewGame(config); return; }
+            try { Continue(config); }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+                // scéna spuštěná přímo v editoru a save drží jiný program: hrát bez ukládání, ať se nepřepíše
+                Debug.LogWarning("[Save] save nejde přečíst, hraje se bez ukládání: " + e.Message);
+                Saves = null;
+                NewGame(config);
+            }
         }
 
         /// <summary>New Game v menu: nový stav (počáteční mince a dýka) a hned se uloží, intro ještě neviděno.</summary>
@@ -87,19 +105,25 @@ namespace TFC.Game
 
         /// <summary>
         /// Continue v menu: načte uloženou hru. Uložení během výpravy se při načtení vyhodnotí jako smrt (SaveSerializer).
-        /// Vrací false, když save chybí nebo je nečitelný; pak začne nová hra.
+        /// Vrací false, když save chybí nebo je nečitelný; pak začne nová hra. Zamčený soubor vyhodí výjimku a nic se nezmění.
         /// </summary>
         public static bool Continue(GameConfig config)
         {
             bool loaded = false;
             GameState state = null;
-            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded);
+            System.Collections.Generic.List<IItem> lost = null;
+            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded, out lost);
             if (!loaded)
             {
+                if (HasSave) Saves.KeepUnreadable();
                 NewGame(config);
                 return false;
             }
             SetState(config, state);
+            // bez vysvětlení by to vypadalo, že hra věci z kobky prostě ztratila
+            if (lost != null) Say(lost.Count > 0
+                ? Loc.F("You quit during a run, so the cellar kept {0} item(s).", lost.Count)
+                : Loc.T("You quit during a run. The ring pulled you back home."));
             return true;
         }
 
@@ -181,6 +205,7 @@ namespace TFC.Game
             return res;
         }
 
+        /// <summary>Jména skillů: klíče do překladu (HudText je přeloží).</summary>
         public const string MeleeName = "Melee";
         public const string DefenseName = "Defense";
 
@@ -207,6 +232,16 @@ namespace TFC.Game
             GameEvents.RaiseSkillLevelUp("defense", State.Skills.Defense.Level);
         }
 
+        /// <summary>
+        /// Odchod z pauzy do hlavního menu: uloží se stejně jako při vypnutí hry, takže odchod uprostřed výpravy se při Continue
+        /// vyhodnotí jako smrt.
+        /// </summary>
+        public static void LeaveToMenu()
+        {
+            AutoSave.Save(State, SaveReason.Quit);
+            UiOpen = false;
+        }
+
         /// <summary>Konec intra (dočteno nebo Skip).</summary>
         public static void FinishIntro()
         {
@@ -214,7 +249,7 @@ namespace TFC.Game
             AutoSave.Save(State, SaveReason.IntroSeen);
         }
 
-        /// <summary>Spotřebuje předmět ve vybraném slotu hotbaru (jídlo, lektvar). Vrací false, když nejde.</summary>
+        /// <summary>Sní nebo vypije, co hráč drží v ruce (vybraný slot hotbaru). Vrací false, když to nejde.</summary>
         public static bool UseSelected()
         {
             var inv = State.Inventory;
@@ -225,20 +260,20 @@ namespace TFC.Game
             {
                 // s plným hladem (vždy ve vesnici) se nejí, jídlo zůstane na výpravu
                 var res = FoodRules.TryEat(Hunger, item, Rng);
-                if (res == FoodResult.NotHungry) { Say("You are not hungry."); return false; }
+                if (res == FoodResult.NotHungry) { Say(Loc.T("You are not hungry.")); return false; }
                 inv.Remove(slot);
-                if (res == FoodResult.Poisoned) { Poison.Apply(); Say("Ate " + Name(item) + ". You feel sick..."); }
-                else Say("Ate " + Name(item) + " (+" + item.Nutrition + " hunger)");
+                if (res == FoodResult.Poisoned) { Poison.Apply(); Say(Loc.F("Ate {0}. You feel sick...", Name(item))); }
+                else Say(Loc.F("Ate {0} (+{1} hunger)", Name(item), item.Nutrition));
                 GameEvents.RaiseFoodEaten(item.Id, res == FoodResult.Poisoned ? "poisoned" : "ate");
                 return true;
             }
             if (item.Type == ItemType.Consumable && item.HealAmount > 0)
             {
-                if (PlayerHp >= Stats.MaxHp) { Say("You are already at full health."); return false; }
+                if (PlayerHp >= Stats.MaxHp) { Say(Loc.T("You are already at full health.")); return false; }
                 inv.Remove(slot);
                 float before = PlayerHp;
                 PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + item.HealAmount);
-                Say("Healed " + item.HealAmount);
+                Say(Loc.F("Healed {0}", item.HealAmount));
                 GameEvents.RaisePotionUsed(item.Id, PlayerHp - before);
                 return true;
             }

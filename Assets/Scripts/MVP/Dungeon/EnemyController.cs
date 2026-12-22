@@ -8,19 +8,25 @@ namespace TFC.Game
     /// Nepřítel v kobce: HP, poškození, smrt (XP, drop masa), pohyb s ohledem na zdi, kontaktní útok a záblesk.
     /// Samotné chování řeší komponenta <see cref="EnemyBrain"/> (RatAI, BatAI, …) nad Core stavovými automaty.
     /// Čísla (HP, poškození, rychlosti, časy) jsou v EnemyDefinition assetu.
-    /// Nepřítel je aktivní jen ve své místnosti a nevyjde z jejího vnitřku.
+    /// Nepřítel je aktivní jen ve své místnosti a nevyjde z ní; k hráči hledá cestu kolem překážek (<see cref="RoomArea"/>).
     /// </summary>
     public class EnemyController : MonoBehaviour, IHittable
     {
         public static readonly List<EnemyController> All = new List<EnemyController>();
         public static List<EnemyController> AllCopy() => new List<EnemyController>(All);
 
-        /// <summary>Poloměr kruhu, kterým se při pohybu testuje kolize se zdí.</summary>
-        private const float WallProbeRadius = 0.3f;
+        /// <summary>Poloměr, kterým nepřítel naráží do překážek. I u bosse: obří pavouk přes kamenné bloky přesahuje.</summary>
+        private const float ProbeRadius = 0.3f;
+        /// <summary>Jak blízko u sebe smí dva nepřátelé stát a jak rychle si uhýbají (dlaždice, dlaždice/s).</summary>
+        private const float PersonalSpace = 0.7f, ShuffleSpeed = 2f;
+        private static readonly Color HitColor = new Color(1f, 0.6f, 0.6f);
 
         public EnemyDefinition Definition { get; private set; }
         /// <summary>Poloměr těla pro kontaktní zásah (jednotky = dlaždice), z assetu.</summary>
         public float Radius => Definition.BodyRadius;
+        /// <summary>Poloměr běžného nepřítele, na který je nastavený dosah hráče.</summary>
+        private const float NormalRadius = 0.55f;
+        public float ExtraReach => Mathf.Max(0f, Radius - NormalRadius);
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public float Hp { get; private set; }
@@ -31,7 +37,8 @@ namespace TFC.Game
 
         public PlayerController Player => player;
         public GameConfig Config => config;
-        public Rect Bounds => bounds;
+        /// <summary>Celá místnost nepřítele ve světových souřadnicích.</summary>
+        public Rect Bounds => area.Rect;
         public SpriteRenderer Renderer => sr;
         public System.Random Rng => rng;
         public EnemyBrain Brain => brain;
@@ -39,13 +46,15 @@ namespace TFC.Game
 
         private PlayerController player;
         private GameConfig config;
-        private Rect bounds;
+        private RoomArea area;
+        private Vector2 home;
         private SpriteRenderer sr;
         private EnemyBrain brain;
-        private float atkCd, flash;
+        private float atkCd, flash, edge;
+        private bool settled;
         private System.Random rng;
 
-        public static EnemyController Create(GameConfig config, EnemyDefinition def, int floor, int roomId, Rect interior, Vector2 pos, PlayerController player, int seed)
+        public static EnemyController Create(GameConfig config, EnemyDefinition def, int floor, int roomId, RoomArea area, Vector2 pos, PlayerController player, int seed)
         {
             GameObject go;
             if (def.Prefab != null)
@@ -68,8 +77,10 @@ namespace TFC.Game
             }
             var e = go.GetComponent<EnemyController>();
             if (e == null) e = go.AddComponent<EnemyController>();
-            e.config = config; e.Definition = def; e.Floor = floor; e.RoomId = roomId; e.bounds = interior; e.player = player;
+            e.config = config; e.Definition = def; e.Floor = floor; e.RoomId = roomId; e.area = area; e.home = pos; e.player = player;
             e.sr = go.GetComponent<SpriteRenderer>();
+            // sprite nesmí přesahovat do zdi, takže střed drží od okraje místnosti půl šířky spritu
+            e.edge = e.sr.sprite != null ? e.sr.sprite.bounds.extents.x * go.transform.lossyScale.x : 0.5f;
             e.Hp = def.MaxHpOnFloor(floor);
             e.rng = new System.Random(seed);
             e.atkCd = 0.6f;
@@ -102,7 +113,7 @@ namespace TFC.Game
             if (Definition.MeatDropChance > 0 && config.rawMeat != null && FoodRules.Roll(Definition.MeatDropChance, rng))
             {
                 var g = World.MakeSprite("RawMeat", config.rawMeat.Icon, transform.position, 5);
-                var p = g.AddComponent<Pickup>(); p.item = config.rawMeat; p.player = player.transform;
+                var p = g.AddComponent<Pickup>(); p.item = config.rawMeat; p.player = player;
             }
             Died?.Invoke(this);
             Destroy(gameObject);
@@ -111,35 +122,44 @@ namespace TFC.Game
         public float Dist => Vector2.Distance(transform.position, player.transform.position);
         public Vector2 DirToPlayer => ((Vector2)(player.transform.position - transform.position)).normalized;
 
-        private Vector2 ClampToRoom(Vector2 p)
-        {
-            const float margin = 0.5f;
-            return new Vector2(Mathf.Clamp(p.x, bounds.xMin + margin, bounds.xMax - margin), Mathf.Clamp(p.y, bounds.yMin + margin, bounds.yMax - margin));
-        }
-
-        private static bool WallAt(Vector2 p) => Physics2D.OverlapCircle(p, WallProbeRadius, LineOfSight.WallsMask) != null;
+        /// <summary>Hráč je v místnosti tohoto nepřítele (ne v chodbě).</summary>
+        public bool PlayerInRoom => area.Contains(player.transform.position);
 
         /// <summary>
-        /// Posun s omezením na vnitřek místnosti a na zdi. Když by cíl kolidoval se zdí, zkusí se posun jen v ose X, pak jen v Y.
-        /// Vrací true, když se narazilo (na okraj místnosti nebo zeď).
+        /// Kam teď jít: nejkratší cestou k hráči. Když hráč z místnosti odejde, zpátky na své místo. Kdyby čekal ve dveřích,
+        /// hráč by ho z chodby beztrestně ubil, protože dosáhne dál než on. Nula = je na místě.
         /// </summary>
+        public Vector2 PathDir
+        {
+            get
+            {
+                if (PlayerInRoom) return area.Steer(transform.position, player.transform.position, ProbeRadius);
+                return Vector2.Distance(transform.position, home) < 0.1f ? Vector2.zero : area.Steer(transform.position, home, ProbeRadius);
+            }
+        }
+
+        /// <summary>Krok po cestě k hráči (nebo domů).</summary>
+        public void Approach(float dt, float speed) => Move(PathDir * speed * dt);
+
+        /// <summary>Posun v mezích místnosti; podél překážek a okraje klouže. Vrací true, když do něčeho narazil.</summary>
         public bool Move(Vector2 delta)
         {
-            Vector2 from = transform.position;
-            Vector2 wanted = from + delta;
-            Vector2 target = ClampToRoom(wanted);
-            bool hit = (target - wanted).sqrMagnitude > 1e-6f;
-            if (WallAt(target))
-            {
-                hit = true;
-                var tx = ClampToRoom(from + new Vector2(delta.x, 0));
-                var ty = ClampToRoom(from + new Vector2(0, delta.y));
-                if (Mathf.Abs(delta.x) > 1e-5f && !WallAt(tx)) target = tx;
-                else if (Mathf.Abs(delta.y) > 1e-5f && !WallAt(ty)) target = ty;
-                else target = from;
-            }
-            transform.position = target;
+            transform.position = area.Move(transform.position, delta, ProbeRadius, edge, out bool hit);
             return hit;
+        }
+
+        /// <summary>Smečka se nestaví do jednoho bodu: kdo stojí moc blízko jinému, kousek uhne.</summary>
+        private void KeepApart(float dt)
+        {
+            foreach (var other in All)
+            {
+                if (other == this || !other.Active || other.RoomId != RoomId || !other.CanBeHit) continue;
+                Vector2 away = transform.position - other.transform.position;
+                float gap = away.magnitude;
+                if (gap >= PersonalSpace) continue;
+                if (gap < 1e-3f) away = Quaternion.Euler(0, 0, rng.Next(360)) * Vector3.right;
+                Move(away.normalized * Mathf.Min(PersonalSpace - gap, ShuffleSpeed * dt));
+            }
         }
 
         private void Update()
@@ -149,17 +169,21 @@ namespace TFC.Game
             atkCd -= dt;
             flash -= dt;
             if (brain == null) return;
-            if (!brain.OwnsColor)
-                sr.color = flash > 0 ? new Color(1f, 0.6f, 0.6f) : Color.white;
-            if (DirToPlayer.x != 0) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
+            if (!brain.OwnsColor) sr.color = Color.white;
+            if (DirToPlayer.x != 0 && !brain.Committed) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
             brain.Tick(dt);
+            if (!brain.Committed && PlayerInRoom) KeepApart(dt); // doma ne: místa smečky jsou blízko u sebe a přetahovala by se
+            // až po mozku: zásah musí být vidět i na omráčeném psovi nebo bossovi v nápřahu
+            if (flash > 0) sr.color = HitColor;
         }
 
         /// <summary>Honí hráče v dosahu a při kontaktu zaútočí.</summary>
         public void Chase(float dt, float speed)
         {
-            if (Dist > Definition.ChaseRange) return;
-            if (Dist > Radius * 1.1f) Move(DirToPlayer * speed * dt);
+            if (PlayerInRoom && Dist > Definition.ChaseRange) return;
+            // u hráče se zastaví a rozejde se, až když se hráč vzdálí; jinak by se smečka při uhýbání chvěla
+            settled = Dist <= Radius * 1.1f + (settled ? 0.25f : 0f);
+            if (!settled) Approach(dt, speed);
             ContactAttack();
         }
 

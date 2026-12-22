@@ -36,16 +36,34 @@ namespace TFC.Tests.EditMode
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
 
-        /// <summary>Menu (TODO 13) převezme Tobiasovo tlačítko Play jako New Game; bez něj by Continue/New Game nefungovalo.</summary>
-        [Test]
-        public void MainMenu_HasPlayButtonAssigned()
+        /// <summary>Menu (TODO 13) převezme Tobiasova tlačítka; nepřiřazené by po kliknutí nedělalo nic.</summary>
+        [TestCase("playButton")]
+        [TestCase("tutorialButton")]
+        [TestCase("settingsButton")]
+        [TestCase("quitButton")]
+        public void MainMenu_HasButtonAssigned(string field)
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Uvodni_Obrazovka.unity", OpenSceneMode.Single);
             MainMenuController menu = null;
             foreach (var root in scene.GetRootGameObjects()) if (root.GetComponent<MainMenuController>() != null) menu = root.GetComponent<MainMenuController>();
             Assert.IsNotNull(menu);
-            Assert.IsNotNull(new SerializedObject(menu).FindProperty("playButton").objectReferenceValue, "MainMenu nemá tlačítko Play");
+            Assert.IsNotNull(new SerializedObject(menu).FindProperty(field).objectReferenceValue, "MainMenu nemá " + field);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        }
+
+        /// <summary>Třída v souboru jiného jména nejde z prefabu odkázat: komponenta v něm zůstane mrtvá a hra to při každém startu hlásí.</summary>
+        [Test]
+        public void Prefabs_HaveNoMissingScripts()
+        {
+            int checkedCount = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                foreach (var t in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Transform>(true))
+                    Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject), path + ": " + t.name);
+                checkedCount++;
+            }
+            Assert.Greater(checkedCount, 10);
         }
 
         [Test]

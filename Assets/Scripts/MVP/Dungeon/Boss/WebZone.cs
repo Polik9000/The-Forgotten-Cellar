@@ -1,3 +1,4 @@
+using TFC.Core;
 using UnityEngine;
 
 namespace TFC.Game
@@ -35,7 +36,7 @@ namespace TFC.Game
             if (now)
             {
                 GameSession.Slow.Apply();
-                if (!inside) GameSession.Say("Stuck in a web! Slowed.");
+                if (!inside) GameSession.Say(Loc.T("Webbed! You are slowed."));
             }
             inside = now;
         }

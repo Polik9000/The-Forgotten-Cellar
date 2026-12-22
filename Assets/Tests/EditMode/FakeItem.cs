@@ -18,14 +18,8 @@ namespace TFC.Tests
         public float PoisonChance { get; set; }
 
         public static FakeItem Of(string id) => new FakeItem { Id = id };
-        public static FakeItem Gear(string id, GearSlot slot, float defense = 0, float damage = 0) =>
-            new FakeItem
-            {
-                Id = id,
-                Type = slot == GearSlot.Weapon ? ItemType.Weapon : ItemType.Gear,
-                GearSlot = slot,
-                Defense = defense,
-                Damage = damage,
-            };
+        public static FakeItem Gear(string id, GearSlot slot, float defense = 0) =>
+            new FakeItem { Id = id, Type = ItemType.Gear, GearSlot = slot, Defense = defense };
+        public static FakeItem Weapon(string id, float damage = 1) => new FakeItem { Id = id, Type = ItemType.Weapon, Damage = damage };
     }
 }

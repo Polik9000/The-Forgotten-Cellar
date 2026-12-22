@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using TFC.Core;
 using UnityEngine;
@@ -42,9 +43,14 @@ namespace TFC.Game
         /// Pokud byla hra uložená během výpravy, vyhodnotí se jako smrt (<see cref="RunFlow.ApplyDeath"/>).
         /// Neznámé id předmětů se přeskočí.
         /// </summary>
-        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave)
+        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave) =>
+            FromJson(json, catalog, skills, out loadedFromSave, out _);
+
+        /// <summary>Jako výše; <paramref name="lost"/> jsou věci ztracené odchodem ze hry během výpravy (null, když hráč na výpravě nebyl).</summary>
+        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
         {
             loadedFromSave = false;
+            lost = null;
             try
             {
                 if (string.IsNullOrWhiteSpace(json)) return NewGame(skills);
@@ -58,17 +64,21 @@ namespace TFC.Game
                 Fill(s.Inventory, SlotArea.Backpack, d.backpack, catalog);
                 Fill(s.Inventory, SlotArea.Gear, d.gear, catalog);
                 Fill(s.Inventory, SlotArea.Hotbar, d.hotbar, catalog);
+                // starší save měl čtvrtý gear slot na zbraň; teď se zbraň drží v hotbaru
+                var oldWeapon = d.gear != null && d.gear.Length > Inventory.GearSize ? catalog.Find(d.gear[Inventory.GearSize]) : null;
+                if (oldWeapon != null) s.Inventory.TryTake(oldWeapon);
                 s.Inventory.SelectHotbar(d.selectedHotbar);
                 s.Skills.Melee.Restore(d.meleeLevel, d.meleeXp);
                 s.Skills.Defense.Restore(d.defenseLevel, d.defenseXp);
 
-                if (d.inRun) RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
+                if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
                 loadedFromSave = true;
                 return s;
             }
             catch (Exception)
             {
                 loadedFromSave = false;
+                lost = null;
                 return NewGame(skills);
             }
         }
@@ -85,7 +95,10 @@ namespace TFC.Game
         }
     }
 
-    /// <summary>Soubor s uloženou hrou. Cesta se předává zvenku (Application.persistentDataPath v hře, dočasná v testech).</summary>
+    /// <summary>
+    /// Soubor s uloženou hrou a vedle něj záloha předchozího uložení (.bak), ze které se načte, když je hlavní soubor poškozený
+    /// nebo chybí. Cesta se předává zvenku (Application.persistentDataPath v hře, dočasná v testech).
+    /// </summary>
     public class SaveFile
     {
         public string Path { get; }
@@ -93,26 +106,58 @@ namespace TFC.Game
 
         public static SaveFile AtDefaultPath() => new SaveFile(System.IO.Path.Combine(Application.persistentDataPath, "save.json"));
 
-        public bool Exists => File.Exists(Path);
+        public string BackupPath => Path + ".bak";
+        public bool Exists => File.Exists(Path) || File.Exists(BackupPath);
 
         public void Write(GameState state)
         {
             string tmp = Path + ".tmp";
             File.WriteAllText(tmp, SaveSerializer.ToJson(state));
-            if (File.Exists(Path)) File.Delete(Path);
-            File.Move(tmp, Path); // atomičtější než přepis přímo: poškozený soubor jen při pádu OS
+            // výměna najednou, dosavadní save se stane zálohou: v žádném okamžiku nechybí obojí
+            if (File.Exists(Path)) File.Replace(tmp, Path, BackupPath);
+            else File.Move(tmp, Path);
         }
 
-        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave)
+        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave) =>
+            Load(catalog, skills, out loadedFromSave, out _);
+
+        /// <summary>
+        /// <paramref name="lost"/>: věci ztracené odchodem ze hry během výpravy, null, když hráč na výpravě nebyl.
+        /// Když soubor drží jiný program, vyhodí výjimku: volající nesmí začít novou hru, přepsala by dobrý save.
+        /// </summary>
+        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
         {
-            string json = null;
-            try { if (Exists) json = File.ReadAllText(Path); } catch (Exception) { json = null; }
-            return SaveSerializer.FromJson(json, catalog, skills, out loadedFromSave);
+            var state = SaveSerializer.FromJson(Read(Path), catalog, skills, out loadedFromSave, out lost);
+            return loadedFromSave ? state : SaveSerializer.FromJson(Read(BackupPath), catalog, skills, out loadedFromSave, out lost);
+        }
+
+        private const int ReadAttempts = 5, RetryMs = 60;
+
+        /// <summary>Obsah souboru, null, když neexistuje. Antivirus nebo synchronizace ho můžou na chvilku zamknout, proto víc pokusů.</summary>
+        private static string Read(string path)
+        {
+            if (!File.Exists(path)) return null;
+            for (int attempt = 1; ; attempt++)
+            {
+                try { return File.ReadAllText(path); }
+                catch (IOException) when (attempt < ReadAttempts) { System.Threading.Thread.Sleep(RetryMs); }
+            }
+        }
+
+        /// <summary>Kam se odloží save, který nejde přečíst.</summary>
+        public string UnreadablePath => Path + ".unreadable";
+
+        /// <summary>Zkopíruje nečitelný save stranou, aby ho nová hra nepřepsala a dal se třeba zachránit.</summary>
+        public void KeepUnreadable()
+        {
+            try { if (File.Exists(Path)) File.Copy(Path, UnreadablePath, true); }
+            catch (Exception e) { Debug.LogWarning("[Save] nečitelný save se nepodařilo zálohovat: " + e.Message); }
         }
 
         public void Delete()
         {
             if (File.Exists(Path)) File.Delete(Path);
+            if (File.Exists(BackupPath)) File.Delete(BackupPath);
         }
     }
 }

@@ -10,7 +10,7 @@ namespace TFC.Tests
         public void Sizes_MatchB3()
         {
             Assert.AreEqual(12, Inventory.BackpackSize);
-            Assert.AreEqual(4, Inventory.GearSize);
+            Assert.AreEqual(3, Inventory.GearSize, "hlava, tělo, nohy; zbraň se drží v hotbaru");
             Assert.AreEqual(4, Inventory.HotbarSize);
         }
 
@@ -39,7 +39,7 @@ namespace TFC.Tests
         public void Weapon_CannotGoToHeadSlot()
         {
             var inv = new Inventory();
-            var dagger = FakeItem.Gear("dagger", GearSlot.Weapon, damage: 2);
+            var dagger = FakeItem.Weapon("dagger", 2);
             inv.TryAdd(dagger);
             Assert.IsFalse(inv.Move(SlotRef.Backpack(0), SlotRef.Gear(GearSlot.Head)));
             Assert.AreSame(dagger, inv.Get(SlotRef.Backpack(0)), "nic se nesmí změnit");
@@ -165,18 +165,69 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void TotalDefenseAndWeaponDamage_ComeFromGearOnly()
+        public void TotalDefense_ComesFromGearOnly()
         {
             var inv = new Inventory();
             inv.TryAdd(FakeItem.Gear("cap", GearSlot.Head, defense: 1));
             inv.TryAdd(FakeItem.Gear("pants", GearSlot.Legs, defense: 2));
-            inv.TryAdd(FakeItem.Gear("dagger", GearSlot.Weapon, damage: 2));
             inv.TryAdd(FakeItem.Gear("spare", GearSlot.Body, defense: 5)); // zůstane v batohu
             Assert.AreEqual(0f, inv.TotalDefense);
-            Assert.AreEqual(0f, inv.WeaponDamage);
-            inv.Equip(0); inv.Equip(1); inv.Equip(2);
+            inv.Equip(0); inv.Equip(1);
             Assert.AreEqual(3f, inv.TotalDefense, 1e-6f);
-            Assert.AreEqual(2f, inv.WeaponDamage, 1e-6f);
+        }
+
+        /// <summary>Jako v Minecraftu: bije se zbraní, kterou hráč drží, ne tou, kterou má někde u sebe.</summary>
+        [Test]
+        public void WeaponDamage_IsTheWeaponInHand()
+        {
+            var inv = new Inventory();
+            inv.TryPlace(SlotRef.Backpack(0), FakeItem.Weapon("axe", 9));
+            inv.TryPlace(SlotRef.Hotbar(0), FakeItem.Weapon("dagger", 2));
+            inv.TryPlace(SlotRef.Hotbar(1), FakeItem.Of("bread"));
+            Assert.AreEqual(2f, inv.WeaponDamage);
+            Assert.AreEqual("dagger", inv.HeldWeapon.Id);
+            inv.SelectHotbar(2);
+            Assert.AreEqual(0f, inv.WeaponDamage, "s chlebem v ruce");
+            Assert.IsNull(inv.HeldWeapon);
+            inv.SelectHotbar(3);
+            Assert.AreEqual(0f, inv.WeaponDamage, "s prázdnou rukou");
+        }
+
+        [Test]
+        public void TryTake_HandItemsGoToTheHotbarFirst_GearToTheBackpack()
+        {
+            var inv = new Inventory();
+            Assert.IsTrue(inv.TryTake(FakeItem.Weapon("dagger")));
+            Assert.IsTrue(inv.TryTake(FakeItem.Of("bread")));
+            Assert.IsTrue(inv.TryTake(FakeItem.Gear("cap", GearSlot.Head)));
+            Assert.AreEqual("dagger", inv.Get(SlotRef.Hotbar(0)).Id);
+            Assert.AreEqual("bread", inv.Get(SlotRef.Hotbar(1)).Id);
+            Assert.AreEqual("cap", inv.Get(SlotRef.Backpack(0)).Id);
+        }
+
+        [Test]
+        public void TryTake_UsesTheOtherPlaceWhenOneIsFull_AndFailsOnlyWhenBothAre()
+        {
+            var inv = new Inventory();
+            for (int i = 0; i < Inventory.HotbarSize; i++) inv.TryTake(FakeItem.Of("h" + i));
+            Assert.IsTrue(inv.TryTake(FakeItem.Of("bread")));
+            Assert.AreEqual("bread", inv.Get(SlotRef.Backpack(0)).Id, "plný hotbar: do batohu");
+            for (int i = 1; i < Inventory.BackpackSize; i++) Assert.IsTrue(inv.TryTake(FakeItem.Of("b" + i)));
+            Assert.IsFalse(inv.TryTake(FakeItem.Of("extra")));
+            inv.Remove(SlotRef.Hotbar(2));
+            Assert.IsTrue(inv.TryTake(FakeItem.Gear("cap", GearSlot.Head)), "plný batoh: výbava do hotbaru");
+        }
+
+        [TestCase(1, 1, 2)]
+        [TestCase(4, 1, 1)]
+        [TestCase(1, -1, 4)]
+        [TestCase(3, -1, 2)]
+        public void StepHotbar_WrapsAround(int from, int step, int expected)
+        {
+            var inv = new Inventory();
+            inv.SelectHotbar(from);
+            inv.StepHotbar(step);
+            Assert.AreEqual(expected, inv.SelectedHotbar);
         }
 
         [Test]

@@ -28,7 +28,7 @@ Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabu
 
 - `Assets/Scripts/Battle/Enemy.cs`: staty se nastavují podle jména objektu. Pavouk má Dmg 4 (B3: 3). Chybí netopýr, had, pes, ropucha a Matka pavouků.
 - `Assets/Scripts/Battle/Player.cs`: hráč má 10 HP (B3: 20). Smrt zastaví čas a ukáže DeadPanel.
-- `Assets/Scripts/Inventorz/EquipManager.cs`: hotbar má 8 slotů (B3: 4). Gear sloty jsou čepice, kalhoty, bota L a bota R (B3: hlava, tělo, nohy, zbraň).
+- `Assets/Scripts/Inventorz/EquipManager.cs`: hotbar má 8 slotů (B3: 4). Gear sloty jsou čepice, kalhoty, bota L a bota R (B3: hlava, tělo, nohy).
 - `Assets/Scripts/Inventorz/*`: poloha předmětu se ukládá do jména objektu (`dagger:equip1.1IN`) a skripty jména přepisují (`Zkouska2.cs`, `ItemToSlot.cs`).
 - `Assets/Scripts/Battle/PlayerLevelManager.cs`: level postavy (+2 HP, +10 % dmg). MVP ho nahrazuje skilly.
 - Ukládání neexistuje (PlayerPrefs drží jen hlasitost).
@@ -69,9 +69,9 @@ Závisí na: 0
 ## 2a. Data předmětů a model inventáře `[B2: Zloděj; pravidla smrti]`
 Závisí na: 0
 
-- [x] `ItemDefinition` ScriptableObject: id, název, ikona, typ (zbraň, výbava, jídlo, spotřební), gear slot (hlava, tělo, nohy, zbraň, žádný), rarita (běžná, vzácná), nákupní cena, původ (Village, Dungeon), výživa, efekt (léčení, dmg, obrana).
+- [x] `ItemDefinition` ScriptableObject: id, název, ikona, typ (zbraň, výbava, jídlo, spotřební), gear slot (hlava, tělo, nohy, žádný), rarita (běžná, vzácná), nákupní cena, původ (Village, Dungeon), výživa, efekt (léčení, dmg, obrana).
 - [x] Assety pro existující předměty (dýka, lektvar léčení, stealth set) a chléb, suchar, syrové maso.
-- [x] Čistý model `Inventory` v `TFC.Core`: 12 slotů batohu, 4 gear sloty (hlava, tělo, nohy, zbraň), 4 sloty hotbaru. Operace přidat, přesunout, vybavit, odebrat, vybrat hotbar slot.
+- [x] Čistý model `Inventory` v `TFC.Core`: 12 slotů batohu, 3 gear sloty (hlava, tělo, nohy), 4 sloty hotbaru; vybraný slot hotbaru = co hráč drží v ruce. Operace přidat, přesunout, vybavit, odebrat, vybrat hotbar slot.
 - [x] `LootTable` pro truhly: 1–2 předměty, 10% šance na 1–5 mincí.
 
 **Hotovo když:**
@@ -84,7 +84,7 @@ Závisí na: 2a
 
 - [x] Nové UI inventáře, truhly a hotbaru nad modelem z 2a (drag & drop, popis předmětu, staty). Nahradí `ItemToSlot`, `Zkouska2`, `StayHere`, `ShowIf`, `DragManager`, `ItemPresun`, `EquipManager`, `ItemAbillity`, `StatsManager`, `ItemStats`, `InventoryStats`, `ChestNaming`. Staré skripty přesunout do `Assets/Scripts/Legacy/` nebo smazat. *(`UiSlot` drag & drop, `ChestTransfer`, `HudText.ItemTooltip`; celé `Inventorz` je v `Assets/Scripts/Legacy/Inventorz`; testy `ChestTransferTests`, `ItemTooltipTests`, `LegacyCleanupTests`; ruční test čeká)*
 - [x] Truhly berou obsah z `LootTable`. *(`DungeonBootstrap`: `config.chestLoot.Create().Roll` při prvním otevření; `LootTableTests`)*
-- [ ] Hotbar na klávesách 1–4, použití levým tlačítkem. *(1–4 hotovo a hlídá `InputSourceTests`; použití je na **F**, protože levé tlačítko útočí zbraní z gear slotu podle bodu 3. Rozpor k rozhodnutí v BLOCKED.md)*
+- [x] Hotbar na klávesách 1–4, použití levým tlačítkem. *(jako v Minecraftu: 1–4 nebo kolečko vezme věc do ruky, levé tlačítko nebo mezerník ji použije; `InputSourceTests`, `InventoryTests`; ruční test čeká)*
 
 **Hotovo když:**
 - v UI kódu nejsou `name.Contains`, `PartAfter` ani přejmenování objektů,
@@ -94,7 +94,7 @@ Závisí na: 2a
 Závisí na: 1, 2
 
 - [x] Hráč má 20 HP (hodnota v `PlayerDefinition` SO). *(nový hráč `PlayerController` bere Max HP z `PlayerStats(config.player.MaxHp, …)`; `PlayerStatsTests`; ruční test čeká)*
-- [x] Útok levým tlačítkem zbraní z gear slotu (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`. *(`PlayerController.Attack`: LMB nebo mezerník, poškození `PlayerStats.AttackDamage` = zbraň v gear slotu × Boj na blízko, auto-aim na nejbližší cíl místo kurzoru; ruční test čeká)*
+- [x] Útok levým tlačítkem zbraní v ruce (dýka). Využít existující `Player.DmgToEnemy` a kurzor z `CursorController.cs`. *(`PlayerController.Attack`: LMB nebo mezerník, poškození `PlayerStats.AttackDamage` = zbraň v ruce × Boj na blízko, auto-aim na nejbližší cíl místo kurzoru; ruční test čeká)*
 - [x] Obrana a dmg se počítají z gearu (`ItemDefinition`), ne z jmen. *(`PlayerStats`; `PlayerStatsTests`)*
 - [x] Sprite z `Assets/Textury/zlodej/`. *(`GameConfig.art.player/playerLeft` = `zlodej/SR.png`, `SL.png`; test `Player_UsesTobiasThiefSprites`)*
 - [x] Odstranit `PlayerLevelManager` a jeho UI (nahradí ho skilly v položce 12). *(skript smazán, komponenta a pruh levelu odstraněny ze scény Hra nástrojem `TFC/Legacy/Clean up Hra scene`; legacy `Player.cs` bere Max HP z `PlayerDefinition`; `LegacyCleanupTests`)*
@@ -105,13 +105,13 @@ Závisí na: 1, 2
 - dýka zabije krysu (5 HP) a XP z ní se nepřičte do levelu postavy,
 - nasazení kusu výbavy zvýší Obranu přesně o hodnotu z jejího assetu (vidět v panelu statů).
 
-Napojeno (vertikální řez + noc 2026-12-22): nový hráč `PlayerController` (20 HP z `PlayerDefinition`, útok LMB/mezerník zbraní z gear slotu, Obrana z výbavy, Tobiasův zloděj), legacy `Player.cs` bere Max HP z `PlayerDefinition`, `PlayerLevelManager` odstraněn. Čeká na ruční test: hráč začíná na 20/20 HP, dýka zabije krysu a XP z ní jde do skillu Melee, ne do levelu postavy, nasazení výbavy zvýší Obranu v panelu statů o hodnotu z assetu.
+Napojeno (vertikální řez + noc 2026-12-22): nový hráč `PlayerController` (20 HP z `PlayerDefinition`, útok LMB/mezerník zbraní v ruce, Obrana z výbavy, Tobiasův zloděj), legacy `Player.cs` bere Max HP z `PlayerDefinition`, `PlayerLevelManager` odstraněn. Čeká na ruční test: hráč začíná na 20/20 HP, dýka zabije krysu a XP z ní jde do skillu Melee, ne do levelu postavy, nasazení výbavy zvýší Obranu v panelu statů o hodnotu z assetu.
 
 ## 4. Generátor pater `[B2: generování pater z ručních místností]`
 Závisí na: 0
 
 - [x] `RoomTemplate` prefab: dveře N/E/S/W, spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru. *(`RoomTemplate`, `RoomAnchor`, `RoomSet`; `RoomTemplateTests`)*
-- [x] Aspoň 4 ručně kreslené místnosti z existující tilemapy (`Assets/Tilemaps/`) a 1 aréna pro bosse. *(Hall, Pillars, Rubble, Split + BossArena 19×13 z Tobiasových dlaždic; podle zadání noci je negeneruje ruka, ale skript `TFC/Dungeon/Build room templates`, rozvržení jde v prefabech dokreslit)*
+- [x] Aspoň 4 ručně kreslené místnosti z existující tilemapy (`Assets/Tilemaps/`) a 1 aréna pro bosse. *(Hall, Pillars, Colonnade, Split + BossArena 19×13 z Tobiasových dlaždic; podle zadání noci je negeneruje ruka, ale skript `TFC/Dungeon/Build room templates`, rozvržení jde v prefabech dokreslit)*
 - [x] Čistý algoritmus v `TFC.Core`: graf 6–8 místností na mřížce, startovní místnost s cestou nahoru, schody dolů v nejvzdálenější místnosti (BFS), všechno určuje seed.
 - [x] Unity vrstva postaví patro z grafu (instancuje místnosti, propojí dveře). *(`FloorBuilder`, nepoužité dveře se zazdí; `FloorBuilderTests`: průchodnost flood-fillem)*
 - [x] `EnemyAI.patrolArea` se nastaví z místnosti, ve které nepřítel vznikl (dnes `GameObject.Find("PatrolArea" + …)`). *(nový `EnemyController` dostane `Interior` z `PatrolArea` své místnosti a z něj neodejde; legacy `EnemyAI` zůstává jen ve scéně Hra)*
@@ -139,7 +139,7 @@ Závisí na: 1, 4
 Napojeno (noc 2026-12-22): spawner na kotvy, aréna bosse po schodech z patra 3.
 
 ## 6. Nepřátelé
-Každý nepřítel je samostatná položka `[B2: 6 nepřátel sklepa + Matka pavouků]`. Ověřuje se ve vlastní testovací scéně `Assets/Scenes/Test/EnemyTest.unity` (není v buildu). Sprity jsou placeholder. Pohyb a hlídkování staví na `EnemyAI.cs`.
+Každý nepřítel je samostatná položka `[B2: 6 nepřátel sklepa + Matka pavouků]`. Ověřuje se testy (`EnemyReachTests`, `EnemyCounterplayTests`) a ručně přímo v kobce. Sprity jsou placeholder. Pohyb staví na `EnemyController` a `RoomGrid` (cesta kolem překážek), legacy `EnemyAI.cs` zůstává jen ve scéně Hra.
 
 ### 6a. Krysa
 Závisí na: 1, 5
@@ -254,12 +254,12 @@ Závisí na: 2, 5
 - EditMode testy: plný hlad na patře 1 vydrží 300 s (± 1 s); na patře 3 klesá 1,44× rychleji než na patře 1; na nule ubere 5 HP za 10 s; otrava z masa nastane v 20 % ± 1 % z 10 000 pokusů a ubere 5 HP,
 - ruční test: ukazatel klesá a snězení chleba ho zvedne o 40.
 
-Hotovo v Core: `HungerMeter`, `FoodRules` (jídlo, otrava), `HungerConfig`, šance dropu masa v `EnemyDefinition.MeatDropChance`, suchar v poolu truhel. Napojeno (vertikální řez + noc 2026-12-21, bez Unity): hlad tiká v kobce s násobičem patra a na nule ubírá HP, jídlo z vybraného slotu hotbaru klávesou F (`FoodRules.TryEat`: s plným hladem, tedy ve vesnici, se nejí a jídlo zůstane), maso otráví (jed tiká v kobce), maso padá z nepřátel jako sebratelný předmět, HUD ukazuje pruh i číslo. Jed a zpomalení se po návratu a smrti zruší. Čeká na ruční test: ukazatel klesá a snězení chleba ho zvedne o 40 (číslo v HUD).
+Hotovo v Core: `HungerMeter`, `FoodRules` (jídlo, otrava), `HungerConfig`, šance dropu masa v `EnemyDefinition.MeatDropChance`, suchar v poolu truhel. Napojeno (vertikální řez + noc 2026-12-21, bez Unity): hlad tiká v kobce s násobičem patra a na nule ubírá HP, jídlo z vybraného slotu hotbaru levým tlačítkem (`FoodRules.TryEat`: s plným hladem, tedy ve vesnici, se nejí a jídlo zůstane), maso otráví (jed tiká v kobce), maso padá z nepřátel jako sebratelný předmět, HUD ukazuje pruh i číslo. Jed a zpomalení se po návratu a smrti zruší. Čeká na ruční test: ukazatel klesá a snězení chleba ho zvedne o 40 (číslo v HUD).
 
 ## 9. Návrat nahoru `[B2: návrat nahoru]`
 Závisí na: 2, 5, 7
 
-- [x] Ve startovní místnosti každého patra je cesta nahoru. Interakce (klávesa F) vrátí hráče do vesnice se vším, co nese. *(kotva `WayUp` ve startovní místnosti; interakce je na **E** jako u truhel a schodů, F je použití předmětu; rozpor v BLOCKED.md)*
+- [x] Ve startovní místnosti každého patra je cesta nahoru. Interakce (klávesa F) vrátí hráče do vesnice se vším, co nese. *(kotva `WayUp` ve startovní místnosti; interakce je na **E** jako u truhel a schodů)*
 - [x] Výprava se ukončí (`RunState` se vynuluje, hlad se doplní).
 
 **Hotovo když:**
@@ -291,7 +291,7 @@ Závisí na: 2, 4, 5, 7, 10
 - EditMode testy: druhý předmět ve stejné výpravě se odmítne; generátor dá studnu jen na nakonfigurovaná patra (1000 seedů),
 - ruční test: pošlu předmět studnou, umřu a ve vesnici si ho ze studny vyzvednu.
 
-Hotovo v Core: `FloorGenerator(hasWell)`, `WellSend.TrySend`, napojení na `GameState.WellItem` a `VillageWell`. Čeká na ruční test: pošlu předmět studnou, umřu a ve vesnici si ho vyzvednu. Nehotové: objekt studny v místnosti (prefab, interakce, UI výběru předmětu), viz BLOCKED.md.
+Hotovo v Core: `FloorGenerator(hasWell)`, `WellSend.TrySend`, napojení na `GameState.WellItem` a `VillageWell`. Čeká na ruční test: pošlu předmět studnou, umřu a ve vesnici si ho vyzvednu. Napojeno: studna v místnosti, menu výběru předmětu (`WellUI`) a vyzvednutí ve vesnici.
 - Poznámka pro playtest: zapsat, jestli je studna moc vzácná nebo moc častá. Možnosti: každé 2. patro, jen po bossovi, 2 za vrstvu.
 
 ## 12. Skilly Boj na blízko a Obrana `[B2: 2 skilly: Boj na blízko, Obrana]`
@@ -338,7 +338,7 @@ Napojeno (noc 2026-12-21, bez Unity): `IntroSequence` (Core), `IntroController` 
 ## 15. Playtest build `[B1: ověření smyčky]`
 Závisí na: 0–14
 
-- [ ] Windows build. *(připraveno: `TFC/Build/Windows playtest (Development)`, batch build prošel bez chyb; spuštění exe na tomto stroji zablokovalo Windows Application Control, „spustí se na počítači bez Unity“ musí ověřit Tobias)*
+- [ ] Windows build. *(hotovo a na Tobiasově počítači běží: `TFC/Build/Windows playtest (Development)`, zástupce na ploše dělá `tools/launcher/create-shortcut.ps1`; „spustí se na počítači bez Unity“ musí ověřit Tobias)*
 - [ ] Playtest log (`docs/playtest-log.md`): délka výpravy k bossovi, level skillů u bosse, kde byla studna, jestli tester sám chce jít znovu dolů. *(hra teď sama zapisuje `playtest-log.txt` s délkami pater, smrtí, jídlem, studnou, skilly a bossem; návod pro testery v `docs/playtest.md`)*
 - [ ] Doladit čísla v assetech podle výsledků. *(první data z bota: `docs/balance-bot-2026-12-22.md`; bot celou výpravu se skilly 3–4 neprošel, rozhodnutí v BLOCKED.md „Vyvážení“)*
 
@@ -351,11 +351,18 @@ Závisí na: 0–14
 
 ## Vertikální řez (placeholder Unity vrstva, ověřeno jen botem)
 Přidáno po noci na přání uživatele: placeholder grafika (`tools/art/pixelart.js`), hratelná smyčka vesnice → patro 1 → patro 2 → studna → cesta nahoru → prodej a nahrávka bota (`Assets/Tests/PlayMode/DemoPlaythrough.cs`). **Nic z toho není ručně otestované**, proto se kvůli tomu neodškrtávají body „ruční test“.
-- Hráč (`PlayerController`, vstup přes `IPlayerInput`), HP/hlad/jed/zpomalení v HUD, hotbar, inventář (Tab), použití jídla (F).
+- Hráč (`PlayerController`, vstup přes `IPlayerInput`), HP/hlad/jed/zpomalení v HUD, hotbar, inventář (Tab), použití jídla.
 - Nepřátelé (`EnemyController`) nad `BatFlight`, `AmbushState`, `ChargerStateMachine`, `KiteBehavior`, `TongueAttack`; smečky z `EnemySpawnPlanner`; drop masa; XP do skillů.
 - Patro z `FloorLayout` jako **placeholder obdélníkové místnosti 20×11** (dveře uprostřed stěn, kolize na vrstvě `walls`): ruční šablony místností od Tobiase zatím nejsou napojené.
 - Truhly (`LootTable`), schody dolů, cesta nahoru, studna na patře 2, vesnice (Martin, obchod, studna, sestup).
-- Nenapojeno: Matka pavouků a patro 3+ (schody z patra 3 hlásí „not part of this vertical slice“), ukládání, menu Continue, intro, drag & drop v inventáři.
+- Dříve nenapojené věci (Matka pavouků, patro 3, ukládání, menu Continue, intro, drag & drop) jsou hotové, viz položky 5, 6g, 13, 14 a 2b.
+
+## Doplněno podle Tobiase (22. 12. 2026)
+- [x] Čeština vedle angličtiny, přepínač v nastavení, česká písmena ve fontu Silkscreen. *(`Loc`, `CzechTexts`, `tools/font`; `LocTests`, `MenuTests`)*
+- [x] Nové Nastavení (jazyk, hlasitost, celá obrazovka) a Tutoriál. *(`SettingsWindow`, `TutorialWindow`)*
+- [x] Pauza na Esc ve vesnici i v kobce. *(`PauseMenu`)*
+- [x] Sloupy v místnostech souměrně. *(`RoomTools.Normal`; `RoomTemplateTests`)*
+- [x] Kurzor myši je vidět i po odchodu z menu. *(`GameCursor`; `MenuTests`)*
 
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.

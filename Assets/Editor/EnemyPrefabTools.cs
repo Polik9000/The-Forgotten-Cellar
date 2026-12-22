@@ -7,7 +7,8 @@ namespace TFC.EditorTools
 {
     /// <summary>
     /// Sestaví prefaby nepřátel (Assets/Prefabs/Enemies/Id.prefab) z EnemyDefinition assetů a propojí je s assetem.
-    /// Existující prefab nepřepisuje (může být ručně upravený), jen doplní chybějící odkaz v assetu.
+    /// Existující prefab nepřepisuje (může být ručně upravený), jen doplní chybějící odkaz v assetu a vymění komponenty, kterým chybí skript.
+    /// Z příkazové řádky: -executeMethod TFC.EditorTools.EnemyPrefabTools.BuildEnemyPrefabs
     /// </summary>
     public static class EnemyPrefabTools
     {
@@ -36,6 +37,7 @@ namespace TFC.EditorTools
                     created++;
                     Debug.Log("[EnemyPrefabTools] Vytvořen prefab " + path);
                 }
+                else if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(prefab) > 0) Repair(path);
 
                 if (def.Prefab != prefab)
                 {
@@ -68,6 +70,20 @@ namespace TFC.EditorTools
             {
                 Object.DestroyImmediate(go);
             }
+        }
+
+        /// <summary>YSort býval v souboru World.cs, takže na něj prefab neměl platný odkaz.</summary>
+        private static void Repair(string path)
+        {
+            var go = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(go);
+                if (go.GetComponent<YSort>() == null) go.AddComponent<YSort>();
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+                Debug.Log("[EnemyPrefabTools] Opraven prefab " + path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(go); }
         }
 
         private static void EnsureFolder(string parent, string name)

@@ -36,6 +36,7 @@ MonoBehaviour:
     playerLeft: {fileID: -168421969075237668, guid: 22d8747072b830140b18c456df8d5330, type: 3}
     slash: {fileID: 21300000, guid: c9bb06567f85f6c43a290f4981cc4648, type: 3}
     pixel: {fileID: 21300000, guid: 1aac034658fafd045bec40a87e213335, type: 3}
+    exitArrow: {fileID: 21300000, guid: e0968c98e50c3444f9c6163f08476b56, type: 3}
     rubble: {fileID: 21300000, guid: 78347e63ea119494eb2f67f1947963e6, type: 3}
     dungeonWell: {fileID: 21300000, guid: 3799187ca3961314b9cb5d0b58ba2721, type: 3}
     chestClosed: {fileID: 8901121445482423661, guid: edfac48d6c394b1499426d90a4f02709, type: 3}
@@ -49,6 +50,7 @@ MonoBehaviour:
     villageWell: {fileID: 21300000, guid: 6bc7bbbcc4fb8764ca901375fbe58c91, type: 3}
     cellarEntrance: {fileID: 21300000, guid: 352105b0b99dcd74a988e228a5d7546b, type: 3}
     martin: {fileID: 21300000, guid: f6ada644c83b9a142ba0bf2cdc918e84, type: 3}
+    stallFront: {fileID: 21300000, guid: a790680068a2c0c4c9b252a148a99aad, type: 3}
     shopPanel: {fileID: 21300000, guid: 32fc5e5fa230b0b428cd3bdd88583b63, type: 3}
     hungerIcon: {fileID: 21300000, guid: d82622ccf1c052c46873a1d01959c4c7, type: 3}
     skillMelee: {fileID: 21300000, guid: 3612b161465b6ee41ba9aec1cb8a06bd, type: 3}
@@ -58,6 +60,25 @@ MonoBehaviour:
     hotbar: {fileID: 3547523828866080421, guid: bdfd1960c1e90a248a4a4c95732c9be8, type: 3}
     inventoryFrame: {fileID: -7507907947608166738, guid: 52d6fe2bfbbad6440b37f316db8294ea, type: 3}
     chestFrame: {fileID: 8460401497469694435, guid: 650a7c59417c93842b6e3fd50b02140f, type: 3}
+    mouseLeft: {fileID: 21300000, guid: 6ce62928c76506d42a871fa6594ec4bd, type: 3}
+    mouseWheel: {fileID: 21300000, guid: 2f7d4b27dc4f67f49ba8328ce677ac55, type: 3}
+    ring: {fileID: 21300000, guid: 67e5e09980c2e3549bb854ceac832555, type: 3}
+    cursor: {fileID: 2800000, guid: dc3bfc0b8258b794b9f5fcebaab78c62, type: 3}
+  audio:
+    attack: {fileID: 0}
+    playerHurt: {fileID: 0}
+    enemyHit: {fileID: 0}
+    enemyDeath: {fileID: 0}
+    playerDeath: {fileID: 0}
+    chestOpen: {fileID: 0}
+    wellUse: {fileID: 0}
+    bossEngaged: {fileID: 0}
+    bossDefeated: {fileID: 0}
+    levelUp: {fileID: 0}
+    music: {fileID: 0}
+    sfxVolume: 0.8
+    musicVolume: 0.5
+  playtestLog: 1
   dungeonTiles:
   - {fileID: 5256486478382571722, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}
   - {fileID: -2551229107571221459, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}

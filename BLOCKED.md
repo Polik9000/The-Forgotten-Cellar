@@ -1,20 +1,45 @@
 # BLOCKED
 
+## Revize 2026-12-22 po Tobiasově zpětné vazbě: co čeká na tebe
+Tvoje tři připomínky (Martin na pultu, truhla, „díry“ v podlaze) a chyby, které našla revize s agenty, jsou opravené. Níže je jen to, co je tvoje rozhodnutí. Seřazeno podle důležitosti.
+
+1. **Kobka zatím nemá čím odměnit.** Pravidlo A3 říká, že vesnická výbava je slabší, ale teď je to naopak: z truhel padají jen čepice a kalhoty Stealth (obrana 1 a 1), u Martina koupíš vestu s obranou 2 a sekeru s poškozením 3. **Vzácný předmět neexistuje žádný**, takže výkup za 20 mincí z B3 nemůže nastat. Za celou výpravu si vyneseš nejvýš dva kusy po 5 mincích. Přitom „hlouběji, nebo domů“ stojí právě na kořisti.
+   - Návrh (jen data, čísla k odsouhlasení): čepice a kalhoty Stealth obrana 2; jeden vzácný kus výbavy na tělo (obrana 3) a jedna vzácná zbraň (poškození 4), oba jen z truhel. Jména a sprity jsou na tobě.
+2. **Vyvážení pater 2–3** (data v `docs/balance-bot-2026-12-22.md`, běh 3). Po opravě pohybu bot dohrál 2 z 20 výprav, běžným nepřátelům ale pořád neuhýbá. Nejčastěji umírá na hada a jed (kousnutí 2 + 5 HP z 22). Zkusil jsem varianty: s lektvarem v truhlách došel o kousek dál (53 pater místo 49), s obranou 2 u výbavy z kobky poprvé vyhrál (2 z 20). Na 5 seedech jsou to náznaky, ne důkaz. Doporučení: nejdřív bod 1, pak playtest.
+3. ~~V nové hře není menu na Esc.~~ Přidáno 2026-12-22 (Pokračovat, Tutoriál, Nastavení, Hlavní menu). Odchod do menu uprostřed výpravy se počítá jako smrt, stejně jako vypnutí hry, a chce druhé kliknutí. **K potvrzení.**
+4. **Nepřátelé splývají s tmavou podlahou**, hlavně krysa a pavouk. Jsou to tvoje sprity a tvůj styl, takže jsem je nechal. Možnosti: světlo kolem hráče (lucerna), nebo světlejší obrys spritů.
+5. **Levely skillů u bosse.** Kdo jde rovnou ke schodům, má u bosse Melee kolem levelu 4, jak chce B3. Kdo vybije všechny místnosti, má 7–9. Zatím bych nic neměnil; ladicí log levely zapisuje, playtest ukáže, co je běžné.
+6. **Čísla mimo assety.** V kódu zůstávají konstanty, které nejsou v B3: dosah hráče 1,7, pauza útoku 0,4 s, nesmrtelnost po zásahu 0,5 s, přitažení ropuchou (14 dlaždic/s, 0,25 s), rychlost pavučiny 6, výpad hada (3× rychlost, 0,25 s). Pokud je chceš ladit v Inspectoru, přesunu je.
+
+**Změny chování, o kterých máš vědět**
+- **Nepřátelé jsou nebezpečnější než dřív.** Dřív se sekali o rohy (krysa se ke hráči nedostala ve 29–57 % případů podle místnosti) a na okrajové dlaždice nesměli vůbec. Teď si cestu najdou. Když hráč uteče do chodby, vrátí se na své místo.
+- **Pes** přestane mířit 0,35 s před rozběhem (`aimLockTime`) a sám nechodí blíž než 2,5 dlaždice (`chargeDistance`). **Ropucha** netahá hráče blíž než 1,5 dlaždice (`tongueMinRange`). Všechno jsou placeholdery v assetech.
+- **Boss** se zastaví 1,7 dlaždice od hráče a jde zasáhnout z 2,15 (dřív 1,7), aby hráč nestál uvnitř jeho spritu. Pro toho, kdo uhýbá, je teď o něco lehčí.
+- **Truhla:** klik přesune věc na druhou stranu, vesnické věci ale jdou odložit jen tažením. Co v truhle necháš, po odchodu z patra zmizí. Výbava se nasazuje až v inventáři (Tab).
+- **Save** má vedle sebe zálohu předchozího uložení (`save.json.bak`), ze které se hra načte, když je hlavní soubor poškozený.
+- **Inventář** používá tvoje čtyři panely ze scény Hra a věci kreslí 1:1 s rámem, takže výbava sedí na siluety. **Zbraň vlastní slot nemá**, drží se v ruce z hotbaru jako v Minecraftu (tvoje rozhodnutí 22. 12., v konceptu je opravené B3).
+- **Hotbar:** 1–4 nebo kolečko vezme věc do ruky, levé tlačítko nebo mezerník ji použije. Klávesa F zmizela. Sebrané a koupené jídlo, lektvary a zbraně jdou rovnou do volného slotu hotbaru, výbava do batohu. Pěst (bez zbraně v ruce) dává 1 poškození.
+
+- **Místnosti:** sloupy stojí v každé místnosti souměrně (tvoje připomínka 22. 12., hlídá test). `Room_Rubble` se jmenuje `Room_Colonnade`, protože z kamenů rozházených po místnosti jsou dvě řady sloupů.
+- **Čeština:** překlady jsou v `Assets/Scripts/MVP/Core/CzechTexts.cs`, vlevo anglicky, vpravo česky. Zkontroluj hlavně jména předmětů (Cap of Stealth = Čepice stínů, Hand Axe = Sekyrka, Patched Vest = Látaná vesta) a „Hunger“, které je česky **Sytost**, protože ukazatel je plný, když je hráč najedený.
+- **Menu:** ze scény `Uvodni_Obrazovka` zmizely panely Tutorial a Settings z první hry a pomocné objekty kolem nich. Nová okna staví kód (`TutorialWindow`, `SettingsWindow`), pozadí a tlačítka zůstala tvoje.
+
+**Testy:** Windows na tomto stroji blokují knihovnu Burst (error 4551) a chyba občas shodí náhodný test. Pomáhá přidat k příkazu z CLAUDE.md přepínač `--burst-disable-compilation`.
+
 ## Noc 2026-12-22 (větev `overnight/2026-12-21`): rozhodnutí k potvrzení
 Žádná položka se nezablokovala (všechny prošly na 1. pokus). Unity bylo k dispozici, všechno je ověřené v Unity 6000.3.14f1 v batch módu (viz OVERNIGHT-REPORT.md). Níže jsou rozhodnutí, která jsem udělal sám a která čekají na tvoje odsouhlasení. U každého je doporučení.
 
 **Rozpory se zadáním TODO**
-- **Použití předmětu z hotbaru je na F, ne na levém tlačítku (2b).** Levé tlačítko útočí zbraní z gear slotu (bod 3), takže obojí najednou nejde. Možnosti: (a) nechat F (doporučuji), (b) levé tlačítko použije jídlo nebo lektvar, když je ve vybraném slotu hotbaru, jinak útočí, (c) útok jen mezerníkem a levé tlačítko jen na použití. TODO 2b, bod „Hotbar … použití levým tlačítkem“ je proto neodškrtnutý.
-- **Cesta nahoru je na E, ne na F (9).** E je interakce (truhla, schody, studna, Martin), F je použití předmětu. Doporučuji nechat E. Položku jsem odškrtl s poznámkou.
+- ~~Použití předmětu z hotbaru je na F, ne na levém tlačítku (2b).~~ Vyřešeno 2026-12-22: levé tlačítko použije, co hráč drží v ruce.
+- **Cesta nahoru je na E, ne na F (9).** E je interakce (truhla, schody, studna, Martin), F se už nepoužívá. Doporučuji nechat E.
 - **Zpomalení pavučinou** působí na nového hráče (`PlayerController`: rychlost × `SlowStatus.SpeedMultiplier`), ne na legacy `Pohyb.moveSpeed`. `Pohyb` patří ke staré scéně `Hra`, a tak jsem ho neměnil.
-- **Místnosti nejsou kreslené ručně**, podle zadání noci je skládá skript `TFC/Dungeon/Build room templates` z Tobiasových dlaždic. Prefaby `Assets/Prefabs/Rooms/*.prefab` jde v editoru dokreslit (Tile Palette). **Pozor:** menu `Rebuild room templates (overwrite)` ruční úpravy přepíše, menu `Build room templates` existující prefaby nechá být. U dvou místností jsem kvůli pravidlům (3×3 kolem studny, kotvy mimo okraj) posunul kotvy: Rubble (studna na (8,2), spawn na (6,1)), Split (cesta nahoru na (1,3)).
+- **Místnosti nejsou kreslené ručně**, podle zadání noci je skládá skript `TFC/Dungeon/Build room templates` z Tobiasových dlaždic. Prefaby `Assets/Prefabs/Rooms/*.prefab` jde v editoru dokreslit (Tile Palette). **Pozor:** menu `Rebuild room templates (overwrite)` ruční úpravy přepíše, menu `Build room templates` existující prefaby nechá být. Rozvržení všech místností je v `RoomTools.Normal`.
 
 **Placeholder čísla (nejsou v B3), všechna v assetech**
 - **Matka pavouků** (`MotherOfSpiders.asset`): B3 čísla 150 HP / 6 dmg / 50 XP zůstala a **neškálují se podle patra** (`scalesWithFloor = false`, jinak by měla na patře 4 259 HP a XP by bylo 86). Nové: poloměr těla 1,0, dosah útoku 1,2, **nápřah 0,6 s** (boss zčervená a udeří, jen když je hráč pořád na dosah, takže jde uhnout), nejvýš 6 pavučin o poloměru 1,2, prasklé vajíčko posledních 2 s. První úder nejdřív 0,6 s po začátku boje (konstanta v `BossAI`). Boj začne, až boss hráče uvidí (v `chaseRange` a bez zdi mezi nimi).
 - **Malý pavouk** (`Spiderling.asset`, nový): 3 HP, 1 dmg, 1 XP, rychlost 4,5, útok každou 1 s, dosah 0,3, neškáluje se. Chová se jako krysa. Po smrti bosse zmizí (bez XP).
-- **Truhla** pojme 10 předmětů. Při otevření se vedle ní ukáže inventář ve 2/3 velikosti.
+- **Truhla** pojme 10 předmětů. *(Rozložení změněno 2026-12-22 podle tebe: truhla, pod ní batoh, dole hotbar, viz výše.)*
 - **Smečky:** členové se rozmístí 0,25–0,7 dlaždice kolem kotvy `EnemySpawn`. Hráč začíná uprostřed startovní místnosti.
-- **Rychlost střely pavouka 6** je pořád konstanta v `SpiderAI` (jako dřív ve vertikálním řezu). Pokud ji chceš ladit, přesunu ji do `Spider.asset`.
 
 **Vyvážení: rozhodnutí je na tobě (data v `docs/balance-bot-2026-12-22.md`)**
 - **Boss je splnitelný, ale jen s uhýbáním.** S dýkou a skilly 3/3 a 4/4 vyhrál bot 4–5 z 5 bojů (podle běhu), když uhýbal nápřahu (boj asi 40 s, zbylo 3–22 HP). Při stání na místě nevyhrál ani jednou, a to ani na levelu 10. Hráč vydrží 4 zásahy (asi 9 s), dýka potřebuje 60–71 zásahů (asi 24–28 s čistého útoku).
@@ -30,9 +55,9 @@
 - V repu je jen `Assets/Hudba/2.wav` (smyčka z menu první hry, hraje v `Uvodni_Obrazovka`). Zvukové efekty nejsou, takže sloty v `GameConfig → Audio` jsou prázdné a nic jsem nevymýšlel. Hudbu do hry dáš přetažením klipu do slotu `Music`.
 
 **Technické**
-- **Windows build** vznikne (`TFC/Build/Windows playtest (Development)`), ale spustit `TheForgottenCellar2.exe` na tomto stroji zablokovalo Windows Application Control (Smart App Control nepustí nepodepsaný exe). Ověřit spuštění musíš ty (TODO 15 zůstává neodškrtnuté).
+- ~~Windows build nejde na tomto stroji spustit.~~ Od 2026-12-22 dopoledne ho Smart App Control pouští (hra naběhla, menu česky). Zbývá ověřit počítač bez Unity (TODO 15). Pozor na změnu ikony, jména a verze, viz `docs/playtest.md`, bod 5.
 - **Ladicí log** je ve výchozím stavu zapnutý v Development buildu **i v editoru** (`Debug.isDebugBuild`). Vypnout jde v `GameConfig → Playtest Log`. Bot a PlayMode testy do logu nepíšou.
-- Chyba `Burst ... error code 4551` v logu Unity je způsobená Windows Application Control (blokuje nepodepsanou Burst DLL). Testy ani build neovlivňuje.
+- Chyba `Burst ... error code 4551` v logu Unity je způsobená Windows Application Control (blokuje nepodepsanou Burst DLL). Build neovlivňuje, ale občas shodí náhodný test; pomáhá `--burst-disable-compilation`.
 
 ## Noc 2026-12-21 (větev `claude/overnight-unity-wiring`): rozhodnutí k potvrzení
 Položky 13, 10, 8, 12 a 14 jsou napojené, žádná nebyla zablokovaná (každá napoprvé). **Běh neměl Unity:** ověřeno jen offline kontrolou `tools/offline-check/` (type-check proti stubům + Core testy, 73/73). `SessionSaveTests` a `DeathFlowTests` běží jen v Unity. Zbývající body 13 (menu) a 14 (scéna Intro) potřebují spustit TFC/Art/Build scenes (OVERNIGHT-REPORT.md).
@@ -50,7 +75,7 @@ Položky 13, 10, 8, 12 a 14 jsou napojené, žádná nebyla zablokovaná (každ�
 - Položky 14 (textové intro) a 15 (playtest build) jsou čistě ruční, nebudu je implementovat naslepo.
 
 ## Rozhodnutí k potvrzení (nezablokovalo práci)
-- **Stealth set (položka 2a):** B3 má 4 gear sloty (hlava, tělo, nohy, zbraň), ale legacy set má 6 kusů (čepice, kalhoty, 2 boty, 2 rukavice). Vytvořil jsem assety jen pro `CapOfStealth` (hlava, obrana 1) a `PantsOfStealth` (nohy, obrana 1). Boty a rukavice (sprity v `Assets/Textury/Items/`) nemají slot. Možnosti: (a) nechat je mimo MVP, (b) přiřadit boty k slotu nohy / rukavice k tělu jako samostatné předměty, (c) udělat z nich kus „těla“. Doporučení: (a), v MVP stačí cap + pants; tělo doplní vesnická výbava (položka 7).
+- **Stealth set (položka 2a):** B3 má 3 gear sloty (hlava, tělo, nohy), ale legacy set má 6 kusů (čepice, kalhoty, 2 boty, 2 rukavice). Vytvořil jsem assety jen pro `CapOfStealth` (hlava, obrana 1) a `PantsOfStealth` (nohy, obrana 1). Boty a rukavice (sprity v `Assets/Textury/Items/`) nemají slot. Možnosti: (a) nechat je mimo MVP, (b) přiřadit boty k slotu nohy / rukavice k tělu jako samostatné předměty, (c) udělat z nich kus „těla“. Doporučení: (a), v MVP stačí cap + pants; tělo doplní vesnická výbava (položka 7).
 - **Lektvar léčení:** legacy léčil +20 (hráč měl 10 HP); pro hráče s 20 HP jsem dal `healAmount = 10`. K ladění v playtestu.
 - **Dýka** má origin `Village` (startovní zbraň, nevykoupí se a po smrti zůstává). Chléb má origin `Village`, suchar a syrové maso `Dungeon`.
 - Pool truhlí (`Assets/Data/Loot/ChestLoot.asset`) je zatím suchar, čepice a kalhoty (syrové maso padá z nepřátel, ne z truhel, podle položky 8). Lektvar do truhel nepatří, dokud o tom nerozhodne uživatel.
@@ -91,7 +116,7 @@ Všechna logika, kterou jde ověřit bez editoru, je v `TFC.Core` (a data v `Ass
 | `Player.cs`: staty z `PlayerDefinition`/`PlayerStats`, smrt → `RunFlow.ApplyDeath` a přenos do Village (místo `Time.timeScale = 0` a DeadPanel), XP do `SkillSet` místo `PlayerLevelManager` *(smrt napojena 2026-12-21 přes `PlayerDeath`)* | `PlayerStats`, `RunFlow`, `SkillSet` |
 | Odstranit `PlayerLevelManager` a jeho UI (je navázaný na scény) | položka 3 |
 | Scéna `Village` (Martin, studna, tlačítko Sestup, UI obchodu) | `Shop`, `VillageWell`, `ShopConfig` |
-| Studna v kobce (objekt v místnosti, výběr předmětu), cesta nahoru (F) | `WellSend`, `RunFlow.ReturnToVillage` |
+| Studna v kobce (objekt v místnosti, výběr předmětu), cesta nahoru (E) | `WellSend`, `RunFlow.ReturnToVillage` |
 | Hlad: tick v Dungeon scéně s `FloorConfig.HungerMultiplier`, HP ztráty, HUD, jídlo z hotbaru, drop masa při smrti nepřítele (`EnemyDefinition.MeatDropChance`) *(napojeno 2026-12-21)* | `HungerMeter`, `FoodRules` |
 | Skilly: UI panel (level, XP do dalšího), volání `OnEnemyKilled` a `OnPlayerHit` *(napojeno 2026-12-21)* | `SkillSet` |
 | Ukládání: volat `SaveFile.Write` při návratu a po nákupu/prodeji, při sestupu uložit snímek s `inRun`, menu Continue/New Game v `Uvodni_Obrazovka` *(napojeno 2026-12-21; menu do scény přidá TFC/Art/Build scenes)* | `SaveFile`, `SaveSerializer` |

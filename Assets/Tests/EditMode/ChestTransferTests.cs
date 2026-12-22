@@ -18,22 +18,25 @@ namespace TFC.Tests
         public void TakeFirstFree_MovesItemToFirstFreeSlot()
         {
             var inv = new Inventory();
-            inv.TryAdd(FakeItem.Of("a"));
-            var chest = Chest(FakeItem.Of("x"), FakeItem.Of("y"));
+            inv.TryPlace(SlotRef.Hotbar(0), FakeItem.Of("a"));
+            var chest = Chest(FakeItem.Gear("cap", GearSlot.Head), FakeItem.Of("food"));
             Assert.AreEqual(TransferResult.Ok, ChestTransfer.TakeFirstFree(chest, 1, inv));
-            Assert.AreEqual("y", inv.Get(SlotRef.Backpack(1)).Id);
-            CollectionAssert.AreEqual(new[] { "x" }, chest.ConvertAll(i => i.Id));
+            Assert.AreEqual("food", inv.Get(SlotRef.Hotbar(1)).Id, "jídlo rovnou do ruky");
+            Assert.AreEqual(TransferResult.Ok, ChestTransfer.TakeFirstFree(chest, 0, inv));
+            Assert.AreEqual("cap", inv.Get(SlotRef.Backpack(0)).Id, "výbava do batohu");
+            Assert.AreEqual(0, chest.Count);
         }
 
         [Test]
-        public void TakeFirstFree_FullBackpack_KeepsEverything()
+        public void TakeFirstFree_NoFreeSlot_KeepsEverything()
         {
             var inv = new Inventory();
             FillBackpack(inv);
+            for (int i = 0; i < Inventory.HotbarSize; i++) inv.TryPlace(SlotRef.Hotbar(i), FakeItem.Of("h" + i));
             var chest = Chest(FakeItem.Of("x"));
             Assert.AreEqual(TransferResult.BackpackFull, ChestTransfer.TakeFirstFree(chest, 0, inv));
             Assert.AreEqual(1, chest.Count);
-            Assert.AreEqual(12, inv.Count);
+            Assert.AreEqual(16, inv.Count);
         }
 
         [Test]
@@ -96,11 +99,11 @@ namespace TFC.Tests
         {
             var inv = new Inventory();
             var helmet = FakeItem.Gear("helmet", GearSlot.Head, defense: 1);
-            var dagger = FakeItem.Gear("dagger", GearSlot.Weapon, damage: 2);
+            var dagger = FakeItem.Weapon("dagger", 2);
             var chest = Chest(dagger, helmet, FakeItem.Of("bread"));
 
             Assert.AreEqual(TransferResult.NotAllowed, ChestTransfer.TakeTo(chest, 0, inv, SlotRef.Gear(GearSlot.Head)), "zbraň do hlavy");
-            Assert.AreEqual(TransferResult.NotAllowed, ChestTransfer.TakeTo(chest, 2, inv, SlotRef.Gear(GearSlot.Weapon)), "jídlo do zbraně");
+            Assert.AreEqual(TransferResult.NotAllowed, ChestTransfer.TakeTo(chest, 2, inv, SlotRef.Gear(GearSlot.Legs)), "jídlo na nohy");
             Assert.AreEqual(3, chest.Count);
             Assert.AreEqual(0, inv.Count);
 
@@ -212,7 +215,7 @@ namespace TFC.Tests
         [Test]
         public void Weapon_ShowsDamageAndOrigin()
         {
-            var t = HudText.ItemTooltip(new FakeItem { Id = "dagger", Type = ItemType.Weapon, GearSlot = GearSlot.Weapon, Damage = 3, Origin = ItemOrigin.Village }, "Dagger");
+            var t = HudText.ItemTooltip(new FakeItem { Id = "dagger", Type = ItemType.Weapon, Damage = 3, Origin = ItemOrigin.Village }, "Dagger");
             Assert.AreEqual("Dagger: Weapon, Damage 3, Village", t);
         }
 
@@ -227,7 +230,7 @@ namespace TFC.Tests
         public void Food_ShowsNutrition()
         {
             var t = HudText.ItemTooltip(new FakeItem { Id = "bread", Type = ItemType.Food, Nutrition = 40, Origin = ItemOrigin.Village }, "Bread");
-            Assert.AreEqual("Bread: Food, Nutrition 40, Village", t);
+            Assert.AreEqual("Bread: Food, Hunger +40, Village", t);
         }
 
         [Test]

@@ -13,11 +13,19 @@ namespace TFC.Game
         public PlayerController Player { get; private set; }
         public ShopUI Shop { get; private set; }
         public HudController Hud { get; private set; }
+        public PauseMenu Pause { get; private set; }
         public Interactable MartinTalk { get; private set; }
         public Interactable WellPoint { get; private set; }
         public Interactable CellarEntrance { get; private set; }
+        /// <summary>Přední část stánku (plachta, pult, zboží). Kreslí se přes Martina, ale pod hráčem, který stojí před pultem.</summary>
+        public SpriteRenderer StallFront { get; private set; }
         public IPlayerInput InputSource { get; set; }
         public bool Built { get; private set; }
+
+        private const float BackgroundWidth = 16f, BackgroundHeight = 9f;
+        /// <summary>Blíž už kamera nesmí, aby hráč na spodním okraji vesnice nezmizel z obrazu (na hodně širokém monitoru zůstanou pruhy).</summary>
+        private const float ClosestCamera = 4.1f;
+        private Camera cam;
 
         private void Start()
         {
@@ -29,13 +37,14 @@ namespace TFC.Game
         {
             PlaytestLogger.Install(config);
             AudioManager.Ensure(config, true);
+            GameCursor.Show(config);
             GameSession.Init(config);
             if (GameSession.State.IsOnRun) GameSession.ReturnToVillage();
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
             GameSession.UiOpen = false;
             var art = config.art;
-            var cam = World.EnsureCamera(4.5f);
-            cam.transform.position = new Vector3(8, 4.5f, -10);
+            cam = World.EnsureCamera(BackgroundHeight / 2f);
+            cam.transform.position = new Vector3(BackgroundWidth / 2f, BackgroundHeight / 2f, -10);
             World.EnsureGlobalLight();
 
             World.MakeSprite("Background", art.villageBackground, new Vector3(8, 4.5f, 0), -100);
@@ -45,22 +54,23 @@ namespace TFC.Game
             well.AddComponent<YSort>();
             WellPoint = well.AddComponent<Interactable>();
             WellPoint.radius = 1.9f;
-            WellPoint.prompt = () => GameSession.State.WellItem != null ? "E: Take " + GameSession.Name(GameSession.State.WellItem) + " from the well" : "The well is empty";
+            WellPoint.prompt = () => GameSession.State.WellItem != null ? Loc.F("E: Take {0} from the well", GameSession.Name(GameSession.State.WellItem)) : Loc.T("The well is empty");
             WellPoint.onUse = () => CollectFromWell();
 
             var cellar = World.MakeSprite("CellarEntrance", art.cellarEntrance, new Vector3(8f, 5.0f, 0), -20);
             CellarEntrance = cellar.AddComponent<Interactable>();
             CellarEntrance.radius = 1.7f;
-            CellarEntrance.prompt = () => "E: Descend into the cellar";
+            CellarEntrance.prompt = () => Loc.T("E: Descend into the cellar");
             CellarEntrance.onUse = Descend;
+            ExitMarker.Create(config, cam, CellarEntrance, up: false, lift: 1.5f);
 
-            // Martin stojí ZA pultem: pult a stříška se překreslí přes něj výřezy z pozadí (bez nové grafiky) a pult má kolizi
-            var martin = World.MakeSprite("Martin", art.martin, new Vector3(StallX, 4.2f, 0), 0);
-            MakeStallFront(art.villageBackground);
+            // Martin stojí uvnitř stánku: za ním je tmavý vnitřek (v pozadí vesnice), před ním pult a stín plachty (StallFront)
+            var martin = World.MakeSprite("Martin", art.martin, FromBackground(StallCenter, 70.5f), 0);
+            MakeStall(art.stallFront);
             martin.AddComponent<YSort>();
             MartinTalk = martin.AddComponent<Interactable>();
             MartinTalk.radius = 2.7f;
-            MartinTalk.prompt = () => "E: Talk to Martin (shop)";
+            MartinTalk.prompt = () => Loc.T("E: Talk to Martin (shop)");
 
             Player = PlayerController.Create(config, new Vector2(8, 2.4f), InputSource);
             Shop = ShopUI.Create(config, cam);
@@ -68,29 +78,34 @@ namespace TFC.Game
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
-            Hud.Init(config, cam, Player, () => "Village");
+            Hud.Init(config, cam, Player, () => Loc.T("Village"));
+            Pause = PauseMenu.Create(config, cam, Player);
             Built = true;
         }
 
-        private const float StallX = 13.1f;
-
-        /// <summary>Výřez z pozadí (v pixelech pozadí, počátek vlevo nahoře) jako samostatný sprite přesně na svém místě.</summary>
-        private static void MakeBackgroundCrop(Sprite bg, string name, int x, int yTop, int w, int h, int order)
+        /// <summary>V okně širším než 16:9 se kamera přiblíží, aby vedle pozadí nebyla vidět černá. Okno jde měnit i za běhu.</summary>
+        private void LateUpdate()
         {
-            float bgH = bg.rect.height;
-            var crop = Sprite.Create(bg.texture, new Rect(bg.rect.x + x, bg.rect.y + bgH - yTop - h, w, h), Vector2.zero, bg.pixelsPerUnit, 0, SpriteMeshType.FullRect);
-            // pozadí je 240×135 px na 16×9 jednotek: 15 px = 1 jednotka
-            World.MakeSprite(name, crop, new Vector3(x / 15f, (bgH - yTop - h) / 15f, 0), order);
+            if (Built) cam.orthographicSize = Mathf.Clamp(BackgroundWidth / 2f / cam.aspect, ClosestCamera, BackgroundHeight / 2f);
         }
 
-        private void MakeStallFront(Sprite bg)
+        /// <summary>Střed stánku v pixelech pozadí vesnice (240×135 px na 16×9 jednotek, 15 px = 1 jednotka, počátek vlevo nahoře).</summary>
+        private const float StallCenter = 196f;
+        /// <summary>Řazení: Martin (YSort 957) &lt; pult s plachtou &lt; hráč před pultem (YSort 971 a víc).</summary>
+        private const int StallFrontOrder = 965;
+
+        private static Vector3 FromBackground(float px, float py) => new Vector3(px / 15f, (135f - py) / 15f, 0);
+
+        /// <summary>
+        /// Přední část stánku a kolize. StallFront.png (62×60 px) kreslí tools/art/pixelart.js a v pozadí leží levým horním rohem
+        /// na (165, 39), viz konstanta STALL tam. Kolize končí kousek nad spodkem pultu, aby hráč stál těsně u něj.
+        /// </summary>
+        private void MakeStall(Sprite front)
         {
-            // pořadí: Martin (YSort ≈ 958) < pult a stříška (965) < hráč před pultem (≥ 969)
-            MakeBackgroundCrop(bg, "StallCounter", 166, 78, 60, 10, 965);
-            MakeBackgroundCrop(bg, "StallAwning", 166, 48, 60, 14, 965);
+            StallFront = World.MakeSprite("StallFront", front, FromBackground(StallCenter, 69f), StallFrontOrder).GetComponent<SpriteRenderer>();
             var counter = new GameObject("StallCollider") { layer = Mathf.Max(0, LayerMask.NameToLayer("walls")) };
-            counter.transform.position = new Vector3(StallX, 4.3f, 0);
-            counter.AddComponent<BoxCollider2D>().size = new Vector2(3.9f, 1.9f);
+            counter.transform.position = new Vector3(StallCenter / 15f, 4.25f, 0);
+            counter.AddComponent<BoxCollider2D>().size = new Vector2(58f / 15f, 2.1f);
         }
 
         private void MakeBounds(float x0, float x1, float y0, float y1)
@@ -115,9 +130,9 @@ namespace TFC.Game
         {
             var item = GameSession.State.WellItem;
             var res = GameSession.CollectFromWell();
-            if (res == TradeResult.Ok) GameSession.Say("Took " + GameSession.Name(item) + " from the well.");
-            else if (res == TradeResult.InventoryFull) GameSession.Say("Your backpack is full.");
-            else GameSession.Say("The well is empty.");
+            if (res == TradeResult.Ok) GameSession.Say(Loc.F("Took {0} from the well.", GameSession.Name(item)));
+            else if (res == TradeResult.InventoryFull) GameSession.Say(Loc.T("Your backpack is full."));
+            else GameSession.Say(Loc.T("The well is empty."));
             return res;
         }
 

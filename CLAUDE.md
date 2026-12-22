@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Projekt
-The Forgotten Cellar 2: pixel-art extraction roguelite v Unity 2D (pokračování The Forgotten Cellar). Hra je v angličtině, dokumentace a komentáře česky.
+The Forgotten Cellar 2: pixel-art extraction roguelite v Unity 2D (pokračování The Forgotten Cellar). Hra umí anglicky a česky (přepínač v nastavení), dokumentace a komentáře jsou česky.
 
 - **Zdroj pravdy:** [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md). Část A je celá vize, část B je MVP. Implementuje se jen to, co je v B2 ve sloupci „Je v MVP“.
 - **Plán:** [`TODO.md`](TODO.md). Pracuj položku po položce v daném pořadí, nezačínej položku s nehotovými závislostmi. Hotovou položku odškrtni až po splnění všech kritérií „Hotovo když“.
@@ -28,7 +28,7 @@ The Forgotten Cellar 2: pixel-art extraction roguelite v Unity 2D (pokračován�
 - **Čísla z B3 patří do ScriptableObject assetů**, nikdy natvrdo do kódu. Když se čísla v docs změní, uprav assety a testy, které je kontrolují.
 - **Nic se neidentifikuje podle `gameObject.name`.** Žádné `name.Contains(...)` ani ukládání stavu do jmen objektů (tak fungoval starý inventář).
 - Žádné `FindAnyObjectByType` / `GameObject.Find` v `Update`. Reference přes `[SerializeField]` nebo jednou v `Awake`.
-- Nové identifikátory anglicky, komentáře česky, herní texty anglicky.
+- Nové identifikátory anglicky, komentáře česky. Herní texty piš v kódu anglicky přes `Loc.T` / `Loc.F` (stálé popisky `Localize`, `Loc.Key`) a ke každému přidej češtinu do `CzechTexts`, úplnost hlídá `LocTests`.
 - Vstup: aktivní jsou starý i nový Input System (`activeInputHandler: 2`). Nový kód zatím používá `Input.*` jako zbytek projektu. Přechod na nový Input System by byl samostatná položka.
 - S každým novým nebo přesunutým souborem v `Assets/` commituj i jeho `.meta`. Při ručním vytváření `.meta` použij nový náhodný GUID.
 - Scény a prefaby (YAML) ručně neupravuj, kromě drobných a ověřitelných změn. Raději popiš, co má uživatel udělat v editoru.

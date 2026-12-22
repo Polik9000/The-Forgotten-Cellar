@@ -36,7 +36,7 @@ namespace TFC.Core
         }
 
         /// <summary>
-        /// Vylosuje obsah truhly. Výbava (cokoli s GearSlot) je unikát: nepadne, pokud ji hráč už má
+        /// Vylosuje obsah truhly. Výbava a zbraně jsou unikát: nepadne, pokud ji hráč už má
         /// (isOwned), a nepadne dvakrát do jedné truhly. Bez trvanlivosti jsou kopie výbavy k ničemu.
         /// Jídlo a spotřební věci se opakovat smějí. Když z poolu nezbude nic, truhla dá aspoň mince.
         /// </summary>
@@ -50,7 +50,7 @@ namespace TFC.Core
                 candidates.Clear();
                 foreach (var it in pool)
                 {
-                    if (it.GearSlot != GearSlot.None)
+                    if (it.IsEquipment())
                     {
                         if (isOwned != null && isOwned(it)) continue;
                         if (items.Exists(x => x.Id == it.Id)) continue;

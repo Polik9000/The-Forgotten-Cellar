@@ -41,6 +41,10 @@ namespace TFC.Game
         [SerializeField] private float stunTime;
         [SerializeField] private float idleTime;
         [SerializeField] private float chargeSpeed;
+        [Tooltip("Posledních N sekund telegrafu už pes nemíří: kdo teď ukročí stranou, uhne.")]
+        [SerializeField] private float aimLockTime = 0.35f;
+        [Tooltip("Blíž než takhle (dlaždice) sám k hráči nechodí, aby měl místo na rozběh.")]
+        [SerializeField] private float chargeDistance = 2.5f;
 
         [Header("Pavouk: odstup a střelba")]
         [SerializeField] private float keepDistanceMin;
@@ -49,6 +53,8 @@ namespace TFC.Game
 
         [Header("Ropucha: jazyk")]
         [SerializeField] private float tongueRange;
+        [Tooltip("Hráče blíž než takhle (dlaždice) už jazykem netahá.")]
+        [SerializeField] private float tongueMinRange = 1.5f;
         [SerializeField] private float tongueWindup;
         [SerializeField] private float tongueCooldown;
 
@@ -71,7 +77,7 @@ namespace TFC.Game
         [SerializeField] private float eggCrackTime = 2f;
 
         public string Id => id;
-        public string DisplayName => displayName;
+        public string DisplayName => Loc.T(displayName);
         public float MaxHp => maxHp;
         public float Dmg => dmg;
         public int Xp => xp;
@@ -103,12 +109,15 @@ namespace TFC.Game
         public float StunTime => stunTime;
         public float IdleTime => idleTime;
         public float ChargeSpeed => chargeSpeed;
+        public float AimLockTime => aimLockTime;
+        public float ChargeDistance => chargeDistance;
 
         public float KeepDistanceMin => keepDistanceMin;
         public float KeepDistanceMax => keepDistanceMax;
         public float ShotCooldown => shotCooldown;
 
         public float TongueRange => tongueRange;
+        public float TongueMinRange => tongueMinRange;
         public float TongueWindup => tongueWindup;
         public float TongueCooldown => tongueCooldown;
 

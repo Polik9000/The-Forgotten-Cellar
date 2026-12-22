@@ -22,7 +22,8 @@ namespace TFC.Game
         [SerializeField] private float poisonChance;
 
         public string Id => id;
-        public string DisplayName => displayName;
+        /// <summary>Jméno v jazyce hry (v assetu je anglicky, čeština v CzechTexts).</summary>
+        public string DisplayName => Loc.T(displayName);
         public Sprite Icon => icon;
         public ItemType Type => type;
         public GearSlot GearSlot => gearSlot;

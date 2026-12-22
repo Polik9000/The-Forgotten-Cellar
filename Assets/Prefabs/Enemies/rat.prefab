@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 5722666528259468220}
   - component: {fileID: 7829636163900950811}
-  - component: {fileID: 385939189226081081}
   - component: {fileID: 8726482773933799792}
   - component: {fileID: 5398096318442229415}
+  - component: {fileID: 2741311266166044706}
   m_Layer: 0
   m_Name: rat
   m_TagString: Untagged
@@ -94,20 +94,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &385939189226081081
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8526820131416749874}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: 
-  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
-  target: {fileID: 0}
-  anchor: {fileID: 0}
 --- !u!114 &8726482773933799792
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132,3 +118,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f65292135c41c4a4a94f5a7726c1671a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TFC.Game::TFC.Game.RatAI
+--- !u!114 &2741311266166044706
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8526820131416749874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8fe4a9e0c04794fa5cae2a770e35aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
+  target: {fileID: 0}
+  anchor: {fileID: 0}

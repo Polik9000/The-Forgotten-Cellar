@@ -32,16 +32,16 @@ namespace TFC.Tests
         public void Death_DungeonDaggerLost_VillageGearStays()
         {
             var s = OnRun(coins: 10);
-            s.Inventory.TryAdd(Dungeon("dungeon_dagger", ItemType.Weapon, GearSlot.Weapon));
+            s.Inventory.TryAdd(Dungeon("dungeon_dagger", ItemType.Weapon));
             s.Inventory.TryAdd(TestState.Item("LeatherCap"));
             s.Inventory.TryAdd(TestState.Item("PatchedVest"));
-            s.Inventory.Equip(0); // dungeon dýka do zbraně
+            s.Inventory.Move(SlotRef.Backpack(0), SlotRef.Hotbar(0)); // dungeon dýka do ruky
             s.Inventory.Equip(2); // vesnická vesta na tělo
             var lost = RunFlow.ApplyDeath(s);
 
             Assert.AreEqual(1, lost.Count);
             Assert.AreEqual("dungeon_dagger", lost[0].Id);
-            Assert.IsNull(s.Inventory.Get(SlotRef.Gear(GearSlot.Weapon)));
+            Assert.IsNull(s.Inventory.Get(SlotRef.Hotbar(0)));
             Assert.AreEqual("patched_vest", s.Inventory.Get(SlotRef.Gear(GearSlot.Body)).Id);
             CollectionAssert.Contains(s.Inventory.AllItems().Select(i => i.Id), "leather_cap");
             Assert.AreEqual(10, s.Coins);
@@ -74,7 +74,7 @@ namespace TFC.Tests
         public void Death_WellItemStays_EvenIfItIsDungeonItem()
         {
             var s = OnRun();
-            var sent = Dungeon("sent", ItemType.Weapon, GearSlot.Weapon);
+            var sent = Dungeon("sent", ItemType.Weapon);
             s.WellItem = sent;
             RunFlow.ApplyDeath(s);
             Assert.AreSame(sent, s.WellItem);

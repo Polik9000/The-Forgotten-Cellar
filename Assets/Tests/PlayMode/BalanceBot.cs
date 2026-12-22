@@ -33,7 +33,7 @@ namespace TFC.Tests.PlayMode
     /// Špatné vyvážení je výsledek (řádky [balance]), ne selhání testu; test spadne jen na výjimce ve hře nebo zaseknutí scény.
     /// Bot nepoužívá žádné cheat-léčení. Výstup: log řádky "[balance] ..." a Temp/balance-results.md (markdown tabulky, append).
     /// </summary>
-    public class BalanceBot
+    public partial class BalanceBot
     {
         private const int Fps = 30;
         private const float BossTimeoutS = 300f;
@@ -59,7 +59,7 @@ namespace TFC.Tests.PlayMode
         private bool dead;
         private int hitsTaken;
         private string lastCause = "none";
-        private int nextUseFrame;
+        private int nextUseFrame, lastUseFrame;
         private float lastDmg, lastDef, prevHp;
         private bool prevStarving, prevPoison;
 
@@ -120,7 +120,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(config, "Chybí " + ConfigPath);
             input = new ScriptedInput();
             nav = new BotNav(input);
-            frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0;
+            frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0; lastUseFrame = -1;
             GameSession.Saves = null; // bot nesmí číst ani přepsat hráčův save
         }
 
@@ -145,9 +145,11 @@ namespace TFC.Tests.PlayMode
         private IEnumerator Tick()
         {
             Upkeep();
+            if (showcase != null) ShowcaseBeforeFrame();
             frame++;
             yield return null;
             Monitor();
+            if (showcase != null) ShowcaseCaptureFrame();
         }
 
         private void Monitor()
@@ -200,8 +202,12 @@ namespace TFC.Tests.PlayMode
         /// <summary>Jídlo při hladu &lt; 40, léčivý předmět pod polovinou HP (bez cheatu; jen to, co bot našel).</summary>
         private void Upkeep()
         {
-            if (frame < nextUseFrame || GameSession.State == null || P == null || P.IsDead) return;
+            if (GameSession.State == null || P == null || P.IsDead) return;
             var inv = GameSession.State.Inventory;
+            // po jídle zase zbraň do ruky, jako hráč
+            int weapon = WeaponSlot(inv);
+            if (frame > lastUseFrame && weapon >= 0 && inv.SelectedHotbar != weapon + 1) input.SelectHotbar(weapon + 1);
+            if (frame < nextUseFrame) return;
             if (GameSession.Hunger.Value < 40f)
             {
                 int best = -1; float bestPoison = float.MaxValue;
@@ -210,29 +216,56 @@ namespace TFC.Tests.PlayMode
                     var it = inv.Get(SlotRef.Hotbar(i));
                     if (it != null && it.Type == ItemType.Food && it.PoisonChance < bestPoison) { best = i; bestPoison = it.PoisonChance; }
                 }
-                if (best >= 0) { input.SelectHotbar(best + 1); input.Use(); nextUseFrame = frame + Fps; return; }
+                if (best >= 0) { UseFromHotbar(best); return; }
             }
             if (GameSession.PlayerHp < GameSession.Stats.MaxHp * 0.5f)
             {
                 for (int i = 0; i < Inventory.HotbarSize; i++)
                 {
                     var it = inv.Get(SlotRef.Hotbar(i));
-                    if (it != null && it.Type == ItemType.Consumable && it.HealAmount > 0) { input.SelectHotbar(i + 1); input.Use(); nextUseFrame = frame + Fps; return; }
+                    if (it != null && it.Type == ItemType.Consumable && it.HealAmount > 0) { UseFromHotbar(i); return; }
                 }
             }
         }
 
-        /// <summary>Nasadí lepší výbavu z batohu a jídlo/léčivé předměty přesune do hotbaru.</summary>
+        /// <summary>Vezme věc z hotbaru do ruky a použije ji (sní, vypije).</summary>
+        private void UseFromHotbar(int index)
+        {
+            input.SelectHotbar(index + 1);
+            input.Attack();
+            lastUseFrame = frame;
+            nextUseFrame = frame + Fps;
+        }
+
+        /// <summary>Slot hotbaru s nejsilnější zbraní, −1 = žádná.</summary>
+        private static int WeaponSlot(Inventory inv)
+        {
+            int best = -1; float dmg = 0;
+            for (int i = 0; i < Inventory.HotbarSize; i++)
+            {
+                var it = inv.Get(SlotRef.Hotbar(i));
+                if (it != null && it.Type == ItemType.Weapon && it.Damage > dmg) { best = i; dmg = it.Damage; }
+            }
+            return best;
+        }
+
+        /// <summary>Nasadí lepší výbavu z batohu, lepší zbraň vymění v hotbaru a jídlo/léčivé předměty do něj přesune.</summary>
         private static void AutoEquipAndStock()
         {
             var inv = GameSession.State.Inventory;
             for (int i = 0; i < Inventory.BackpackSize; i++)
             {
                 var it = inv.Get(SlotRef.Backpack(i));
-                if (it == null || it.GearSlot == GearSlot.None) continue;
+                if (it == null) continue;
+                if (it.Type == ItemType.Weapon)
+                {
+                    int held = WeaponSlot(inv);
+                    if (held >= 0 && it.Damage > inv.Get(SlotRef.Hotbar(held)).Damage) inv.Move(SlotRef.Backpack(i), SlotRef.Hotbar(held));
+                    continue;
+                }
+                if (it.GearSlot == GearSlot.None) continue;
                 var cur = inv.Get(SlotRef.Gear(it.GearSlot));
-                bool better = cur == null || (it.GearSlot == GearSlot.Weapon ? it.Damage > cur.Damage : it.Defense > cur.Defense);
-                if (better) inv.Equip(i);
+                if (cur == null || it.Defense > cur.Defense) inv.Equip(i);
             }
             for (int i = 0; i < Inventory.BackpackSize; i++)
             {
@@ -273,7 +306,7 @@ namespace TFC.Tests.PlayMode
         private static bool AnyInReach(Vector2 pos)
         {
             foreach (var h in Hittables.All)
-                if (h.CanBeHit && Vector2.Distance(pos, h.Position) <= PlayerController.AttackReach - 0.2f) return true;
+                if (h.CanBeHit && Vector2.Distance(pos, h.Position) - h.ExtraReach <= PlayerController.AttackReach - 0.2f) return true;
             return false;
         }
 
@@ -402,7 +435,7 @@ namespace TFC.Tests.PlayMode
                     foreach (var h in Hittables.All)
                     {
                         if (!h.CanBeHit) continue;
-                        float d = Vector2.Distance(pos, h.Position);
+                        float d = Vector2.Distance(pos, h.Position) - h.ExtraReach;
                         if (d < best) { best = d; tpos = h.Position; haveTarget = true; }
                     }
 
@@ -469,12 +502,15 @@ namespace TFC.Tests.PlayMode
                 yield return Tick(); yield return Tick();
                 if (dg.ChestPanel.IsOpen)
                 {
+                    if (showcase != null) { yield return Idle(1.0f); ShowcaseShotOnce("07-chest"); yield return Idle(0.8f); }
                     dg.ChestPanel.TakeAll();
                     yield return Tick();
+                    if (showcase != null) yield return Idle(0.8f);
                     dg.ChestPanel.Close();
                     yield return Tick();
                     AutoEquipAndStock();
                     st.Chests++;
+                    if (showcase != null) yield return ShowcaseInventoryOnce();
                     yield break;
                 }
                 if (chest.openContents != null && chest.openContents() != null) { st.Chests++; yield break; } // otevřená, jen mince / prázdná

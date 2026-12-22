@@ -3,8 +3,8 @@ using System;
 namespace TFC.Core
 {
     /// <summary>
-    /// Odvozené staty hráče: Max HP (základ + bonus Obrany), Obrana a poškození se berou z vybavení
-    /// (gear sloty) a skillů, ne z názvů objektů. Žádná data se neukládají, vše se počítá z inventáře.
+    /// Odvozené staty hráče: Max HP (základ + bonus Obrany), Obrana z gear slotů a poškození ze zbraně v ruce, k tomu skilly.
+    /// Nic se nebere z názvů objektů. Žádná data se neukládají, vše se počítá z inventáře.
     /// </summary>
     public class PlayerStats
     {
@@ -26,8 +26,16 @@ namespace TFC.Core
         /// <summary>Součet obrany z nasazené výbavy.</summary>
         public float Defense => inventory.TotalDefense;
 
-        /// <summary>Poškození jednoho zásahu: zbraň ve slotu zbraň × bonus Boje na blízko (bez zbraně 0).</summary>
+        public bool HoldsWeapon => inventory.HeldWeapon != null;
+
+        /// <summary>Poškození jednoho zásahu: zbraň v ruce × bonus Boje na blízko (bez zbraně 0).</summary>
         public float AttackDamage => inventory.WeaponDamage * skills.MeleeDamageMultiplier;
+
+        /// <summary>Poškození pěstí (placeholder, není v B3), když hráč v ruce zbraň nemá.</summary>
+        public const float UnarmedDamage = 1f;
+
+        /// <summary>Kolik opravdu ubere jeden zásah hráče, i bez zbraně.</summary>
+        public float HitDamage => Math.Max(UnarmedDamage, AttackDamage);
 
         /// <summary>Kolik zásahů zabije nepřítele s daným HP (0, když hráč nemá zbraň).</summary>
         public int HitsToKill(float enemyHp)

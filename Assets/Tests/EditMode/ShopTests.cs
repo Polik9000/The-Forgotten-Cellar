@@ -43,7 +43,7 @@ namespace TFC.Tests
             Assert.AreEqual(TradeResult.Ok, shop.TryBuy(state, bread));
             Assert.AreEqual(7, state.Coins);
             Assert.AreEqual(1, state.Inventory.Count);
-            Assert.AreSame(bread, state.Inventory.Get(SlotRef.Backpack(0)));
+            Assert.AreSame(bread, state.Inventory.Get(SlotRef.Hotbar(0)), "jídlo jde rovnou do hotbaru");
         }
 
         [Test]
@@ -68,10 +68,10 @@ namespace TFC.Tests
         public void Buy_WithFullInventory_IsRejectedAndCoinsStay()
         {
             var state = TestState.New(coins: 100);
-            for (int i = 0; i < Inventory.BackpackSize; i++) state.Inventory.TryAdd(FakeItem.Of("x" + i));
+            for (int i = 0; i < Inventory.BackpackSize + Inventory.HotbarSize; i++) state.Inventory.TryTake(FakeItem.Of("x" + i));
             Assert.AreEqual(TradeResult.InventoryFull, NewShop().TryBuy(state, TestState.Item("Bread")));
             Assert.AreEqual(100, state.Coins);
-            Assert.AreEqual(12, state.Inventory.Count);
+            Assert.AreEqual(16, state.Inventory.Count);
         }
 
         [Test]
@@ -173,7 +173,7 @@ namespace TFC.Tests
         {
             var state = TestState.New();
             Assert.AreEqual(TradeResult.EmptySlot, VillageWell.TryCollect(state));
-            for (int i = 0; i < 12; i++) state.Inventory.TryAdd(FakeItem.Of("x" + i));
+            for (int i = 0; i < 16; i++) state.Inventory.TryTake(FakeItem.Of("x" + i));
             var item = FakeItem.Of("well");
             state.WellItem = item;
             Assert.AreEqual(TradeResult.InventoryFull, VillageWell.TryCollect(state));

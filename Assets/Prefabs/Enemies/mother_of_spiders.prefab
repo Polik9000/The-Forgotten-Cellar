@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1849030430291358334}
   - component: {fileID: 4106814896036579238}
-  - component: {fileID: 5577775540739195420}
   - component: {fileID: 331094711348152800}
   - component: {fileID: 5504532227190371031}
+  - component: {fileID: 6233416397888202929}
   m_Layer: 0
   m_Name: mother_of_spiders
   m_TagString: Untagged
@@ -94,20 +94,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &5577775540739195420
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4830218538783309773}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: 
-  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
-  target: {fileID: 0}
-  anchor: {fileID: 0}
 --- !u!114 &331094711348152800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132,3 +118,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6209198755e635343a9211eb1256cf26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TFC.Game::TFC.Game.BossAI
+--- !u!114 &6233416397888202929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4830218538783309773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8fe4a9e0c04794fa5cae2a770e35aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
+  target: {fileID: 0}
+  anchor: {fileID: 0}

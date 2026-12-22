@@ -28,6 +28,7 @@ namespace TFC.Game
         public HudController Hud { get; private set; }
         public ChestUI ChestPanel { get; private set; }
         public WellUI WellPanel { get; private set; }
+        public PauseMenu Pause { get; private set; }
         public IPlayerInput InputSource { get; set; }
         public List<EnemyController> Enemies { get; } = new List<EnemyController>();
         public List<Interactable> Chests { get; } = new List<Interactable>();
@@ -51,6 +52,7 @@ namespace TFC.Game
         {
             PlaytestLogger.Install(config);
             AudioManager.Ensure(config, true);
+            GameCursor.Show(config);
             GameSession.Init(config);
             if (!GameSession.State.IsOnRun) GameSession.StartRun();
             var run = GameSession.State.Run;
@@ -90,9 +92,10 @@ namespace TFC.Game
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
-            Hud.Init(config, Cam, Player, () => "Floor " + run.Floor);
+            Hud.Init(config, Cam, Player, () => Loc.F("Floor {0}", run.Floor));
             ChestPanel = ChestUI.Create(config, Cam);
             WellPanel = WellUI.Create(config, Cam, SendToWell);
+            Pause = PauseMenu.Create(config, Cam, Player);
 
             UpdateCurrentRoom();
             var pp = Player.transform.position;
@@ -113,7 +116,7 @@ namespace TFC.Game
             {
                 var room = Floor.Rooms[entry.RoomId];
                 var def = byId[entry.EnemyId];
-                var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Interior, pos, Player, run.CurrentFloorSeed + n++);
+                var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Area, pos, Player, run.CurrentFloorSeed + n++);
                 Enemies.Add(e);
             }
         }
@@ -125,7 +128,7 @@ namespace TFC.Game
             foreach (var d in FloorCfg.EnemyPool) if (d != null && d.Behavior == EnemyBehavior.Boss) { def = d; break; }
             if (def == null) { Debug.LogError("[DungeonBootstrap] Pool bossova patra neobsahuje bosse."); return; }
             var room = Floor.Rooms[0];
-            var e = EnemyController.Create(config, def, run.Floor, 0, room.Interior, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
+            var e = EnemyController.Create(config, def, run.Floor, 0, room.Area, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
             Enemies.Add(e);
             if (e.Brain is BossAI ai) ai.Setup(this);
             else Debug.LogError("[DungeonBootstrap] Boss nemá mozek BossAI.");
@@ -151,7 +154,7 @@ namespace TFC.Game
                 var sr = go.GetComponent<SpriteRenderer>();
                 List<ItemDefinition> contents = null;
                 it.radius = 1.4f;
-                it.prompt = () => contents == null || contents.Count > 0 ? "E: Open chest" : null;
+                it.prompt = () => contents == null || contents.Count > 0 ? Loc.T("E: Open chest") : null;
                 it.onUse = () =>
                 {
                     if (contents == null)
@@ -162,7 +165,7 @@ namespace TFC.Game
                         var loot = table.Roll(GameSession.Rng, AlreadyHaveGear);
                         contents = new List<ItemDefinition>();
                         foreach (var item in loot.Items) { contents.Add((ItemDefinition)item); run.MarkGearFound(item); }
-                        if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; GameSession.Say("Chest: " + loot.Coins + " coins"); }
+                        if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; GameSession.Say(Loc.F("Chest: {0} coins", loot.Coins)); }
                     }
                     if (contents.Count > 0) ChestPanel.Open(contents);
                     else it.enabledForUse = false;
@@ -206,13 +209,16 @@ namespace TFC.Game
             // Cesta nahoru: ve startovní místnosti, v aréně na kotvě WayUp (zavřená, dokud nepadne boss)
             var wayUpRoom = IsBossArena ? Floor.Rooms[0] : Floor.Rooms[Layout.Start.Id];
             WayUp = MakeStairs("WayUp", AnchorOrCenter(wayUpRoom, RoomAnchorKind.WayUp));
-            WayUp.prompt = () => "E: Climb up to the village";
-            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say("You climb back up."); SceneManager.LoadScene(SceneNames.Village); };
+            WayUp.prompt = () => Loc.T("E: Climb up to the village");
+            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say(Loc.T("You climb back up.")); LeaveTo(SceneNames.Village); };
+            // v aréně šipka ukazuje cestu i z kraje obrazovky: boss umírá jinde, než jsou schody
+            ExitMarker.Create(config, Cam, WayUp, up: true, guide: IsBossArena);
             if (IsBossArena) { WayUp.enabledForUse = false; return; }
 
             StairsDown = MakeStairs("StairsDown", AnchorOrCenter(Floor.Rooms[Layout.StairsDown.Id], RoomAnchorKind.StairsDown));
-            StairsDown.prompt = () => "E: Descend";
+            StairsDown.prompt = () => Loc.T("E: Descend");
             StairsDown.onUse = Descend;
+            ExitMarker.Create(config, Cam, StairsDown, up: false);
 
             if (Layout.WellRoom != null)
             {
@@ -220,7 +226,7 @@ namespace TFC.Game
                 w.AddComponent<YSort>();
                 Well = w.AddComponent<Interactable>();
                 Well.radius = 2.0f;
-                Well.prompt = () => GameSession.State.WellUsedThisRun ? "The well is spent" : "E: Use the well";
+                Well.prompt = () => GameSession.State.WellUsedThisRun ? Loc.T("The well is spent") : Loc.T("E: Use the well");
                 Well.onUse = UseWell;
             }
         }
@@ -242,12 +248,12 @@ namespace TFC.Game
         private void UseWell()
         {
             var st = GameSession.State;
-            if (st.WellUsedThisRun) { GameSession.Say("The well works once per run."); return; }
-            if (st.WellItem != null) { GameSession.Say("Something is already in the well."); return; }
+            if (st.WellUsedThisRun) { GameSession.Say(Loc.T("The well works once per run.")); return; }
+            if (st.WellItem != null) { GameSession.Say(Loc.T("Something is already in the well.")); return; }
             bool any = false;
             for (int i = 0; i < Inventory.BackpackSize && !any; i++) any = st.Inventory.Get(SlotRef.Backpack(i)) != null;
             for (int i = 0; i < Inventory.HotbarSize && !any; i++) any = st.Inventory.Get(SlotRef.Hotbar(i)) != null;
-            if (!any) { GameSession.Say("You have nothing to send."); return; }
+            if (!any) { GameSession.Say(Loc.T("You have nothing to send.")); return; }
             WellPanel.Open();
         }
 
@@ -257,10 +263,10 @@ namespace TFC.Game
             var res = GameSession.SendToWell(slot);
             switch (res)
             {
-                case WellSendResult.Ok: GameSession.Say("Sent " + GameSession.Name(item) + " up the well."); break;
-                case WellSendResult.AlreadyUsedThisRun: GameSession.Say("The well works once per run."); break;
-                case WellSendResult.WellOccupied: GameSession.Say("Something is already in the well."); break;
-                default: GameSession.Say("Nothing to send."); break;
+                case WellSendResult.Ok: GameSession.Say(Loc.F("Sent {0} up the well.", GameSession.Name(item))); break;
+                case WellSendResult.AlreadyUsedThisRun: GameSession.Say(Loc.T("The well works once per run.")); break;
+                case WellSendResult.WellOccupied: GameSession.Say(Loc.T("Something is already in the well.")); break;
+                default: GameSession.Say(Loc.T("Nothing to send.")); break;
             }
             return res;
         }
@@ -268,12 +274,22 @@ namespace TFC.Game
         public void Descend()
         {
             var run = GameSession.State.Run;
-            if (run.Floor >= 2 && config.FloorFor(run.Floor + 1) == null) { GameSession.Say("The way down is sealed."); return; }
+            if (run.Floor >= 2 && config.FloorFor(run.Floor + 1) == null) { GameSession.Say(Loc.T("The way down is sealed.")); return; }
             int fromFloor = run.Floor;
             if (!GameSession.Descend()) return;
             GameEvents.RaiseDescended(fromFloor);
-            GameSession.Say("You descend to floor " + run.Floor);
-            SceneManager.LoadScene(SceneNames.Dungeon);
+            GameSession.Say(Loc.F("You descend to floor {0}", run.Floor));
+            LeaveTo(SceneNames.Dungeon);
+        }
+
+        /// <summary>
+        /// Odchod z patra. Scéna se vymění až po tomhle snímku a nepřátelé v něm ještě můžou udeřit: smrt po odchodu by
+        /// zahodila výpravu a hráč by místo ve vesnici začal znovu na patře 1.
+        /// </summary>
+        private void LeaveTo(string scene)
+        {
+            Player.Invulnerable = true;
+            SceneManager.LoadScene(scene);
         }
 
         /// <summary>Smrt (TODO 10): pravidla A3 + uložení, „YOU DIED“ a prsten přenese hráče do vesnice.</summary>
@@ -282,9 +298,21 @@ namespace TFC.Game
             // před PlayerDeath.Apply: GameSession.Die zahodí Run (patro, seed) a log potřebuje stav z okamžiku smrti
             var run = GameSession.State != null ? GameSession.State.Run : null;
             GameEvents.RaisePlayerDied(run != null ? run.Floor : 0, CurrentRoomId, Player.transform.position, Player.LastDamageSource);
+            CloseWindows();
             PlayerDeath.Apply();
             Hud.ShowDeath();
             StartCoroutine(PlayerDeath.ToVillage());
+        }
+
+        /// <summary>
+        /// Zavře truhlu, studnu i inventář. Hlad a jed tikají i s otevřeným oknem, takže hráč může umřít u truhly;
+        /// kdyby zůstala otevřená, šlo by z ní brát věci až po uplatnění pravidel smrti.
+        /// </summary>
+        private void CloseWindows()
+        {
+            if (ChestPanel.IsOpen) ChestPanel.Close();
+            if (WellPanel.IsOpen) WellPanel.Close();
+            Hud.CloseInventory();
         }
 
         /// <summary>

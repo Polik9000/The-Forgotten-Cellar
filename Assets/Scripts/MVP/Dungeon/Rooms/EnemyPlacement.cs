@@ -6,7 +6,7 @@ namespace TFC.Game
 {
     /// <summary>
     /// Rozmístí nepřátele z plánu (EnemySpawnPlanner) na kotvy EnemySpawn: smečka drží u jedné kotvy své místnosti,
-    /// různé smečky v jedné místnosti berou různé kotvy (dokola). Žádný výpočet nezávisí na Unity objektech kromě BuiltFloor.
+    /// různé smečky v jedné místnosti berou různé kotvy (dokola; na už obsazené kotvě se postaví vedle). Žádný výpočet nezávisí na Unity objektech kromě BuiltFloor.
     /// </summary>
     public static class EnemyPlacement
     {
@@ -19,6 +19,7 @@ namespace TFC.Game
             var result = new List<(SpawnEntry, Vector2)>();
             var packAnchor = new Dictionary<int, Vector2>();
             var roomNext = new Dictionary<int, int>();
+            var taken = new HashSet<Vector2>();
 
             foreach (var entry in plan)
             {
@@ -38,7 +39,7 @@ namespace TFC.Game
                 }
 
                 var pos = anchor;
-                if (!first)
+                if (!first || !taken.Add(anchor))
                 {
                     for (int i = 0; i < OffsetTries; i++)
                     {

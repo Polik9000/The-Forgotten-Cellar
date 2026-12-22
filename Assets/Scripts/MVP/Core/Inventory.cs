@@ -4,13 +4,13 @@ using System.Collections.Generic;
 namespace TFC.Core
 {
     /// <summary>
-    /// Čistý model inventáře: 12 slotů batohu, 4 gear sloty (hlava, tělo, nohy, zbraň)
-    /// a 4 sloty hotbaru. Jeden slot = jeden předmět (bez stackování).
+    /// Čistý model inventáře: 12 slotů batohu, 3 gear sloty (hlava, tělo, nohy) a 4 sloty hotbaru.
+    /// Vybraný slot hotbaru je to, co hráč drží v ruce (zbraň, jídlo, lektvar). Jeden slot = jeden předmět (bez stackování).
     /// </summary>
     public class Inventory
     {
         public const int BackpackSize = 12;
-        public const int GearSize = 4;
+        public const int GearSize = 3;
         public const int HotbarSize = 4;
 
         private readonly IItem[] backpack = new IItem[BackpackSize];
@@ -58,16 +58,28 @@ namespace TFC.Core
         public bool TryAdd(IItem item)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
-            for (int i = 0; i < backpack.Length; i++)
-            {
-                if (backpack[i] == null)
-                {
-                    backpack[i] = item;
-                    Changed?.Invoke();
-                    return true;
-                }
-            }
-            return false;
+            return PlaceInFirstFree(backpack, item);
+        }
+
+        /// <summary>
+        /// Převezme novou věc (z truhly, ze země, z obchodu, ze studny). Co se používá z ruky, jde jako v Minecraftu nejdřív do
+        /// volného slotu hotbaru, výbava do batohu; když tam místo není, zkusí se to druhé. Plno všude vrací false.
+        /// </summary>
+        public bool TryTake(IItem item)
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            var first = item.IsUsedFromHand() ? hotbar : backpack;
+            var second = item.IsUsedFromHand() ? backpack : hotbar;
+            return PlaceInFirstFree(first, item) || PlaceInFirstFree(second, item);
+        }
+
+        private bool PlaceInFirstFree(IItem[] area, IItem item)
+        {
+            int i = System.Array.IndexOf(area, null);
+            if (i < 0) return false;
+            area[i] = item;
+            Changed?.Invoke();
+            return true;
         }
 
         /// <summary>
@@ -146,7 +158,14 @@ namespace TFC.Core
             return true;
         }
 
+        /// <summary>Kolečko myši: o slot dál (+1) nebo zpět (−1), za koncem pokračuje od začátku.</summary>
+        public void StepHotbar(int step) => SelectHotbar(((SelectedHotbar - 1 + step) % HotbarSize + HotbarSize) % HotbarSize + 1);
+
+        /// <summary>Co hráč drží v ruce (null = nic).</summary>
         public IItem SelectedHotbarItem => hotbar[SelectedHotbar - 1];
+
+        /// <summary>Zbraň v ruce, nebo null, když hráč drží něco jiného nebo nic.</summary>
+        public IItem HeldWeapon => SelectedHotbarItem != null && SelectedHotbarItem.Type == ItemType.Weapon ? SelectedHotbarItem : null;
 
         public IEnumerable<IItem> AllItems()
         {
@@ -171,7 +190,7 @@ namespace TFC.Core
             get { float s = 0; foreach (var it in gear) if (it != null) s += it.Defense; return s; }
         }
 
-        /// <summary>Poškození zbraně ve slotu zbraň (0, když není vybavena).</summary>
-        public float WeaponDamage => gear[(int)GearSlot.Weapon - 1]?.Damage ?? 0f;
+        /// <summary>Poškození zbraně v ruce (0, když hráč zbraň nedrží; v batohu ani v jiném slotu hotbaru se nepočítá).</summary>
+        public float WeaponDamage => HeldWeapon?.Damage ?? 0f;
     }
 }

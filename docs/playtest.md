@@ -1,43 +1,44 @@
 # Playtest MVP: návod pro testery
 
-Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra je v angličtině. Jedna výprava k bossovi má trvat **12–15 minut**. Chceme hlavně zjistit, jestli tě baví smyčka „jít hlouběji, nebo se vrátit domů“ a jestli po smrti nebo návratu **sám chceš jít znovu dolů**.
+Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra umí česky i anglicky, jazyk se přepíná v menu **Nastavení**. Jedna výprava k bossovi má trvat **12–15 minut**. Chceme hlavně zjistit, jestli tě baví smyčka „jít hlouběji, nebo se vrátit domů“ a jestli po smrti nebo návratu **sám chceš jít znovu dolů**.
 
 ## 1. Spuštění
 1. Rozbal ZIP, který ti poslal Tobias, kamkoli (třeba na plochu). Hra nepotřebuje instalaci ani Unity.
 2. Spusť `TheForgottenCellar2.exe`.
 3. Když Windows ukáže modré okno „Systém Windows ochránil váš počítač“, klikni na **Další informace → Přesto spustit**. Hra není podepsaná, to je u testovacích verzí normální.
    Pokud máš zapnuté **Smart App Control** (Windows 11), nepodepsanou hru zablokuje úplně a „Přesto spustit“ nenabídne. Pak napiš Tobiasovi. Smart App Control kvůli testu nevypínej, protože ho nejde zapnout zpátky bez přeinstalace Windows.
-4. Hra běží přes celou obrazovku. **Alt+F4** ji zavře.
+4. Hra běží přes celou obrazovku, okno se zapne v **Nastavení**. Ukončíš ji v hlavním menu tlačítkem **Konec** (ze hry přes Esc), nebo **Alt+F4**.
 5. Nápis „Development Build“ v rohu je v pořádku: testovací verze zapisuje ladicí log (viz bod 4).
 
 ## 2. Ovládání
 | Akce | Klávesa |
 |---|---|
 | Pohyb | W A S D nebo šipky |
-| Útok (zbraň z výbavy) | levé tlačítko myši nebo mezerník |
+| Vzít věc z hotbaru do ruky | 1–4 nebo kolečko myši |
+| Použít, co držíš (zbraní udeřit, jídlo sníst, lektvar vypít) | levé tlačítko myši nebo mezerník |
 | Interakce (truhla, schody, studna, Martin, cesta nahoru) | E |
-| Vybrat slot hotbaru | 1–4 |
-| Použít vybraný předmět (jídlo, lektvar) | F |
-| Inventář | Tab (předměty jde přetahovat myší, klik je rychlé nasazení) |
-| Přeskočit intro | Skip nebo Esc |
+| Inventář | Tab (předměty jde přetahovat myší, klik je rychlé nasazení, najetí myší ukáže, co věc dělá) |
+| Truhla | E: nahoře je truhla, pod ní tvůj batoh a hotbar; klik přesune věc na druhou stranu, věci z vesnice jdou odložit jen tažením |
+| Přeskočit intro | Přeskočit nebo Esc |
+| Zavřít okno, pauza (tutoriál, nastavení, hlavní menu) | Esc |
 
 Pravé tlačítko myši nic nedělá (úskok v této verzi není).
 
 ## 3. Co zkusit (v tomto pořadí)
-1. **New Game** → intro → vesnice. U obchodníka Martina kup jídlo (chléb), dej si ho do hotbaru a sestup do sklepa.
+1. **Nová hra** → intro → vesnice. Ovládání najdeš i ve hře pod tlačítkem **Tutoriál**. U obchodníka Martina kup jídlo (chléb), dá se ti rovnou do hotbaru, a sestup do sklepa.
 2. **Patra 1–3:** projdi místnosti, otevírej truhly, bojuj. Na každém patře je ve startovní místnosti **cesta nahoru** (vrátíš se domů se vším, co neseš) a v nejvzdálenější místnosti **schody dolů**.
 3. **Studna** (bývá na patře 2): pošli jí nahoru jeden předmět. Ve vesnici si ho pak vyzvedneš u studny.
-4. **Hlad:** ukazatel klesá, na nule ztrácíš HP. Jez z hotbaru (F).
+4. **Hlad:** ukazatel sytosti klesá, na nule ztrácíš životy. Jí se z ruky: vezmi jídlo z hotbaru (1–4) a klikni levým tlačítkem. Pak si zase vezmi zbraň. Když je hotbar plný, padá jídlo do batohu; v inventáři (Tab) ho klikem přesuneš.
 5. **Matka pavouků** čeká za schody z patra 3 (vlastní aréna): zapřádá arénu pavučinami (zpomalí tě) a klade vajíčka (rozbij je, než se vylíhnou). Po její smrti se otevře cesta nahoru.
 6. **Aspoň jednou umři.** Ve vesnici zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Věci z kobky zmizí.
-7. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Continue**. Mince, předměty i skilly musí zůstat. Když hru zavřeš během výpravy, počítá se to jako smrt.
+7. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Pokračovat**. Mince, předměty i skilly musí zůstat. Když hru zavřeš nebo odejdeš do hlavního menu během výpravy, počítá se to jako smrt.
 8. Hraj, dokud tě to baví. Až tě to bavit přestane, zapiš si, kdy a proč.
 
 ## 4. Co nahlásit
 Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 - **Chtěl jsi po smrti nebo návratu sám jít znovu dolů?** (ano / ne / proč)
 - Jak dlouho trvala výprava k bossovi (odhad stačí, přesný čas je v logu).
-- Na jakém levelu byly skilly **Melee** a **Defense** u bosse (vidíš je v HUD vlevo).
+- Na jaké úrovni byly skilly **Boj** a **Obrana** u bosse (vidíš je v HUD vlevo).
 - Na kterém patře byla studna a jestli ti přišla moc vzácná, nebo moc častá.
 - Porazil jsi Matku pavouků? Na kolikátý pokus? Bylo to moc lehké, nebo moc těžké?
 - Co bylo nejlepší a co nejvíc otravné (hlad, nepřátelé, inventář, obchod…).
@@ -47,11 +48,11 @@ Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 ```
 %USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\
 ```
-- `playtest-log.txt`: událostní log (délka pater, kde a proč jsi umřel, co jsi snědl, levely skillů, studna, boss). Neobsahuje nic osobního. Řádek vypadá třeba takto: `[04:12.3] death floor=2 room=3 x=12.5 y=-4.0 cause=rat max_hp=12.0 melee=3 defense=2 run_seconds=252.3`. Log se píše jen v Development buildu a jde vypnout v `GameConfig` → `Playtest Log` (Off / DevelopmentOnly / Always).
+- `playtest-log.txt`: událostní log (délka pater, kde a proč jsi umřel, co jsi snědl, levely skillů, studna, boss). Neobsahuje nic osobního. Řádek vypadá třeba takto: `[04:12.3] death floor=2 room=3 x=12.5 y=-4.0 cause=rat max_hp=21.0 melee=3 defense=2 run_seconds=252.3`. Log se píše jen v Development buildu a jde vypnout v `GameConfig` → `Playtest Log` (Off / DevelopmentOnly / Always).
 - `save.json`: uložená hra.
 
 ## 5. Pro Tobiase: jak build připravit
 1. V Unity spusť menu **TFC/Build/Windows playtest (Development)**. Výsledek je v `Builds/Windows/` (složka je v `.gitignore`).
    Z příkazové řádky (Unity zavřené): `Unity.exe -batchmode -quit -projectPath . -executeMethod TFC.EditorTools.BuildTools.BuildPlaytest -logFile build.log`
-2. Složku `Builds/Windows/` zabal do ZIPu **bez** podsložky `*_BurstDebugInformation_DoNotShip` a pošli testerům. Než ZIP pošleš, hru aspoň jednou spusť sám. Na tomto stroji build vznikl, ale spustit ho zablokovalo Windows Application Control, protože exe není podepsané.
+2. Složku `Builds/Windows/` zabal do ZIPu **bez** podsložky `*_BurstDebugInformation_DoNotShip` a pošli testerům. Než ZIP pošleš, hru aspoň jednou spusť sám: zástupce na plochu vytvoří `tools/launcher/create-shortcut.ps1` a spouští vždy poslední build. **Ikonu, jméno ani verzi hry teď neměň:** Windows (Smart App Control) nepodepsané `TheForgottenCellar2.exe` v noci na 22. 12. blokovaly a pustily ho až o pár hodin později. Nejspíš rozhodují podle otisku souboru, takže změněné exe by mohly zase zablokovat. Změny ve hře samotné nevadí, ty jsou v `TheForgottenCellar2_Data`.
 3. Výsledky zapisuj do `docs/playtest-log.md` (TODO 15): 3–5 testerů, medián délky výpravy k bossovi má být 12–15 minut.

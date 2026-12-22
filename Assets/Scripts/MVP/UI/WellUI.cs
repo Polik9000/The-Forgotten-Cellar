@@ -23,6 +23,9 @@ namespace TFC.Game
         private readonly GameObject[] hotbarSel = new GameObject[Inventory.HotbarSize];
         private Func<SlotRef, WellSendResult> send;
         private SlotRef? selected;
+        private float selectedAt;
+        /// <summary>Potvrzení platí až po chvilce (s): odeslání nejde vzít zpátky, dvojklik ho nesmí spustit.</summary>
+        private const float ConfirmDelay = 0.4f;
         private int openedFrame;
 
         public bool IsOpen => panel != null && panel.activeSelf;
@@ -41,7 +44,7 @@ namespace TFC.Game
         {
             var canvas = UiKit.MakeCanvas("WellCanvas", cam, 4510);
             canvas.transform.SetParent(transform, false);
-            var frame = PixelUi.Frame("WellPanel", canvas.transform, cfg.art.chestFrame, new Vector2(0.5f, 0.5f), new Vector2(0, 10));
+            var frame = PixelUi.ChestFrame("WellPanel", canvas.transform, cfg, out title);
             panel = frame.gameObject;
             // horní mřížka truhly = studna: jen první slot s náhledem, zbytek zamčený
             for (int i = 0; i < Cols * 2; i++)
@@ -68,7 +71,6 @@ namespace TFC.Game
                 int idx = i;
                 PixelUi.Click(frame, x, 83, Cell, Cell, () => Click(SlotRef.Hotbar(idx)));
             }
-            title = UiKit.Text("Title", frame, cfg.font, "", 12, Color.white, new Vector2(0.5f, 1), new Vector2(0, 6), new Vector2(760, 16), TextAlignmentOptions.Bottom, new Vector2(0.5f, 0));
             panel.SetActive(false);
         }
 
@@ -94,11 +96,13 @@ namespace TFC.Game
             if (GameSession.State.Inventory.Get(slot) == null) { selected = null; return; }
             if (selected.HasValue && selected.Value.Equals(slot))
             {
+                if (Time.unscaledTime - selectedAt < ConfirmDelay) return;
                 var res = send(slot);
                 if (res == WellSendResult.Ok || res == WellSendResult.AlreadyUsedThisRun || res == WellSendResult.WellOccupied) Close();
                 return;
             }
             selected = slot;
+            selectedAt = Time.unscaledTime;
         }
 
         private void Update()
@@ -119,8 +123,8 @@ namespace TFC.Game
             var item = selected.HasValue ? inv.Get(selected.Value) : null;
             PixelUi.SetIcon(previewIcon, GameSession.Icon(item));
             title.text = item != null
-                ? "Send " + GameSession.Name(item) + " up the well? Click it again to confirm.  Esc: cancel"
-                : "Well: pick ONE item to send up to the village (once per run, can't be undone).  Esc: close";
+                ? Loc.F("Send {0} up? Click it again to confirm.  Esc: cancel", GameSession.Name(item))
+                : Loc.T("Pick ONE item to send up to the village. Once per run!  Esc: close");
         }
     }
 }

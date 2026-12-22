@@ -37,6 +37,8 @@ MonoBehaviour:
   stunTime: 1.5
   idleTime: 1.5
   chargeSpeed: 9
+  aimLockTime: 0.35
+  chargeDistance: 2.5
   keepDistanceMin: 0
   keepDistanceMax: 0
   shotCooldown: 0

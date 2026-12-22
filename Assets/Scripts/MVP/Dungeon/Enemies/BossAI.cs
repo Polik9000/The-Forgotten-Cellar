@@ -17,6 +17,8 @@ namespace TFC.Game
         /// <summary>Rezerva k dosahu útoku, stejná jako u kontaktního útoku ostatních nepřátel.</summary>
         private const float ReachPadding = 0.35f;
         private const float WebNearPlayerRadius = 2.5f;
+        /// <summary>Jak daleko od svého těla se před hráčem zastaví. Blíž by si na něj vlezla a hráč by v ní nebyl vidět.</summary>
+        private const float StandOff = 0.7f;
         private const float EggSpawnMin = 1.2f, EggSpawnMax = 2.4f;
         private const int PlacementTries = 16;
         private static readonly Color WindupColor = new Color(1f, 0.2f, 0.2f);
@@ -35,6 +37,8 @@ namespace TFC.Game
         public bool HasEngaged { get; private set; }
         public bool IsDefeated { get; private set; }
         public override bool OwnsColor => attack != null && attack.Phase == BossAttackPhase.Windup;
+        /// <summary>Matka malým pavoukům neuhýbá.</summary>
+        public override bool Committed => true;
 
         protected override void OnInit()
         {
@@ -70,7 +74,7 @@ namespace TFC.Game
 
             float reach = Body.Radius + def.AttackRange + ReachPadding;
             bool windingUp = attack.Phase == BossAttackPhase.Windup;
-            if (!windingUp && Body.Dist > Body.Radius * 1.1f) Body.Move(Body.DirToPlayer * def.Speed * dt);
+            if (!windingUp && Body.Dist > Body.Radius + StandOff) Body.Approach(dt, def.Speed);
 
             if (attack.Tick(dt, Body.Dist <= reach))
             {
@@ -144,10 +148,10 @@ namespace TFC.Game
             if (IsDefeated) return;
             IsDefeated = true;
             foreach (var w in webs) if (w != null) Destroy(w.gameObject);
-            foreach (var e in eggs) if (e != null) Destroy(e.gameObject);
+            foreach (var e in eggs) if (e != null) e.Discard();
             foreach (var s in spiderlings) if (s != null) Destroy(s.gameObject); // zmizí bez XP a dropu
             webs.Clear(); eggs.Clear(); spiderlings.Clear();
-            GameSession.Say("The Mother of Spiders is dead. The way up is open.");
+            GameSession.Say(Loc.T("The Mother of Spiders is dead. The way up is open."));
             if (arena != null) arena.OnBossDefeated();
             GameEvents.RaiseBossDefeated(fightTime); // délka boje v sekundách
         }

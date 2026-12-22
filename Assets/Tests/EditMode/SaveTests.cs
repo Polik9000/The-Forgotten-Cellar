@@ -35,7 +35,7 @@ namespace TFC.Tests
             s.Inventory.TryAdd(TestState.Item("Bread"));
             s.Inventory.TryAdd(TestState.Item("HandAxe"));
             s.Inventory.TryAdd(TestState.Item("Rusk"));
-            s.Inventory.Equip(1);                                   // HandAxe do zbraně
+            s.Inventory.Move(SlotRef.Backpack(1), SlotRef.Hotbar(0)); // sekera do ruky
             s.Inventory.Move(SlotRef.Backpack(2), SlotRef.Hotbar(2)); // suchar do hotbaru
             s.Inventory.SelectHotbar(3);
             s.WellItem = TestState.Item("CapOfStealth");
@@ -49,7 +49,7 @@ namespace TFC.Tests
             Assert.AreEqual(42, r.Coins);
             CollectionAssert.AreEqual(Ids(s), Ids(r));
             Assert.AreEqual("bread", r.Inventory.Get(SlotRef.Backpack(0)).Id);
-            Assert.AreEqual("hand_axe", r.Inventory.Get(SlotRef.Gear(GearSlot.Weapon)).Id);
+            Assert.AreEqual("hand_axe", r.Inventory.Get(SlotRef.Hotbar(0)).Id);
             Assert.AreEqual("rusk", r.Inventory.Get(SlotRef.Hotbar(2)).Id);
             Assert.AreEqual(3, r.Inventory.SelectedHotbar);
             Assert.AreEqual("cap_of_stealth", r.WellItem.Id);
@@ -59,6 +59,19 @@ namespace TFC.Tests
             Assert.AreEqual(0.5, r.Skills.Defense.XpIntoLevel, 1e-6);
             Assert.IsTrue(r.IntroSeen);
             Assert.IsFalse(r.IsOnRun);
+        }
+
+        /// <summary>Save ze starší verze měl zbraň ve čtvrtém gear slotu: po načtení je v hotbaru, neztratí se.</summary>
+        [Test]
+        public void OldSaveWithAWeaponSlot_PutsTheWeaponInTheHotbar()
+        {
+            var json = "{\"version\":1,\"coins\":5,\"backpack\":[],\"gear\":[\"leather_cap\",\"\",\"\",\"dagger\"],"
+                     + "\"hotbar\":[\"bread\",\"\",\"\",\"\"],\"selectedHotbar\":1}";
+            var s = SaveSerializer.FromJson(json, Catalog(), Skills(), out bool loaded);
+            Assert.IsTrue(loaded);
+            Assert.AreEqual("leather_cap", s.Inventory.Get(SlotRef.Gear(GearSlot.Head)).Id);
+            Assert.AreEqual("bread", s.Inventory.Get(SlotRef.Hotbar(0)).Id);
+            Assert.AreEqual("dagger", s.Inventory.Get(SlotRef.Hotbar(1)).Id);
         }
 
         [Test]
@@ -157,11 +170,12 @@ namespace TFC.Tests
                 s.Coins = 1;
                 file.Write(s); // přepsání existujícího souboru
                 Assert.AreEqual(1, file.Load(Catalog(), Skills(), out _).Coins);
+                Assert.IsTrue(File.Exists(file.BackupPath), "předchozí uložení zůstává jako záloha");
 
                 file.Delete();
                 Assert.IsFalse(file.Exists);
             }
-            finally { if (File.Exists(path)) File.Delete(path); if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp"); }
+            finally { file.Delete(); if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp"); }
         }
 
         [Test]
@@ -183,8 +197,8 @@ namespace TFC.Tests
         {
             var inv = new Inventory();
             Assert.IsFalse(inv.TryPlace(SlotRef.Gear(GearSlot.Head), TestState.Item("Dagger")));
-            Assert.IsTrue(inv.TryPlace(SlotRef.Gear(GearSlot.Weapon), TestState.Item("Dagger")));
-            Assert.IsFalse(inv.TryPlace(SlotRef.Gear(GearSlot.Weapon), TestState.Item("HandAxe")), "slot je obsazený");
+            Assert.IsTrue(inv.TryPlace(SlotRef.Gear(GearSlot.Head), TestState.Item("CapOfStealth")));
+            Assert.IsFalse(inv.TryPlace(SlotRef.Gear(GearSlot.Head), TestState.Item("LeatherCap")), "slot je obsazený");
             Assert.IsFalse(inv.TryPlace(SlotRef.Backpack(0), null));
         }
     }

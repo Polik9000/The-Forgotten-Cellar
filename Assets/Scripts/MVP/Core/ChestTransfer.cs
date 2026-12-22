@@ -22,11 +22,14 @@ namespace TFC.Core
     {
         private static bool Valid<T>(List<T> chest, int index) => chest != null && index >= 0 && index < chest.Count;
 
-        /// <summary>Klik na předmět v truhle: do prvního volného slotu batohu. Plný batoh = BackpackFull a nic se nezmění.</summary>
+        /// <summary>
+        /// Klik na předmět v truhle: jídlo, lektvar a zbraň do volného slotu hotbaru, výbava do batohu (viz <see cref="Inventory.TryTake"/>).
+        /// Plno všude = BackpackFull a nic se nezmění.
+        /// </summary>
         public static TransferResult TakeFirstFree<T>(List<T> chest, int index, Inventory inv) where T : class, IItem
         {
             if (!Valid(chest, index)) return TransferResult.InvalidSlot;
-            if (!inv.TryAdd(chest[index])) return TransferResult.BackpackFull;
+            if (!inv.TryTake(chest[index])) return TransferResult.BackpackFull;
             chest.RemoveAt(index);
             return TransferResult.Ok;
         }

@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2507549885948610550}
   - component: {fileID: 2194520634343877730}
-  - component: {fileID: 613845035473703007}
   - component: {fileID: 884374540067219427}
   - component: {fileID: 5419951509874894591}
+  - component: {fileID: 7147172782951611961}
   m_Layer: 0
   m_Name: bat
   m_TagString: Untagged
@@ -94,20 +94,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &613845035473703007
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7476320965778874320}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: 
-  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
-  target: {fileID: 0}
-  anchor: {fileID: 0}
 --- !u!114 &884374540067219427
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132,3 +118,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 724a76d9411b1eb4c9a32a77147e6529, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TFC.Game::TFC.Game.BatAI
+--- !u!114 &7147172782951611961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7476320965778874320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8fe4a9e0c04794fa5cae2a770e35aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
+  target: {fileID: 0}
+  anchor: {fileID: 0}

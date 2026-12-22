@@ -35,6 +35,8 @@ namespace TFC.Core
         /// <summary>True jen v tom volání Update, ve kterém začal rozběh (Unity vrstva si zamkne směr).</summary>
         public bool ChargeJustStarted { get; private set; }
         public bool IsDefenseless => Phase == ChargerPhase.Stunned;
+        /// <summary>Kolik sekund zbývá do konce fáze (v Idle po odpočinku 0, dokud není hráč v dosahu).</summary>
+        public float TimeLeft => timer;
 
         public event Action<ChargerPhase, ChargerPhase> PhaseChanged;
 

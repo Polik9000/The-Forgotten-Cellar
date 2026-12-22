@@ -8,7 +8,156 @@ Výstup PlayMode testu `TFC.Tests.PlayMode.BalanceBot` (`Assets/Tests/PlayMode/B
 
 Shrnutí a doporučení: OVERNIGHT-REPORT.md a BLOCKED.md (sekce „Vyvážení“).
 
-Soubor obsahuje dva běhy: **běh 1** ve worktree (před sloučením s logem a zvukem) a **běh 2** na finální větvi `overnight/2026-12-21`, který platí. Rozdíly mezi nimi jsou šum z fyziky a časování (boss s uhýbáním 4/5 vs. 5/5).
+Soubor obsahuje tři běhy. **Platí běh 3** (po opravě pohybu nepřátel, commit `ba8a8f5`). Běhy 1 a 2 jsou starší: nepřátelé se v nich sekali o rohy překážek, takže boj byl lehčí, než měl být. Rozdíly mezi 1 a 2 jsou šum z fyziky a časování (boss s uhýbáním 4/5 vs. 5/5).
+
+# Shrnutí běhu 3
+| Souboj s bossem (5 seedů) | uhýbá | jen stojí a bije |
+|---|---|---|
+| skilly 3 | 5/5, medián 39 s | 0/5, smrt za 9 s |
+| skilly 4 | 5/5, medián 38 s | 0/5, smrt za 9 s |
+| skilly 10 | 5/5, medián 34 s | 0/5, smrt za 12 s |
+
+Bot reaguje na nápřah okamžitě, proto z boje vychází skoro bez zranění; člověk ne. **Celá výprava:** 2 výhry z 20 (jen rovnou cestou ke schodům, seed 4). Ostatní smrti jsou na patrech 2–3, nejčastěji jed a ropucha.
+
+**Co by pomohlo** (zkoušeno dočasnou změnou dat, 5 seedů × rovnou ke schodům / všechny místnosti × skilly 1 a 4 = 20 výprav na variantu, ještě před úpravou odstupu bosse; součet = kolik pater bot celkem došel):
+
+| Varianta | výhry | součet pater |
+|---|---|---|
+| beze změny | 0 z 20 | 49 |
+| lektvar léčení v truhlách | 0 z 20 | 53 |
+| obrana 2 u čepice a kalhot Stealth (teď 1) | 2 z 20 | 51 |
+| obojí | 1 z 20 | 55 |
+
+Na 5 seedech jsou to spíš náznaky než důkaz. Žádná z variant v hře není, rozhodnutí je v BLOCKED.md.
+
+# Běh 3 (platí)
+## BalanceBot 2026-12-22 07:25
+
+### Boss fights
+
+| melee | defense | tactic | seed | result | fight_s | hp_left | eggs_hatched | hits_taken |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 3 | Trade | 1 | death | 9.4 | 0.0/22 | 0 | 4 |
+| 3 | 3 | Trade | 2 | death | 9.5 | 0.0/22 | 0 | 4 |
+| 3 | 3 | Trade | 3 | death | 9.4 | 0.0/22 | 0 | 4 |
+| 3 | 3 | Trade | 4 | death | 9.5 | 0.0/22 | 0 | 4 |
+| 3 | 3 | Trade | 5 | death | 9.4 | 0.0/22 | 0 | 4 |
+| 3 | 3 | Dodge | 1 | win | 38.8 | 22.0/22 | 0 | 0 |
+| 3 | 3 | Dodge | 2 | win | 39.7 | 22.0/22 | 0 | 0 |
+| 3 | 3 | Dodge | 3 | win | 39.2 | 22.0/22 | 0 | 0 |
+| 3 | 3 | Dodge | 4 | win | 39.1 | 21.0/22 | 1 | 1 |
+| 3 | 3 | Dodge | 5 | win | 39.5 | 21.0/22 | 1 | 1 |
+| 4 | 4 | Trade | 1 | death | 9.4 | 0.0/23 | 0 | 4 |
+| 4 | 4 | Trade | 2 | death | 9.4 | 0.0/23 | 0 | 4 |
+| 4 | 4 | Trade | 3 | death | 9.4 | 0.0/23 | 0 | 4 |
+| 4 | 4 | Trade | 4 | death | 9.4 | 0.0/23 | 0 | 4 |
+| 4 | 4 | Trade | 5 | death | 9.4 | 0.0/23 | 0 | 4 |
+| 4 | 4 | Dodge | 1 | win | 37.5 | 23.0/23 | 0 | 0 |
+| 4 | 4 | Dodge | 2 | win | 38.8 | 23.0/23 | 0 | 0 |
+| 4 | 4 | Dodge | 3 | win | 37.9 | 23.0/23 | 0 | 0 |
+| 4 | 4 | Dodge | 4 | win | 37.4 | 23.0/23 | 0 | 0 |
+| 4 | 4 | Dodge | 5 | win | 37.5 | 22.0/23 | 1 | 1 |
+| 10 | 10 | Trade | 1 | death | 12.1 | 0.0/29 | 0 | 5 |
+| 10 | 10 | Trade | 2 | death | 12.1 | 0.0/29 | 0 | 5 |
+| 10 | 10 | Trade | 3 | death | 12.1 | 0.0/29 | 0 | 5 |
+| 10 | 10 | Trade | 4 | death | 12.1 | 0.0/29 | 0 | 5 |
+| 10 | 10 | Trade | 5 | death | 12.1 | 0.0/29 | 0 | 5 |
+| 10 | 10 | Dodge | 1 | win | 32.6 | 29.0/29 | 0 | 0 |
+| 10 | 10 | Dodge | 2 | win | 34.0 | 29.0/29 | 0 | 0 |
+| 10 | 10 | Dodge | 3 | win | 33.5 | 29.0/29 | 0 | 0 |
+| 10 | 10 | Dodge | 4 | win | 32.6 | 29.0/29 | 0 | 0 |
+| 10 | 10 | Dodge | 5 | win | 34.0 | 28.0/29 | 1 | 1 |
+
+### Floors (Path)
+
+| seed | melee | floor | floor_s | hp_end | kills | chests |
+|---|---|---|---|---|---|---|
+| 1 | 3 | 1 | 14.4 | 19.0 | 3 | 0 |
+| 1 | 3 | 2 | 17.5 | 0.0 | 2 | 1 |
+| 1 | 4 | 1 | 14.4 | 20.0 | 3 | 0 |
+| 1 | 4 | 2 | 18.5 | 0.0 | 3 | 1 |
+| 2 | 3 | 1 | 12.8 | 15.0 | 7 | 0 |
+| 2 | 3 | 2 | 11.6 | 7.4 | 2 | 1 |
+| 2 | 3 | 3 | 9.9 | 0.0 | 3 | 1 |
+| 2 | 4 | 1 | 13.0 | 17.0 | 7 | 0 |
+| 2 | 4 | 2 | 11.6 | 9.4 | 2 | 1 |
+| 2 | 4 | 3 | 11.3 | 0.0 | 3 | 1 |
+| 3 | 3 | 1 | 20.5 | 11.0 | 8 | 1 |
+| 3 | 3 | 2 | 10.0 | 0.0 | 4 | 0 |
+| 3 | 4 | 1 | 20.5 | 12.0 | 8 | 1 |
+| 3 | 4 | 2 | 11.0 | 0.0 | 4 | 0 |
+| 4 | 3 | 1 | 9.5 | 19.0 | 4 | 1 |
+| 4 | 3 | 2 | 10.5 | 19.0 | 0 | 1 |
+| 4 | 3 | 3 | 28.4 | 0.3 | 6 | 2 |
+| 4 | 3 | 4 | 36.5 | 0.3 | 0 | 0 |
+| 4 | 4 | 1 | 9.5 | 20.0 | 4 | 1 |
+| 4 | 4 | 2 | 10.5 | 20.0 | 0 | 1 |
+| 4 | 4 | 3 | 28.9 | 1.3 | 6 | 2 |
+| 4 | 4 | 4 | 34.8 | 1.3 | 0 | 0 |
+| 5 | 3 | 1 | 9.6 | 20.0 | 3 | 0 |
+| 5 | 3 | 2 | 17.1 | 9.2 | 6 | 1 |
+| 5 | 3 | 3 | 6.1 | 0.0 | 4 | 0 |
+| 5 | 4 | 1 | 9.6 | 21.0 | 3 | 0 |
+| 5 | 4 | 2 | 16.5 | 10.2 | 6 | 1 |
+| 5 | 4 | 3 | 6.1 | 0.0 | 4 | 0 |
+
+### Run results (Path)
+
+| seed | melee | result | floors | total_s | death_cause | boss_s |
+|---|---|---|---|---|---|---|
+| 1 | 3 | death | 2 | 32.0 | rat | 0.0 |
+| 1 | 4 | death | 2 | 32.9 | rat | 0.0 |
+| 2 | 3 | death | 3 | 34.3 | toad | 0.0 |
+| 2 | 4 | death | 3 | 35.9 | toad | 0.0 |
+| 3 | 3 | death | 2 | 30.5 | poison | 0.0 |
+| 3 | 4 | death | 2 | 31.5 | poison | 0.0 |
+| 4 | 3 | win | 4 | 87.2 | none | 36.5 |
+| 4 | 4 | win | 4 | 86.2 | none | 34.8 |
+| 5 | 3 | death | 3 | 32.8 | toad | 0.0 |
+| 5 | 4 | death | 3 | 32.2 | toad | 0.0 |
+
+### Floors (All)
+
+| seed | melee | floor | floor_s | hp_end | kills | chests |
+|---|---|---|---|---|---|---|
+| 1 | 3 | 1 | 51.9 | 15.0 | 8 | 2 |
+| 1 | 3 | 2 | 18.5 | 0.0 | 3 | 1 |
+| 1 | 4 | 1 | 51.9 | 16.0 | 8 | 2 |
+| 1 | 4 | 2 | 20.6 | 0.0 | 5 | 1 |
+| 2 | 3 | 1 | 51.9 | 16.0 | 8 | 2 |
+| 2 | 3 | 2 | 34.0 | 0.0 | 8 | 2 |
+| 2 | 4 | 1 | 52.6 | 17.0 | 8 | 2 |
+| 2 | 4 | 2 | 34.1 | 0.8 | 8 | 2 |
+| 2 | 4 | 3 | 0.8 | 0.0 | 0 | 0 |
+| 3 | 3 | 1 | 26.1 | 11.0 | 8 | 2 |
+| 3 | 3 | 2 | 21.7 | 0.0 | 5 | 2 |
+| 3 | 4 | 1 | 26.1 | 12.0 | 8 | 2 |
+| 3 | 4 | 2 | 21.7 | 0.0 | 5 | 2 |
+| 4 | 3 | 1 | 28.7 | 13.0 | 9 | 2 |
+| 4 | 3 | 2 | 28.3 | 5.2 | 9 | 2 |
+| 4 | 3 | 3 | 11.3 | 0.0 | 2 | 1 |
+| 4 | 4 | 1 | 28.9 | 14.0 | 9 | 2 |
+| 4 | 4 | 2 | 28.4 | 6.2 | 9 | 2 |
+| 4 | 4 | 3 | 21.3 | 0.0 | 3 | 1 |
+| 5 | 3 | 1 | 37.2 | 11.0 | 9 | 2 |
+| 5 | 3 | 2 | 28.4 | 0.0 | 8 | 2 |
+| 5 | 4 | 1 | 37.2 | 12.0 | 9 | 2 |
+| 5 | 4 | 2 | 29.4 | 0.0 | 8 | 2 |
+
+### Run results (All)
+
+| seed | melee | result | floors | total_s | death_cause | boss_s |
+|---|---|---|---|---|---|---|
+| 1 | 3 | death | 2 | 70.4 | rat | 0.0 |
+| 1 | 4 | death | 2 | 72.5 | snake | 0.0 |
+| 2 | 3 | death | 2 | 85.9 | poison | 0.0 |
+| 2 | 4 | death | 3 | 87.5 | poison | 0.0 |
+| 3 | 3 | death | 2 | 47.8 | poison | 0.0 |
+| 3 | 4 | death | 2 | 47.8 | poison | 0.0 |
+| 4 | 3 | death | 3 | 68.3 | toad | 0.0 |
+| 4 | 4 | death | 3 | 78.5 | toad | 0.0 |
+| 5 | 3 | death | 2 | 65.6 | poison | 0.0 |
+| 5 | 4 | death | 2 | 66.6 | poison | 0.0 |
 
 # Běh 1 (worktree)
 ## BalanceBot 2026-12-22 00:29

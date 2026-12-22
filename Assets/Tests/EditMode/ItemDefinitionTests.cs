@@ -33,11 +33,11 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void Dagger_IsStartingWeaponInWeaponSlot()
+        public void Dagger_IsAWeaponHeldInTheHand()
         {
             var d = Load("Dagger");
             Assert.AreEqual(ItemType.Weapon, d.Type);
-            Assert.AreEqual(GearSlot.Weapon, d.GearSlot);
+            Assert.AreEqual(GearSlot.None, d.GearSlot, "zbraň se nenosí, drží se v hotbaru");
             Assert.AreEqual(2f, d.Damage);
             Assert.AreEqual(ItemOrigin.Village, d.Origin);
         }
@@ -70,8 +70,8 @@ namespace TFC.Tests
             Assert.AreEqual(11, items.Count);
             Assert.AreEqual(items.Count, items.Select(i => i.Id).Distinct().Count());
             Assert.IsTrue(items.All(i => !string.IsNullOrEmpty(i.DisplayName)));
-            Assert.IsTrue(items.All(i => (i.GearSlot != GearSlot.None) == (i.Type == ItemType.Weapon || i.Type == ItemType.Gear)),
-                "Jen zbraně a výbava mají gear slot.");
+            Assert.IsTrue(items.All(i => (i.GearSlot != GearSlot.None) == (i.Type == ItemType.Gear)),
+                "Gear slot má jen výbava.");
         }
 
         [Test]

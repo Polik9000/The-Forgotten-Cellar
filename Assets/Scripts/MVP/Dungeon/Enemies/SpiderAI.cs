@@ -21,17 +21,18 @@ namespace TFC.Game
             var def = Body.Definition;
             float dist = Body.Dist;
             if (dist > def.ChaseRange) return;
-            switch (kite.Decide(dist))
+            // schovaného hráče obchází, dokud na něj neuvidí; do překážky nestřílí
+            bool hidden = LineOfSight.Blocked(transform.position, Body.Player.transform.position);
+            switch (hidden ? KiteMove.Approach : kite.Decide(dist))
             {
-                case KiteMove.Approach: Body.Move(Body.DirToPlayer * def.Speed * dt); break;
+                case KiteMove.Approach: Body.Approach(dt, def.Speed); break;
                 case KiteMove.Retreat: Body.Move(-Body.DirToPlayer * def.Speed * dt); break;
             }
-            if (kite.Tick(dt, Body.Dist))
+            if (kite.Tick(dt, hidden ? float.MaxValue : Body.Dist))
             {
                 var g = World.MakeSprite("Web", Body.Config.art.webProjectile, transform.position, 1600);
                 var w = g.AddComponent<WebProjectile>();
-                var b = Body.Bounds;
-                w.velocity = Body.DirToPlayer * WebSpeed; w.player = Body.Player; w.bounds = new Rect(b.x - 1, b.y - 1, b.width + 2, b.height + 2);
+                w.velocity = Body.DirToPlayer * WebSpeed; w.player = Body.Player; w.bounds = Body.Bounds;
             }
             Body.ContactAttack();
         }

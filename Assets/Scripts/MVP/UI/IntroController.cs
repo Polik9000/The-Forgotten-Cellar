@@ -27,6 +27,7 @@ namespace TFC.Game
             Time.timeScale = 1f;
             PlaytestLogger.Install(config);
             AudioManager.Ensure(config);
+            GameCursor.Show(config);
             // scéna spuštěná přímo v editoru (ne z menu): načte uloženou hru, nebo začne novou
             GameSession.Init(config);
             Sequence = new IntroSequence(IntroSequence.DefaultPages);
@@ -38,8 +39,8 @@ namespace TFC.Game
             body = UiKit.Text("Body", canvas.transform, f, "", 22, new Color(0.92f, 0.88f, 0.8f), c, new Vector2(0, 20), new Vector2(760, 300), TextAlignmentOptions.Center);
             body.enableWordWrapping = true;
             counter = UiKit.Text("Counter", canvas.transform, f, "", 14, new Color(0.6f, 0.6f, 0.6f), new Vector2(0, 0), new Vector2(24, 24), new Vector2(100, 20), TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
-            UiKit.Text("Hint", canvas.transform, f, "Click or press any key to continue", 14, new Color(0.6f, 0.6f, 0.6f), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(600, 20), TextAlignmentOptions.Bottom, new Vector2(0.5f, 0));
-            UiKit.Button("Skip", canvas.transform, f, "Skip (Esc)", 14, new Vector2(1, 0), new Vector2(-90, 40), new Vector2(140, 32), new Color(0.76f, 0.35f, 0.12f), Skip);
+            UiKit.Text("Hint", canvas.transform, f, "", 14, new Color(0.6f, 0.6f, 0.6f), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(600, 20), TextAlignmentOptions.Bottom, new Vector2(0.5f, 0)).Localize("Click or press any key to continue");
+            UiKit.Button("Skip", canvas.transform, f, Loc.Key("Skip (Esc)"), 14, new Vector2(1, 0), new Vector2(-90, 40), new Vector2(140, 32), new Color(0.76f, 0.35f, 0.12f), Skip);
             Show();
         }
 
@@ -71,7 +72,7 @@ namespace TFC.Game
 
         private void Show()
         {
-            body.text = Sequence.Current;
+            body.text = Loc.T(Sequence.Current);
             counter.text = Sequence.Counter;
             shownAt = Time.unscaledTime;
         }
