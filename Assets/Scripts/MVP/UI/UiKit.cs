@@ -78,6 +78,35 @@ namespace TFC.Game
             return b;
         }
 
+        /// <summary>
+        /// Seznam řádků, který se posouvá kolečkem (po řádku), tažením nebo posuvníkem vpravo od něj. Vrací obsah, do kterého se řádky
+        /// kreslí odshora; po naplnění mu nastav výšku přes <see cref="FitRows"/>. Posuvník je vidět, jen když se řádky nevejdou.
+        /// </summary>
+        public static RectTransform ScrollList(string name, Transform parent, Vector2 pos, Vector2 size, float rowHeight)
+        {
+            Vector2 tl = new Vector2(0, 1), zero = Vector2.zero, one = Vector2.one;
+            var view = Rect(name, parent, tl, tl, tl, pos, size);
+            view.gameObject.AddComponent<RectMask2D>();
+            view.gameObject.AddComponent<Image>().color = Color.clear; // zachytí kolečko i mezi tlačítky
+            var content = Rect("Rows", view, tl, tl, tl, zero, size);
+
+            var track = Rect(name + "Scrollbar", parent, tl, tl, tl, new Vector2(pos.x + size.x + 5, pos.y), new Vector2(6, size.y));
+            track.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.08f);
+            var handle = Rect("Handle", track, zero, one, new Vector2(0.5f, 0.5f), zero, zero).gameObject.AddComponent<Image>();
+            handle.color = PixelUi.Paper;
+            var bar = track.gameObject.AddComponent<Scrollbar>();
+            bar.handleRect = handle.rectTransform; bar.targetGraphic = handle; bar.navigation = NoKeyboard;
+            bar.direction = Scrollbar.Direction.BottomToTop;
+
+            var scroll = view.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = view; scroll.content = content; scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped; scroll.inertia = false; scroll.scrollSensitivity = rowHeight;
+            scroll.verticalScrollbar = bar; scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            return content;
+        }
+
+        /// <summary>Výška obsahu seznamu ze <see cref="ScrollList"/>.</summary>
+        public static void FitRows(RectTransform content, float height) => content.sizeDelta = new Vector2(content.sizeDelta.x, height);
     }
 
     /// <summary>

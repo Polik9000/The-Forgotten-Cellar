@@ -49,8 +49,8 @@ namespace TFC.Game
             coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, -18), new Vector2(250, 24), TextAlignmentOptions.TopRight, tr);
             UiKit.Text("ItemsHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), tl, new Vector2(20, -56), new Vector2(300, 20)).Localize("Weapons and armor");
             UiKit.Text("RunesHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), tl, new Vector2(410, -56), new Vector2(300, 20)).Localize("Runes");
-            itemList = UiKit.Rect("Items", rt, tl, tl, tl, new Vector2(20, -80), new Vector2(360, 370));
-            runeList = UiKit.Rect("Runes", rt, tl, tl, tl, new Vector2(410, -80), new Vector2(430, 370));
+            itemList = UiKit.ScrollList("Items", rt, new Vector2(20, -80), new Vector2(360, 360), RowHeight);
+            runeList = UiKit.ScrollList("Runes", rt, new Vector2(410, -80), new Vector2(430, 360), RowHeight);
             messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), Vector2.zero, new Vector2(20, 16), new Vector2(640, 20), TextAlignmentOptions.BottomLeft, Vector2.zero);
             UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 14), new Vector2(150, 30), Accent, Close);
             panel.SetActive(false);
@@ -151,6 +151,7 @@ namespace TFC.Game
                 Button(itemList, y, 0, 90, chosen ? Loc.T("Chosen") : Loc.T("Choose"), chosen ? Accent : Calm, () => Select(s));
                 y -= RowHeight;
             }
+            UiKit.FitRows(itemList, -y);
             if (y == 0) Note(itemList, Loc.T("Nothing here can hold a rune. Look for better gear below."));
 
             y = 0;
@@ -179,6 +180,7 @@ namespace TFC.Game
                 if (slots.Count >= 3 && rune.Tier < Rune.MaxTier) Button(runeList, y, 100, 95, Loc.T("Merge 3"), Calm, () => Merge(rune));
                 y -= RowHeight;
             }
+            UiKit.FitRows(runeList, -y);
             if (y == 0) Note(runeList, Loc.T("You have no runes. They hide in the chests of the crypts."));
         }
 

@@ -51,17 +51,30 @@ namespace TFC.Tests.PlayMode
             var button = Object.FindObjectsByType<Button>(FindObjectsSortMode.None)
                 .SingleOrDefault(b => b.GetComponentInChildren<TMP_Text>() is TMP_Text t && t.text == label);
             Assert.IsNotNull(button, "na obrazovce není tlačítko „" + label + "“, jsou tam: " + string.Join(", ", Labels()));
-            var rt = (RectTransform)button.transform;
-            var canvas = button.GetComponentInParent<Canvas>().rootCanvas;
-            var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-            var at = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center)) };
-            var hits = new List<RaycastResult>();
-            EventSystem.current.RaycastAll(at, hits);
+            var hits = Under(button, out var at);
             Assert.IsNotEmpty(hits, "„" + label + "“: v místě tlačítka " + at.position + " kliknutí nic nezachytí");
             Assert.AreSame(button, hits[0].gameObject.GetComponentInParent<Button>(), "„" + label + "“ zakrývá " + hits[0].gameObject.name);
             ExecuteEvents.Execute(button.gameObject, at, ExecuteEvents.pointerClickHandler);
             yield return null;
             yield return null;
+        }
+
+        /// <summary>Co leží pod myší uprostřed tlačítka, odshora.</summary>
+        private static List<RaycastResult> Under(Button button, out PointerEventData at)
+        {
+            var rt = (RectTransform)button.transform;
+            var canvas = button.GetComponentInParent<Canvas>().rootCanvas;
+            var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            at = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center)) };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(at, hits);
+            return hits;
+        }
+
+        private static bool CanClick(Button button)
+        {
+            var hits = Under(button, out _);
+            return hits.Count > 0 && hits[0].gameObject.GetComponentInParent<Button>() == button;
         }
 
         private static IEnumerable<string> Labels() =>
@@ -160,6 +173,50 @@ namespace TFC.Tests.PlayMode
             yield return null;
             Assert.AreEqual(SceneNames.Intro, SceneManager.GetActiveScene().name);
             Assert.AreEqual("knight", GameSession.Character.Id);
+        }
+
+        /// <summary>
+        /// Plný batoh výbavy z krypt se do seznamu nevejde: řádky pod okrajem nesmí jít trefit poslepu, kolečkem se k nim ale dojede.
+        /// Krátký seznam posuvník nemá.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LongLists_InShopAndRunesmith_ScrollWithTheWheel()
+        {
+            GameSession.NewGame(config);
+            yield return Load(SceneNames.Village);
+            var village = Object.FindAnyObjectByType<VillageBootstrap>();
+            village.Shop.Open();
+            yield return CheckList("SellList", scrolls: false);
+            yield return CheckList("BuyList", scrolls: false);
+            village.Shop.Close();
+
+            for (int i = 0; i < Inventory.BackpackSize; i++) Assert.IsTrue(GameSession.State.Inventory.TryPlace(SlotRef.Backpack(i), config.catalog.Find("elven_mail")));
+            village.Shop.Open();
+            yield return CheckList("SellList", scrolls: true);
+            village.Shop.Close();
+            village.RunePanel.Open();
+            yield return CheckList("Items", scrolls: true);
+            village.RunePanel.Close();
+        }
+
+        private static IEnumerator CheckList(string name, bool scrolls)
+        {
+            yield return null;
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var list = Object.FindObjectsByType<ScrollRect>(FindObjectsSortMode.None).Single(s => s.name == name);
+            Assert.AreEqual(scrolls, list.verticalScrollbar.gameObject.activeInHierarchy, name + ": posuvník");
+            var buttons = list.content.GetComponentsInChildren<Button>();
+            if (!scrolls) { Assert.IsTrue(buttons.All(CanClick), name + ": všechno má být vidět"); yield break; }
+            Assert.AreEqual(Inventory.BackpackSize, buttons.Length);
+            Assert.IsTrue(CanClick(buttons[0]), name + ": první řádek");
+            Assert.IsFalse(CanClick(buttons.Last()), name + ": řádek pod okrajem okna nejde trefit");
+            for (int i = 0; i < buttons.Length; i++)
+                list.OnScroll(new PointerEventData(EventSystem.current) { scrollDelta = new Vector2(0, -1) });
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(CanClick(buttons.Last()), name + ": po dojetí dolů je vidět poslední řádek");
+            Assert.IsFalse(CanClick(buttons[0]));
         }
 
         /// <summary>Runotepec myší: vybrat zbraň, vložit runu za mince, zničit ji až na druhé kliknutí.</summary>

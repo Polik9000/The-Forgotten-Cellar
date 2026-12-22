@@ -54,6 +54,7 @@ namespace TFC.Tests
             Assert.AreEqual("[00:14.0] boss_collapsed", j.BossCollapsed(14f)[0]);
             Assert.AreEqual("[00:15.0] boss_reassembled", j.BossReassembled(15f)[0]);
             Assert.AreEqual("[00:16.0] urn_broken", j.UrnBroken(16f)[0]);
+            Assert.AreEqual("[00:17.0] rune_insert item=elven_blade rune=rune_fire1", j.RuneInserted(17f, "elven_blade", "rune_fire1")[0]);
         }
 
         [Test]
