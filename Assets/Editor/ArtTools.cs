@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TFC.Game;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace TFC.EditorTools
@@ -24,6 +27,9 @@ namespace TFC.EditorTools
     public static class ArtTools
     {
         private const string ManifestPath = "tools/art/manifest.json";
+        public const string StoneBlockPng = "Assets/Textury/Dungeon/StoneBlock.png";
+        /// <summary>Listy dlaždic: cesta a hrana dlaždice v px. Importují se rozřezané, ostatní PNG z manifestu jsou jeden sprite.</summary>
+        private static readonly Dictionary<string, int> Sheets = new Dictionary<string, int> { { StoneBlockPng, 15 } };
 
         public static bool IsManifestPath(string assetPath)
         {
@@ -48,6 +54,43 @@ namespace TFC.EditorTools
             ti.SetTextureSettings(s);
         }
 
+        /// <summary>
+        /// Naimportuje list dlaždic rozřezaný na čtverce a vrátí jeho sprity. Jmenují se Soubor_N, N po řádcích od levého horního rohu.
+        /// Při opakovaném importu si sprity nechají své ID, takže odkazy z dlaždic přežijí i přemalování PNG.
+        /// </summary>
+        public static Sprite[] ImportSheet(string path)
+        {
+            int cell = Sheets[path];
+            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+            Apply(ti);
+            ti.spriteImportMode = SpriteImportMode.Multiple;
+            ti.GetSourceTextureWidthAndHeight(out int w, out int h);
+            var factory = new SpriteDataProviderFactories();
+            factory.Init();
+            var data = factory.GetSpriteEditorDataProviderFromObject(ti);
+            data.InitSpriteEditorDataProvider();
+            var ids = data.GetSpriteRects().ToDictionary(r => r.name, r => r.spriteID);
+            string file = Path.GetFileNameWithoutExtension(path);
+            var rects = new List<SpriteRect>();
+            for (int y = 0; y < h / cell; y++)
+                for (int x = 0; x < w / cell; x++)
+                {
+                    string name = file + "_" + rects.Count;
+                    rects.Add(new SpriteRect
+                    {
+                        name = name, alignment = SpriteAlignment.Center, pivot = new Vector2(0.5f, 0.5f),
+                        rect = new Rect(x * cell, h - (y + 1) * cell, cell, cell),
+                        spriteID = ids.TryGetValue(name, out var id) ? id : GUID.Generate(),
+                    });
+                }
+            data.SetSpriteRects(rects.ToArray());
+            data.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(rects.Select(r => new SpriteNameFileIdPair(r.name, r.spriteID)));
+            data.Apply();
+            ti.SaveAndReimport();
+            var byName = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(s => s.name);
+            return rects.Select(r => byName[r.name]).ToArray();
+        }
+
         [MenuItem("TFC/Art/Import placeholders and build game config")]
         public static void ImportAndAssign()
         {
@@ -57,7 +100,8 @@ namespace TFC.EditorTools
             {
                 var t = line.Trim().Trim(',').Trim('"');
                 if (!t.EndsWith(".png")) continue;
-                if (AssetImporter.GetAtPath(t) is TextureImporter ti) { Apply(ti); ti.SaveAndReimport(); }
+                if (Sheets.ContainsKey(t)) ImportSheet(t);
+                else if (AssetImporter.GetAtPath(t) is TextureImporter ti) { Apply(ti); ti.SaveAndReimport(); }
             }
             AssignEnemySprites();
             AssignItemIcons();
@@ -115,6 +159,10 @@ namespace TFC.EditorTools
             }
         }
 
+        /// <summary>Jen GameConfig (po přidání nového spritu), bez scén. I z příkazové řádky: -executeMethod TFC.EditorTools.ArtTools.RefreshGameConfig</summary>
+        [MenuItem("TFC/Art/Refresh game config")]
+        public static void RefreshGameConfig() => BuildGameConfig();
+
         public static GameConfig BuildGameConfig()
         {
             const string path = "Assets/Data/GameConfig.asset";
@@ -140,7 +188,7 @@ namespace TFC.EditorTools
             cfg.art = new GameArt
             {
                 // hráč je Tobiasův zloděj (vpravo / vlevo), ne placeholder
-                player = S(t + "zlodej/SR.png"), playerLeft = S(t + "zlodej/SL.png"), slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"),
+                player = S(t + "zlodej/SR.png"), playerLeft = S(t + "zlodej/SL.png"), slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"), exitArrow = S(t + "MVP/ExitArrow.png"),
                 rubble = S(t + "Dungeon/Rubble.png"),
                 dungeonWell = S(t + "Dungeon/DungeonWell.png"),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
@@ -148,6 +196,7 @@ namespace TFC.EditorTools
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
                 villageBackground = S(t + "Village/VillageBackground.png"), villageWell = S(t + "Village/VillageWell.png"),
                 cellarEntrance = S(t + "Village/CellarEntrance.png"), martin = S(t + "Village/Martin.png"),
+                stallFront = S(t + "Village/StallFront.png"),
                 shopPanel = S(t + "UI/ShopPanel.png"), hungerIcon = S(t + "UI/HungerIcon.png"),
                 skillMelee = S(t + "UI/Skill_Melee.png"), skillDefense = S(t + "UI/Skill_Defense.png"),
                 statusPoison = S(t + "UI/Status_Poison.png"), statusSlow = S(t + "UI/Status_Slow.png"), hotbar = S(t + "UI/Hotbar.png"),

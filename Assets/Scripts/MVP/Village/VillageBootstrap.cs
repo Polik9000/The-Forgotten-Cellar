@@ -16,6 +16,8 @@ namespace TFC.Game
         public Interactable MartinTalk { get; private set; }
         public Interactable WellPoint { get; private set; }
         public Interactable CellarEntrance { get; private set; }
+        /// <summary>Přední část stánku (plachta, pult, zboží). Kreslí se přes Martina, ale pod hráčem, který stojí před pultem.</summary>
+        public SpriteRenderer StallFront { get; private set; }
         public IPlayerInput InputSource { get; set; }
         public bool Built { get; private set; }
 
@@ -53,10 +55,11 @@ namespace TFC.Game
             CellarEntrance.radius = 1.7f;
             CellarEntrance.prompt = () => "E: Descend into the cellar";
             CellarEntrance.onUse = Descend;
+            ExitMarker.Create(config, cam, CellarEntrance, up: false, lift: 1.5f);
 
-            // Martin stojí ZA pultem: pult a stříška se překreslí přes něj výřezy z pozadí (bez nové grafiky) a pult má kolizi
-            var martin = World.MakeSprite("Martin", art.martin, new Vector3(StallX, 4.2f, 0), 0);
-            MakeStallFront(art.villageBackground);
+            // Martin stojí uvnitř stánku: za ním je tmavý vnitřek (v pozadí vesnice), před ním pult a stín plachty (StallFront)
+            var martin = World.MakeSprite("Martin", art.martin, FromBackground(StallCenter, 70.5f), 0);
+            MakeStall(art.stallFront);
             martin.AddComponent<YSort>();
             MartinTalk = martin.AddComponent<Interactable>();
             MartinTalk.radius = 2.7f;
@@ -72,25 +75,23 @@ namespace TFC.Game
             Built = true;
         }
 
-        private const float StallX = 13.1f;
+        /// <summary>Střed stánku v pixelech pozadí vesnice (240×135 px na 16×9 jednotek, 15 px = 1 jednotka, počátek vlevo nahoře).</summary>
+        private const float StallCenter = 196f;
+        /// <summary>Řazení: Martin (YSort 957) &lt; pult s plachtou &lt; hráč před pultem (YSort 971 a víc).</summary>
+        private const int StallFrontOrder = 965;
 
-        /// <summary>Výřez z pozadí (v pixelech pozadí, počátek vlevo nahoře) jako samostatný sprite přesně na svém místě.</summary>
-        private static void MakeBackgroundCrop(Sprite bg, string name, int x, int yTop, int w, int h, int order)
-        {
-            float bgH = bg.rect.height;
-            var crop = Sprite.Create(bg.texture, new Rect(bg.rect.x + x, bg.rect.y + bgH - yTop - h, w, h), Vector2.zero, bg.pixelsPerUnit, 0, SpriteMeshType.FullRect);
-            // pozadí je 240×135 px na 16×9 jednotek: 15 px = 1 jednotka
-            World.MakeSprite(name, crop, new Vector3(x / 15f, (bgH - yTop - h) / 15f, 0), order);
-        }
+        private static Vector3 FromBackground(float px, float py) => new Vector3(px / 15f, (135f - py) / 15f, 0);
 
-        private void MakeStallFront(Sprite bg)
+        /// <summary>
+        /// Přední část stánku a kolize. StallFront.png (62×60 px) kreslí tools/art/pixelart.js a v pozadí leží levým horním rohem
+        /// na (165, 39), viz konstanta STALL tam. Kolize končí kousek nad spodkem pultu, aby hráč stál těsně u něj.
+        /// </summary>
+        private void MakeStall(Sprite front)
         {
-            // pořadí: Martin (YSort ≈ 958) < pult a stříška (965) < hráč před pultem (≥ 969)
-            MakeBackgroundCrop(bg, "StallCounter", 166, 78, 60, 10, 965);
-            MakeBackgroundCrop(bg, "StallAwning", 166, 48, 60, 14, 965);
+            StallFront = World.MakeSprite("StallFront", front, FromBackground(StallCenter, 69f), StallFrontOrder).GetComponent<SpriteRenderer>();
             var counter = new GameObject("StallCollider") { layer = Mathf.Max(0, LayerMask.NameToLayer("walls")) };
-            counter.transform.position = new Vector3(StallX, 4.3f, 0);
-            counter.AddComponent<BoxCollider2D>().size = new Vector2(3.9f, 1.9f);
+            counter.transform.position = new Vector3(StallCenter / 15f, 4.25f, 0);
+            counter.AddComponent<BoxCollider2D>().size = new Vector2(58f / 15f, 2.1f);
         }
 
         private void MakeBounds(float x0, float x1, float y0, float y1)

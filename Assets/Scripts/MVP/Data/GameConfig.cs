@@ -12,6 +12,8 @@ namespace TFC.Game
         public Sprite playerLeft;
         public Sprite slash;
         public Sprite pixel;
+        /// <summary>Šipka nad schody (bílá, míří dolů; hra ji obarví a otočí).</summary>
+        public Sprite exitArrow;
         public Sprite rubble;
         public Sprite dungeonWell;
         public Sprite chestClosed;
@@ -25,6 +27,8 @@ namespace TFC.Game
         public Sprite villageWell;
         public Sprite cellarEntrance;
         public Sprite martin;
+        /// <summary>Plachta, stín, pult a zboží stánku; kreslí se přes Martina.</summary>
+        public Sprite stallFront;
         public Sprite shopPanel;
         public Sprite hungerIcon;
         public Sprite skillMelee;
