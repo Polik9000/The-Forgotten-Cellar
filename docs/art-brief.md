@@ -61,6 +61,7 @@ Existing rat and spider need a 2-frame move strip too (`Krysa_Move.png`, `Pavouk
 |---|---|---|
 | `DungeonWell.png` | 30x30 | Old stone well in a dungeon room (the player can send one item up through it). |
 | `Rubble.png` | 15x15 | Pile of rubble where the snake hides (a few variants: `Rubble_2.png`, `Rubble_3.png`). |
+| `StoneBlock.png` | 60x60 | Solid stone blocks inside rooms (pillars, short walls), a sheet of 4x4 tiles, 15x15 each. Columns: left end, middle, right end, single width. Rows: top end, middle, bottom end (shows the brick front), single height (also with the front). Must read as a raised block, not as a hole. |
 | `Door_Open.png` / `Door_Closed.png` | 15x30 | Doorway between rooms in the same brick style, open and closed. |
 | `SpawnMarker.png` | 7x7 | Not for the game. A neutral marker for the level editor only. |
 
@@ -69,14 +70,16 @@ The village is **one single screen**, 240x135 px.
 | File | Size | What it is |
 |---|---|---|
 | `VillageBackground.png` | 240x135 | A small, tired medieval village square at dusk, hand-drawn pixel art: a run-down house (the player's base), a stall, an old stone well in the centre, and a dark cellar hatch/entrance on one side. Leave clear flat areas where characters will stand. Same dark and muted palette, a bit warmer than the cellar. |
+| `StallFront.png` | 62x60 | Front of Martin's stall, drawn over him in the game: awning with its shadow, counter, goods on it. Transparent in the middle, where he stands. Sits at pixel (165, 39) of the background, so the dark inside of the stall belongs to `VillageBackground.png`. |
 | `Martin.png` | 18x27 | Merchant Martin, a stout, grumpy shopkeeper behind or beside his stall. Plus `Martin_Idle.png` 2-frame strip 36x27. |
 | `VillageWell.png` | 30x30 | The well where the player picks up the item sent from the dungeon. |
-| `CellarEntrance.png` | 30x30 | The hatch/stairs button to descend into the dungeon. |
+| `CellarEntrance.png` | 30x30 | Open cellar hatch with stairs going down into the dark. |
 | `Intro_Map.png` | 240x135 | **Optional, lowest priority.** A hand-drawn treasure map to an abandoned house with a well, used on a text-only intro screen. |
 
 ### E. HUD and status icons (`Assets/Textury/UI/`)
 | File | Size | What it is |
 |---|---|---|
+| `../MVP/ExitArrow.png` | 11x11 | White arrow pointing down with a black outline, floats above stairs. The game tints it orange (down) or green (up). |
 | `Hunger.png` | 52x6 | Hunger bar frame in the exact style and size of `Health.png` (look at it), but yellow-orange instead of red. |
 | `HungerIcon.png` | 9x9 | Small drumstick or bread icon for the bar. |
 | `Status_Poison.png` | 9x9 | Green drop or skull, poison status. |

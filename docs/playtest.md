@@ -18,7 +18,8 @@ Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra je v a
 | Interakce (truhla, schody, studna, Martin, cesta nahoru) | E |
 | Vybrat slot hotbaru | 1–4 |
 | Použít vybraný předmět (jídlo, lektvar) | F |
-| Inventář | Tab (předměty jde přetahovat myší, klik je rychlé nasazení) |
+| Inventář | Tab (předměty jde přetahovat myší, klik je rychlé nasazení, najetí myší ukáže, co věc dělá) |
+| Truhla | E: nahoře je truhla, pod ní tvůj batoh a hotbar; klik přesune věc na druhou stranu, věci z vesnice jdou odložit jen tažením |
 | Přeskočit intro | Skip nebo Esc |
 
 Pravé tlačítko myši nic nedělá (úskok v této verzi není).
@@ -27,7 +28,7 @@ Pravé tlačítko myši nic nedělá (úskok v této verzi není).
 1. **New Game** → intro → vesnice. U obchodníka Martina kup jídlo (chléb), dej si ho do hotbaru a sestup do sklepa.
 2. **Patra 1–3:** projdi místnosti, otevírej truhly, bojuj. Na každém patře je ve startovní místnosti **cesta nahoru** (vrátíš se domů se vším, co neseš) a v nejvzdálenější místnosti **schody dolů**.
 3. **Studna** (bývá na patře 2): pošli jí nahoru jeden předmět. Ve vesnici si ho pak vyzvedneš u studny.
-4. **Hlad:** ukazatel klesá, na nule ztrácíš HP. Jez z hotbaru (F).
+4. **Hlad:** ukazatel klesá, na nule ztrácíš HP. Jí se jen z hotbaru: jídlo z truhly nebo z nepřítele padá do batohu, tak si ho v inventáři (Tab) klikem přesuň do hotbaru, vyber slot klávesou 1–4 a stiskni F.
 5. **Matka pavouků** čeká za schody z patra 3 (vlastní aréna): zapřádá arénu pavučinami (zpomalí tě) a klade vajíčka (rozbij je, než se vylíhnou). Po její smrti se otevře cesta nahoru.
 6. **Aspoň jednou umři.** Ve vesnici zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Věci z kobky zmizí.
 7. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Continue**. Mince, předměty i skilly musí zůstat. Když hru zavřeš během výpravy, počítá se to jako smrt.
@@ -47,7 +48,7 @@ Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 ```
 %USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\
 ```
-- `playtest-log.txt`: událostní log (délka pater, kde a proč jsi umřel, co jsi snědl, levely skillů, studna, boss). Neobsahuje nic osobního. Řádek vypadá třeba takto: `[04:12.3] death floor=2 room=3 x=12.5 y=-4.0 cause=rat max_hp=12.0 melee=3 defense=2 run_seconds=252.3`. Log se píše jen v Development buildu a jde vypnout v `GameConfig` → `Playtest Log` (Off / DevelopmentOnly / Always).
+- `playtest-log.txt`: událostní log (délka pater, kde a proč jsi umřel, co jsi snědl, levely skillů, studna, boss). Neobsahuje nic osobního. Řádek vypadá třeba takto: `[04:12.3] death floor=2 room=3 x=12.5 y=-4.0 cause=rat max_hp=21.0 melee=3 defense=2 run_seconds=252.3`. Log se píše jen v Development buildu a jde vypnout v `GameConfig` → `Playtest Log` (Off / DevelopmentOnly / Always).
 - `save.json`: uložená hra.
 
 ## 5. Pro Tobiase: jak build připravit

@@ -1,5 +1,26 @@
 # BLOCKED
 
+## Revize 2026-12-22 po Tobiasově zpětné vazbě: co čeká na tebe
+Tvoje tři připomínky (Martin na pultu, truhla, „díry“ v podlaze) a chyby, které našla revize s agenty, jsou opravené. Níže je jen to, co je tvoje rozhodnutí. Seřazeno podle důležitosti.
+
+1. **Kobka zatím nemá čím odměnit.** Pravidlo A3 říká, že vesnická výbava je slabší, ale teď je to naopak: z truhel padají jen čepice a kalhoty Stealth (obrana 1 a 1), u Martina koupíš vestu s obranou 2 a sekeru s poškozením 3. **Vzácný předmět neexistuje žádný**, takže výkup za 20 mincí z B3 nemůže nastat. Za celou výpravu si vyneseš nejvýš dva kusy po 5 mincích. Přitom „hlouběji, nebo domů“ stojí právě na kořisti.
+   - Návrh (jen data, čísla k odsouhlasení): čepice a kalhoty Stealth obrana 2; jeden vzácný kus výbavy na tělo (obrana 3) a jedna vzácná zbraň (poškození 4), oba jen z truhel. Jména a sprity jsou na tobě.
+2. **Vyvážení pater 2–3** (data v `docs/balance-bot-2026-12-22.md`, běh 3). Po opravě pohybu bot dohrál 2 z 20 výprav, běžným nepřátelům ale pořád neuhýbá. Nejčastěji umírá na hada a jed (kousnutí 2 + 5 HP z 22). Zkusil jsem varianty: s lektvarem v truhlách došel o kousek dál (53 pater místo 49), s obranou 2 u výbavy z kobky poprvé vyhrál (2 z 20). Na 5 seedech jsou to náznaky, ne důkaz. Doporučení: nejdřív bod 1, pak playtest.
+3. **V nové hře není menu na Esc.** Ve scéně Hra jsi ho měl (Settings, Tutorial, Main Menu, Play). Teď se z vesnice nejde vrátit do hlavního menu ani hru ukončit jinak než Alt+F4. V TODO to není, proto jsem ho nepřidával. Doporučuji přidat ještě před playtestem.
+4. **Nepřátelé splývají s tmavou podlahou**, hlavně krysa a pavouk. Jsou to tvoje sprity a tvůj styl, takže jsem je nechal. Možnosti: světlo kolem hráče (lucerna), nebo světlejší obrys spritů.
+5. **Levely skillů u bosse.** Kdo jde rovnou ke schodům, má u bosse Melee kolem levelu 4, jak chce B3. Kdo vybije všechny místnosti, má 7–9. Zatím bych nic neměnil; ladicí log levely zapisuje, playtest ukáže, co je běžné.
+6. **Čísla mimo assety.** V kódu zůstávají konstanty, které nejsou v B3: dosah hráče 1,7, pauza útoku 0,4 s, nesmrtelnost po zásahu 0,5 s, přitažení ropuchou (14 dlaždic/s, 0,25 s), rychlost pavučiny 6, výpad hada (3× rychlost, 0,25 s). Pokud je chceš ladit v Inspectoru, přesunu je.
+
+**Změny chování, o kterých máš vědět**
+- **Nepřátelé jsou nebezpečnější než dřív.** Dřív se sekali o rohy (krysa se ke hráči nedostala ve 29–57 % případů podle místnosti) a na okrajové dlaždice nesměli vůbec. Teď si cestu najdou. Když hráč uteče do chodby, vrátí se na své místo.
+- **Pes** přestane mířit 0,35 s před rozběhem (`aimLockTime`) a sám nechodí blíž než 2,5 dlaždice (`chargeDistance`). **Ropucha** netahá hráče blíž než 1,5 dlaždice (`tongueMinRange`). Všechno jsou placeholdery v assetech.
+- **Boss** se zastaví 1,7 dlaždice od hráče a jde zasáhnout z 2,15 (dřív 1,7), aby hráč nestál uvnitř jeho spritu. Pro toho, kdo uhýbá, je teď o něco lehčí.
+- **Truhla:** klik přesune věc na druhou stranu, vesnické věci ale jdou odložit jen tažením. Co v truhle necháš, po odchodu z patra zmizí. Výbava se nasazuje až v inventáři (Tab).
+- **Save** má vedle sebe zálohu předchozího uložení (`save.json.bak`), ze které se hra načte, když je hlavní soubor poškozený.
+- **Inventář** používá tvoje čtyři panely ze scény Hra. Slot na zbraň v rámu není (B3 ho chce), tak jsem ho dokreslil vlevo vedle hlavy.
+
+**Testy:** Windows na tomto stroji blokují knihovnu Burst (error 4551) a chyba občas shodí náhodný test. Pomáhá přidat k příkazu z CLAUDE.md přepínač `--burst-disable-compilation`.
+
 ## Noc 2026-12-22 (větev `overnight/2026-12-21`): rozhodnutí k potvrzení
 Žádná položka se nezablokovala (všechny prošly na 1. pokus). Unity bylo k dispozici, všechno je ověřené v Unity 6000.3.14f1 v batch módu (viz OVERNIGHT-REPORT.md). Níže jsou rozhodnutí, která jsem udělal sám a která čekají na tvoje odsouhlasení. U každého je doporučení.
 
@@ -12,9 +33,8 @@
 **Placeholder čísla (nejsou v B3), všechna v assetech**
 - **Matka pavouků** (`MotherOfSpiders.asset`): B3 čísla 150 HP / 6 dmg / 50 XP zůstala a **neškálují se podle patra** (`scalesWithFloor = false`, jinak by měla na patře 4 259 HP a XP by bylo 86). Nové: poloměr těla 1,0, dosah útoku 1,2, **nápřah 0,6 s** (boss zčervená a udeří, jen když je hráč pořád na dosah, takže jde uhnout), nejvýš 6 pavučin o poloměru 1,2, prasklé vajíčko posledních 2 s. První úder nejdřív 0,6 s po začátku boje (konstanta v `BossAI`). Boj začne, až boss hráče uvidí (v `chaseRange` a bez zdi mezi nimi).
 - **Malý pavouk** (`Spiderling.asset`, nový): 3 HP, 1 dmg, 1 XP, rychlost 4,5, útok každou 1 s, dosah 0,3, neškáluje se. Chová se jako krysa. Po smrti bosse zmizí (bez XP).
-- **Truhla** pojme 10 předmětů. Při otevření se vedle ní ukáže inventář ve 2/3 velikosti.
+- **Truhla** pojme 10 předmětů. *(Rozložení změněno 2026-12-22 podle tebe: truhla, pod ní batoh, dole hotbar, viz výše.)*
 - **Smečky:** členové se rozmístí 0,25–0,7 dlaždice kolem kotvy `EnemySpawn`. Hráč začíná uprostřed startovní místnosti.
-- **Rychlost střely pavouka 6** je pořád konstanta v `SpiderAI` (jako dřív ve vertikálním řezu). Pokud ji chceš ladit, přesunu ji do `Spider.asset`.
 
 **Vyvážení: rozhodnutí je na tobě (data v `docs/balance-bot-2026-12-22.md`)**
 - **Boss je splnitelný, ale jen s uhýbáním.** S dýkou a skilly 3/3 a 4/4 vyhrál bot 4–5 z 5 bojů (podle běhu), když uhýbal nápřahu (boj asi 40 s, zbylo 3–22 HP). Při stání na místě nevyhrál ani jednou, a to ani na levelu 10. Hráč vydrží 4 zásahy (asi 9 s), dýka potřebuje 60–71 zásahů (asi 24–28 s čistého útoku).

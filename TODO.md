@@ -139,7 +139,7 @@ Závisí na: 1, 4
 Napojeno (noc 2026-12-22): spawner na kotvy, aréna bosse po schodech z patra 3.
 
 ## 6. Nepřátelé
-Každý nepřítel je samostatná položka `[B2: 6 nepřátel sklepa + Matka pavouků]`. Ověřuje se ve vlastní testovací scéně `Assets/Scenes/Test/EnemyTest.unity` (není v buildu). Sprity jsou placeholder. Pohyb a hlídkování staví na `EnemyAI.cs`.
+Každý nepřítel je samostatná položka `[B2: 6 nepřátel sklepa + Matka pavouků]`. Ověřuje se testy (`EnemyReachTests`, `EnemyCounterplayTests`) a ručně přímo v kobce. Sprity jsou placeholder. Pohyb staví na `EnemyController` a `RoomGrid` (cesta kolem překážek), legacy `EnemyAI.cs` zůstává jen ve scéně Hra.
 
 ### 6a. Krysa
 Závisí na: 1, 5
@@ -291,7 +291,7 @@ Závisí na: 2, 4, 5, 7, 10
 - EditMode testy: druhý předmět ve stejné výpravě se odmítne; generátor dá studnu jen na nakonfigurovaná patra (1000 seedů),
 - ruční test: pošlu předmět studnou, umřu a ve vesnici si ho ze studny vyzvednu.
 
-Hotovo v Core: `FloorGenerator(hasWell)`, `WellSend.TrySend`, napojení na `GameState.WellItem` a `VillageWell`. Čeká na ruční test: pošlu předmět studnou, umřu a ve vesnici si ho vyzvednu. Nehotové: objekt studny v místnosti (prefab, interakce, UI výběru předmětu), viz BLOCKED.md.
+Hotovo v Core: `FloorGenerator(hasWell)`, `WellSend.TrySend`, napojení na `GameState.WellItem` a `VillageWell`. Čeká na ruční test: pošlu předmět studnou, umřu a ve vesnici si ho vyzvednu. Napojeno: studna v místnosti, menu výběru předmětu (`WellUI`) a vyzvednutí ve vesnici.
 - Poznámka pro playtest: zapsat, jestli je studna moc vzácná nebo moc častá. Možnosti: každé 2. patro, jen po bossovi, 2 za vrstvu.
 
 ## 12. Skilly Boj na blízko a Obrana `[B2: 2 skilly: Boj na blízko, Obrana]`
@@ -355,7 +355,7 @@ Přidáno po noci na přání uživatele: placeholder grafika (`tools/art/pixela
 - Nepřátelé (`EnemyController`) nad `BatFlight`, `AmbushState`, `ChargerStateMachine`, `KiteBehavior`, `TongueAttack`; smečky z `EnemySpawnPlanner`; drop masa; XP do skillů.
 - Patro z `FloorLayout` jako **placeholder obdélníkové místnosti 20×11** (dveře uprostřed stěn, kolize na vrstvě `walls`): ruční šablony místností od Tobiase zatím nejsou napojené.
 - Truhly (`LootTable`), schody dolů, cesta nahoru, studna na patře 2, vesnice (Martin, obchod, studna, sestup).
-- Nenapojeno: Matka pavouků a patro 3+ (schody z patra 3 hlásí „not part of this vertical slice“), ukládání, menu Continue, intro, drag & drop v inventáři.
+- Dříve nenapojené věci (Matka pavouků, patro 3, ukládání, menu Continue, intro, drag & drop) jsou hotové, viz položky 5, 6g, 13, 14 a 2b.
 
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.
