@@ -1,4 +1,3 @@
-using System;
 using System.Globalization;
 using TFC.Core;
 using UnityEngine;
@@ -15,12 +14,6 @@ namespace TFC.Game
         /// <summary>Stejný klíč měl posuvník v původním menu, takže hlasitost zůstane, jak si ji hráč nastavil.</summary>
         private const string VolumeKey = "Volume";
         private const float DefaultVolume = 0.5f;
-
-        /// <summary>
-        /// Celá obrazovka, nebo okno. V editoru Screen.fullScreen nic nedělá, proto si to editor nahradí svým (PlayTools).
-        /// </summary>
-        public static Func<bool> IsFullscreen = () => Screen.fullScreen;
-        public static Action<bool> SetFullscreen = SwitchScreen;
 
         /// <summary>Hlasitost celé hry, 0–1.</summary>
         public static float Volume { get; private set; } = DefaultVolume;
@@ -57,7 +50,8 @@ namespace TFC.Game
             PlayerPrefs.Save();
         }
 
-        private static void SwitchScreen(bool fullscreen)
+        /// <summary>Celá obrazovka, nebo okno. V editoru to nedělá nic, tam velikost určuje okno Game.</summary>
+        public static void SetFullscreen(bool fullscreen)
         {
             int height = Display.main.systemHeight;
             if (fullscreen) { Screen.SetResolution(Display.main.systemWidth, height, FullScreenMode.FullScreenWindow); return; }

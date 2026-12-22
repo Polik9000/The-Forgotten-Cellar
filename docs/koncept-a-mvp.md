@@ -8,7 +8,7 @@ Verze z 18. 10. 2026. Část A je celá vize hry, část B je první hratelná v
 
 ## A1. O hře
 
-Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině). Lezeš do prokletého sklepa pod opuštěným barákem, bereš, co uneseš, a rozhoduješ se, jestli jít hlouběji, nebo se vrátit. Nahoře ve vesnici proměníš kořist v trvalá vylepšení. Na dně čeká pán zla, nekromant, kvůli kterému se v kobce pořád rodí stvůry. Jeho porážkou hra končí.
+Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češtině). Lezeš do prokletého sklepa pod opuštěným barákem, bereš, co uneseš, a rozhoduješ se, jestli jít hlouběji, nebo se vrátit. Nahoře ve vesnici proměníš kořist v trvalá vylepšení. Na dně čeká pán zla, nekromant, kvůli kterému se v kobce pořád rodí stvůry. Jeho porážkou hra končí.
 
 **Jádro hry je jedno rozhodnutí: jít hlouběji, nebo domů?** Všechno ostatní mu slouží.
 

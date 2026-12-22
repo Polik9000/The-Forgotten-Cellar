@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 8500422706469652917}
   - component: {fileID: 2123008194615520366}
-  - component: {fileID: 2772137285513215287}
   - component: {fileID: 6159887619679594938}
   - component: {fileID: 3544128400817380823}
+  - component: {fileID: 8773078231199732228}
   m_Layer: 0
   m_Name: dog
   m_TagString: Untagged
@@ -94,20 +94,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &2772137285513215287
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4532339701721208562}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: 
-  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
-  target: {fileID: 0}
-  anchor: {fileID: 0}
 --- !u!114 &6159887619679594938
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132,3 +118,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 823a30f2e2131a4458c9b9e9b9c27b1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TFC.Game::TFC.Game.DogAI
+--- !u!114 &8773078231199732228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4532339701721208562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8fe4a9e0c04794fa5cae2a770e35aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
+  target: {fileID: 0}
+  anchor: {fileID: 0}

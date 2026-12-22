@@ -71,7 +71,7 @@ namespace TFC.Game
         public override void Open()
         {
             base.Open();
-            isFullscreen = GameSettings.IsFullscreen();
+            isFullscreen = Screen.fullScreen;
             Refresh();
         }
 

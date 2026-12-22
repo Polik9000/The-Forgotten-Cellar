@@ -22,6 +22,11 @@ namespace TFC.Game
         public IPlayerInput InputSource { get; set; }
         public bool Built { get; private set; }
 
+        private const float BackgroundWidth = 16f, BackgroundHeight = 9f;
+        /// <summary>Blíž už kamera nesmí, aby hráč na spodním okraji vesnice nezmizel z obrazu (na hodně širokém monitoru zůstanou pruhy).</summary>
+        private const float ClosestCamera = 4.1f;
+        private Camera cam;
+
         private void Start()
         {
             if (InputSource == null) InputSource = new KeyboardInput();
@@ -38,8 +43,8 @@ namespace TFC.Game
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
             GameSession.UiOpen = false;
             var art = config.art;
-            var cam = World.EnsureCamera(4.5f);
-            cam.transform.position = new Vector3(8, 4.5f, -10);
+            cam = World.EnsureCamera(BackgroundHeight / 2f);
+            cam.transform.position = new Vector3(BackgroundWidth / 2f, BackgroundHeight / 2f, -10);
             World.EnsureGlobalLight();
 
             World.MakeSprite("Background", art.villageBackground, new Vector3(8, 4.5f, 0), -100);
@@ -76,6 +81,12 @@ namespace TFC.Game
             Hud.Init(config, cam, Player, () => Loc.T("Village"));
             Pause = PauseMenu.Create(config, cam, Player);
             Built = true;
+        }
+
+        /// <summary>V okně širším než 16:9 se kamera přiblíží, aby vedle pozadí nebyla vidět černá. Okno jde měnit i za běhu.</summary>
+        private void LateUpdate()
+        {
+            if (Built) cam.orthographicSize = Mathf.Clamp(BackgroundWidth / 2f / cam.aspect, ClosestCamera, BackgroundHeight / 2f);
         }
 
         /// <summary>Střed stánku v pixelech pozadí vesnice (240×135 px na 16×9 jednotek, 15 px = 1 jednotka, počátek vlevo nahoře).</summary>

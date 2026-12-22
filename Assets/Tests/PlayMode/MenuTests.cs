@@ -87,6 +87,21 @@ namespace TFC.Tests.PlayMode
             Assert.IsTrue(Cursor.visible, "v kobce není vidět kurzor");
         }
 
+        /// <summary>Pozadí vesnice je přesně 16:9. V širším okně by po stranách byly černé pruhy.</summary>
+        [UnityTest]
+        public IEnumerator Village_FillsAWiderWindow()
+        {
+            GameSession.NewGame(config);
+            yield return Load(SceneNames.Village);
+            var cam = Camera.main;
+            cam.aspect = 1.9f;
+            yield return null;
+            Assert.LessOrEqual(cam.orthographicSize * cam.aspect, 8.001f, "vedle pozadí je vidět černá");
+            cam.aspect = 16f / 9f;
+            yield return null;
+            Assert.AreEqual(4.5f, cam.orthographicSize, 1e-3f, "v okně 16:9 má být vidět celá vesnice");
+        }
+
         [UnityTest]
         public IEnumerator Settings_SwitchTheWholeMenuToCzechAtOnce()
         {

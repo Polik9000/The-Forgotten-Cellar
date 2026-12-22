@@ -111,7 +111,7 @@ Napojeno (vertikální řez + noc 2026-12-22): nový hráč `PlayerController` (
 Závisí na: 0
 
 - [x] `RoomTemplate` prefab: dveře N/E/S/W, spawn body nepřátel a truhel, `PatrolArea` (PolygonCollider2D), kotvy pro schody dolů, studnu a cestu nahoru. *(`RoomTemplate`, `RoomAnchor`, `RoomSet`; `RoomTemplateTests`)*
-- [x] Aspoň 4 ručně kreslené místnosti z existující tilemapy (`Assets/Tilemaps/`) a 1 aréna pro bosse. *(Hall, Pillars, Rubble, Split + BossArena 19×13 z Tobiasových dlaždic; podle zadání noci je negeneruje ruka, ale skript `TFC/Dungeon/Build room templates`, rozvržení jde v prefabech dokreslit)*
+- [x] Aspoň 4 ručně kreslené místnosti z existující tilemapy (`Assets/Tilemaps/`) a 1 aréna pro bosse. *(Hall, Pillars, Colonnade, Split + BossArena 19×13 z Tobiasových dlaždic; podle zadání noci je negeneruje ruka, ale skript `TFC/Dungeon/Build room templates`, rozvržení jde v prefabech dokreslit)*
 - [x] Čistý algoritmus v `TFC.Core`: graf 6–8 místností na mřížce, startovní místnost s cestou nahoru, schody dolů v nejvzdálenější místnosti (BFS), všechno určuje seed.
 - [x] Unity vrstva postaví patro z grafu (instancuje místnosti, propojí dveře). *(`FloorBuilder`, nepoužité dveře se zazdí; `FloorBuilderTests`: průchodnost flood-fillem)*
 - [x] `EnemyAI.patrolArea` se nastaví z místnosti, ve které nepřítel vznikl (dnes `GameObject.Find("PatrolArea" + …)`). *(nový `EnemyController` dostane `Interior` z `PatrolArea` své místnosti a z něj neodejde; legacy `EnemyAI` zůstává jen ve scéně Hra)*
@@ -338,7 +338,7 @@ Napojeno (noc 2026-12-21, bez Unity): `IntroSequence` (Core), `IntroController` 
 ## 15. Playtest build `[B1: ověření smyčky]`
 Závisí na: 0–14
 
-- [ ] Windows build. *(připraveno: `TFC/Build/Windows playtest (Development)`, batch build prošel bez chyb; spuštění exe na tomto stroji zablokovalo Windows Application Control, „spustí se na počítači bez Unity“ musí ověřit Tobias)*
+- [ ] Windows build. *(hotovo a na Tobiasově počítači běží: `TFC/Build/Windows playtest (Development)`, zástupce na ploše dělá `tools/launcher/create-shortcut.ps1`; „spustí se na počítači bez Unity“ musí ověřit Tobias)*
 - [ ] Playtest log (`docs/playtest-log.md`): délka výpravy k bossovi, level skillů u bosse, kde byla studna, jestli tester sám chce jít znovu dolů. *(hra teď sama zapisuje `playtest-log.txt` s délkami pater, smrtí, jídlem, studnou, skilly a bossem; návod pro testery v `docs/playtest.md`)*
 - [ ] Doladit čísla v assetech podle výsledků. *(první data z bota: `docs/balance-bot-2026-12-22.md`; bot celou výpravu se skilly 3–4 neprošel, rozhodnutí v BLOCKED.md „Vyvážení“)*
 
@@ -356,6 +356,13 @@ Přidáno po noci na přání uživatele: placeholder grafika (`tools/art/pixela
 - Patro z `FloorLayout` jako **placeholder obdélníkové místnosti 20×11** (dveře uprostřed stěn, kolize na vrstvě `walls`): ruční šablony místností od Tobiase zatím nejsou napojené.
 - Truhly (`LootTable`), schody dolů, cesta nahoru, studna na patře 2, vesnice (Martin, obchod, studna, sestup).
 - Dříve nenapojené věci (Matka pavouků, patro 3, ukládání, menu Continue, intro, drag & drop) jsou hotové, viz položky 5, 6g, 13, 14 a 2b.
+
+## Doplněno podle Tobiase (22. 12. 2026)
+- [x] Čeština vedle angličtiny, přepínač v nastavení, česká písmena ve fontu Silkscreen. *(`Loc`, `CzechTexts`, `tools/font`; `LocTests`, `MenuTests`)*
+- [x] Nové Nastavení (jazyk, hlasitost, celá obrazovka) a Tutoriál. *(`SettingsWindow`, `TutorialWindow`)*
+- [x] Pauza na Esc ve vesnici i v kobce. *(`PauseMenu`)*
+- [x] Sloupy v místnostech souměrně. *(`RoomTools.Normal`; `RoomTemplateTests`)*
+- [x] Kurzor myši je vidět i po odchodu z menu. *(`GameCursor`; `MenuTests`)*
 
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.

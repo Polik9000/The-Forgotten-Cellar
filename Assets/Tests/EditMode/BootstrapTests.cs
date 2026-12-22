@@ -51,6 +51,21 @@ namespace TFC.Tests.EditMode
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
 
+        /// <summary>Třída v souboru jiného jména nejde z prefabu odkázat: komponenta v něm zůstane mrtvá a hra to při každém startu hlásí.</summary>
+        [Test]
+        public void Prefabs_HaveNoMissingScripts()
+        {
+            int checkedCount = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                foreach (var t in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Transform>(true))
+                    Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject), path + ": " + t.name);
+                checkedCount++;
+            }
+            Assert.Greater(checkedCount, 10);
+        }
+
         [Test]
         public void EveryEnemyAndItem_HasSprite()
         {

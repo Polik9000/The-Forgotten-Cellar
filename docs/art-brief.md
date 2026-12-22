@@ -46,6 +46,10 @@ Existing rat and spider need a 2-frame move strip too (`Krysa_Move.png`, `Pavouk
 
 ### B. Items and inventory icons (15x15 each, same folder `Assets/Textury/Items/`)
 The game draws items 1:1 with the inventory frame, centred in the slot. Keep the scale of `CapOfStealth.png` (the drawing is 7x5 px) and `PantsOfStealth.png` (7x8 px): worn gear must sit on the silhouettes drawn in `Hrac_INV.png` (head 7x5, body 11x8 with sleeves, legs 7x8). Weapons point up with the handle at the bottom, because the player holds them in his hand.
+
+### B2. Tutorial icons and pillars (placeholders, 1 px black outline)
+- `Assets/Textury/UI/MouseLeft.png`, `MouseWheel.png` (11x13): mouse with the left button / the wheel highlighted in orange. `Ring.png` (13x13): the ring from the story.
+- `Assets/Textury/Dungeon/StoneBlock.png` (60x60, 4x4 tiles): pillar tiles. Column = left edge, middle, right edge, single; row = top edge, middle, bottom edge, single. Bottom tiles show a capital, a narrower shaft and a base, so a pillar looks like it carries the ceiling.
 | File | What it is |
 |---|---|
 | `Bread.png` | Small loaf of bread. |

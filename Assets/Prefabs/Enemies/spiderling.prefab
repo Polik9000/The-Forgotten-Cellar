@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4956978034159837830}
   - component: {fileID: 5664672749191392375}
-  - component: {fileID: 6481467734922531834}
   - component: {fileID: 2462788827727418757}
   - component: {fileID: 4514737089621879835}
+  - component: {fileID: 7765871964647164590}
   m_Layer: 0
   m_Name: spiderling
   m_TagString: Untagged
@@ -94,20 +94,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &6481467734922531834
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4487479026649514375}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: 
-  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
-  target: {fileID: 0}
-  anchor: {fileID: 0}
 --- !u!114 &2462788827727418757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132,3 +118,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f65292135c41c4a4a94f5a7726c1671a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TFC.Game::TFC.Game.RatAI
+--- !u!114 &7765871964647164590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4487479026649514375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8fe4a9e0c04794fa5cae2a770e35aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.YSort
+  target: {fileID: 0}
+  anchor: {fileID: 0}
