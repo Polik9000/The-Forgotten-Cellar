@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TFC.Core;
 using UnityEngine;
 
@@ -12,6 +13,8 @@ namespace TFC.Game
         public static Shop Shop { get; private set; }
         public static HungerMeter Hunger { get; private set; }
         public static PlayerStats Stats { get; private set; }
+        /// <summary>Za koho se hraje.</summary>
+        public static PlayerDefinition Character { get; private set; }
         public static PoisonStatus Poison { get; private set; }
         public static SlowStatus Slow { get; private set; }
         public static System.Random Rng { get; private set; }
@@ -96,10 +99,16 @@ namespace TFC.Game
             }
         }
 
-        /// <summary>New Game v menu: nový stav (počáteční mince a dýka) a hned se uloží, intro ještě neviděno.</summary>
-        public static void NewGame(GameConfig config)
+        /// <summary>
+        /// New Game v menu: nový stav (počáteční mince a výbava postavy) a hned se uloží, intro ještě neviděno.
+        /// Bez vybrané postavy (testy, scéna spuštěná přímo v editoru) platí výchozí.
+        /// </summary>
+        public static void NewGame(GameConfig config, PlayerDefinition character = null)
         {
-            SetState(config, GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, config.startingWeapon));
+            if (character == null) character = config.characters[0];
+            var state = GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, character.StartingItems.ToArray<IItem>());
+            state.CharacterId = character.Id;
+            SetState(config, state);
             AutoSave.Save(State, SaveReason.NewGame);
         }
 
@@ -135,7 +144,8 @@ namespace TFC.Game
             Hunger = config.hunger.Create();
             Poison = config.status.CreatePoison();
             Slow = config.status.CreateWebSlow();
-            Stats = new PlayerStats(config.player.MaxHp, State.Inventory, State.Skills);
+            Character = config.CharacterFor(State.CharacterId);
+            Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense);
             Rng = new System.Random(NextRunSeed != 0 ? NextRunSeed : Environment.TickCount);
             PlayerHp = Stats.MaxHp;
             UiOpen = false;
@@ -151,7 +161,7 @@ namespace TFC.Game
         public static void StartRun()
         {
             int seed = NextRunSeed != 0 ? NextRunSeed : Rng.Next(1, int.MaxValue);
-            AutoSave.StartRun(State, seed);
+            AutoSave.StartRun(State, seed, Config.Plan());
             Hunger.Refill();
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
@@ -184,7 +194,7 @@ namespace TFC.Game
             return lost;
         }
 
-        /// <summary>Schody dolů (uloží). Vrací false na bossově patře.</summary>
+        /// <summary>Schody dolů (uloží). Vrací false na posledním patře a u živého bosse.</summary>
         public static bool Descend() => AutoSave.Descend(State);
 
         public static TradeResult Buy(IItem item) => AutoSave.Buy(Shop, State, item);
@@ -205,18 +215,30 @@ namespace TFC.Game
             return res;
         }
 
-        /// <summary>Jména skillů: klíče do překladu (HudText je přeloží).</summary>
-        public const string MeleeName = "Melee";
-        public const string DefenseName = "Defense";
+        /// <summary>Skill právě postoupil: hláška a událost pro log a zvuk.</summary>
+        private static void AnnounceLevel(SkillId skill)
+        {
+            int level = State.Skills[skill].Level;
+            Say(HudText.LevelUp(skill, level));
+            GameEvents.RaiseSkillLevelUp(skill.ToString().ToLowerInvariant(), level);
+        }
 
         /// <summary>Hráč zabil nepřítele: XP do Boje na blízko (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
         public static void AwardKill(float enemyXp, int floor)
         {
-            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0)
-            {
-                Say(HudText.LevelUp(MeleeName, State.Skills.Melee.Level));
-                GameEvents.RaiseSkillLevelUp("melee", State.Skills.Melee.Level);
-            }
+            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0) AnnounceLevel(SkillId.Melee);
+        }
+
+        /// <summary>Hráč ušel kus kobky po svých: XP do Chůze. Ve vesnici ne, tam by šlo chodit donekonečna bez hladu.</summary>
+        public static void AwardWalk(float tiles)
+        {
+            if (State.IsOnRun && State.Skills.OnWalked(tiles) > 0) AnnounceLevel(SkillId.Walking);
+        }
+
+        /// <summary>Hráč poprvé otevřel truhlu: XP do Lootění.</summary>
+        public static void AwardChest()
+        {
+            if (State.Skills.OnChestOpened() > 0) AnnounceLevel(SkillId.Looting);
         }
 
         /// <summary>
@@ -228,8 +250,7 @@ namespace TFC.Game
             float maxBefore = Stats.MaxHp;
             if (State.Skills.OnPlayerHit() <= 0) return;
             if (PlayerHp > 0) PlayerHp += Stats.MaxHp - maxBefore;
-            Say(HudText.LevelUp(DefenseName, State.Skills.Defense.Level));
-            GameEvents.RaiseSkillLevelUp("defense", State.Skills.Defense.Level);
+            AnnounceLevel(SkillId.Defense);
         }
 
         /// <summary>

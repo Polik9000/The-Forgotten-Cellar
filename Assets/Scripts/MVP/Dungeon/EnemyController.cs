@@ -19,7 +19,11 @@ namespace TFC.Game
         private const float ProbeRadius = 0.3f;
         /// <summary>Jak blízko u sebe smí dva nepřátelé stát a jak rychle si uhýbají (dlaždice, dlaždice/s).</summary>
         private const float PersonalSpace = 0.7f, ShuffleSpeed = 2f;
+        /// <summary>Rezerva k dosahu útoku: hráč je široký.</summary>
+        private const float ReachPadding = 0.35f;
         private static readonly Color HitColor = new Color(1f, 0.6f, 0.6f);
+        /// <summary>Barva, do které nepřítel při nápřahu zčervená.</summary>
+        public static readonly Color WindupColor = new Color(1f, 0.2f, 0.2f);
 
         public EnemyDefinition Definition { get; private set; }
         /// <summary>Poloměr těla pro kontaktní zásah (jednotky = dlaždice), z assetu.</summary>
@@ -30,6 +34,11 @@ namespace TFC.Game
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public float Hp { get; private set; }
+        public float MaxHp => Definition.MaxHpOnFloor(Floor);
+        /// <summary>Oživil ho hrobník: podruhé už za něj XP ani maso nejsou, jinak by šlo donekonečna sbírat.</summary>
+        public bool Revived { get; private set; }
+        /// <summary>Patro, do kterého patří (null v testech bez scény).</summary>
+        public DungeonBootstrap Dungeon { get; set; }
         public bool Active { get; set; }
         public bool CanBeHit => Definition != null && (brain == null || brain.CanBeHit);
         /// <summary>Volá se v Die() před zničením objektu (boss tím uklízí arénu).</summary>
@@ -91,24 +100,57 @@ namespace TFC.Game
             return e;
         }
 
+        /// <summary>Přivede do stejné místnosti dalšího nepřítele (menší sliz, oživený kostlivec), který hráče hned napadne.</summary>
+        public EnemyController Spawn(EnemyDefinition def, Vector2 pos)
+        {
+            var e = Create(config, def, Floor, RoomId, area, pos, player, rng.Next());
+            e.Active = true;
+            e.Dungeon = Dungeon;
+            if (Dungeon != null) Dungeon.Enemies.Add(e);
+            return e;
+        }
+
+        /// <summary>Oživí padlého z jeho kostí s částí životů.</summary>
+        public EnemyController Raise(BonePile bones, float hpFraction)
+        {
+            var e = Spawn(bones.Definition, bones.transform.position);
+            e.Revived = true;
+            e.Heal(hpFraction);
+            Destroy(bones.gameObject);
+            return e;
+        }
+
+        /// <summary>Doopravdy umře, i když má ještě životy nebo ho mozek držel při životě (rozbitá urna).</summary>
+        public void Kill() => Die();
+
+        /// <summary>Nejdřív za tolik sekund smí znovu zaútočit kontaktem.</summary>
+        public void DelayAttack(float seconds) => atkCd = Mathf.Max(atkCd, seconds);
+
+        /// <summary>Nastaví životy na část plných.</summary>
+        public void Heal(float fraction) => Hp = MaxHp * fraction;
+
         private void OnEnable() { All.Add(this); Hittables.Register(this); }
         private void OnDisable() { All.Remove(this); Hittables.Unregister(this); }
 
-        public void TakeDamage(float dmg, Vector2 from)
+        public void TakeDamage(float dmg, Vector2 from, bool magic = false)
         {
             if (!CanBeHit) return;
+            GameEvents.RaiseEnemyHit(Definition.Id);
+            if (brain != null) dmg = brain.FilterDamage(dmg, from, magic);
+            if (dmg <= 0) return; // rána skončila na štítu
             Hp -= dmg;
             flash = 0.12f;
-            GameEvents.RaiseEnemyHit(Definition.Id);
             var away = ((Vector2)transform.position - from).normalized;
             Move(away * 0.5f);
-            if (Hp <= 0) Die();
+            if (Hp <= 0 && (brain == null || !brain.SurvivesZeroHp())) Die();
         }
 
         private void Die()
         {
             GameEvents.RaiseEnemyKilled(Definition.Id, Floor);
-            GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor));
+            if (!Revived) GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor));
+            if (brain != null) brain.OnDeath();
+            if (Definition.LeavesBones) BonePile.Create(this);
             // syrové maso (TODO 8): šance je v assetu nepřítele, hod stejnou funkcí jako otrava (FoodRules.Roll)
             if (Definition.MeatDropChance > 0 && config.rawMeat != null && FoodRules.Roll(Definition.MeatDropChance, rng))
             {
@@ -141,9 +183,19 @@ namespace TFC.Game
         /// <summary>Krok po cestě k hráči (nebo domů).</summary>
         public void Approach(float dt, float speed) => Move(PathDir * speed * dt);
 
-        /// <summary>Posun v mezích místnosti; podél překážek a okraje klouže. Vrací true, když do něčeho narazil.</summary>
+        /// <summary>Krok po cestě k danému místu v místnosti.</summary>
+        public void WalkTo(Vector2 goal, float dt, float speed) => Move(area.Steer(transform.position, goal, ProbeRadius) * speed * dt);
+
+        /// <summary>Dosáhne na hráče útok s nápřahem?</summary>
+        public bool InReach => Dist <= Radius + Definition.AttackRange + ReachPadding;
+
+        /// <summary>
+        /// Posun v mezích místnosti; podél překážek a okraje klouže. Vrací true, když do něčeho narazil.
+        /// Kdo prochází zdmi (duch), jde kamkoli.
+        /// </summary>
         public bool Move(Vector2 delta)
         {
+            if (brain != null && brain.PassesWalls) { transform.position += (Vector3)delta; return false; }
             transform.position = area.Move(transform.position, delta, ProbeRadius, edge, out bool hit);
             return hit;
         }
@@ -191,7 +243,7 @@ namespace TFC.Game
         public bool ContactAttack()
         {
             if (atkCd > 0) return false;
-            if (Dist <= Radius + Definition.AttackRange + 0.35f)
+            if (InReach)
             {
                 atkCd = Definition.AttackSpeed;
                 return player.Hurt(Definition.DmgOnFloor(Floor), Definition.Id);

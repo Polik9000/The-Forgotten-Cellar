@@ -25,7 +25,12 @@ namespace TFC.Game
                 meleeXp = s.Skills.Melee.XpIntoLevel,
                 defenseLevel = s.Skills.Defense.Level,
                 defenseXp = s.Skills.Defense.XpIntoLevel,
+                walkingLevel = s.Skills.Walking.Level,
+                walkingXp = s.Skills.Walking.XpIntoLevel,
+                lootingLevel = s.Skills.Looting.Level,
+                lootingXp = s.Skills.Looting.XpIntoLevel,
                 introSeen = s.IntroSeen,
+                character = s.CharacterId ?? "",
                 inRun = s.IsOnRun,
             };
             for (int i = 0; i < d.backpack.Length; i++) d.backpack[i] = Id(s.Inventory.Get(SlotRef.Backpack(i)));
@@ -60,6 +65,7 @@ namespace TFC.Game
                 var s = NewGame(skills);
                 s.Coins = Math.Max(0, d.coins);
                 s.IntroSeen = d.introSeen;
+                s.CharacterId = string.IsNullOrEmpty(d.character) ? null : d.character;
                 s.WellItem = catalog.Find(d.wellItem);
                 Fill(s.Inventory, SlotArea.Backpack, d.backpack, catalog);
                 Fill(s.Inventory, SlotArea.Gear, d.gear, catalog);
@@ -70,6 +76,8 @@ namespace TFC.Game
                 s.Inventory.SelectHotbar(d.selectedHotbar);
                 s.Skills.Melee.Restore(d.meleeLevel, d.meleeXp);
                 s.Skills.Defense.Restore(d.defenseLevel, d.defenseXp);
+                s.Skills.Walking.Restore(d.walkingLevel, d.walkingXp);
+                s.Skills.Looting.Restore(d.lootingLevel, d.lootingXp);
 
                 if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
                 loadedFromSave = true;

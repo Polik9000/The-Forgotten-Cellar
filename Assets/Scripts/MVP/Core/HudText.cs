@@ -16,7 +16,7 @@ namespace TFC.Core
         public static float Fill(float value, float max) => max <= 0 ? 0f : Math.Max(0f, Math.Min(1f, value / max));
 
         /// <summary>Řádek panelu skillů, např. „Melee Lv 3“.</summary>
-        public static string SkillLevel(string skillName, SkillProgress p) => Loc.F("{0} Lv {1}", Loc.T(skillName), p.Level);
+        public static string SkillLevel(SkillId skill, SkillProgress p) => Loc.F("{0} Lv {1}", Loc.T(skill.ToString()), p.Level);
 
         /// <summary>XP v aktuálním levelu z potřebných, např. „XP 4.0/12.1“; na maximu „MAX“.</summary>
         public static string SkillXp(SkillProgress p) =>
@@ -75,18 +75,20 @@ namespace TFC.Core
             return "";
         }
 
-        /// <summary>Sloupec Stats v inventáři: staty hráče a pod nimi oba skilly s XP do dalšího levelu.</summary>
-        public static string StatsColumn(PlayerStats stats, SkillSet skills, string meleeName, string defenseName) =>
-            Loc.F("Max HP {0}", Num(stats.MaxHp)) + "\n" + Loc.F("Defense {0}", Num(stats.Defense)) + "\n"
-            + (stats.HoldsWeapon ? Loc.F("Damage {0}", Num(stats.HitDamage)) : Loc.F("Damage {0} (fists)", Num(stats.HitDamage)))
-            + "\n\n" + SkillLevel(meleeName, skills.Melee) + "\n" + SkillXp(skills.Melee)
-            + "\n\n" + SkillLevel(defenseName, skills.Defense) + "\n" + SkillXp(skills.Defense);
+        /// <summary>Sloupec Stats v inventáři: staty hráče a pod nimi všechny skilly s XP do dalšího levelu.</summary>
+        public static string StatsColumn(PlayerStats stats, SkillSet skills)
+        {
+            var text = Loc.F("Max HP {0}", Num(stats.MaxHp)) + "\n" + Loc.F("Defense {0}", Num(stats.Defense)) + "\n"
+                + (stats.HoldsWeapon ? Loc.F("Damage {0}", Num(stats.HitDamage)) : Loc.F("Damage {0} (fists)", Num(stats.HitDamage)));
+            foreach (var id in SkillSet.All) text += "\n\n" + SkillLevel(id, skills[id]) + "\n" + SkillXp(skills[id]);
+            return text;
+        }
 
         private static string TypeName(IItem item) => item.Type == ItemType.Gear && item.GearSlot != GearSlot.None
             ? Loc.F("Gear ({0})", Loc.T(item.GearSlot.ToString())) : Loc.T(item.Type.ToString());
 
         private static string Num(float v) => v.ToString("0.##", Inv);
 
-        public static string LevelUp(string skillName, int level) => Loc.F("{0} is now level {1}!", Loc.T(skillName), level);
+        public static string LevelUp(SkillId skill, int level) => Loc.F("{0} is now level {1}!", Loc.T(skill.ToString()), level);
     }
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using NUnit.Framework;
 using TFC.Core;
 using TFC.Game;
@@ -30,8 +31,9 @@ namespace TFC.Tests
             var skills = cfg.skills.CreateSkillSet();
             skills.Melee.Restore(level, 0);
             skills.Defense.Restore(level, 0);
-            var state = GameSetup.NewGame(skills, cfg.startingCoins, cfg.startingWeapon);
-            var stats = new PlayerStats(cfg.player.MaxHp, state.Inventory, state.Skills);
+            var thief = cfg.characters[0];
+            var state = GameSetup.NewGame(skills, cfg.startingCoins, thief.StartingItems.ToArray<IItem>());
+            var stats = new PlayerStats(thief.MaxHp, state.Inventory, state.Skills, thief.BaseDefense);
 
             var e = new Estimate { Level = level, MaxHp = stats.MaxHp, DmgPerHit = stats.AttackDamage };
             e.BossHp = boss.MaxHpOnFloor(4);

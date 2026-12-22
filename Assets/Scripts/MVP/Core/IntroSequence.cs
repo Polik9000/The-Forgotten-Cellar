@@ -24,6 +24,14 @@ namespace TFC.Core
             "Down there, something scratches and squeaks. Take what you can carry and climb back up alive.\n\nIf you fall, the ring will drag you home. But the cellar keeps what it gave you.",
         };
 
+        /// <summary>Výchozí stránky, první nahrazená podle postavy (koho a co učil její učitel). Prázdné = beze změny.</summary>
+        public static string[] PagesFor(string firstPage)
+        {
+            var pages = (string[])DefaultPages.Clone();
+            if (!string.IsNullOrEmpty(firstPage)) pages[0] = firstPage;
+            return pages;
+        }
+
         private readonly string[] pages;
 
         public int Index { get; private set; }

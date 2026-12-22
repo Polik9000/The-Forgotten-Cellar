@@ -12,6 +12,8 @@ namespace TFC.Core
         /// <summary>Předmět čekající ve studni ve vesnici (max 1).</summary>
         public IItem WellItem { get; set; }
         public bool IntroSeen { get; set; }
+        /// <summary>Za koho se hraje (PlayerDefinition.Id). Null = save z doby, kdy byl jen zloděj.</summary>
+        public string CharacterId { get; set; }
         /// <summary>Aktuální výprava (null = hráč je ve vesnici).</summary>
         public RunState Run { get; set; }
         /// <summary>Už se v této výpravě poslal předmět studnou?</summary>

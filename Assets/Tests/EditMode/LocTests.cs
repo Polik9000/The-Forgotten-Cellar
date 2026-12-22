@@ -88,12 +88,16 @@ namespace TFC.Tests.EditMode
             var names = new List<string>();
             foreach (var guid in AssetDatabase.FindAssets("t:ItemDefinition")) names.Add(Name(guid));
             foreach (var guid in AssetDatabase.FindAssets("t:EnemyDefinition")) names.Add(Name(guid));
+            foreach (var guid in AssetDatabase.FindAssets("t:LayerConfig")) names.Add(Name(guid));
+            // u postav se jméno (Kryštof) nepřekládá, třída a texty ano
+            foreach (var guid in AssetDatabase.FindAssets("t:PlayerDefinition"))
+                names.AddRange(new[] { Text(guid, "className"), Text(guid, "description"), Text(guid, "introFirstPage") }.Where(t => t != ""));
             Assert.Greater(names.Count, 15);
             names.AddRange(IntroSequence.DefaultPages);
             names.AddRange(new[] { ItemType.Weapon, ItemType.Gear, ItemType.Food, ItemType.Consumable }.Select(t => t.ToString()));
             names.AddRange(new[] { GearSlot.Head, GearSlot.Body, GearSlot.Legs }.Select(t => t.ToString()));
             names.AddRange(new[] { ItemOrigin.Village, ItemOrigin.Dungeon }.Select(t => t.ToString()));
-            names.AddRange(new[] { GameSession.MeleeName, GameSession.DefenseName });
+            names.AddRange(SkillSet.All.Select(s => s.ToString()));
             var missing = names.Where(n => !CzechTexts.All.ContainsKey(n)).Distinct().ToList();
             Assert.IsEmpty(missing, "Bez překladu: " + string.Join(" | ", missing));
         }
@@ -141,8 +145,10 @@ namespace TFC.Tests.EditMode
             finally { UnityEngine.Object.DestroyImmediate(go); }
         }
 
-        private static string Name(string guid) =>
-            new SerializedObject(AssetDatabase.LoadMainAssetAtPath(AssetDatabase.GUIDToAssetPath(guid))).FindProperty("displayName").stringValue;
+        private static string Name(string guid) => Text(guid, "displayName");
+
+        private static string Text(string guid, string field) =>
+            new SerializedObject(AssetDatabase.LoadMainAssetAtPath(AssetDatabase.GUIDToAssetPath(guid))).FindProperty(field).stringValue;
 
         private static IEnumerable<(string file, string text)> Sources() =>
             Directory.GetFiles("Assets/Scripts/MVP", "*.cs", SearchOption.AllDirectories)

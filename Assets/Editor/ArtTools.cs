@@ -28,9 +28,16 @@ namespace TFC.EditorTools
     {
         private const string ManifestPath = "tools/art/manifest.json";
         public const string StoneBlockPng = "Assets/Textury/Dungeon/StoneBlock.png";
+        public const string CryptTilesPng = "Assets/Textury/Dungeon/CryptTiles.png", CryptPillarPng = "Assets/Textury/Dungeon/CryptPillar.png", CryptDecorPng = "Assets/Textury/Dungeon/CryptDecor.png";
         private const string CursorPng = "Assets/Textury/UI/CursorGame.png";
         /// <summary>Listy dlaždic: cesta a hrana dlaždice v px. Importují se rozřezané, ostatní PNG z manifestu jsou jeden sprite.</summary>
-        private static readonly Dictionary<string, int> Sheets = new Dictionary<string, int> { { StoneBlockPng, 15 } };
+        private static readonly Dictionary<string, int> Sheets = new Dictionary<string, int> { { StoneBlockPng, 15 }, { CryptTilesPng, 15 }, { CryptPillarPng, 15 }, { CryptDecorPng, 15 } };
+        /// <summary>
+        /// Stojící postavy nepřátel: pivot mají kousek nad nohama jako hráč, aby se s ním správně řadily a měřila se vzdálenost od nohou.
+        /// Ostatní nepřátelé jsou kreslení shora a mají ho uprostřed.
+        /// </summary>
+        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight" };
+        private const float PivotAboveFeetPx = 5f;
 
         public static bool IsManifestPath(string assetPath)
         {
@@ -52,6 +59,12 @@ namespace TFC.EditorTools
             ti.ReadTextureSettings(s);
             s.spriteAlignment = (int)SpriteAlignment.Center;
             s.spriteMeshType = SpriteMeshType.FullRect;
+            if (System.Array.IndexOf(Standing, Path.GetFileNameWithoutExtension(ti.assetPath)) >= 0)
+            {
+                ti.GetSourceTextureWidthAndHeight(out _, out int height);
+                s.spriteAlignment = (int)SpriteAlignment.Custom;
+                s.spritePivot = new Vector2(0.5f, PivotAboveFeetPx / height);
+            }
             ti.SetTextureSettings(s);
             if (ti.assetPath != CursorPng) return;
             // kurzor pro Cursor.SetCursor musí být čitelná textura, ne sprite
@@ -174,43 +187,38 @@ namespace TFC.EditorTools
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(path);
             if (cfg == null) { cfg = ScriptableObject.CreateInstance<GameConfig>(); AssetDatabase.CreateAsset(cfg, path); }
             T L<T>(string p) where T : Object => AssetDatabase.LoadAssetAtPath<T>(p);
-            cfg.player = L<PlayerDefinition>("Assets/Data/Player.asset");
+            cfg.characters = new[] { L<PlayerDefinition>("Assets/Data/Player.asset"), L<PlayerDefinition>("Assets/Data/Characters/Knight.asset") };
             cfg.hunger = L<HungerConfig>("Assets/Data/HungerConfig.asset");
             cfg.skills = L<SkillConfig>("Assets/Data/SkillConfig.asset");
             cfg.status = L<StatusEffectConfig>("Assets/Data/StatusEffects.asset");
             cfg.shop = L<ShopConfig>("Assets/Data/ShopConfig.asset");
             cfg.catalog = L<ItemCatalog>("Assets/Data/ItemCatalog.asset");
-            cfg.chestLoot = L<LootTableDefinition>("Assets/Data/Loot/ChestLoot.asset");
-            cfg.startingWeapon = L<ItemDefinition>("Assets/Data/Items/Dagger.asset");
             cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
             cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
-            cfg.floors = new[]
-            {
-                L<FloorConfig>("Assets/Data/Floors/Floor1.asset"), L<FloorConfig>("Assets/Data/Floors/Floor2.asset"),
-                L<FloorConfig>("Assets/Data/Floors/Floor3.asset"), L<FloorConfig>("Assets/Data/Floors/FloorBoss.asset"),
-            };
+            cfg.floors = AssetDatabase.FindAssets("t:FloorConfig", new[] { "Assets/Data/Floors" }).Select(AssetDatabase.GUIDToAssetPath).Select(L<FloorConfig>).OrderBy(f => f.Floor).ToArray();
             const string t = "Assets/Textury/";
             cfg.art = new GameArt
             {
-                // hráč je Tobiasův zloděj (vpravo / vlevo), ne placeholder
-                player = S(t + "zlodej/SR.png"), playerLeft = S(t + "zlodej/SL.png"), slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"), exitArrow = S(t + "MVP/ExitArrow.png"),
+                slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"), exitArrow = S(t + "MVP/ExitArrow.png"),
                 rubble = S(t + "Dungeon/Rubble.png"),
                 dungeonWell = S(t + "Dungeon/DungeonWell.png"),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
+                skeletonShield = S(t + "Nepřátelé/SkeletonShield.png"), arrow = S(t + "Nepřátelé/Arrow.png"), bones = S(t + "Nepřátelé/Bones.png"),
+                urn = S(t + "Nepřátelé/Urn.png"), urnBroken = S(t + "Nepřátelé/Urn_Broken.png"),
                 villageBackground = S(t + "Village/VillageBackground.png"), villageWell = S(t + "Village/VillageWell.png"),
                 cellarEntrance = S(t + "Village/CellarEntrance.png"), martin = S(t + "Village/Martin.png"),
                 stallFront = S(t + "Village/StallFront.png"),
                 shopPanel = S(t + "UI/ShopPanel.png"), hungerIcon = S(t + "UI/HungerIcon.png"),
                 skillMelee = S(t + "UI/Skill_Melee.png"), skillDefense = S(t + "UI/Skill_Defense.png"),
+                skillWalking = S(t + "UI/Skill_Walking.png"), skillLooting = S(t + "UI/Skill_Looting.png"),
                 statusPoison = S(t + "UI/Status_Poison.png"), statusSlow = S(t + "UI/Status_Slow.png"), hotbar = S(t + "UI/Hotbar.png"),
                 inventoryFrame = S(t + "UI/Hrac_INV.png"), chestFrame = S(t + "UI/Chest_INV.png"),
                 mouseLeft = S(t + "UI/MouseLeft.png"), mouseWheel = S(t + "UI/MouseWheel.png"), ring = S(t + "UI/Ring.png"),
                 cursor = L<Texture2D>(CursorPng),
             };
             cfg.dungeonTiles = LoadTileset();
-            cfg.rooms = L<RoomSet>("Assets/Data/Rooms/RoomSet.asset");
             EditorUtility.SetDirty(cfg);
             AssetDatabase.SaveAssets();
             var missing = cfg.MissingReferences();

@@ -1,7 +1,7 @@
 namespace TFC.Core
 {
     /// <summary>
-    /// Had ze suti: dokud hráč není blíž než TriggerRange, je schovaný a nedá se trefit.
+    /// Had ze suti a mimik: dokud hráč není blíž než TriggerRange, je schovaný (hada v suti nejde ani trefit).
     /// Jakmile vyskočí, zůstane odhalený.
     /// </summary>
     public class AmbushState
@@ -16,6 +16,14 @@ namespace TFC.Core
         public AmbushState(float triggerRange)
         {
             TriggerRange = triggerRange;
+        }
+
+        /// <summary>Odhalí se bez ohledu na vzdálenost (do mimika někdo uhodil). Vrací true, když byl dosud schovaný.</summary>
+        public bool Reveal()
+        {
+            bool was = IsHidden;
+            IsHidden = false;
+            return was;
         }
 
         public void Update(float distanceToPlayer)

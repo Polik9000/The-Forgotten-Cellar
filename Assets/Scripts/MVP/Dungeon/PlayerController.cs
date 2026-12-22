@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Hráč (Kryštof): pohyb, použití věci v ruce (útok, jídlo, lektvar), interakce. Vstup přes IPlayerInput.</summary>
+    /// <summary>Hráč: pohyb, použití věci v ruce (útok, jídlo, lektvar), interakce. Vzhled a rychlost určuje postava. Vstup přes IPlayerInput.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerController : MonoBehaviour
     {
@@ -36,8 +36,9 @@ namespace TFC.Game
         private Sprite spriteRight, spriteLeft;
         private float bodyScale, bodyWidthUnits;
         private float attackCd, invuln, animT, flash, pullTimer;
-        private Vector2 pullTarget;
+        private Vector2 pullTarget, lastPosition;
         private GameArt art;
+        private PlayerDefinition character;
 
         public SpriteRenderer Renderer => sr;
         public bool FacesLeft => sr.sprite == spriteLeft && spriteLeft != spriteRight;
@@ -59,20 +60,21 @@ namespace TFC.Game
             col.offset = Vector2.zero;
             var pc = go.AddComponent<PlayerController>();
             pc.art = art;
+            pc.character = GameSession.Character != null ? GameSession.Character : config.characters[0];
             pc.Input = input;
             pc.rb = rb;
-            pc.BuildBody(art);
+            pc.BuildBody();
             var ys = go.AddComponent<YSort>();
             ys.anchor = go.transform;
             HeldItemView.Create(pc);
             return pc;
         }
 
-        /// <summary>Sprite zloděje je potomek: pivot spritu je vlevo dole, proto se posouvá o půl šířky a o výšku nohou.</summary>
-        private void BuildBody(GameArt a)
+        /// <summary>Sprite postavy je potomek posunutý podle pivotu tak, aby stála nohama na zemi a středem šířky na kořeni.</summary>
+        private void BuildBody()
         {
-            spriteRight = a.player;
-            spriteLeft = a.playerLeft != null ? a.playerLeft : a.player;
+            spriteRight = character.SpriteRight;
+            spriteLeft = character.SpriteLeft;
             var bg = new GameObject("Body");
             body = bg.transform;
             body.SetParent(transform, false);
@@ -157,7 +159,11 @@ namespace TFC.Game
 
             Vector2 mv = Vector2.ClampMagnitude(cmd.move, 1f);
             if (mv.sqrMagnitude > 0.01f && SinceAttack >= SwingTime) Facing = mv.normalized;
-            float speed = GameSession.Config.player.MoveSpeed * GameSession.Slow.SpeedMultiplier;
+            float speed = character.MoveSpeed * GameSession.State.Skills.SpeedMultiplier * GameSession.Slow.SpeedMultiplier;
+            // skutečně ujitá dráha: kdo jde proti zdi nebo ho táhne ropucha, nic se nenaučí
+            Vector2 here = transform.position;
+            if (pullTimer <= 0 && mv.sqrMagnitude > 0.01f) GameSession.AwardWalk(Mathf.Min(Vector2.Distance(here, lastPosition), speed * Time.deltaTime));
+            lastPosition = here;
             if (pullTimer > 0)
             {
                 pullTimer -= Time.deltaTime;

@@ -1,0 +1,54 @@
+using System;
+using UnityEngine;
+
+namespace TFC.Game
+{
+    /// <summary>Urna Kostěného rytíře na kraji arény. Dokud je celá, rytíř po „smrti“ jednou vstane. Hráč ji rozbije jako nepřítele.</summary>
+    public class UrnObject : MonoBehaviour, IHittable
+    {
+        public static readonly Color GlowColor = new Color(0.55f, 1f, 0.75f);
+
+        private SpriteRenderer sr;
+        private Sprite brokenSprite;
+        private Action onBroken;
+        private float hp, flash;
+
+        public Vector3 Position => transform.position;
+        public bool CanBeHit => hp > 0;
+        public float ExtraReach => 0f;
+        /// <summary>Rytíř se skládá: urna pulzuje, aby hráč věděl, kam běžet.</summary>
+        public bool Glowing { get; set; }
+
+        public static UrnObject Create(GameConfig config, Vector2 pos, float hp, Action onBroken)
+        {
+            var go = World.MakeSprite("Urn", config.art.urn, pos, 0);
+            go.AddComponent<YSort>();
+            var u = go.AddComponent<UrnObject>();
+            u.sr = go.GetComponent<SpriteRenderer>();
+            u.brokenSprite = config.art.urnBroken;
+            u.hp = hp;
+            u.onBroken = onBroken;
+            return u;
+        }
+
+        private void OnEnable() => Hittables.Register(this);
+        private void OnDisable() => Hittables.Unregister(this);
+
+        public void TakeDamage(float dmg, Vector2 from, bool magic = false)
+        {
+            if (!CanBeHit) return;
+            hp -= dmg;
+            flash = 0.12f;
+            if (hp > 0) return;
+            sr.sprite = brokenSprite;
+            onBroken?.Invoke();
+        }
+
+        private void Update()
+        {
+            flash -= Time.deltaTime;
+            sr.color = flash > 0 ? new Color(1f, 0.6f, 0.6f)
+                : Glowing && CanBeHit ? Color.Lerp(Color.white, GlowColor, Mathf.PingPong(Time.time * 4f, 1f)) : Color.white;
+        }
+    }
+}

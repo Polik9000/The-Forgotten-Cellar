@@ -10,10 +10,10 @@ namespace TFC.Core
     public static class RunFlow
     {
         /// <summary>Začne novou výpravu na patře 1. Z kobky se znovu sestoupit nedá.</summary>
-        public static RunState StartRun(GameState state, int seed)
+        public static RunState StartRun(GameState state, int seed, DungeonPlan plan = null)
         {
             if (state.IsOnRun) throw new InvalidOperationException("Výprava už běží.");
-            state.Run = new RunState(seed);
+            state.Run = new RunState(seed, plan);
             state.WellUsedThisRun = false;
             return state.Run;
         }

@@ -113,8 +113,8 @@ namespace TFC.Tests.EditMode
         public void Player_UsesTobiasThiefSprites()
         {
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
-            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.art.player));
-            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.art.playerLeft));
+            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.characters[0].SpriteRight));
+            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.characters[0].SpriteLeft));
         }
 
         [TestCase(0, 0)]

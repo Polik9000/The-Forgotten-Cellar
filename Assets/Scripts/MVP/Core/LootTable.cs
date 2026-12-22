@@ -10,6 +10,14 @@ namespace TFC.Core
         public LootResult(IReadOnlyList<IItem> items, int coins) { Items = items; Coins = coins; }
     }
 
+    /// <summary>Štěstí z Lootění: šance (0–1) na předmět navíc a na lepší předmět. Výchozí hodnota = bez štěstí.</summary>
+    public readonly struct LootLuck
+    {
+        public float ExtraItem { get; }
+        public float BetterItem { get; }
+        public LootLuck(float extraItem, float betterItem) { ExtraItem = extraItem; BetterItem = betterItem; }
+    }
+
     /// <summary>
     /// Obsah truhly: minItems–maxItems předmětů z poolu (předměty se mohou opakovat)
     /// a s danou šancí mince coinMin–coinMax. Čísla dodává LootTableDefinition (asset).
@@ -39,10 +47,12 @@ namespace TFC.Core
         /// Vylosuje obsah truhly. Výbava a zbraně jsou unikát: nepadne, pokud ji hráč už má
         /// (isOwned), a nepadne dvakrát do jedné truhly. Bez trvanlivosti jsou kopie výbavy k ničemu.
         /// Jídlo a spotřební věci se opakovat smějí. Když z poolu nezbude nic, truhla dá aspoň mince.
+        /// Štěstí (Lootění) může přidat předmět a místo obyčejné věci vybrat to nejlepší, co zbývá.
         /// </summary>
-        public LootResult Roll(Random rng, Func<IItem, bool> isOwned = null)
+        public LootResult Roll(Random rng, Func<IItem, bool> isOwned = null, LootLuck luck = default)
         {
             int count = rng.Next(minItems, maxItems + 1);
+            if (Lucky(rng, luck.ExtraItem)) count++;
             var items = new List<IItem>(count);
             var candidates = new List<IItem>(pool.Count);
             for (int i = 0; i < count; i++)
@@ -58,11 +68,23 @@ namespace TFC.Core
                     candidates.Add(it);
                 }
                 if (candidates.Count == 0) break;
+                if (Lucky(rng, luck.BetterItem)) KeepBest(candidates);
                 items.Add(candidates[rng.Next(candidates.Count)]);
             }
             int coins = rng.NextDouble() < coinChance ? rng.Next(coinMin, coinMax + 1) : 0;
             if (items.Count == 0 && coins == 0 && count > 0) coins = rng.Next(coinMin, coinMax + 1);
             return new LootResult(items, coins);
+        }
+
+        /// <summary>Bez štěstí se kostkou vůbec nehází, takže stejný seed dá stejný obsah jako bez skillu.</summary>
+        private static bool Lucky(Random rng, float chance) => chance > 0 && rng.NextDouble() < chance;
+
+        /// <summary>Nechá jen vzácné věci; když žádná není, tak výbavu; když ani ta, nechá všechno.</summary>
+        private static void KeepBest(List<IItem> candidates)
+        {
+            Predicate<IItem> best = i => i.Rarity == Rarity.Rare;
+            if (!candidates.Exists(best)) best = i => i.IsEquipment();
+            if (candidates.Exists(best)) candidates.RemoveAll(i => !best(i));
         }
     }
 }

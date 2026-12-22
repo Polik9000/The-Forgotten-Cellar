@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 namespace TFC.Tests.PlayMode
 {
     /// <summary>
-    /// Kouřový test celé smyčky přes skutečné scény: menu → New Game → intro (Skip) → vesnice (nákup) → kobka →
+    /// Kouřový test celé smyčky přes skutečné scény: menu → New Game → výběr postavy → intro (Skip) → vesnice (nákup) → kobka →
     /// smrt → vesnice → menu → Continue. Save jde do dočasného souboru, hráčův save.json se nepoužije.
     /// Nehraje (pohyb a boj ověřuje BalanceBot), jen hlídá, že scény na sebe navazují a stav přežije smrt a načtení.
     /// </summary>
@@ -45,6 +45,14 @@ namespace TFC.Tests.PlayMode
             return n;
         }
 
+        /// <summary>Klikne na třídu ve výběru postavy.</summary>
+        private static void Choose(MainMenuController menu, string className)
+        {
+            foreach (var b in menu.Characters.GetComponentsInChildren<UnityEngine.UI.Button>())
+                if (b.GetComponentInChildren<TMPro.TMP_Text>().text == className) { b.onClick.Invoke(); return; }
+            Assert.Fail("ve výběru postavy není " + className);
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator Menu_Intro_Village_Dungeon_Death_Continue()
         {
@@ -67,13 +75,20 @@ namespace TFC.Tests.PlayMode
                 Assert.IsNotNull(menu.NewGameButton, "Menu nemá tlačítko New Game");
                 Assert.IsFalse(menu.ContinueButton.gameObject.activeSelf, "Continue je vidět, i když save neexistuje");
                 menu.NewGameButton.onClick.Invoke();
+                yield return null;
+                Assert.IsTrue(menu.Characters.IsOpen, "New Game nenabídla výběr postavy");
+                Assert.IsFalse(save.Exists, "hra začala dřív, než si hráč postavu vybral");
+                Choose(menu, "Knight");
                 yield return WaitForScene(SceneNames.Intro);
                 Assert.IsTrue(save.Exists, "New Game neuložila hru");
+                StringAssert.StartsWith("Your commander", Find<IntroController>().Sequence.Current, "intro nemluví o učiteli rytíře");
 
                 // ---------- Intro: Skip vede do vesnice a uloží „intro viděno“ ----------
                 Find<IntroController>().Skip();
                 yield return WaitForScene(SceneNames.Village);
                 Assert.IsTrue(GameSession.State.IntroSeen);
+                Assert.AreEqual("knight", GameSession.Character.Id);
+                Assert.AreSame(GameSession.Character.SpriteRight, Find<VillageBootstrap>().Player.Renderer.sprite, "ve vesnici nestojí rytíř");
 
                 // ---------- Vesnice: nákup chleba ----------
                 var village = Find<VillageBootstrap>();
@@ -155,12 +170,14 @@ namespace TFC.Tests.PlayMode
                 yield return WaitForScene(SceneNames.Village);
                 Assert.AreEqual(coinsAfterBuy, GameSession.State.Coins, "Continue nenačetl mince");
                 Assert.AreEqual(1, CountItem("bread"), "Continue nenačetl chléb");
+                Assert.AreEqual("knight", GameSession.Character.Id, "Continue zapomněl postavu");
+                Assert.AreEqual(GameSession.Character.MaxHp, GameSession.Stats.MaxHp);
                 Assert.IsNull(GameSession.State.Run);
 
                 // ---------- Playtest log zachytil výpravu a smrt (příčina = hlad/jed/…, tady přímé HurtTrue) ----------
                 Assert.IsTrue(File.Exists(logPath), "Playtest log nevznikl");
                 var logText = File.ReadAllText(logPath);
-                StringAssert.Contains("run_start", logText);
+                StringAssert.Contains("run_start seed=4242 character=knight", logText);
                 StringAssert.Contains("floor_enter floor=1", logText);
                 StringAssert.Contains("death floor=1", logText);
             }
@@ -174,12 +191,27 @@ namespace TFC.Tests.PlayMode
             }
         }
 
+        private static IEnumerator WaitForFloor(int floor, System.Action<DungeonBootstrap> done)
+        {
+            DungeonBootstrap dg = null;
+            for (float t = 0; t < 15f; t += Time.unscaledDeltaTime)
+            {
+                dg = Object.FindAnyObjectByType<DungeonBootstrap>();
+                if (dg != null && dg.Built && dg.FloorCfg.Floor == floor) break;
+                yield return null;
+            }
+            Assert.IsNotNull(dg, "kobka se nenačetla");
+            Assert.IsTrue(dg.Built && dg.FloorCfg.Floor == floor, "patro " + floor + " se nepostavilo");
+            yield return null;
+            done(dg);
+        }
+
         /// <summary>
-        /// Konec MVP smyčky: aréna na patře 4 má zavřenou cestu nahoru, po smrti bosse se otevře a vede do vesnice.
-        /// Boj sám ověřuje BalanceBot; tady se boss zabije přímo, jde jen o napojení scén, schodů a logu.
+        /// Přechod mezi vrstvami: aréna na patře 4 je zavřená, po smrti Matky pavouků se otevře cesta dolů do krypt a z jejich první
+        /// místnosti se jde domů. Boj sám ověřuje BalanceBot; tady se boss zabije přímo, jde jen o napojení scén, schodů a logu.
         /// </summary>
         [UnityTest, Timeout(300000)]
-        public IEnumerator BossArena_KillBoss_WayUpLeadsToVillage()
+        public IEnumerator CellarBoss_OpensTheWayDownToTheCrypts_AndTheyLeadHome()
         {
             var path = Path.Combine(Application.temporaryCachePath, "smoke-boss-save.json");
             var save = new SaveFile(path);
@@ -211,34 +243,48 @@ namespace TFC.Tests.PlayMode
                 Assert.IsNotNull(GameSession.State.Run, "Sestup zahodil výpravu");
                 Assert.AreEqual(2, GameSession.State.Run.Floor);
                 for (int i = 1; i < 3; i++) Assert.IsTrue(GameSession.Descend(), "Sestup " + (i + 1) + " se nepovedl");
-                Assert.IsFalse(GameSession.Descend(), "Z bossova patra jde sestoupit níž");
+                Assert.IsFalse(GameSession.Descend(), "Od živého bosse jde sestoupit níž");
                 Assert.AreEqual(4, GameSession.State.Run.Floor);
                 yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
-                var dg = Find<DungeonBootstrap>();
-                float t = 0;
-                while (!dg.Built && t < 10f) { t += Time.unscaledDeltaTime; yield return null; }
-                Assert.IsTrue(dg.Built, "Aréna se nepostavila");
+                DungeonBootstrap dg = null;
+                yield return WaitForFloor(4, d => dg = d);
                 Assert.IsTrue(dg.IsBossArena, "Patro 4 není aréna bosse");
-                Assert.IsNotNull(dg.WayUp, "Aréna nemá cestu nahoru");
-                Assert.IsFalse(dg.WayUp.enabledForUse, "Cesta nahoru je otevřená, i když boss žije");
+                Assert.IsNull(dg.WayUp, "z arény sklepa se domů chodí až přes krypty");
+                Assert.IsFalse(dg.StairsDown.enabledForUse, "Cesta dolů je otevřená, i když boss žije");
 
                 EnemyController boss = null;
                 foreach (var e in dg.Enemies) if (e != null && e.Brain is BossAI) boss = e;
                 Assert.IsNotNull(boss, "V aréně není Matka pavouků");
                 Assert.AreEqual(150f, boss.Hp, 0.001f, "Boss nemá 150 HP z B3");
 
-                // ---------- Smrt bosse otevře cestu nahoru ----------
+                // ---------- Smrt bosse otevře cestu dolů ----------
                 boss.TakeDamage(10000f, Vector2.zero);
                 yield return null; yield return null;
-                Assert.IsTrue(dg.WayUp.enabledForUse, "Po smrti bosse se cesta nahoru neotevřela");
+                Assert.IsTrue(dg.StairsDown.enabledForUse, "Po smrti bosse se cesta dolů neotevřela");
+                StringAssert.Contains("The way down is open.", GameSession.LastMessage);
 
-                // ---------- Cesta nahoru vede do vesnice a výprava končí ----------
-                dg.WayUp.onUse();
+                // ---------- Dolů jsou krypty: jiná vrstva, vlastní místnosti a nepřátelé ----------
+                float hpBefore = GameSession.PlayerHp;
+                dg.StairsDown.onUse();
+                DungeonBootstrap crypts = null;
+                yield return WaitForFloor(5, d => crypts = d);
+                Assert.AreEqual("crypts", crypts.FloorCfg.Layer.Id);
+                Assert.IsFalse(crypts.IsBossArena);
+                Assert.AreEqual(hpBefore, GameSession.PlayerHp, 0.001f, "přechod do další vrstvy hráče neléčí");
+                Assert.That(crypts.Enemies.Count, Is.InRange(6, 10));
+
+                // ---------- Domů se jde ze startovní místnosti patra (A2) ----------
+                Assert.IsTrue(crypts.WayUp.enabledForUse);
+                crypts.WayUp.onUse();
                 yield return WaitForScene(SceneNames.Village);
-                Assert.IsNull(GameSession.State.Run, "Po návratu z arény výprava pořád běží");
+                Assert.IsNull(GameSession.State.Run, "Po návratu z krypt výprava pořád běží");
                 Assert.AreEqual(GameSession.Stats.MaxHp, GameSession.PlayerHp, 0.001f);
+                GameSession.StartRun();
+                Assert.AreEqual(1, GameSession.State.Run.Floor, "každá výprava začíná ve sklepě (A2)");
+                GameSession.ReturnToVillage();
 
                 var logText = File.ReadAllText(logPath);
+                StringAssert.Contains("floor_enter floor=5 boss=false layer=crypts", logText);
                 StringAssert.Contains("floor_enter floor=4 boss=true", logText);
                 StringAssert.Contains("boss_defeated", logText);
                 StringAssert.Contains("reason=boss_defeated", logText);
@@ -251,6 +297,59 @@ namespace TFC.Tests.PlayMode
                 GameSession.NextRunSeed = 0;
                 save.Delete();
             }
+        }
+
+        /// <summary>
+        /// Poslední patro: Kostěný rytíř se poprvé jen rozpadne a složí se zpátky, teprve podruhé umře a otevře cestu nahoru.
+        /// Rozbitá urna ho za rozpadu dorazí hned.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator BoneKnight_RisesOnce_ThenTheWayUpLeadsHome([Values(false, true)] bool breakTheUrn)
+        {
+            GameSession.Saves = null;
+            GameSession.NextRunSeed = 31;
+            try
+            {
+                yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+                yield return null; yield return null;
+                GameSession.Init(Find<VillageBootstrap>().Config, true);
+                GameSession.StartRun();
+                for (int i = 1; i < 8; i++) { GameSession.State.Run.DefeatBoss(); Assert.IsTrue(GameSession.Descend(), "sestup na patro " + (i + 1)); }
+                yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
+                DungeonBootstrap dg = null;
+                yield return WaitForFloor(8, d => dg = d);
+                Assert.IsTrue(dg.IsBossArena);
+                Assert.IsNull(dg.StairsDown, "pod posledním bossem už nic není");
+                Assert.IsFalse(dg.WayUp.enabledForUse);
+                dg.Player.Invulnerable = true;
+                dg.Player.GetComponent<Rigidbody2D>().position = (Vector2)dg.Enemies[0].transform.position + new Vector2(0, -3f);
+
+                var knight = dg.Enemies[0];
+                var ai = (BoneKnightAI)knight.Brain;
+                for (float t = 0; !ai.HasEngaged && t < 10f; t += Time.deltaTime) yield return null;
+                knight.TakeDamage(10000f, Vector2.zero);
+                yield return null;
+                Assert.AreEqual(BoneRevivalPhase.Collapsed, ai.Phase, "s celou urnou se má jen rozpadnout");
+                Assert.IsFalse(knight.CanBeHit, "kosti nejde bít");
+                Assert.IsFalse(dg.WayUp.enabledForUse);
+
+                if (breakTheUrn) ai.Urn.TakeDamage(10000f, Vector2.zero);
+                else
+                {
+                    for (float t = 0; !ai.HasRisen && t < knight.Definition.ReviveTime + 3f; t += Time.deltaTime) yield return null;
+                    Assert.IsTrue(ai.HasRisen, "nesložil se zpátky");
+                    Assert.AreEqual(knight.MaxHp * knight.Definition.ReviveHpFraction, knight.Hp, 0.01f);
+                    knight.TakeDamage(10000f, Vector2.zero);
+                }
+                yield return null; yield return null;
+                Assert.IsTrue(knight == null, "rytíř pořád stojí");
+                Assert.IsTrue(dg.WayUp.enabledForUse, "cesta nahoru se neotevřela");
+                StringAssert.Contains("The way up is open.", GameSession.LastMessage);
+                dg.WayUp.onUse();
+                yield return WaitForScene(SceneNames.Village);
+                Assert.IsNull(GameSession.State.Run);
+            }
+            finally { GameSession.NextRunSeed = 0; }
         }
     }
 }

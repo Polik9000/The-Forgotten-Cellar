@@ -48,7 +48,7 @@ namespace TFC.Game
             }
         }
 
-        public void TakeDamage(float dmg, Vector2 from)
+        public void TakeDamage(float dmg, Vector2 from, bool magic = false)
         {
             if (egg == null || !egg.Break()) return;
             var fx = World.MakeSprite("EggBurst", sr.sprite, transform.position, 1500);

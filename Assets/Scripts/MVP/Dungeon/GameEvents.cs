@@ -7,7 +7,8 @@ namespace TFC.Game
     /// Sběrnice herních událostí (statická): jedno místo, kam hra hlásí, že se něco stalo, a odkud čtou playtest log
     /// (<see cref="PlaytestLogger"/>) a zvuk (<see cref="AudioManager"/>). Každou událost vyvolává přesně jedno místo v kódu:
     /// GameSession (běh výpravy, jídlo, studna, levely skillů), DungeonBootstrap (patra, schody, smrt, truhly),
-    /// PlayerController (útok, zásah hráče), EnemyController (zásah a smrt nepřítele), BossAI (boj s bossem).
+    /// PlayerController (útok, zásah hráče), EnemyController (zásah a smrt nepřítele), BossBrain (boj s bossem) a mozky nepřátel
+    /// (oživení, mimik, urna).
     /// Odběratelé se musí odhlásit (vypnutí, konec testu), události jsou statické a přežijí přepnutí scény.
     /// </summary>
     public static class GameEvents
@@ -42,8 +43,18 @@ namespace TFC.Game
         public static event Action<string> EnemyHit;
         /// <summary>Nepřítel padl (Id nepřítele, patro).</summary>
         public static event Action<string, int> EnemyKilled;
+        /// <summary>Hrobník oživil kostlivce (Id oživeného).</summary>
+        public static event Action<string> EnemyRevived;
+        /// <summary>Truhla se ukázala být mimikem (patro).</summary>
+        public static event Action<int> MimicRevealed;
         /// <summary>Boj s bossem začal.</summary>
         public static event Action BossEngaged;
+        /// <summary>Kostěný rytíř se rozpadl, ale urnu má celou.</summary>
+        public static event Action BossCollapsed;
+        /// <summary>Kostěný rytíř se složil zpátky.</summary>
+        public static event Action BossReassembled;
+        /// <summary>Hráč rozbil urnu Kostěného rytíře.</summary>
+        public static event Action UrnBroken;
         /// <summary>Boss padl (délka boje v sekundách).</summary>
         public static event Action<float> BossDefeated;
 
@@ -62,7 +73,12 @@ namespace TFC.Game
         public static void RaisePlayerHurt(float dmg, string source) => PlayerHurt?.Invoke(dmg, source);
         public static void RaiseEnemyHit(string enemyId) => EnemyHit?.Invoke(enemyId);
         public static void RaiseEnemyKilled(string enemyId, int floor) => EnemyKilled?.Invoke(enemyId, floor);
+        public static void RaiseEnemyRevived(string enemyId) => EnemyRevived?.Invoke(enemyId);
+        public static void RaiseMimicRevealed(int floor) => MimicRevealed?.Invoke(floor);
         public static void RaiseBossEngaged() => BossEngaged?.Invoke();
+        public static void RaiseBossCollapsed() => BossCollapsed?.Invoke();
+        public static void RaiseBossReassembled() => BossReassembled?.Invoke();
+        public static void RaiseUrnBroken() => UrnBroken?.Invoke();
         public static void RaiseBossDefeated(float fightSeconds) => BossDefeated?.Invoke(fightSeconds);
     }
 }

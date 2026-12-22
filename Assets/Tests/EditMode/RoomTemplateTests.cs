@@ -9,18 +9,30 @@ using UnityEngine;
 
 namespace TFC.Tests.EditMode
 {
-    /// <summary>Šablony místností (prefaby z TFC/Dungeon/Build room templates): rozměry, dveře, kotvy, kolize a dosažitelnost.</summary>
+    /// <summary>
+    /// Šablony místností každé vrstvy (prefaby z TFC/Dungeon/Build room templates a Build crypt rooms): rozměry, dveře, kotvy, kolize
+    /// a dosažitelnost.
+    /// </summary>
+    [TestFixture("cellar")]
+    [TestFixture("crypts")]
     public class RoomTemplateTests
     {
         private static readonly Doors[] Dirs = { Doors.North, Doors.East, Doors.South, Doors.West };
+        private readonly string layer;
 
-        public static RoomSet LoadSet()
+        public RoomTemplateTests(string layer) { this.layer = layer; }
+
+        public static LayerConfig LoadLayer(string id)
         {
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
             Assert.IsNotNull(cfg, "GameConfig");
-            Assert.IsNotNull(cfg.rooms, "GameConfig.rooms není vyplněno");
-            return cfg.rooms;
+            var found = cfg.floors.Select(f => f.Layer).FirstOrDefault(l => l != null && l.Id == id);
+            Assert.IsNotNull(found, "žádné patro nepatří do vrstvy " + id);
+            Assert.IsNotNull(found.Rooms, id + " nemá místnosti");
+            return found;
         }
+
+        private RoomSet LoadSet() => LoadLayer(layer).Rooms;
 
         [SetUp] public void SetUp() { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); }
         [TearDown] public void TearDown() { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); }
@@ -64,10 +76,18 @@ namespace TFC.Tests.EditMode
                         // rozložení listu 4×4: sloupec podle sousedů vlevo/vpravo, řádek podle sousedů nahoře/dole
                         int Pick(bool before, bool after) => before && after ? 1 : after ? 0 : before ? 2 : 3;
                         int col = Pick(Has(x - 1, y), Has(x + 1, y)), row = Pick(Has(x, y + 1), Has(x, y - 1));
-                        Assert.AreEqual("StoneBlock_" + (row * 4 + col), map.GetSprite(cell).name, where);
+                        StringAssert.EndsWith("_" + (row * 4 + col), map.GetSprite(cell).name, where);
                     }
             }
             Assert.Greater(blocks, 20);
+        }
+
+        /// <summary>Každá vrstva vypadá jinak: krypty nesmí omylem použít dlaždice sklepa.</summary>
+        [Test]
+        public void Layer_HasItsOwnFloorAndPillars()
+        {
+            var tiles = new[] { "cellar", "crypts" }.Select(id => LoadLayer(id).Rooms.tiles[TileIdx.Floor]).ToList();
+            CollectionAssert.AllItemsAreUnique(tiles);
         }
 
         private static List<RoomTemplate> NormalInstances(RoomSet set)
@@ -235,7 +255,6 @@ namespace TFC.Tests.EditMode
             Assert.AreEqual(1, t.Anchors(RoomAnchorKind.PlayerEntry).Count());
             Assert.AreEqual(1, t.Anchors(RoomAnchorKind.BossSpawn).Count());
             Assert.AreEqual(1, t.Anchors(RoomAnchorKind.WayUp).Count());
-            Assert.GreaterOrEqual(t.Anchors(RoomAnchorKind.EnemySpawn).Count(), 6);
             Assert.AreEqual(new Vector2Int(9, 10), t.Anchors(RoomAnchorKind.BossSpawn).First().Cell);
             Assert.AreEqual(new Vector2Int(9, 2), t.Anchors(RoomAnchorKind.PlayerEntry).First().Cell);
             Assert.AreEqual(new Vector2Int(9, 1), t.Anchors(RoomAnchorKind.WayUp).First().Cell);
@@ -246,11 +265,13 @@ namespace TFC.Tests.EditMode
                 for (int x = 0; x < t.size.x; x++)
                     foreach (var dt in doorTiles) Assert.AreNotSame(set.tiles[dt], t.floor.GetTile(new Vector3Int(x, y, 0)));
 
-            // 4 pilíře 2×2
-            foreach (var (x0, y0) in new[] { (3, 8), (14, 8), (3, 3), (14, 3) })
-                for (int dx = 0; dx < 2; dx++)
-                    for (int dy = 0; dy < 2; dy++)
-                        Assert.IsNotNull(t.obstacles.GetTile(new Vector3Int(x0 + dx, y0 + dy, 0)), "pilíř " + (x0 + dx) + "," + (y0 + dy));
+            if (layer == "crypts")
+            {
+                // urna Kostěného rytíře stojí na kraji arény (A6)
+                foreach (var u in t.Anchors(RoomAnchorKind.Urn))
+                    Assert.IsTrue(u.Cell.x == 1 || u.Cell.y == 1 || u.Cell.x == t.size.x - 2 || u.Cell.y == t.size.y - 2, "urna není na kraji: " + u.Cell);
+                Assert.GreaterOrEqual(t.Anchors(RoomAnchorKind.Urn).Count(), 1);
+            }
 
             var reach = Flood(t, new[] { t.Anchors(RoomAnchorKind.PlayerEntry).First().Cell });
             foreach (var a in t.GetComponentsInChildren<RoomAnchor>())

@@ -65,14 +65,14 @@ namespace TFC.Core
             return r;
         }
 
-        public RunState StartRun(GameState state, int seed)
+        public RunState StartRun(GameState state, int seed, DungeonPlan plan = null)
         {
-            var run = RunFlow.StartRun(state, seed);
+            var run = RunFlow.StartRun(state, seed, plan);
             Save(state, SaveReason.RunStarted);
             return run;
         }
 
-        /// <summary>Schody dolů. Vrací false mimo výpravu a na bossově patře (pak se nic neukládá).</summary>
+        /// <summary>Schody dolů. Vrací false mimo výpravu, na posledním patře a u živého bosse (pak se nic neukládá).</summary>
         public bool Descend(GameState state)
         {
             if (!state.IsOnRun || !state.Run.Descend()) return false;

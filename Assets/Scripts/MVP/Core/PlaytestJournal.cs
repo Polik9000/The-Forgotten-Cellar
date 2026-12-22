@@ -98,18 +98,21 @@ namespace TFC.Core
         public IReadOnlyList<string> SessionStart(float t, string version, string buildType, string date)
             => Add(t, "session_start version=" + Word(version) + " build=" + Word(buildType) + " date=" + Word(date));
 
-        public IReadOnlyList<string> RunStart(float t, int seed)
+        /// <summary>Nepovinná hodnota na konec řádku; bez ní se klíč nepíše.</summary>
+        private static string Optional(string key, string value) => value == null ? "" : " " + key + "=" + Word(value);
+
+        public IReadOnlyList<string> RunStart(float t, int seed, string character = null)
         {
             runStart = t;
             floorStart = null;
-            return Add(t, "run_start seed=" + I(seed));
+            return Add(t, "run_start seed=" + I(seed) + Optional("character", character));
         }
 
-        public IReadOnlyList<string> FloorEnter(float t, int floor, bool bossArena)
+        public IReadOnlyList<string> FloorEnter(float t, int floor, bool bossArena, string layer = null)
         {
             floorStart = t;
             floorNumber = floor;
-            return Add(t, "floor_enter floor=" + I(floor) + " boss=" + Bool(bossArena));
+            return Add(t, "floor_enter floor=" + I(floor) + " boss=" + Bool(bossArena) + Optional("layer", layer));
         }
 
         /// <summary>Sestup po schodech: uzavře patro (reason=descend).</summary>
@@ -159,6 +162,19 @@ namespace TFC.Core
 
         public IReadOnlyList<string> Chest(float t, int floor)
             => Add(t, "chest floor=" + I(floor));
+
+        /// <summary>Hrobník oživil kostlivce.</summary>
+        public IReadOnlyList<string> EnemyRevived(float t, string enemy)
+            => Add(t, "enemy_revived enemy=" + Word(enemy));
+
+        /// <summary>Truhla byla mimik.</summary>
+        public IReadOnlyList<string> Mimic(float t, int floor)
+            => Add(t, "mimic floor=" + I(floor));
+
+        /// <summary>Kostěný rytíř se rozpadl (urna je celá), složil se zpátky, nebo hráč rozbil urnu.</summary>
+        public IReadOnlyList<string> BossCollapsed(float t) => Add(t, "boss_collapsed");
+        public IReadOnlyList<string> BossReassembled(float t) => Add(t, "boss_reassembled");
+        public IReadOnlyList<string> UrnBroken(float t) => Add(t, "urn_broken");
 
         public IReadOnlyList<string> BossEngaged(float t, int melee, int defense, float hp)
             => Add(t, "boss_engaged melee=" + I(melee) + " defense=" + I(defense) + " hp=" + Num(hp) + " run_seconds=" + Num(RunSeconds(t)));

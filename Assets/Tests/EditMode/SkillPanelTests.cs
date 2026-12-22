@@ -12,7 +12,7 @@ namespace TFC.Tests
         public void NewSkill_ShowsLevel1AndTheXpNeededForLevel2()
         {
             var s = Skills();
-            Assert.AreEqual("Melee Lv 1", HudText.SkillLevel("Melee", s.Melee));
+            Assert.AreEqual("Melee Lv 1", HudText.SkillLevel(SkillId.Melee, s.Melee));
             Assert.AreEqual("XP 0.0/10.0", HudText.SkillXp(s.Melee));
             Assert.AreEqual(0f, HudText.SkillFill(s.Melee), 1e-6f);
         }
@@ -27,7 +27,7 @@ namespace TFC.Tests
             Assert.AreEqual(1, s.OnEnemyKilled(8, 1), "2,88 + 8 ≥ 10 → level 2");
             Assert.AreEqual(2, s.Melee.Level);
             Assert.AreEqual("XP 0.9/11.0", HudText.SkillXp(s.Melee));
-            Assert.AreEqual("Melee is now level 2!", HudText.LevelUp("Melee", s.Melee.Level));
+            Assert.AreEqual("Melee is now level 2!", HudText.LevelUp(SkillId.Melee, s.Melee.Level));
         }
 
         [Test]
@@ -39,7 +39,7 @@ namespace TFC.Tests
             Assert.AreEqual(1, gained);
             Assert.AreEqual(2, s.Defense.Level);
             Assert.AreEqual(1f, s.MaxHpBonus, 1e-6f);
-            Assert.AreEqual("Defense Lv 2", HudText.SkillLevel("Defense", s.Defense));
+            Assert.AreEqual("Defense Lv 2", HudText.SkillLevel(SkillId.Defense, s.Defense));
         }
 
         [Test]

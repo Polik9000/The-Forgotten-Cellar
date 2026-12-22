@@ -60,35 +60,4 @@ namespace TFC.Game
             else if (age >= nextFullNotice) { nextFullNotice = age + FullNoticeEvery; GameSession.Say(Loc.T("Your backpack is full.")); }
         }
     }
-
-    /// <summary>Střela pavouka (pavučina). Letí rovně, při zásahu zpomalí hráče. Zeď ani překážka ji nepustí, dá se za ni schovat.</summary>
-    public class WebProjectile : MonoBehaviour
-    {
-        public Vector2 velocity;
-        public PlayerController player;
-        public Rect bounds;
-        private float life = 4f;
-
-        private void Update()
-        {
-            if (!Step(Time.deltaTime)) Destroy(gameObject);
-        }
-
-        /// <summary>Posune střelu o jeden krok. Vrací false, když skončila (zásah, zeď, okraj místnosti, čas).</summary>
-        public bool Step(float dt)
-        {
-            Vector2 from = transform.position;
-            Vector2 p = from + velocity * dt;
-            transform.position = p;
-            life -= dt;
-            if (life <= 0 || !bounds.Contains(p) || LineOfSight.Blocked(from, p)) return false;
-            if (player != null && Vector2.Distance(p, player.transform.position) < 0.55f)
-            {
-                GameSession.Slow.Apply();
-                GameSession.Say(Loc.T("Webbed! You are slowed."));
-                return false;
-            }
-            return true;
-        }
-    }
 }

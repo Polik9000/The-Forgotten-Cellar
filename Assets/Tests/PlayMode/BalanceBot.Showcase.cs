@@ -63,7 +63,7 @@ namespace TFC.Tests.PlayMode
                 return;
             }
             var boss = FindBoss();
-            if (boss == null || !(boss.Brain is BossAI ai)) return;
+            if (boss == null || !(boss.Brain is BossBrain ai)) return;
             if (bossEngagedFrame < 0 && ai.HasEngaged) bossEngagedFrame = frame;
             if (bossEngagedFrame < 0) return;
             float s = (frame - bossEngagedFrame) * Dt;
@@ -139,13 +139,14 @@ namespace TFC.Tests.PlayMode
         private static Language RecordingLanguage =>
             Environment.GetEnvironmentVariable("TFC_LANG") == "cs" ? Language.Czech : Language.English;
 
-        /// <summary>Všechny šablony místností vedle sebe: na jednom patře se nemusí potkat každá.</summary>
-        private IEnumerator RoomSheet()
+        /// <summary>Všechny šablony místností vrstvy vedle sebe: na jednom patře se nemusí potkat každá.</summary>
+        private IEnumerator RoomSheet(string shot)
         {
+            var templates = dg.FloorCfg.Layer.Rooms.templates;
             var root = new GameObject("RoomSheet").transform;
             var at = new Vector3(500, 500, 0);
-            for (int i = 0; i < config.rooms.templates.Length; i++)
-                Object.Instantiate(config.rooms.templates[i], at + new Vector3(i % 2 * 12, -(i / 2) * 10, 0), Quaternion.identity, root);
+            for (int i = 0; i < templates.Length; i++)
+                Object.Instantiate(templates[i], at + new Vector3(i % 2 * 12, -(i / 2) * 10, 0), Quaternion.identity, root);
             var cam = Camera.main;
             float size = cam.orthographicSize;
             var from = cam.transform.position;
@@ -153,12 +154,33 @@ namespace TFC.Tests.PlayMode
             dg.Hud.Canvas.enabled = false;
             cam.orthographicSize = 10f;
             cam.transform.position = at + new Vector3(11.5f, -0.5f, -10);
-            yield return Shot("ui-07c-all-rooms");
+            yield return Shot(shot);
             cam.orthographicSize = size;
             cam.transform.position = from;
             dg.Hud.Canvas.enabled = true;
             dg.enabled = true;
             Object.Destroy(root.gameObject);
+        }
+
+        /// <summary>Všichni nepřátelé krypt vedle sebe v první místnosti (aktivní, takže voják kryje a lučištník míří).</summary>
+        private IEnumerator CryptLineup()
+        {
+            var room = dg.Floor.Rooms[dg.Layout.Start.Id];
+            var made = new List<EnemyController>();
+            var center = World.RoomCenter(dg.Layout.Start.Pos);
+            dg.Player.transform.position = center + new Vector2(-4.3f, -3f);
+            int i = 0;
+            foreach (var def in config.FloorFor(7).EnemyPool)
+            {
+                var e = EnemyController.Create(config, def, 5, room.Id, room.Area, center + new Vector2(-2f + 2.1f * (i % 3), 2.2f - 2.4f * (i / 3)), dg.Player, 7 + i++);
+                e.Dungeon = dg;
+                e.Active = true;
+                dg.Enemies.Add(e);
+                made.Add(e);
+            }
+            yield return Shot("ui-22-crypt-enemies", 0.1f);
+            yield return Shot("ui-22b-crypt-enemies-fighting", 1.0f);
+            foreach (var e in made) if (e != null) Object.Destroy(e.gameObject);
         }
 
         // ---------------- vesnice a menu ----------------
@@ -243,6 +265,10 @@ namespace TFC.Tests.PlayMode
                 yield return Idle(0.5f);
                 L("menu → New Game");
                 menu.NewGameButton.onClick.Invoke();
+                yield return Idle(1.0f);
+                ShowcaseShotOnce("01c-characters");
+                yield return Idle(1.5f);
+                Press(config.characters[0].ClassName);
 
                 // ---------- Intro ----------
                 yield return WaitScene(SceneNames.Intro);
@@ -305,32 +331,24 @@ namespace TFC.Tests.PlayMode
                         yield return Idle(1.2f);
                         ShowcaseShotOnce("11-boss-defeated");
                         yield return Idle(1.0f);
-                        var wayUp = dg.WayUp;
-                        yield return Goto(wayUp.transform.position, 0.8f, 30f);
-                        yield return Idle(0.4f);
                         bool left = false;
-                        for (int attempt = 0; attempt < 3 && !left; attempt++)
-                        {
-                            input.Interact();
-                            yield return Tick();
-                            yield return WaitSceneChange(dg, ok => left = ok);
-                            if (!left) yield return Goto(wayUp.transform.position, 0.3f, 4f);
-                        }
-                        Assert.IsTrue(left, "Cesta nahoru z arény nevedla do vesnice");
+                        yield return UseExit(dg.StairsDown, ok => left = ok);
+                        Assert.IsTrue(left, "Cesta dolů z arény nevede do krypt");
+                        yield return null;
+                        yield return WaitDungeon();
+                        yield return Idle(1.0f);
+                        ShowcaseShotOnce("11b-crypts");
+                        yield return Idle(1.5f);
+                        left = false;
+                        yield return UseExit(dg.WayUp, ok => left = ok);
+                        Assert.IsTrue(left, "Z krypt se nejde vrátit do vesnice");
                         break;
                     }
 
                     yield return ExploreFloor(st, ExploreMode.Path);
                     Assert.IsFalse(dead, "Bot v ukázce umřel na patře " + floor);
-                    var old = dg;
                     bool descended = false;
-                    for (int attempt = 0; attempt < 3 && !descended; attempt++)
-                    {
-                        input.Interact();
-                        yield return Tick();
-                        yield return WaitSceneChange(old, ok => descended = ok);
-                        if (!descended) yield return Goto(old.StairsDown.transform.position, 0.3f, 4f);
-                    }
+                    yield return UseExit(dg.StairsDown, ok => descended = ok);
                     Assert.IsTrue(descended, "Sestup z patra " + floor + " se nepovedl");
                     yield return null;
                     yield return WaitDungeon();
@@ -409,6 +427,9 @@ namespace TFC.Tests.PlayMode
                 menu.Settings.Close();
                 menu.Tutorial.Open();
                 yield return Shot("ui-01-tutorial");
+                menu.Tutorial.Close();
+                menu.Characters.Open();
+                yield return Shot("ui-01a-characters");
                 yield return SceneManager.LoadSceneAsync(SceneNames.Intro);
                 yield return null;
                 yield return Shot("ui-01b-intro");
@@ -457,7 +478,7 @@ namespace TFC.Tests.PlayMode
                     dg.Player.transform.position = World.RoomCenter(room.Pos);
                     yield return Shot("ui-07-room-" + dg.Floor.Rooms[room.Id].Template.name.Replace("(Clone)", ""), 1.2f);
                 }
-                yield return RoomSheet();
+                yield return RoomSheet("ui-07c-all-rooms");
                 dg.Player.transform.position = dg.StairsDown.transform.position + new Vector3(-1.5f, -1f, 0);
                 yield return Shot("ui-07b-stairs-down", 1.2f);
                 dg.Pause.Open();
@@ -479,7 +500,7 @@ namespace TFC.Tests.PlayMode
                     dg.WellPanel.Close();
                 }
 
-                // ---------- Aréna: boss padl, šipka vede k cestě nahoru ----------
+                // ---------- Aréna: boss padl, šipka vede k cestě dolů ----------
                 while (GameSession.State.Run.Floor < 4) GameSession.Descend();
                 yield return LoadDungeon();
                 dg.Player.Invulnerable = true;
@@ -487,8 +508,27 @@ namespace TFC.Tests.PlayMode
                 yield return Idle(1f);
                 FindBoss().TakeDamage(10000f, Vector2.zero);
                 yield return Shot("ui-11b-boss-dead-guide", 0.8f);
-                dg.Player.transform.position = dg.WayUp.transform.position + new Vector3(1.5f, 0.5f, 0);
-                yield return Shot("ui-11c-way-up", 1.2f);
+                dg.Player.transform.position = dg.StairsDown.transform.position + new Vector3(1.5f, 0.5f, 0);
+                yield return Shot("ui-11c-way-down", 1.2f);
+
+                // ---------- Krypty: místnosti, nepřátelé, Kostěný rytíř ----------
+                GameSession.Descend();
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                yield return Shot("ui-20-crypts-start", 1.2f);
+                yield return RoomSheet("ui-21-all-crypt-rooms");
+                yield return CryptLineup();
+                while (GameSession.State.Run.Floor < 8) GameSession.Descend();
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                var knight = FindBoss();
+                dg.Player.transform.position = knight.transform.position + new Vector3(-3.5f, -3f, 0);
+                yield return Shot("ui-23-bone-knight", 0.8f);
+                yield return Shot("ui-24-bone-knight-charge", 5.3f);
+                knight.TakeDamage(10000f, Vector2.zero);
+                yield return Shot("ui-25-bone-knight-collapsed", 0.6f);
+                dg.Player.transform.position = ((BoneKnightAI)knight.Brain).Urn.transform.position + new Vector3(0, -1.4f, 0);
+                yield return Shot("ui-26-urn", 1.0f);
                 GameSession.ReturnToVillage();
 
                 // ---------- Aréna: pruh bosse spolu s hláškou, smrt ----------

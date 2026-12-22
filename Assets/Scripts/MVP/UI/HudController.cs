@@ -16,7 +16,7 @@ namespace TFC.Game
         private Canvas canvas;
         private RectTransform hpFill, hungerFill;
         private TextMeshProUGUI hpText, hungerText, coinsText, locationText, promptText, messageText, deathText;
-        private SkillRowUi meleeRow, defenseRow;
+        private readonly SkillRowUi[] skillRows = new SkillRowUi[SkillSet.All.Length];
         private Image hungerFillImg;
         private Image poisonIcon, slowIcon;
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
@@ -67,8 +67,8 @@ namespace TFC.Game
             // panel skillů (TODO 12): level a XP do dalšího levelu, pod hladem; s otevřeným oknem se schová, aby nelezl zpod něj
             var skills = UiKit.Rect("Skills", canvas.transform, tl, tl, tl, Vector2.zero, Vector2.zero);
             skillRoot = skills.gameObject;
-            meleeRow = SkillRow(GameSession.MeleeName, skills, f, art.skillMelee, -54);
-            defenseRow = SkillRow(GameSession.DefenseName, skills, f, art.skillDefense, -74);
+            var icons = new[] { art.skillMelee, art.skillDefense, art.skillWalking, art.skillLooting }; // pořadí jako SkillId
+            foreach (var id in SkillSet.All) skillRows[(int)id] = SkillRow(id.ToString(), skills, f, icons[(int)id], -54 - 20 * (int)id);
 
             coinsText = UiKit.Text("Coins", canvas.transform, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-12, -10), new Vector2(220, 20), TextAlignmentOptions.TopRight);
             locationText = UiKit.Text("Location", canvas.transform, f, "", 14, Color.white, tr, new Vector2(-12, -32), new Vector2(220, 18), TextAlignmentOptions.TopRight);
@@ -105,9 +105,9 @@ namespace TFC.Game
             return row;
         }
 
-        private static void UpdateRow(SkillRowUi row, string name, SkillProgress p)
+        private static void UpdateRow(SkillRowUi row, SkillId id, SkillProgress p)
         {
-            row.level.text = HudText.SkillLevel(name, p);
+            row.level.text = HudText.SkillLevel(id, p);
             row.fill.sizeDelta = new Vector2(SkillBarWidth * HudText.SkillFill(p), 6);
             row.xp.text = HudText.SkillXp(p);
         }
@@ -325,8 +325,7 @@ namespace TFC.Game
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             var sk = GameSession.State.Skills;
-            UpdateRow(meleeRow, GameSession.MeleeName, sk.Melee);
-            UpdateRow(defenseRow, GameSession.DefenseName, sk.Defense);
+            foreach (var id in SkillSet.All) UpdateRow(skillRows[(int)id], id, sk[id]);
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
             locationText.text = location();
 
@@ -362,7 +361,7 @@ namespace TFC.Game
 
             if (!invOpen) return;
             invCoins.text = Loc.F("Coins {0}", GameSession.State.Coins);
-            invStats.text = HudText.StatsColumn(st, sk, GameSession.MeleeName, GameSession.DefenseName);
+            invStats.text = HudText.StatsColumn(st, sk);
             if (Input.GetKeyDown(KeyCode.Escape)) CloseInventory();
         }
     }

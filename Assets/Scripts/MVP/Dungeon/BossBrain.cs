@@ -1,0 +1,63 @@
+using TFC.Core;
+using UnityEngine;
+
+namespace TFC.Game
+{
+    /// <summary>
+    /// Společný základ bossů: boj začne, až hráče uvidí, měří se jeho délka a po smrti bosse se uklidí aréna a otevře cesta dál.
+    /// Co boss v boji dělá, je v <see cref="Fight"/>.
+    /// </summary>
+    public abstract class BossBrain : EnemyBrain
+    {
+        private float fightTime;
+
+        protected DungeonBootstrap Arena { get; private set; }
+        /// <summary>Boj začal (hráč bosse viděl).</summary>
+        public bool HasEngaged { get; private set; }
+        public bool IsDefeated { get; private set; }
+        /// <summary>Boss ostatním neuhýbá.</summary>
+        public override bool Committed => true;
+
+        protected override void OnInit() => Body.Died += OnBossDied;
+
+        /// <summary>Volá DungeonBootstrap po vytvoření bosse: aréna kvůli průchozím buňkám, seznamu nepřátel a otevření schodů.</summary>
+        public virtual void Setup(DungeonBootstrap arena) => Arena = arena;
+
+        public sealed override void Tick(float dt)
+        {
+            if (IsDefeated) return;
+            if (!HasEngaged)
+            {
+                if (Body.Dist > Body.Definition.ChaseRange || LineOfSight.Blocked(transform.position, Body.Player.transform.position)) return;
+                HasEngaged = true;
+                GameEvents.RaiseBossEngaged(); // první snímek, kdy je boss aktivní a hráč ho vidí
+            }
+            fightTime += dt;
+            Fight(dt);
+        }
+
+        protected abstract void Fight(float dt);
+
+        /// <summary>Boss padl: zmizí všechno, co v aréně nechal.</summary>
+        protected abstract void CleanUp();
+
+        /// <summary>Věta o smrti bosse; kudy se jde dál, doplní aréna.</summary>
+        protected abstract string DefeatText { get; }
+
+        /// <summary>Barva při nápřahu: od bílé do červené.</summary>
+        protected void ShowWindup(BossAttack attack)
+        {
+            if (attack.Phase == BossAttackPhase.Windup) Body.Renderer.color = Color.Lerp(Color.white, EnemyController.WindupColor, attack.WindupProgress);
+        }
+
+        private void OnBossDied(EnemyController boss)
+        {
+            if (IsDefeated) return;
+            IsDefeated = true;
+            CleanUp();
+            string way = Arena != null ? " " + Arena.OnBossDefeated() : "";
+            GameSession.Say(DefeatText + way);
+            GameEvents.RaiseBossDefeated(fightTime); // délka boje v sekundách
+        }
+    }
+}

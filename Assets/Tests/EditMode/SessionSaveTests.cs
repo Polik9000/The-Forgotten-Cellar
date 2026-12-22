@@ -39,7 +39,7 @@ namespace TFC.Tests
             Assert.IsFalse(GameSession.HasSave);
             Assert.IsFalse(GameSession.Continue(config));
             Assert.AreEqual(config.startingCoins, GameSession.State.Coins);
-            Assert.AreSame(config.startingWeapon, GameSession.State.Inventory.HeldWeapon);
+            Assert.AreSame(config.characters[0].StartingItems[0], GameSession.State.Inventory.HeldWeapon);
             Assert.IsFalse(GameSession.State.IntroSeen);
             Assert.IsTrue(GameSession.HasSave, "nová hra se hned uloží");
         }
@@ -101,7 +101,7 @@ namespace TFC.Tests
             Assert.AreEqual(coins, GameSession.State.Coins);
             CollectionAssert.DoesNotContain(Ids(GameSession.State), "raw_meat");
             Assert.AreEqual(cap.Id, GameSession.State.WellItem.Id);
-            Assert.AreSame(config.startingWeapon, GameSession.State.Inventory.HeldWeapon, "vesnická dýka zůstane");
+            Assert.AreSame(config.characters[0].StartingItems[0], GameSession.State.Inventory.HeldWeapon, "vesnická dýka zůstane");
             StringAssert.Contains("the cellar kept 1 item", GameSession.LastMessage, "hráč se musí dozvědět, proč o maso přišel");
         }
 

@@ -10,7 +10,8 @@ using UnityEngine.UI;
 namespace TFC.Game
 {
     /// <summary>
-    /// Hlavní menu ve scéně Uvodni_Obrazovka (TODO 13): New Game a Continue (jen když existuje uložená hra), tutoriál, nastavení, konec.
+    /// Hlavní menu ve scéně Uvodni_Obrazovka (TODO 13): New Game (vede na výběr postavy) a Continue (jen když existuje uložená hra),
+    /// tutoriál, nastavení, konec.
     /// Tlačítka jsou Tobiasova ze scény, přiřazují se v inspektoru (TFC/Menu/Set up menu scene), ne podle jména. Z jeho Play se stane
     /// New Game a Continue je kopie stejného tlačítka nad ním. Když save existuje, New Game chce druhé kliknutí, aby se postup
     /// nepřepsal omylem.
@@ -32,6 +33,7 @@ namespace TFC.Game
         public Button ContinueButton { get; private set; }
         public TutorialWindow Tutorial { get; private set; }
         public SettingsWindow Settings { get; private set; }
+        public CharacterWindow Characters { get; private set; }
 
         private TMP_Text newGameText, continueText;
         private float confirmUntil = -1f;
@@ -46,6 +48,7 @@ namespace TFC.Game
             var windows = UiKit.MakeCanvas("MenuWindows", null, 10);
             Tutorial = TutorialWindow.Create(config, windows.transform);
             Settings = SettingsWindow.Create(config, windows.transform);
+            Characters = CharacterWindow.Create(config, windows.transform, StartNewGame);
             if (tutorialButton != null) TakeOver(tutorialButton, Loc.Key("Tutorial"), Tutorial.Open);
             if (settingsButton != null) TakeOver(settingsButton, Loc.Key("Settings"), Settings.Open);
             if (quitButton != null) TakeOver(quitButton, Loc.Key("Quit"), GameQuit.Quit);
@@ -96,7 +99,13 @@ namespace TFC.Game
             }
             if (confirmUntil > 0 && Time.unscaledTime < confirmUntil - config.newGameConfirmSeconds + ConfirmDelay) return;
             confirmUntil = -1f;
-            GameSession.NewGame(config);
+            Characters.Open();
+        }
+
+        /// <summary>Postava je vybraná: teprve teď začne nová hra (a přepíše se uložená), pak intro (A9).</summary>
+        private void StartNewGame(PlayerDefinition character)
+        {
+            GameSession.NewGame(config, character);
             SceneManager.LoadScene(MenuFlow.SceneAfterNewGame);
         }
 

@@ -12,19 +12,23 @@ namespace TFC.Core
         private readonly SkillSet skills;
 
         public float BaseMaxHp { get; }
+        /// <summary>Obrana třídy, kterou má hráč i bez výbavy (rytíř).</summary>
+        public float BaseDefense { get; }
 
-        public PlayerStats(float baseMaxHp, Inventory inventory, SkillSet skills)
+        public PlayerStats(float baseMaxHp, Inventory inventory, SkillSet skills, float baseDefense = 0f)
         {
             if (baseMaxHp <= 0) throw new ArgumentOutOfRangeException(nameof(baseMaxHp));
+            if (baseDefense < 0) throw new ArgumentOutOfRangeException(nameof(baseDefense));
             BaseMaxHp = baseMaxHp;
+            BaseDefense = baseDefense;
             this.inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
             this.skills = skills ?? throw new ArgumentNullException(nameof(skills));
         }
 
         public float MaxHp => BaseMaxHp + skills.MaxHpBonus;
 
-        /// <summary>Součet obrany z nasazené výbavy.</summary>
-        public float Defense => inventory.TotalDefense;
+        /// <summary>Obrana třídy a nasazené výbavy dohromady.</summary>
+        public float Defense => BaseDefense + inventory.TotalDefense;
 
         public bool HoldsWeapon => inventory.HeldWeapon != null;
 

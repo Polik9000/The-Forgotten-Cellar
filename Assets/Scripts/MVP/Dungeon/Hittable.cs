@@ -10,7 +10,8 @@ namespace TFC.Game
         bool CanBeHit { get; }
         /// <summary>O kolik dál než běžného nepřítele jde cíl zasáhnout: střed velkého bosse je hluboko v jeho těle.</summary>
         float ExtraReach { get; }
-        void TakeDamage(float dmg, Vector2 from);
+        /// <param name="magic">Kouzelné poškození (runy): neplatí na něj nehmotnost ducha.</param>
+        void TakeDamage(float dmg, Vector2 from, bool magic = false);
     }
 
     /// <summary>Registr zásahových cílů. Registrují se v OnEnable, odregistrují v OnDisable.</summary>

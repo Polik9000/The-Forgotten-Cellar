@@ -16,6 +16,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d7bee2e6bd3d40c5b2e68bece1c6849c, type: 2}
   - {fileID: 11400000, guid: 17fa91219d1d46558684fc5ce3c53136, type: 2}
   - {fileID: 11400000, guid: a2328f831f8a45f9acb3676cd1276f34, type: 2}
+  - {fileID: 11400000, guid: 167940e48a61d5e4b9bd7305cfca04e4, type: 2}
   minItems: 1
   maxItems: 2
   coinChance: 0.1

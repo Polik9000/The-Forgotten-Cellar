@@ -10,7 +10,7 @@ namespace TFC.Game
     public class DogAI : EnemyBrain
     {
         private ChargerStateMachine charger;
-        private GameObject mark;
+        private readonly ChargeMark mark = new ChargeMark();
         private Vector2 dirLock;
 
         public override bool Committed => charger != null && charger.Phase != ChargerPhase.Idle;
@@ -23,15 +23,7 @@ namespace TFC.Game
             charger = new ChargerStateMachine(Body.Definition.Charger);
         }
 
-        private void OnDestroy()
-        {
-            if (mark != null) Destroy(mark);
-        }
-
-        private void ClearMark()
-        {
-            if (mark != null) { Destroy(mark); mark = null; }
-        }
+        private void OnDestroy() => mark.Hide();
 
         public override void Tick(float dt)
         {
@@ -49,19 +41,16 @@ namespace TFC.Game
                 case ChargerPhase.Telegraph:
                     bool aiming = !AimLocked;
                     if (aiming || dirLock == Vector2.zero) dirLock = Body.DirToPlayer;
-                    if (mark == null) mark = World.MakeSprite("Telegraph", Body.Config.art.telegraphMark, transform.position, 1500);
-                    mark.transform.position = transform.position + (Vector3)(dirLock * 1.3f);
-                    mark.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dirLock.y, dirLock.x) * Mathf.Rad2Deg - 90f);
-                    mark.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, aiming ? 0.45f : 1f);
+                    mark.Show(Body, dirLock, aiming);
                     sr.color = new Color(1f, 0.75f, 0.75f);
                     break;
                 case ChargerPhase.Charge:
-                    ClearMark();
+                    mark.Hide();
                     if (Body.Move(dirLock * def.ChargeSpeed * dt)) charger.NotifyWallHit();
                     if (Body.Dist < Body.Radius + 0.35f && charger.RegisterPlayerHit()) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
                     break;
                 case ChargerPhase.Stunned:
-                    ClearMark();
+                    mark.Hide();
                     sr.transform.rotation = Quaternion.Euler(0, 0, 90f);
                     sr.color = new Color(0.7f, 0.9f, 1f);
                     break;

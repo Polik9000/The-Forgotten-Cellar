@@ -144,6 +144,24 @@ namespace TFC.Tests.PlayMode
             }
         }
 
+        /// <summary>Výběr postavy: Zpět nic nezačne, kliknutí na třídu začne hru za ni.</summary>
+        [UnityTest]
+        public IEnumerator NewGame_LetsThePlayerChooseACharacter()
+        {
+            yield return Load(SceneNames.Menu);
+            var menu = Object.FindAnyObjectByType<MainMenuController>();
+            yield return Click("New Game");
+            Assert.IsTrue(menu.Characters.IsOpen);
+            yield return Click("Back");
+            Assert.IsFalse(menu.Characters.IsOpen);
+            Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name);
+            yield return Click("New Game");
+            yield return Click("Knight");
+            yield return null;
+            Assert.AreEqual(SceneNames.Intro, SceneManager.GetActiveScene().name);
+            Assert.AreEqual("knight", GameSession.Character.Id);
+        }
+
         /// <summary>Pauza zastaví svět i hráče, projde se z ní do nastavení a zpátky a po zavření hra běží dál.</summary>
         [UnityTest]
         public IEnumerator Pause_StopsTheGameAndOpensSettings()
@@ -211,6 +229,7 @@ namespace TFC.Tests.PlayMode
             var menu = Object.FindAnyObjectByType<MainMenuController>();
             menu.Tutorial.Open();
             menu.Settings.Open();
+            menu.Characters.Open();
             AssertNoEnglish("menu", "English");
             GameSession.NewGame(config);
             yield return Load(SceneNames.Intro);
@@ -236,6 +255,11 @@ namespace TFC.Tests.PlayMode
             dungeon.Pause.Open();
             yield return null;
             AssertNoEnglish("pauza v kobce");
+            Time.timeScale = 1f;
+            for (int i = 1; i < 5; i++) { GameSession.State.Run.DefeatBoss(); GameSession.Descend(); }
+            GameSession.UiOpen = false;
+            yield return Load(SceneNames.Dungeon);
+            AssertNoEnglish("krypty");
         }
 
         private static void AssertNoEnglish(string where, params string[] allowed)
