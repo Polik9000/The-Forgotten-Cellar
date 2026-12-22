@@ -53,7 +53,7 @@ Tvoje tři připomínky (Martin na pultu, truhla, „díry“ v podlaze) a chyby
 **Technické**
 - **Windows build** vznikne (`TFC/Build/Windows playtest (Development)`), ale spustit `TheForgottenCellar2.exe` na tomto stroji zablokovalo Windows Application Control (Smart App Control nepustí nepodepsaný exe). Ověřit spuštění musíš ty (TODO 15 zůstává neodškrtnuté).
 - **Ladicí log** je ve výchozím stavu zapnutý v Development buildu **i v editoru** (`Debug.isDebugBuild`). Vypnout jde v `GameConfig → Playtest Log`. Bot a PlayMode testy do logu nepíšou.
-- Chyba `Burst ... error code 4551` v logu Unity je způsobená Windows Application Control (blokuje nepodepsanou Burst DLL). Testy ani build neovlivňuje.
+- Chyba `Burst ... error code 4551` v logu Unity je způsobená Windows Application Control (blokuje nepodepsanou Burst DLL). Build neovlivňuje, ale občas shodí náhodný test; pomáhá `--burst-disable-compilation`.
 
 ## Noc 2026-12-21 (větev `claude/overnight-unity-wiring`): rozhodnutí k potvrzení
 Položky 13, 10, 8, 12 a 14 jsou napojené, žádná nebyla zablokovaná (každá napoprvé). **Běh neměl Unity:** ověřeno jen offline kontrolou `tools/offline-check/` (type-check proti stubům + Core testy, 73/73). `SessionSaveTests` a `DeathFlowTests` běží jen v Unity. Zbývající body 13 (menu) a 14 (scéna Intro) potřebují spustit TFC/Art/Build scenes (OVERNIGHT-REPORT.md).
@@ -112,7 +112,7 @@ Všechna logika, kterou jde ověřit bez editoru, je v `TFC.Core` (a data v `Ass
 | `Player.cs`: staty z `PlayerDefinition`/`PlayerStats`, smrt → `RunFlow.ApplyDeath` a přenos do Village (místo `Time.timeScale = 0` a DeadPanel), XP do `SkillSet` místo `PlayerLevelManager` *(smrt napojena 2026-12-21 přes `PlayerDeath`)* | `PlayerStats`, `RunFlow`, `SkillSet` |
 | Odstranit `PlayerLevelManager` a jeho UI (je navázaný na scény) | položka 3 |
 | Scéna `Village` (Martin, studna, tlačítko Sestup, UI obchodu) | `Shop`, `VillageWell`, `ShopConfig` |
-| Studna v kobce (objekt v místnosti, výběr předmětu), cesta nahoru (F) | `WellSend`, `RunFlow.ReturnToVillage` |
+| Studna v kobce (objekt v místnosti, výběr předmětu), cesta nahoru (E) | `WellSend`, `RunFlow.ReturnToVillage` |
 | Hlad: tick v Dungeon scéně s `FloorConfig.HungerMultiplier`, HP ztráty, HUD, jídlo z hotbaru, drop masa při smrti nepřítele (`EnemyDefinition.MeatDropChance`) *(napojeno 2026-12-21)* | `HungerMeter`, `FoodRules` |
 | Skilly: UI panel (level, XP do dalšího), volání `OnEnemyKilled` a `OnPlayerHit` *(napojeno 2026-12-21)* | `SkillSet` |
 | Ukládání: volat `SaveFile.Write` při návratu a po nákupu/prodeji, při sestupu uložit snímek s `inRun`, menu Continue/New Game v `Uvodni_Obrazovka` *(napojeno 2026-12-21; menu do scény přidá TFC/Art/Build scenes)* | `SaveFile`, `SaveSerializer` |

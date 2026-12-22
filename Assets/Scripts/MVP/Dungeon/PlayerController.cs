@@ -10,6 +10,8 @@ namespace TFC.Game
     {
         public const float AttackReach = 1.7f;
         public const float AttackCooldown = 0.4f;
+        /// <summary>Délka úderu (s): tak dlouho je vidět seknutí a hráč míří zbraní na cíl, i když zrovna couvá.</summary>
+        public const float SwingTime = 0.14f;
         public const float HurtInvulnerability = 0.5f;
 
         public IPlayerInput Input { get; set; }
@@ -154,7 +156,7 @@ namespace TFC.Game
             NearestInteractable = Interactable.Nearest(transform.position);
 
             Vector2 mv = Vector2.ClampMagnitude(cmd.move, 1f);
-            if (mv.sqrMagnitude > 0.01f) Facing = mv.normalized;
+            if (mv.sqrMagnitude > 0.01f && SinceAttack >= SwingTime) Facing = mv.normalized;
             float speed = GameSession.Config.player.MoveSpeed * GameSession.Slow.SpeedMultiplier;
             if (pullTimer > 0)
             {
@@ -218,7 +220,7 @@ namespace TFC.Game
             }
             var fx = World.MakeSprite("Slash", art.slash, transform.position + (Vector3)(Facing * 0.9f) + Vector3.up * 0.5f, 2000, null);
             fx.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(Facing.y, Facing.x) * Mathf.Rad2Deg - 90f);
-            fx.AddComponent<TimedVisual>().life = 0.14f;
+            fx.AddComponent<TimedVisual>().life = SwingTime;
         }
     }
 

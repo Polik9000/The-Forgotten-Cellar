@@ -12,8 +12,8 @@ namespace TFC.Game
         /// <summary>Kde má Tobiasův zloděj ruku: od středu nohou do strany (kam se dívá) a nahoru (dlaždice).</summary>
         private const float HandSide = 0.17f, HandUp = 0.29f;
         private const float FoodScale = 0.6f;
-        /// <summary>Od ruky ke středu spritu zbraně, sklon zbraně (stupně) a délka bodnutí (dlaždice, s).</summary>
-        private const float GripToCentre = 0.2f, Tilt = 30f, StabReach = 0.75f, StabTime = 0.12f;
+        /// <summary>Od ruky ke středu spritu zbraně (dlaždice), sklon zbraně (stupně) a o kolik ji hráč při bodnutí vysune (dlaždice).</summary>
+        private const float GripToCentre = 0.2f, Tilt = 30f, Thrust = 0.35f;
 
         private PlayerController player;
         private SpriteRenderer sr;
@@ -42,10 +42,11 @@ namespace TFC.Game
             transform.localScale = Vector3.one * (World.SpriteScale * (weapon ? 1f : FoodScale));
             if (weapon)
             {
-                bool stab = player.SinceAttack < StabTime;
+                float swing = player.SinceAttack / PlayerController.SwingTime; // 0–1 = úder probíhá: zbraň vyjede a vrátí se
+                bool stab = swing < 1f;
                 angle = stab ? Mathf.Atan2(player.Facing.y, player.Facing.x) * Mathf.Rad2Deg - 90f : -Tilt * side;
                 Vector2 blade = Quaternion.Euler(0, 0, angle) * Vector3.up;
-                hand += blade * (stab ? StabReach : GripToCentre);
+                hand += blade * (GripToCentre + (stab ? Thrust * Mathf.Sin(swing * Mathf.PI) : 0f));
             }
             transform.localPosition = hand;
             transform.localRotation = Quaternion.Euler(0, 0, angle);

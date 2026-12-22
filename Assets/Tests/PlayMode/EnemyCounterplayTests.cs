@@ -130,6 +130,24 @@ namespace TFC.Tests.PlayMode
             Assert.AreEqual(full - 3f, toad.Hp, 1e-3f, "prázdná ruka = pěst za 1");
         }
 
+        /// <summary>Kdo couvá a bije, míří zbraní po celý úder na nepřítele a teprve potom se otočí zpátky, kam jde.</summary>
+        [UnityTest]
+        public IEnumerator Attack_PointsTheWeaponAtTheEnemy_WhileWalkingAway()
+        {
+            SpawnPlayer(5.5f, 4.5f);
+            player.Invulnerable = true;
+            Spawn(EnemyBehavior.Puller, EmptyRoom(), 6.5f, 4.5f, 1);
+            var weapon = player.GetComponentInChildren<HeldItemView>().transform;
+            input.Move = Vector2.left;
+            input.Attack();
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.IsFalse(player.FacesLeft, "během úderu se dívá na nepřítele");
+            Assert.Greater(weapon.up.x, 0.5f, "čepel míří na nepřítele");
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.IsTrue(player.FacesLeft, "po úderu zase tam, kam jde");
+            Assert.Less(weapon.up.x, 0f, "a zbraň s ním");
+        }
+
         /// <summary>Čtyři krysy u stojícího hráče se nesmí slít do jednoho bodu.</summary>
         [UnityTest]
         public IEnumerator RatPack_DoesNotStackOnOnePoint()
