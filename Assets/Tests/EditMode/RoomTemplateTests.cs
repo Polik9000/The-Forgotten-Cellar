@@ -189,13 +189,40 @@ namespace TFC.Tests.EditMode
             }
         }
 
+        /// <summary>
+        /// Sloupy nesou strop: v každé místnosti jsou aspoň čtyři a stojí souměrně zleva doprava i shora dolů, ne rozházené náhodně.
+        /// </summary>
         [Test]
-        public void Templates_DifferInObstacles()
+        public void Pillars_StandSymmetricallyInEveryRoom()
         {
             var set = LoadSet();
-            var counts = NormalInstances(set).Select(t => { t.obstacles.CompressBounds(); int c = 0; foreach (var p in t.obstacles.cellBounds.allPositionsWithin) if (t.obstacles.GetTile(p) != null) c++; return c; }).ToList();
-            Assert.Contains(0, counts, "Hall nemá překážky");
-            Assert.IsTrue(counts.Any(c => c > 0));
+            foreach (var t in set.templates.Concat(new[] { set.bossArena }).Select(p => Object.Instantiate(p)))
+            {
+                bool Has(int x, int y) => t.obstacles.HasTile(new Vector3Int(x, y, 0));
+                int pillars = 0;
+                for (int y = 0; y < t.size.y; y++)
+                    for (int x = 0; x < t.size.x; x++)
+                    {
+                        Assert.AreEqual(Has(x, y), Has(t.size.x - 1 - x, y), t.name + ": levá a pravá strana se liší v (" + x + "," + y + ")");
+                        Assert.AreEqual(Has(x, y), Has(x, t.size.y - 1 - y), t.name + ": horní a dolní strana se liší v (" + x + "," + y + ")");
+                        if (Has(x, y) && !Has(x - 1, y) && !Has(x, y + 1)) pillars++; // levý horní roh sloupu
+                    }
+                Assert.GreaterOrEqual(pillars, 4, t.name + ": málo sloupů");
+            }
+        }
+
+        [Test]
+        public void EveryRoom_HasItsOwnPillarLayout()
+        {
+            var set = LoadSet();
+            var layouts = NormalInstances(set).Select(t =>
+            {
+                t.obstacles.CompressBounds();
+                var cells = new List<string>();
+                foreach (var p in t.obstacles.cellBounds.allPositionsWithin) if (t.obstacles.HasTile(p)) cells.Add(p.x + "," + p.y);
+                return string.Join(" ", cells);
+            }).ToList();
+            CollectionAssert.AllItemsAreUnique(layouts);
         }
 
         [Test]

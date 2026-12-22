@@ -380,6 +380,20 @@ add(UI + 'HungerIcon.png', (() => { const c = new Cv(9, 9); c.ellipse(5, 3, 3, 3
 add(UI + 'Hunger.png', (() => { const c = new Cv(52, 6); c.rect(0, 0, 52, 6, 'k'); c.rect(1, 1, 50, 4, 'g'); c.rect(1, 1, 50, 4, 'o'); c.rect(1, 1, 50, 1, 'y'); return c; })());
 add(UI + 'ShopPanel.png', (() => { const c = new Cv(129, 100); c.rect(0, 0, 129, 100, 'k'); c.rect(1, 1, 127, 98, 'd'); for (let x = 4; x < 125; x += 18) for (let y = 14; y < 90; y += 18) { c.rect(x, y, 16, 16, 'k'); c.rect(x + 1, y + 1, 14, 14, 'f'); } c.rect(2, 2, 125, 8, 'L'); return c; })());
 
+// Tutoriál: myš se zvýrazněným levým tlačítkem a s kolečkem, prsten z příběhu (po smrti táhne hráče domů).
+function mouse(rows) { const c = new Cv(11, 13); rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') c.px(x, y, ch); })); return c; }
+add(UI + 'MouseLeft.png', mouse([
+  '...kkkkk...', '..kookCCk..', '.koookCCCk.', '.koookCCCk.', '.kbbbkCCCk.', '.kkkkkkkkk.', '.kCCCCCCCk.',
+  '.kCCCCCCCk.', '.kCCCCCCCk.', '.kCCCCCCCk.', '.kcCCCCCck.', '..kcccCCk..', '...kkkkk...',
+]));
+add(UI + 'MouseWheel.png', mouse([
+  '...kkkkk...', '..kCkokCk..', '.kCCkokCCk.', '.kCCkokCCk.', '.kCCkbkCCk.', '.kkkkkkkkk.', '.kCCCCCCCk.',
+  '.kCCCCCCCk.', '.kCCCCCCCk.', '.kCCCCCCCk.', '.kcCCCCCck.', '..kcccCCk..', '...kkkkk...',
+]));
+add(UI + 'Ring.png', (() => { const c = new Cv(13, 13); c.ring(6, 7, 4, 4, 2, 'y'); c.px(3, 5, 'Y').px(2, 7, 'Y').px(3, 9, 'Y').rect(5, 2, 3, 2, '#6FB7D6').px(5, 2, '#C9EAF5'); return c.outline('k'); })());
+// Kurzor pro hru: Tobiasova dýka z menu (Cursor.png) dvakrát zvětšená a zrcadlená, aby hrot mířil doleva nahoru jako běžná šipka.
+add(UI + 'CursorGame.png', (() => { const src = readPng(path.join(ROOT, 'Assets/Textury/Cursor.png')), c = new Cv(32, 32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) c.d.set(src.get(15 - (x >> 1), y >> 1), (y * 32 + x) * 4); return c; })());
+
 // ---------- Efekty (hráč je Tobiasův zloděj v Assets/Textury/zlodej, ne placeholder) ----------
 add(MVP + 'Slash.png', (() => { const c = new Cv(15, 15); c.ring(7, 7, 7, 7, 2, 'W', 220); for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) if (y < 7) c.clear(x, y); return c; })());
 // Šipka nad schody: bílá, hra ji obarví (dolů oranžová, nahoru zelená) a pro cestu nahoru převrátí.
@@ -415,27 +429,36 @@ for (let i = 1; i <= 3; i++) {
 function stoneBlock(col, row) {
   const c = new Cv(15, 15);
   const n = row === 1 || row === 2, s = row === 0 || row === 1, w = col === 1 || col === 2, e = col === 0 || col === 1;
-  const front = 5; // od tohoto řádku začíná čelní stěna, když pod blokem další blok není
-  c.rect(0, 0, 15, 15, '#5B5652');
+  // shora je vidět hlavice, u spodního kraje pod ní užší dřík a patka, takže i jedna dlaždice vypadá jako sloup, který něco nese
+  const topEnd = s ? 15 : 5;
+  c.rect(0, 0, 15, topEnd, '#69635D');
   setSeed(900 + row * 4 + col);
-  for (let i = 0; i < 16; i++) c.px(Math.floor(rnd() * 15), Math.floor(rnd() * 15), rnd() < 0.6 ? '#524D4A' : '#66605B');
-  for (let i = 0; i < 2; i++) { const x = 3 + Math.floor(rnd() * 8), y = 2 + Math.floor(rnd() * (s ? 10 : 2)); c.px(x, y, '#46423F').px(x + 1, y + 1, '#46423F').px(x + 2, y + 1, '#46423F'); }
-  if (!s) {
-    c.rect(0, front, 15, 15 - front, '#272422'); // spáry
-    for (const [y, off, k] of [[front + 1, 0, '#46413D'], [front + 4, 3, '#3F3A37'], [front + 7, 0, '#35312E']]) for (let x = off - 5; x < 15; x += 5) c.rect(x, y, 4, 2, k); // cihly, dole tmavší
-    c.rect(0, front, 15, 1, '#7D766F'); // osvětlená hrana mezi horní plochou a čelem
+  for (let i = 0; i < 14; i++) c.px(Math.floor(rnd() * 15), Math.floor(rnd() * topEnd), rnd() < 0.6 ? '#5F5A54' : '#746E67');
+  if (n || s) { // osazení: linka 2 px od volného kraje větší desky
+    const x0 = w ? 0 : 3, x1 = e ? 15 : 12, y1 = s ? 15 : 3;
+    if (!n) c.rect(x0, 2, x1 - x0, 1, '#4F4A46');
+    if (!w) c.rect(2, n ? 0 : 2, 1, y1 - (n ? 0 : 2), '#4F4A46');
+    if (!e) c.rect(12, n ? 0 : 2, 1, y1 - (n ? 0 : 2), '#4F4A46');
   }
-  const topEnd = s ? 15 : front;
-  // spára k sousednímu bloku, ať dlouhá zeď není jedna deska
-  if (n) c.rect(0, 0, 15, 1, '#47423F').rect(0, 1, 15, 1, '#67615B');
-  if (w) c.rect(0, 0, 1, topEnd, '#47423F');
-  if (!n) c.rect(0, 1, 15, 1, '#736D67');
-  if (!w) c.rect(1, n ? 0 : 1, 1, topEnd - (n ? 0 : 1), '#6B655F');
-  if (!e) c.rect(13, n ? 0 : 1, 1, topEnd - (n ? 0 : 1), '#4A4643');
+  if (!n) c.rect(0, 1, 15, 1, '#8A827A');
+  if (!w) c.rect(1, n ? 0 : 1, 1, topEnd - (n ? 0 : 1), '#827B74');
+  if (!e) c.rect(13, n ? 0 : 1, 1, topEnd - (n ? 0 : 1), '#57524D');
+  if (n) c.rect(0, 0, 15, 1, '#57524D'); // spára k sousednímu bloku
+  if (w) c.rect(0, 0, 1, topEnd, '#57524D');
   if (!n) c.rect(0, 0, 15, 1, 'k');
-  if (!s) c.rect(0, 14, 15, 1, 'k');
-  if (!w) c.rect(0, 0, 1, 15, 'k');
-  if (!e) c.rect(14, 0, 1, 15, 'k');
+  if (!w) c.rect(0, 0, 1, topEnd, 'k');
+  if (!e) c.rect(14, 0, 1, topEnd, 'k');
+  if (s) return c;
+  const l = w ? 0 : 2, r = e ? 15 : 13; // dřík je z volných stran o 2 px užší
+  c.rect(0, 4, 15, 1, '#9A9188').rect(0, 5, 15, 1, '#3B3734'); // osvětlená hrana hlavice a stín pod ní
+  c.rect(l, 6, r - l, 6, '#2B2826');
+  for (let y = 6, k = 0; y < 12; y += 2, k++) // tři řady kvádrů, dole tmavší
+    for (let x = l - 6 + (k % 2) * 3; x < r; x += 6) { const x0 = Math.max(l, x), x1 = Math.min(r, x + 5); if (x1 > x0) c.rect(x0, y, x1 - x0, 1, ['#5A544E', '#524C47', '#47423D'][k]).rect(x0, y + 1, x1 - x0, 1, ['#4E4944', '#47423D', '#3B3733'][k]); }
+  if (!w) c.rect(2, 6, 1, 6, 'k').rect(3, 6, 1, 6, '#665F59').rect(0, 6, 2, 6, 'k', 70); // vedle dříku leží na podlaze stín hlavice
+  if (!e) c.rect(12, 6, 1, 6, 'k').rect(11, 6, 1, 6, '#332F2C').rect(13, 6, 2, 6, 'k', 110);
+  c.rect(0, 12, 15, 1, '#857D75').rect(0, 13, 15, 1, '#57514C').rect(0, 14, 15, 1, 'k'); // patka
+  if (!w) c.rect(0, 4, 1, 2, 'k').rect(0, 12, 1, 3, 'k');
+  if (!e) c.rect(14, 4, 1, 2, 'k').rect(14, 12, 1, 3, 'k');
   return c;
 }
 add(DNG + 'StoneBlock.png', (() => { const c = new Cv(60, 60); for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) c.blit(stoneBlock(k, r), k * 15, r * 15); return c; })());

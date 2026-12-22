@@ -18,49 +18,53 @@ namespace TFC.EditorTools
         public const string DataDir = "Assets/Data/Rooms";
         public const string PrefabDir = "Assets/Prefabs/Rooms";
         public const string WallTilePath = DataDir + "/WallTile.asset";
-        /// <summary>Kamenný blok (překážky uvnitř místností). RuleTile si vybere kraj podle sousedů, takže jde i malovat ručně v Tile Palette.</summary>
+        /// <summary>Kamenný sloup (překážky uvnitř místností). RuleTile si vybere kraj podle sousedů, takže jde i malovat ručně v Tile Palette.</summary>
         public const string StoneBlockPath = DataDir + "/StoneBlock.asset";
         public const string RoomSetPath = DataDir + "/RoomSet.asset";
         private const string ConfigPath = "Assets/Data/GameConfig.asset";
 
         /// <summary>
         /// Rozvržení vnitřku, první řádek textu je nahoře (y = výška - 2), první sloupec je x = 1.
-        /// . podlaha, X podlaha + překážka, e EnemySpawn, c ChestSpawn, u WayUp, d StairsDown, w Well, p PlayerEntry, B BossSpawn.
+        /// . podlaha, X sloup, e EnemySpawn, c ChestSpawn, u WayUp, d StairsDown, w Well, p PlayerEntry, B BossSpawn.
+        /// Sloupy nesou strop, proto stojí vždy souměrně zleva doprava i shora dolů (hlídá test). Prostřední řádek a sloupec
+        /// jsou volné kvůli dveřím a kolem studny musí být volno 3×3.
         /// </summary>
         public static readonly (string prefab, string[] rows)[] Normal =
         {
+            // čtyři sloupy v rozích, uprostřed volný prostor na boj
             ("Room_Hall", new[]
             {
-                "e...c...e",
-                ".........",
+                "Xc......X",
+                ".......e.",
                 "..w......",
                 "u.......d",
                 ".........",
-                ".......e.",
-                "c........",
+                ".e....e..",
+                "X......cX",
             }),
+            // čtyři masivní pilíře 2×2
             ("Room_Pillars", new[]
             {
-                "e.......c",
-                ".XX...XX.",
-                ".XX...XX.",
+                "XX....cXX",
+                "XX.w...XX",
+                "......e..",
                 "u.......d",
-                ".........",
-                "..w....e.",
-                "c.......e",
+                "..e......",
+                "XX...e.XX",
+                "XXc....XX",
             }),
-            // oproti zadání: studna z posledního řádku přesunuta na (8,2) a jedno e na (6,1), aby kolem studny 3×3 bylo volno
-            ("Room_Rubble", new[]
+            // sloupořadí podél horní a dolní stěny, truhly ve výklencích mezi sloupy
+            ("Room_Colonnade", new[]
             {
-                "e..X...ce",
+                ".X.X.XcX.",
                 ".........",
-                ".X.....X.",
+                "..w...e..",
                 "u.......d",
-                "...X.X...",
-                ".e.....w.",
-                "c..X.e...",
+                ".........",
+                ".e.....e.",
+                ".XcX.X.X.",
             }),
-            // oproti zadání: u z (1,4) přesunuto na (1,3), aby nebylo pod studnou 3×3
+            // dvě příčky s průchodem uprostřed
             ("Room_Split", new[]
             {
                 "e..X.X..c",
