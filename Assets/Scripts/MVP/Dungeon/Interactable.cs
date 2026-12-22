@@ -55,7 +55,7 @@ namespace TFC.Game
             if (Vector2.Distance(player.transform.position, transform.position) > 0.8f) return;
             if (coins > 0) { GameSession.State.Coins += coins; GameSession.Say("+" + coins + " coins"); Destroy(gameObject); return; }
             if (item == null) return;
-            if (GameSession.State.Inventory.TryAdd(item)) { GameSession.Say("Picked up " + item.DisplayName); Destroy(gameObject); }
+            if (GameSession.State.Inventory.TryTake(item)) { GameSession.Say("Picked up " + item.DisplayName); Destroy(gameObject); }
             else if (age >= nextFullNotice) { nextFullNotice = age + FullNoticeEvery; GameSession.Say("Your backpack is full."); }
         }
     }

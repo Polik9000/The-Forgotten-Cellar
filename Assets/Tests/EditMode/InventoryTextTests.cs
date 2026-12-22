@@ -10,7 +10,7 @@ namespace TFC.Tests
     {
         [Test]
         public void ItemDetails_Weapon_ShowsDamageAndThatItSurvivesDeath() =>
-            Assert.AreEqual("Weapon\nDamage 2\nKept if you die", HudText.ItemDetails(TestState.Item("Dagger")));
+            Assert.AreEqual("Weapon\nDamage 2\nHold it to hit\nKept if you die", HudText.ItemDetails(TestState.Item("Dagger")));
 
         [Test]
         public void ItemDetails_CellarGear_WarnsThatDeathTakesIt() =>
@@ -18,7 +18,7 @@ namespace TFC.Tests
 
         [Test]
         public void ItemDetails_RawMeat_WarnsAboutPoison() =>
-            Assert.AreEqual("Food\nHunger +15\nMay poison you\nLost if you die", HudText.ItemDetails(TestState.Item("RawMeat")));
+            Assert.AreEqual("Food\nHunger +15\nMay poison you\nHold it to eat\nLost if you die", HudText.ItemDetails(TestState.Item("RawMeat")));
 
         [Test]
         public void ItemDetails_RareItemSaysSo_AndEmptySlotIsEmpty()
@@ -36,7 +36,7 @@ namespace TFC.Tests
         public void StatsColumn_UsesDecimalPoint_EvenOnCzechWindows()
         {
             var s = TestState.New();
-            s.Inventory.TryPlace(SlotRef.Gear(GearSlot.Weapon), TestState.Item("Dagger"));
+            s.Inventory.TryTake(TestState.Item("Dagger"));
             s.Skills.Melee.Restore(4, 0);
             s.Skills.Defense.Restore(3, 0);
             var before = Thread.CurrentThread.CurrentCulture;
@@ -56,7 +56,7 @@ namespace TFC.Tests
             var stats = new PlayerStats(20, s.Inventory, s.Skills);
             Assert.AreEqual(0f, stats.AttackDamage);
             Assert.AreEqual(PlayerStats.UnarmedDamage, stats.HitDamage);
-            StringAssert.Contains("Damage 1\n", HudText.StatsColumn(stats, s.Skills, "Melee", "Defense"));
+            StringAssert.Contains("Damage 1 (fists)\n", HudText.StatsColumn(stats, s.Skills, "Melee", "Defense"));
         }
     }
 }

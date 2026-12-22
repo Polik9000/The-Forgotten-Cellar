@@ -72,12 +72,12 @@ namespace TFC.Tests.EditMode
         {
             var bread = TestState.Item("Bread");
             var contents = new List<ItemDefinition> { TestState.Item("Rusk") };
-            GameSession.State.Inventory.TryPlace(SlotRef.Hotbar(0), bread);
+            GameSession.State.Inventory.TryPlace(SlotRef.Hotbar(1), bread); // v prvním slotu je dýka
             chest.Open(contents);
-            Assert.IsFalse(chest.Deposit(SlotRef.Hotbar(0)));
-            Assert.AreSame(bread, GameSession.State.Inventory.Get(SlotRef.Hotbar(0)));
+            Assert.IsFalse(chest.Deposit(SlotRef.Hotbar(1)));
+            Assert.AreSame(bread, GameSession.State.Inventory.Get(SlotRef.Hotbar(1)));
             Assert.AreEqual(1, contents.Count);
-            Assert.IsTrue(chest.PutFrom(SlotRef.Hotbar(0), 5), "tažení na volné pole truhly");
+            Assert.IsTrue(chest.PutFrom(SlotRef.Hotbar(1), 5), "tažení na volné pole truhly");
             CollectionAssert.Contains(contents, bread);
         }
 

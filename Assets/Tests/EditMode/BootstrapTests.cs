@@ -48,7 +48,7 @@ namespace TFC.Tests.EditMode
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
 
-        /// <summary>Tlačítko Tutorial v menu ukazovalo ovládání první hry (inventář E, truhla F). Musí sedět s KeyboardInput.</summary>
+        /// <summary>Nápověda v menu (tlačítko Tutorial) musí sedět s KeyboardInput.</summary>
         [Test]
         public void MainMenu_TutorialDescribesTheRealControls()
         {
@@ -60,8 +60,8 @@ namespace TFC.Tests.EditMode
             Assert.IsNotNull(text, "V menu chybí text nápovědy");
             StringAssert.Contains("Inventory: Tab", text);
             StringAssert.Contains("Interact: E", text);
-            StringAssert.Contains("then F to", text);
-            StringAssert.Contains("Attack: left mouse button or Space", text);
+            StringAssert.Contains("Take in your hand: 1-4 or mouse wheel", text);
+            StringAssert.Contains("Use what you hold: left mouse button or Space", text);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
 

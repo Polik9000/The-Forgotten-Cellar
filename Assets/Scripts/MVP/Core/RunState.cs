@@ -24,7 +24,7 @@ namespace TFC.Core
         private readonly HashSet<string> foundGear = new HashSet<string>();
 
         /// <summary>Zapíše, že výbava z truhly už v této výpravě padla (i kdyby ji hráč nechal v truhle nebo ji zahodil).</summary>
-        public void MarkGearFound(IItem item) { if (item != null && item.GearSlot != GearSlot.None) foundGear.Add(item.Id); }
+        public void MarkGearFound(IItem item) { if (item != null && item.IsEquipment()) foundGear.Add(item.Id); }
 
         public bool WasGearFound(IItem item) => item != null && foundGear.Contains(item.Id);
 

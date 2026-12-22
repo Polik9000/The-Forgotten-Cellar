@@ -17,7 +17,8 @@ Tvoje tři připomínky (Martin na pultu, truhla, „díry“ v podlaze) a chyby
 - **Boss** se zastaví 1,7 dlaždice od hráče a jde zasáhnout z 2,15 (dřív 1,7), aby hráč nestál uvnitř jeho spritu. Pro toho, kdo uhýbá, je teď o něco lehčí.
 - **Truhla:** klik přesune věc na druhou stranu, vesnické věci ale jdou odložit jen tažením. Co v truhle necháš, po odchodu z patra zmizí. Výbava se nasazuje až v inventáři (Tab).
 - **Save** má vedle sebe zálohu předchozího uložení (`save.json.bak`), ze které se hra načte, když je hlavní soubor poškozený.
-- **Inventář** používá tvoje čtyři panely ze scény Hra. Slot na zbraň v rámu není (B3 ho chce), tak jsem ho dokreslil vlevo vedle hlavy.
+- **Inventář** používá tvoje čtyři panely ze scény Hra a věci kreslí 1:1 s rámem, takže výbava sedí na siluety. **Zbraň vlastní slot nemá**, drží se v ruce z hotbaru jako v Minecraftu (tvoje rozhodnutí 22. 12., v konceptu je opravené B3).
+- **Hotbar:** 1–4 nebo kolečko vezme věc do ruky, levé tlačítko nebo mezerník ji použije. Klávesa F zmizela. Sebrané a koupené jídlo, lektvary a zbraně jdou rovnou do volného slotu hotbaru, výbava do batohu. Pěst (bez zbraně v ruce) dává 1 poškození.
 
 **Testy:** Windows na tomto stroji blokují knihovnu Burst (error 4551) a chyba občas shodí náhodný test. Pomáhá přidat k příkazu z CLAUDE.md přepínač `--burst-disable-compilation`.
 
@@ -25,8 +26,8 @@ Tvoje tři připomínky (Martin na pultu, truhla, „díry“ v podlaze) a chyby
 Žádná položka se nezablokovala (všechny prošly na 1. pokus). Unity bylo k dispozici, všechno je ověřené v Unity 6000.3.14f1 v batch módu (viz OVERNIGHT-REPORT.md). Níže jsou rozhodnutí, která jsem udělal sám a která čekají na tvoje odsouhlasení. U každého je doporučení.
 
 **Rozpory se zadáním TODO**
-- **Použití předmětu z hotbaru je na F, ne na levém tlačítku (2b).** Levé tlačítko útočí zbraní z gear slotu (bod 3), takže obojí najednou nejde. Možnosti: (a) nechat F (doporučuji), (b) levé tlačítko použije jídlo nebo lektvar, když je ve vybraném slotu hotbaru, jinak útočí, (c) útok jen mezerníkem a levé tlačítko jen na použití. TODO 2b, bod „Hotbar … použití levým tlačítkem“ je proto neodškrtnutý.
-- **Cesta nahoru je na E, ne na F (9).** E je interakce (truhla, schody, studna, Martin), F je použití předmětu. Doporučuji nechat E. Položku jsem odškrtl s poznámkou.
+- ~~Použití předmětu z hotbaru je na F, ne na levém tlačítku (2b).~~ Vyřešeno 2026-12-22: levé tlačítko použije, co hráč drží v ruce.
+- **Cesta nahoru je na E, ne na F (9).** E je interakce (truhla, schody, studna, Martin), F se už nepoužívá. Doporučuji nechat E.
 - **Zpomalení pavučinou** působí na nového hráče (`PlayerController`: rychlost × `SlowStatus.SpeedMultiplier`), ne na legacy `Pohyb.moveSpeed`. `Pohyb` patří ke staré scéně `Hra`, a tak jsem ho neměnil.
 - **Místnosti nejsou kreslené ručně**, podle zadání noci je skládá skript `TFC/Dungeon/Build room templates` z Tobiasových dlaždic. Prefaby `Assets/Prefabs/Rooms/*.prefab` jde v editoru dokreslit (Tile Palette). **Pozor:** menu `Rebuild room templates (overwrite)` ruční úpravy přepíše, menu `Build room templates` existující prefaby nechá být. U dvou místností jsem kvůli pravidlům (3×3 kolem studny, kotvy mimo okraj) posunul kotvy: Rubble (studna na (8,2), spawn na (6,1)), Split (cesta nahoru na (1,3)).
 
@@ -70,7 +71,7 @@ Položky 13, 10, 8, 12 a 14 jsou napojené, žádná nebyla zablokovaná (každ�
 - Položky 14 (textové intro) a 15 (playtest build) jsou čistě ruční, nebudu je implementovat naslepo.
 
 ## Rozhodnutí k potvrzení (nezablokovalo práci)
-- **Stealth set (položka 2a):** B3 má 4 gear sloty (hlava, tělo, nohy, zbraň), ale legacy set má 6 kusů (čepice, kalhoty, 2 boty, 2 rukavice). Vytvořil jsem assety jen pro `CapOfStealth` (hlava, obrana 1) a `PantsOfStealth` (nohy, obrana 1). Boty a rukavice (sprity v `Assets/Textury/Items/`) nemají slot. Možnosti: (a) nechat je mimo MVP, (b) přiřadit boty k slotu nohy / rukavice k tělu jako samostatné předměty, (c) udělat z nich kus „těla“. Doporučení: (a), v MVP stačí cap + pants; tělo doplní vesnická výbava (položka 7).
+- **Stealth set (položka 2a):** B3 má 3 gear sloty (hlava, tělo, nohy), ale legacy set má 6 kusů (čepice, kalhoty, 2 boty, 2 rukavice). Vytvořil jsem assety jen pro `CapOfStealth` (hlava, obrana 1) a `PantsOfStealth` (nohy, obrana 1). Boty a rukavice (sprity v `Assets/Textury/Items/`) nemají slot. Možnosti: (a) nechat je mimo MVP, (b) přiřadit boty k slotu nohy / rukavice k tělu jako samostatné předměty, (c) udělat z nich kus „těla“. Doporučení: (a), v MVP stačí cap + pants; tělo doplní vesnická výbava (položka 7).
 - **Lektvar léčení:** legacy léčil +20 (hráč měl 10 HP); pro hráče s 20 HP jsem dal `healAmount = 10`. K ladění v playtestu.
 - **Dýka** má origin `Village` (startovní zbraň, nevykoupí se a po smrti zůstává). Chléb má origin `Village`, suchar a syrové maso `Dungeon`.
 - Pool truhlí (`Assets/Data/Loot/ChestLoot.asset`) je zatím suchar, čepice a kalhoty (syrové maso padá z nepřátel, ne z truhel, podle položky 8). Lektvar do truhel nepatří, dokud o tom nerozhodne uživatel.

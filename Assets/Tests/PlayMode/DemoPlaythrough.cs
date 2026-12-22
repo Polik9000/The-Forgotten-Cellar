@@ -160,7 +160,7 @@ namespace TFC.Tests.PlayMode
                 for (int i = 0; i < Inventory.HotbarSize; i++)
                 {
                     var it = inv.Get(SlotRef.Hotbar(i));
-                    if (it != null && it.Type == ItemType.Food) { input.SelectHotbar(i + 1); yield return Wait(0.5f); input.Use(); L("eat " + it.Id + " hunger=" + GameSession.Hunger.Value); yield return Wait(1.0f); yield break; }
+                    if (it != null && it.Type == ItemType.Food) { input.SelectHotbar(i + 1); yield return Wait(0.5f); input.Attack(); L("eat " + it.Id + " hunger=" + GameSession.Hunger.Value); yield return Wait(1.0f); input.SelectHotbar(1); yield break; }
                 }
             }
         }

@@ -157,7 +157,7 @@ namespace TFC.Game
             /// <summary>Ukáže předmět a text pod ním; bez předmětu jen text.</summary>
             public void Show(IItem item, string text)
             {
-                SetIcon(icon, item != null ? GameSession.Icon(item) : null);
+                PixelUi.SetIcon(icon, item != null ? GameSession.Icon(item) : null);
                 name.text = item != null ? GameSession.Name(item) : "";
                 details.text = text;
             }
@@ -173,7 +173,7 @@ namespace TFC.Game
             invPanel = frame.gameObject;
             foreach (var (text, x, w) in new[] { ("Backpack", 1f, 79f), ("Gear", 81f, 63f), ("Compare", 145f, 44f), ("Stats", 190f, 43f) })
                 PixelUi.Label(frame, f, x, 1, w, 15, 14, TextAlignmentOptions.Center).text = text;
-            SetIcon(PixelUi.Icon(frame, 2, 17, 7, 7), config.art.coin);
+            PixelUi.SetIcon(PixelUi.Icon(frame, 2, 17, 7, 7), config.art.coin);
             invCoins = PixelUi.Label(frame, f, 11, 17, 68, 7, 12, TextAlignmentOptions.Left);
             // batoh 5×7 slotů; MVP má jen BackpackSize, zbytek je zamčený (větší batoh později)
             for (int i = 0; i < 35; i++)
@@ -185,12 +185,7 @@ namespace TFC.Game
                 var r = SlotRef.Backpack(idx);
                 PixelUi.Slot(frame, x, y, CellInterior, CellInterior, r, -1, () => GameSession.State.Inventory.Get(r), s => OnBackpackClick(idx), OnSlotHover);
             }
-            // zbraň v jeho rámu slot nemá (ve staré hře se držela v hotbaru), B3 ho chce: stejný čtvereček vlevo vedle hlavy
-            PixelUi.Outline(frame, 88, 22, GearBox, GearBox, Color.black);
-            var hint = PixelUi.Icon(frame, 88, 22, GearBox, GearBox);
-            hint.sprite = config.startingWeapon.Icon;
-            hint.color = Color.black; // silueta jako u ostatních slotů
-            foreach (var (slot, x, y) in new[] { (GearSlot.Head, 105f, 22f), (GearSlot.Body, 105f, 39f), (GearSlot.Legs, 105f, 56f), (GearSlot.Weapon, 88f, 22f) })
+            foreach (var (slot, x, y) in new[] { (GearSlot.Head, 105f, 22f), (GearSlot.Body, 105f, 39f), (GearSlot.Legs, 105f, 56f) })
             {
                 int i = (int)slot - 1;
                 gearBacks[i] = PixelUi.Fill(frame, x + 1, y + 1, GearBox - 2, GearBox - 2, PixelUi.Paper);
@@ -243,7 +238,7 @@ namespace TFC.Game
             UpdateCompare();
         }
 
-        /// <summary>Panel Compare: předmět pod myší a pod ním to, co je teď ve stejném gear slotu. Bez předmětu nápověda.</summary>
+        /// <summary>Panel Compare: předmět pod myší a pod ním to, co je teď na jeho místě (nasazená výbava, zbraň v ruce). Bez předmětu nápověda.</summary>
         private void UpdateCompare()
         {
             var item = hoveredSlot != null ? hoveredSlot.Item : null;
@@ -254,10 +249,15 @@ namespace TFC.Game
                 return;
             }
             pointed.Show(item, HudText.ItemDetails(item));
-            bool isWorn = hoveredSlot.Inv.HasValue && hoveredSlot.Inv.Value.Area == SlotArea.Gear;
-            if (item.GearSlot == GearSlot.None || isWorn) { equipped.Show(null, ""); return; }
-            var worn = GameSession.State.Inventory.Get(SlotRef.Gear(item.GearSlot));
-            equipped.Show(worn, worn != null ? "Equipped now\n" + HudText.ItemDetails(worn) : "Nothing equipped in this slot.");
+            // výbavu porovnat s nasazenou, zbraň s tou v ruce; sama se sebou nic
+            var inv = GameSession.State.Inventory;
+            bool weapon = item.Type == ItemType.Weapon;
+            if (!weapon && item.GearSlot == GearSlot.None) { equipped.Show(null, ""); return; }
+            var mine = weapon ? inv.HeldWeapon : inv.Get(SlotRef.Gear(item.GearSlot));
+            var at = weapon ? SlotRef.Hotbar(inv.SelectedHotbar - 1) : SlotRef.Gear(item.GearSlot);
+            if (hoveredSlot.Inv.HasValue && hoveredSlot.Inv.Value.Equals(at)) { equipped.Show(null, ""); return; }
+            if (mine == null) equipped.Show(null, weapon ? "No weapon in your hand." : "Nothing equipped in this slot.");
+            else equipped.Show(mine, (weapon ? "In your hand\n" : "Equipped now\n") + HudText.ItemDetails(mine));
         }
 
         public void ToggleInventory()
@@ -315,13 +315,6 @@ namespace TFC.Game
             if (hunger.IsStarving) hungerFill.sizeDelta = new Vector2(Mathf.FloorToInt(Time.time * 2) % 2 == 0 ? 200f : 0f, 10);
         }
 
-        private static void SetIcon(Image img, Sprite s)
-        {
-            img.sprite = s;
-            img.color = s != null ? Color.white : new Color(1, 1, 1, 0);
-            img.preserveAspect = true;
-        }
-
         private void Update()
         {
             if (player == null) return;
@@ -347,17 +340,17 @@ namespace TFC.Game
                 dirty = false;
                 for (int i = 0; i < Inventory.HotbarSize; i++)
                 {
-                    SetIcon(hotbarIcons[i], GameSession.Icon(inv.Get(SlotRef.Hotbar(i))));
+                    PixelUi.SetIcon(hotbarIcons[i], GameSession.Icon(inv.Get(SlotRef.Hotbar(i))));
                     hotbarSelected[i].SetActive(inv.SelectedHotbar == i + 1);
                 }
-                for (int i = 0; i < Inventory.BackpackSize; i++) SetIcon(invIcons[i], GameSession.Icon(inv.Get(SlotRef.Backpack(i))));
+                for (int i = 0; i < Inventory.BackpackSize; i++) PixelUi.SetIcon(invIcons[i], GameSession.Icon(inv.Get(SlotRef.Backpack(i))));
                 for (int g = 0; g < Inventory.GearSize; g++)
                 {
                     var worn = inv.Get(SlotRef.Gear((GearSlot)(g + 1)));
-                    SetIcon(gearIcons[g], GameSession.Icon(worn));
+                    PixelUi.SetIcon(gearIcons[g], GameSession.Icon(worn));
                     gearBacks[g].SetActive(worn != null);
                 }
-                for (int h = 0; h < Inventory.HotbarSize; h++) SetIcon(invHotbarIcons[h], GameSession.Icon(inv.Get(SlotRef.Hotbar(h))));
+                for (int h = 0; h < Inventory.HotbarSize; h++) PixelUi.SetIcon(invHotbarIcons[h], GameSession.Icon(inv.Get(SlotRef.Hotbar(h))));
                 if (invOpen) UpdateCompare();
             }
             // otevřený panel (inventář, truhla, studna) má hotbar vlastní, tak ten dolní nekreslíme dvakrát

@@ -6,12 +6,14 @@ namespace TFC.Game
     public struct PlayerCommands
     {
         public Vector2 move;
+        /// <summary>Použít, co hráč drží v ruce: zbraní udeřit, jídlo sníst, lektvar vypít.</summary>
         public bool attack;
         public bool interact;
-        public bool use;
         public bool toggleInventory;
         /// <summary>1–4 = výběr slotu hotbaru, 0 = beze změny.</summary>
         public int hotbar;
+        /// <summary>Kolečko myši: +1 další slot hotbaru, −1 předchozí.</summary>
+        public int hotbarStep;
     }
 
     /// <summary>Zdroj vstupu pro PlayerController. Klávesnice v hře, skript u bota.</summary>
@@ -29,12 +31,14 @@ namespace TFC.Game
             c.move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
             c.attack = Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
             c.interact = Input.GetKeyDown(KeyCode.E);
-            c.use = Input.GetKeyDown(KeyCode.F);
             c.toggleInventory = Input.GetKeyDown(KeyCode.Tab);
             if (Input.GetKeyDown(KeyCode.Alpha1)) c.hotbar = 1;
             else if (Input.GetKeyDown(KeyCode.Alpha2)) c.hotbar = 2;
             else if (Input.GetKeyDown(KeyCode.Alpha3)) c.hotbar = 3;
             else if (Input.GetKeyDown(KeyCode.Alpha4)) c.hotbar = 4;
+            // dolů = další slot, nahoru = předchozí, stejně jako v Minecraftu
+            float wheel = Input.mouseScrollDelta.y;
+            if (wheel != 0) c.hotbarStep = wheel < 0 ? 1 : -1;
             return c;
         }
     }
@@ -47,7 +51,6 @@ namespace TFC.Game
 
         public void Attack() { pending.attack = true; }
         public void Interact() { pending.interact = true; }
-        public void Use() { pending.use = true; }
         public void ToggleInventory() { pending.toggleInventory = true; }
         public void SelectHotbar(int n) { pending.hotbar = n; }
 

@@ -19,12 +19,12 @@ namespace TFC.EditorTools
 
         /// <summary>Třetí a čtvrtý řádek musí být krátké: po stranách mají Tobiasovy obrázky dýk.</summary>
         public const string Tutorial = FirstLine + @"
-Attack: left mouse button or Space
+Take in your hand: 1-4 or mouse wheel
 Interact: E
 Inventory: Tab
-Hotbar: 1-4, then F to eat or drink the selected item
+Use what you hold: left mouse button or Space
 
-E opens chests, uses wells and stairs, and talks to Martin. Your weapon belongs in the weapon slot of the inventory. Food and potions work only from the hotbar.
+Hold a weapon to hit, food to eat it, a potion to drink it. Armor goes on in the inventory. E opens chests, uses wells and stairs, and talks to Martin.
 
 Loot the cellar, watch your hunger and decide: deeper, or back home? Every floor has a way up in its first room and stairs down in the farthest one.
 If you die, you lose everything you found in the cellar. Coins, village gear and skills stay with you.";

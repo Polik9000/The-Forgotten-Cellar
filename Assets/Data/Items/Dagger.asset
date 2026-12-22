@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Dagger
   icon: {fileID: -2486521743634864436, guid: b706c8e51d3852049878c8ca71ea920e, type: 3}
   type: 0
-  gearSlot: 4
+  gearSlot: 0
   rarity: 0
   buyPrice: 0
   origin: 0

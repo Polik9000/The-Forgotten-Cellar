@@ -32,17 +32,13 @@ namespace TFC.Core
         public static void FinishIntro(GameState state) => state.IntroSeen = true;
     }
 
-    /// <summary>Nová hra: počáteční mince a startovní zbraň nasazená v gear slotu.</summary>
+    /// <summary>Nová hra: počáteční mince a startovní zbraň v ruce (první slot hotbaru, který je od začátku vybraný).</summary>
     public static class GameSetup
     {
         public static GameState NewGame(SkillSet skills, int startingCoins, IItem startingWeapon)
         {
             var s = new GameState(skills) { Coins = startingCoins, IntroSeen = false };
-            if (startingWeapon != null && s.Inventory.TryAdd(startingWeapon))
-            {
-                // TryAdd dává do prvního volného slotu batohu, v nové hře je to slot 0
-                if (startingWeapon.GearSlot != GearSlot.None) s.Inventory.Equip(0);
-            }
+            if (startingWeapon != null) s.Inventory.TryTake(startingWeapon);
             return s;
         }
     }

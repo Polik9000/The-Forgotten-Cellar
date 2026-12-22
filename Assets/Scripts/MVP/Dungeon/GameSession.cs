@@ -238,12 +238,12 @@ namespace TFC.Game
             AutoSave.Save(State, SaveReason.IntroSeen);
         }
 
-        /// <summary>Spotřebuje předmět ve vybraném slotu hotbaru (jídlo, lektvar). Vrací false, když nejde.</summary>
+        /// <summary>Sní nebo vypije, co hráč drží v ruce (vybraný slot hotbaru). Vrací false, když to nejde.</summary>
         public static bool UseSelected()
         {
             var inv = State.Inventory;
             var item = inv.SelectedHotbarItem;
-            if (item == null) { Say("Hotbar slot " + inv.SelectedHotbar + " is empty."); return false; }
+            if (item == null) return false;
             var slot = SlotRef.Hotbar(inv.SelectedHotbar - 1);
             if (item.Type == ItemType.Food)
             {
@@ -266,7 +266,6 @@ namespace TFC.Game
                 GameEvents.RaisePotionUsed(item.Id, PlayerHp - before);
                 return true;
             }
-            Say("Equip " + Name(item) + " in the inventory (Tab).");
             return false;
         }
 

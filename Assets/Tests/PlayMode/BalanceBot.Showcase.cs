@@ -100,7 +100,7 @@ namespace TFC.Tests.PlayMode
             yield return Idle(1.2f);
             ShowcaseShotOnce("07b-inventory");
             yield return Idle(0.6f);
-            Hover(SlotRef.Gear(GearSlot.Weapon), true); // popis předmětu v panelu Compare
+            Hover(SlotRef.Hotbar(0), true); // popis zbraně v panelu Compare
             yield return Idle(1.4f);
             input.ToggleInventory();
             yield return Idle(0.4f);
@@ -337,7 +337,7 @@ namespace TFC.Tests.PlayMode
         {
             Give(SlotRef.Gear(GearSlot.Head), Item("cap_of_stealth"));
             Give(SlotRef.Gear(GearSlot.Body), Item("patched_vest"));
-            Give(SlotRef.Hotbar(0), Item("bread")); Give(SlotRef.Hotbar(1), Item("healing_potion"));
+            Give(SlotRef.Hotbar(1), Item("bread")); Give(SlotRef.Hotbar(2), Item("healing_potion")); // v prvním slotu je dýka
             int i = 0;
             foreach (var id in new[] { "leather_cap", "pants_of_stealth", "hand_axe", "raw_meat", "rusk", "bread", "patched_trousers" })
                 Give(SlotRef.Backpack(i++), Item(id));
@@ -379,6 +379,14 @@ namespace TFC.Tests.PlayMode
                 yield return Shot("ui-04-shop");
                 village.Shop.Close();
                 yield return Idle(3.2f); // hláška z obchodu zmizí
+                yield return VillageWalk(village.Player, new Vector2(9.5f, 2.2f), 0.2f, 10f);
+                yield return Shot("ui-04b-dagger-left");
+                input.SelectHotbar(2);
+                yield return VillageWalk(village.Player, new Vector2(10.5f, 2.2f), 0.2f, 10f);
+                yield return Shot("ui-04c-bread-in-hand");
+                input.SelectHotbar(3);
+                yield return Shot("ui-04d-potion-in-hand");
+                input.SelectHotbar(1);
                 input.ToggleInventory();
                 yield return Shot("ui-05-inventory");
                 Hover(SlotRef.Backpack(0), true);

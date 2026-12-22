@@ -231,7 +231,7 @@ Vyvolávání jednotek (oživené sošky) a elitní nepřátelé s náhodnými v
 
 Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 
-**Hráč:** 20 HP. Inventář 12 slotů, 4 sloty na výbavu (hlava, tělo, nohy, zbraň), hotbar 4 sloty.
+**Hráč:** 20 HP. Inventář 12 slotů, 3 sloty na výbavu (hlava, tělo, nohy), hotbar 4 sloty. Zbraň vlastní slot nemá: drží se v ruce z hotbaru jako v Minecraftu a levé tlačítko použije to, co hráč drží (zbraní udeří, jídlo sní, lektvar vypije). *(Rozhodl Tobias 22. 12. 2026.)*
 
 **Hlad:** ukazatel 100. Na 1. patře ubude 1 bod za 3 s (plný vydrží asi 5 minut), na každém dalším patře o 20 % rychleji. Na nule ztrácíš 1 HP za 2 s. Chléb z vesnice +40 (zabírá slot), suchar z truhly +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po dobu 5 s).
 

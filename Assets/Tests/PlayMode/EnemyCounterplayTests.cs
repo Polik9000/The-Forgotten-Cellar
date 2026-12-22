@@ -95,6 +95,41 @@ namespace TFC.Tests.PlayMode
             Assert.AreEqual(hp - 4f, GameSession.PlayerHp, 1e-3f, "rozběh má dát 4 dmg (B3), jednou");
         }
 
+        /// <summary>
+        /// Věc v ruce rozhoduje, co levé tlačítko udělá (jako v Minecraftu): dýka bere 2 HP, pěst 1, chléb se sní a nikoho nezraní.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LeftClick_UsesWhateverThePlayerHolds()
+        {
+            SpawnPlayer(5.5f, 4.5f);
+            player.Invulnerable = true;
+            var toad = Spawn(EnemyBehavior.Puller, EmptyRoom(), 6.5f, 4.5f, 1); // 15 HP, pomalá, zůstane na dosah
+            var inv = GameSession.State.Inventory;
+            Assert.AreEqual("dagger", inv.HeldWeapon.Id, "nová hra začíná s dýkou v ruce");
+            var bread = cfg.catalog.Find("bread");
+            Assert.IsTrue(inv.TryTake(bread));
+            Assert.AreSame(bread, inv.Get(SlotRef.Hotbar(1)));
+            GameSession.Hunger.Tick(150f, 1f); // 100 → 50
+            float full = toad.Hp;
+
+            input.Attack();
+            yield return null; yield return null;
+            Assert.AreEqual(full - 2f, toad.Hp, 1e-3f, "dýka");
+            for (int i = 0; i < 30; i++) yield return null; // pauza mezi údery
+
+            float hunger = GameSession.Hunger.Value;
+            input.SelectHotbar(2);
+            input.Attack();
+            yield return null; yield return null;
+            Assert.AreEqual(hunger + 40f, GameSession.Hunger.Value, 0.5f, "chléb se má sníst");
+            Assert.IsNull(inv.Get(SlotRef.Hotbar(1)));
+            Assert.AreEqual(full - 2f, toad.Hp, 1e-3f, "chlebem se nebije");
+
+            input.Attack();
+            yield return null; yield return null;
+            Assert.AreEqual(full - 3f, toad.Hp, 1e-3f, "prázdná ruka = pěst za 1");
+        }
+
         /// <summary>Čtyři krysy u stojícího hráče se nesmí slít do jednoho bodu.</summary>
         [UnityTest]
         public IEnumerator RatPack_DoesNotStackOnOnePoint()

@@ -22,7 +22,7 @@ namespace TFC.Tests
         private AutoSave autoSave;
 
         private static readonly FakeItem Bread = new FakeItem { Id = "bread", Type = ItemType.Food, BuyPrice = 3, Origin = ItemOrigin.Village, Nutrition = 40 };
-        private static readonly FakeItem Dagger = new FakeItem { Id = "dagger", Type = ItemType.Weapon, GearSlot = GearSlot.Weapon, Origin = ItemOrigin.Village, Damage = 2 };
+        private static readonly FakeItem Dagger = new FakeItem { Id = "dagger", Type = ItemType.Weapon, Origin = ItemOrigin.Village, Damage = 2 };
         private static readonly FakeItem CellarCap = new FakeItem { Id = "cellar_cap", Type = ItemType.Gear, GearSlot = GearSlot.Head, Origin = ItemOrigin.Dungeon, Rarity = Rarity.Common };
 
         private static SkillSet Skills() => new SkillSet(new SkillRules(new SkillCurve(10, 1.1, 10), 0.03f, 1f, 1f));
@@ -179,13 +179,14 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void NewGame_HasStartingCoinsAndTheWeaponEquipped()
+        public void NewGame_HasStartingCoinsAndTheWeaponInHand()
         {
             var s = GameSetup.NewGame(Skills(), 10, Dagger);
             Assert.AreEqual(10, s.Coins);
             Assert.IsFalse(s.IntroSeen);
             Assert.IsFalse(s.IsOnRun);
-            Assert.AreSame(Dagger, s.Inventory.Get(SlotRef.Gear(GearSlot.Weapon)));
+            Assert.AreSame(Dagger, s.Inventory.Get(SlotRef.Hotbar(0)));
+            Assert.AreSame(Dagger, s.Inventory.HeldWeapon);
             Assert.AreEqual(1, s.Inventory.Count);
             Assert.AreEqual(1, s.Skills.Melee.Level);
         }

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Hráč (Kryštof): pohyb, útok na blízko, použití předmětu, interakce. Vstup přes IPlayerInput.</summary>
+    /// <summary>Hráč (Kryštof): pohyb, použití věci v ruce (útok, jídlo, lektvar), interakce. Vstup přes IPlayerInput.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerController : MonoBehaviour
     {
@@ -38,6 +38,11 @@ namespace TFC.Game
         private GameArt art;
 
         public SpriteRenderer Renderer => sr;
+        public bool FacesLeft => sr.sprite == spriteLeft && spriteLeft != spriteRight;
+        /// <summary>O kolik je tělo při chůzi zrovna nadhozené (dlaždice).</summary>
+        public float WalkBob { get; private set; }
+        /// <summary>Sekundy od posledního úderu.</summary>
+        public float SinceAttack => AttackCooldown - attackCd;
 
         public static PlayerController Create(GameConfig config, Vector2 pos, IPlayerInput input)
         {
@@ -57,6 +62,7 @@ namespace TFC.Game
             pc.BuildBody(art);
             var ys = go.AddComponent<YSort>();
             ys.anchor = go.transform;
+            HeldItemView.Create(pc);
             return pc;
         }
 
@@ -163,15 +169,26 @@ namespace TFC.Game
             if (Mathf.Abs(Facing.x) > 0.1f) sr.sprite = Facing.x < 0 ? spriteLeft : spriteRight;
             bool walking = mv.sqrMagnitude > 0.01f;
             animT = walking ? animT + Time.deltaTime * 14f : 0f;
-            float bob = walking ? Mathf.Abs(Mathf.Sin(animT)) * 0.07f : 0f;
+            WalkBob = walking ? Mathf.Abs(Mathf.Sin(animT)) * 0.07f : 0f;
             ApplyBodyOffset();
-            body.localPosition += new Vector3(0, bob, 0);
+            body.localPosition += new Vector3(0, WalkBob, 0);
 
             if (cmd.hotbar > 0) GameSession.State.Inventory.SelectHotbar(cmd.hotbar);
+            if (cmd.hotbarStep != 0) GameSession.State.Inventory.StepHotbar(cmd.hotbarStep);
             if (cmd.toggleInventory) InventoryToggled?.Invoke();
-            if (cmd.use) GameSession.UseSelected();
             if (cmd.interact && NearestInteractable != null) NearestInteractable.onUse?.Invoke();
-            if (cmd.attack && attackCd <= 0) Attack();
+            if (cmd.attack) UseHeld();
+        }
+
+        /// <summary>
+        /// Levé tlačítko nebo mezerník použije, co hráč drží (vybraný slot hotbaru, jako v Minecraftu): jídlo sní, lektvar vypije,
+        /// zbraní udeří. S prázdnou rukou nebo s výbavou v ruce udeří pěstí.
+        /// </summary>
+        private void UseHeld()
+        {
+            var held = GameSession.State.Inventory.SelectedHotbarItem;
+            if (held != null && (held.Type == ItemType.Food || held.Type == ItemType.Consumable)) GameSession.UseSelected();
+            else if (attackCd <= 0) Attack();
         }
 
         public void Attack()

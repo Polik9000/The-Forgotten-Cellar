@@ -105,13 +105,13 @@ namespace TFC.Tests
         {
             var s = TestState.New();
             RunFlow.StartRun(s, 1);
-            s.Inventory.TryAdd(new FakeItem { Id = "legendary", Type = ItemType.Weapon, GearSlot = GearSlot.Weapon, Origin = ItemOrigin.Dungeon });
+            s.Inventory.TryAdd(new FakeItem { Id = "legendary", Type = ItemType.Weapon, Origin = ItemOrigin.Dungeon });
             s.Inventory.TryAdd(TestState.Item("Rusk"));
             Assert.AreEqual(WellSendResult.Ok, WellSend.TrySend(s, SlotRef.Backpack(0)));
             RunFlow.ApplyDeath(s);
             Assert.AreEqual(0, s.Inventory.Count, "rusk z kobky zmizel");
             Assert.AreEqual(TradeResult.Ok, VillageWell.TryCollect(s));
-            Assert.AreEqual("legendary", s.Inventory.Get(SlotRef.Backpack(0)).Id);
+            Assert.AreEqual("legendary", s.Inventory.HeldWeapon.Id, "zbraň ze studny jde rovnou do ruky");
             Assert.IsNull(s.WellItem);
         }
 
@@ -125,7 +125,7 @@ namespace TFC.Tests
             RunFlow.ReturnToVillage(s);
             VillageWell.TryCollect(s);
             RunFlow.StartRun(s, 2);
-            Assert.AreEqual(WellSendResult.Ok, WellSend.TrySend(s, SlotRef.Backpack(0)));
+            Assert.AreEqual(WellSendResult.Ok, WellSend.TrySend(s, SlotRef.Hotbar(0)));
         }
     }
 }

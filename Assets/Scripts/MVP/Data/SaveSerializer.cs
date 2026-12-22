@@ -64,6 +64,9 @@ namespace TFC.Game
                 Fill(s.Inventory, SlotArea.Backpack, d.backpack, catalog);
                 Fill(s.Inventory, SlotArea.Gear, d.gear, catalog);
                 Fill(s.Inventory, SlotArea.Hotbar, d.hotbar, catalog);
+                // starší save měl čtvrtý gear slot na zbraň; teď se zbraň drží v hotbaru
+                var oldWeapon = d.gear != null && d.gear.Length > Inventory.GearSize ? catalog.Find(d.gear[Inventory.GearSize]) : null;
+                if (oldWeapon != null) s.Inventory.TryTake(oldWeapon);
                 s.Inventory.SelectHotbar(d.selectedHotbar);
                 s.Skills.Melee.Restore(d.meleeLevel, d.meleeXp);
                 s.Skills.Defense.Restore(d.defenseLevel, d.defenseXp);

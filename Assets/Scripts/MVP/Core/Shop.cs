@@ -36,7 +36,7 @@ namespace TFC.Core
             foreach (var s in rules.Stock) if (ReferenceEquals(s, item) || s.Id == item.Id) { inStock = true; break; }
             if (!inStock) return TradeResult.NotForSale;
             if (state.Coins < item.BuyPrice) return TradeResult.NotEnoughCoins;
-            if (!state.Inventory.TryAdd(item)) return TradeResult.InventoryFull;
+            if (!state.Inventory.TryTake(item)) return TradeResult.InventoryFull;
             state.Coins -= item.BuyPrice;
             return TradeResult.Ok;
         }
@@ -61,12 +61,12 @@ namespace TFC.Core
     /// <summary>Studna ve vesnici: vyzvednutí předmětu poslaného z kobky.</summary>
     public static class VillageWell
     {
-        /// <summary>Přesune předmět ze studny do batohu. Plný batoh: předmět ve studni zůstane.</summary>
+        /// <summary>Přesune předmět ze studny do inventáře. Když není místo, předmět ve studni zůstane.</summary>
         public static TradeResult TryCollect(GameState state)
         {
             if (state.IsOnRun) return TradeResult.NotInVillage;
             if (state.WellItem == null) return TradeResult.EmptySlot;
-            if (!state.Inventory.TryAdd(state.WellItem)) return TradeResult.InventoryFull;
+            if (!state.Inventory.TryTake(state.WellItem)) return TradeResult.InventoryFull;
             state.WellItem = null;
             return TradeResult.Ok;
         }

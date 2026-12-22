@@ -14,10 +14,9 @@ Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra je v a
 | Akce | Klávesa |
 |---|---|
 | Pohyb | W A S D nebo šipky |
-| Útok (zbraň z výbavy) | levé tlačítko myši nebo mezerník |
+| Vzít věc z hotbaru do ruky | 1–4 nebo kolečko myši |
+| Použít, co držíš (zbraní udeřit, jídlo sníst, lektvar vypít) | levé tlačítko myši nebo mezerník |
 | Interakce (truhla, schody, studna, Martin, cesta nahoru) | E |
-| Vybrat slot hotbaru | 1–4 |
-| Použít vybraný předmět (jídlo, lektvar) | F |
 | Inventář | Tab (předměty jde přetahovat myší, klik je rychlé nasazení, najetí myší ukáže, co věc dělá) |
 | Truhla | E: nahoře je truhla, pod ní tvůj batoh a hotbar; klik přesune věc na druhou stranu, věci z vesnice jdou odložit jen tažením |
 | Přeskočit intro | Skip nebo Esc |
@@ -25,10 +24,10 @@ Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra je v a
 Pravé tlačítko myši nic nedělá (úskok v této verzi není).
 
 ## 3. Co zkusit (v tomto pořadí)
-1. **New Game** → intro → vesnice. U obchodníka Martina kup jídlo (chléb), dej si ho do hotbaru a sestup do sklepa.
+1. **New Game** → intro → vesnice. U obchodníka Martina kup jídlo (chléb), dá se ti rovnou do hotbaru, a sestup do sklepa.
 2. **Patra 1–3:** projdi místnosti, otevírej truhly, bojuj. Na každém patře je ve startovní místnosti **cesta nahoru** (vrátíš se domů se vším, co neseš) a v nejvzdálenější místnosti **schody dolů**.
 3. **Studna** (bývá na patře 2): pošli jí nahoru jeden předmět. Ve vesnici si ho pak vyzvedneš u studny.
-4. **Hlad:** ukazatel klesá, na nule ztrácíš HP. Jí se jen z hotbaru: jídlo z truhly nebo z nepřítele padá do batohu, tak si ho v inventáři (Tab) klikem přesuň do hotbaru, vyber slot klávesou 1–4 a stiskni F.
+4. **Hlad:** ukazatel klesá, na nule ztrácíš HP. Jí se z ruky: vezmi jídlo z hotbaru (1–4) a klikni levým tlačítkem. Pak si zase vezmi zbraň. Když je hotbar plný, padá jídlo do batohu; v inventáři (Tab) ho klikem přesuneš.
 5. **Matka pavouků** čeká za schody z patra 3 (vlastní aréna): zapřádá arénu pavučinami (zpomalí tě) a klade vajíčka (rozbij je, než se vylíhnou). Po její smrti se otevře cesta nahoru.
 6. **Aspoň jednou umři.** Ve vesnici zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Věci z kobky zmizí.
 7. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Continue**. Mince, předměty i skilly musí zůstat. Když hru zavřeš během výpravy, počítá se to jako smrt.

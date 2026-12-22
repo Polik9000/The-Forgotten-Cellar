@@ -58,6 +58,9 @@ namespace TFC.Core
             if (item.PoisonChance > 0) sb.Append("\nMay poison you");
             if (item.HealAmount > 0) sb.Append("\nHeals ").Append(Num(item.HealAmount));
             if (item.Rarity == Rarity.Rare) sb.Append("\nRare");
+            if (item.Type == ItemType.Weapon) sb.Append("\nHold it to hit");
+            else if (item.Type == ItemType.Food) sb.Append("\nHold it to eat");
+            else if (item.Type == ItemType.Consumable) sb.Append("\nHold it to drink");
             sb.Append(item.Origin == ItemOrigin.Dungeon ? "\nLost if you die" : "\nKept if you die");
             return sb.ToString();
         }
@@ -74,7 +77,7 @@ namespace TFC.Core
 
         /// <summary>Sloupec Stats v inventáři: staty hráče a pod nimi oba skilly s XP do dalšího levelu.</summary>
         public static string StatsColumn(PlayerStats stats, SkillSet skills, string meleeName, string defenseName) =>
-            "Max HP " + Num(stats.MaxHp) + "\nDefense " + Num(stats.Defense) + "\nDamage " + Num(stats.HitDamage)
+            "Max HP " + Num(stats.MaxHp) + "\nDefense " + Num(stats.Defense) + "\nDamage " + Num(stats.HitDamage) + (stats.HoldsWeapon ? "" : " (fists)")
             + "\n\n" + SkillLevel(meleeName, skills.Melee) + "\n" + SkillXp(skills.Melee)
             + "\n\n" + SkillLevel(defenseName, skills.Defense) + "\n" + SkillXp(skills.Defense);
 
