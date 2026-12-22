@@ -13,6 +13,9 @@ namespace TFC.Game
         private GameObject panel;
         private RectTransform buyList, sellList;
         private TextMeshProUGUI coinsText, messageText;
+        /// <summary>Po obchodu se seznam posune, takže druhá půlka dvojkliku by prodala nebo koupila jinou věc (s).</summary>
+        private const float ClickPause = 0.3f;
+        private float nextClick;
 
         public bool IsOpen => panel != null && panel.activeSelf;
 
@@ -131,7 +134,12 @@ namespace TFC.Game
             UiKit.Image("Icon", list, tl, new Vector2(0, y), new Vector2(32, 32), Color.white, GameSession.Icon(item)).preserveAspect = true;
             UiKit.Text("Name", list, config.font, name, 14, Color.white, tl, new Vector2(40, y - 1), new Vector2(210, 18));
             UiKit.Text("Effect", list, config.font, HudText.ItemEffect(item), 10, Muted, tl, new Vector2(40, y - 19), new Vector2(210, 14));
-            UiKit.Button("Action", list, config.font, action, 12, new Vector2(1, 1), new Vector2(0, y - 2), new Vector2(100, 28), color, onClick);
+            UiKit.Button("Action", list, config.font, action, 12, new Vector2(1, 1), new Vector2(0, y - 2), new Vector2(100, 28), color, () =>
+            {
+                if (Time.unscaledTime < nextClick) return;
+                nextClick = Time.unscaledTime + ClickPause;
+                onClick();
+            });
             y -= 40;
         }
 

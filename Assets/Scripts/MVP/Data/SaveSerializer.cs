@@ -92,7 +92,10 @@ namespace TFC.Game
         }
     }
 
-    /// <summary>Soubor s uloženou hrou. Cesta se předává zvenku (Application.persistentDataPath v hře, dočasná v testech).</summary>
+    /// <summary>
+    /// Soubor s uloženou hrou a vedle něj záloha předchozího uložení (.bak), ze které se načte, když je hlavní soubor poškozený
+    /// nebo chybí. Cesta se předává zvenku (Application.persistentDataPath v hře, dočasná v testech).
+    /// </summary>
     public class SaveFile
     {
         public string Path { get; }
@@ -100,26 +103,42 @@ namespace TFC.Game
 
         public static SaveFile AtDefaultPath() => new SaveFile(System.IO.Path.Combine(Application.persistentDataPath, "save.json"));
 
-        public bool Exists => File.Exists(Path);
+        public string BackupPath => Path + ".bak";
+        public bool Exists => File.Exists(Path) || File.Exists(BackupPath);
 
         public void Write(GameState state)
         {
             string tmp = Path + ".tmp";
             File.WriteAllText(tmp, SaveSerializer.ToJson(state));
-            // výměna najednou: starý save nikdy nezmizí dřív, než je na jeho místě nový
-            if (File.Exists(Path)) File.Replace(tmp, Path, null);
+            // výměna najednou, dosavadní save se stane zálohou: v žádném okamžiku nechybí obojí
+            if (File.Exists(Path)) File.Replace(tmp, Path, BackupPath);
             else File.Move(tmp, Path);
         }
 
         public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave) =>
             Load(catalog, skills, out loadedFromSave, out _);
 
-        /// <summary><paramref name="lost"/>: věci ztracené odchodem ze hry během výpravy, null, když hráč na výpravě nebyl.</summary>
+        /// <summary>
+        /// <paramref name="lost"/>: věci ztracené odchodem ze hry během výpravy, null, když hráč na výpravě nebyl.
+        /// Když soubor drží jiný program, vyhodí výjimku: volající nesmí začít novou hru, přepsala by dobrý save.
+        /// </summary>
         public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
         {
-            string json = null;
-            try { if (Exists) json = File.ReadAllText(Path); } catch (Exception) { json = null; }
-            return SaveSerializer.FromJson(json, catalog, skills, out loadedFromSave, out lost);
+            var state = SaveSerializer.FromJson(Read(Path), catalog, skills, out loadedFromSave, out lost);
+            return loadedFromSave ? state : SaveSerializer.FromJson(Read(BackupPath), catalog, skills, out loadedFromSave, out lost);
+        }
+
+        private const int ReadAttempts = 5, RetryMs = 60;
+
+        /// <summary>Obsah souboru, null, když neexistuje. Antivirus nebo synchronizace ho můžou na chvilku zamknout, proto víc pokusů.</summary>
+        private static string Read(string path)
+        {
+            if (!File.Exists(path)) return null;
+            for (int attempt = 1; ; attempt++)
+            {
+                try { return File.ReadAllText(path); }
+                catch (IOException) when (attempt < ReadAttempts) { System.Threading.Thread.Sleep(RetryMs); }
+            }
         }
 
         /// <summary>Kam se odloží save, který nejde přečíst.</summary>
@@ -128,13 +147,14 @@ namespace TFC.Game
         /// <summary>Zkopíruje nečitelný save stranou, aby ho nová hra nepřepsala a dal se třeba zachránit.</summary>
         public void KeepUnreadable()
         {
-            try { if (Exists) File.Copy(Path, UnreadablePath, true); }
+            try { if (File.Exists(Path)) File.Copy(Path, UnreadablePath, true); }
             catch (Exception e) { Debug.LogWarning("[Save] nečitelný save se nepodařilo zálohovat: " + e.Message); }
         }
 
         public void Delete()
         {
             if (File.Exists(Path)) File.Delete(Path);
+            if (File.Exists(BackupPath)) File.Delete(BackupPath);
         }
     }
 }

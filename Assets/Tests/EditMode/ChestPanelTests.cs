@@ -61,9 +61,24 @@ namespace TFC.Tests.EditMode
             Assert.IsTrue(chest.Take(0));
             Assert.AreSame(cap, GameSession.State.Inventory.Get(SlotRef.Backpack(0)));
             Assert.AreEqual(0, chest.Remaining);
-            Assert.IsTrue(chest.PutFrom(SlotRef.Backpack(0), -1));
+            Assert.IsTrue(chest.Deposit(SlotRef.Backpack(0)));
             Assert.IsNull(GameSession.State.Inventory.Get(SlotRef.Backpack(0)));
             Assert.AreSame(cap, contents.Single());
+        }
+
+        /// <summary>Obsah truhly po odchodu z patra zmizí: omylem kliknutý chléb z vesnice v ní nesmí skončit, tažením ano.</summary>
+        [Test]
+        public void ClickDoesNotDepositVillageItems_DragDoes()
+        {
+            var bread = TestState.Item("Bread");
+            var contents = new List<ItemDefinition> { TestState.Item("Rusk") };
+            GameSession.State.Inventory.TryPlace(SlotRef.Hotbar(0), bread);
+            chest.Open(contents);
+            Assert.IsFalse(chest.Deposit(SlotRef.Hotbar(0)));
+            Assert.AreSame(bread, GameSession.State.Inventory.Get(SlotRef.Hotbar(0)));
+            Assert.AreEqual(1, contents.Count);
+            Assert.IsTrue(chest.PutFrom(SlotRef.Hotbar(0), 5), "tažení na volné pole truhly");
+            CollectionAssert.Contains(contents, bread);
         }
 
         /// <summary>Vybraná truhla nemá nápovědu a nesmí zakrýt schody hned vedle, i když je blíž.</summary>
@@ -102,9 +117,9 @@ namespace TFC.Tests.EditMode
             finally { shop.Close(); }
         }
 
-        /// <summary>Stejné stisknutí E nebo Tab, které okno zavřelo, nesmí v tomtéž snímku otevřít jiné (nebo totéž znovu).</summary>
+        /// <summary>Ve snímku, kdy se okno zavřelo, je vstup hráče ještě zablokovaný (že to hráč respektuje, hlídá GameLoopSmokeTest).</summary>
         [Test]
-        public void ClosingKey_DoesNotReachThePlayerInTheSameFrame()
+        public void UiBlocksInput_StaysOnInTheFrameTheWindowCloses()
         {
             chest.Open(new List<ItemDefinition> { TestState.Item("Rusk") });
             Assert.IsTrue(GameSession.UiBlocksInput);

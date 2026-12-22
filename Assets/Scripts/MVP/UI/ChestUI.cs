@@ -9,8 +9,8 @@ namespace TFC.Game
     /// <summary>
     /// Panel truhly na Tobiasově rámu Chest_INV.png, rozložený jako ChestMenu v jeho scéně Hra: nahoře obsah truhly (5×2),
     /// pod ním batoh hráče (5×3) a úplně dole hotbar (8 polí, MVP jich používá 4). Nic dalšího se vedle neotevírá.
-    /// Klik přesune předmět na druhou stranu (z truhly do batohu, z batohu nebo hotbaru do truhly), tažením jde dát kamkoli.
-    /// Co v truhle zbyde, v ní zůstane. Výbava se nasazuje v inventáři (Tab).
+    /// Klik přesune předmět na druhou stranu (z truhly do batohu, věci z kobky i zpátky), tažením jde dát kamkoli cokoli.
+    /// Co v truhle zbyde, po odchodu z patra zmizí. Výbava se nasazuje v inventáři (Tab).
     /// </summary>
     public class ChestUI : MonoBehaviour
     {
@@ -68,7 +68,7 @@ namespace TFC.Game
             if (index >= icons.Length) { PixelUi.Dim(frame, x, y, Cell, Cell); return; }
             icons[index] = PixelUi.Icon(frame, x, y, Cell, Cell);
             var r = slotRef(index);
-            PixelUi.Slot(frame, x, y, Cell, Cell, r, -1, () => GameSession.State.Inventory.Get(r), s => PutFrom(r, -1), OnSlotHover);
+            PixelUi.Slot(frame, x, y, Cell, Cell, r, -1, () => GameSession.State.Inventory.Get(r), s => Deposit(r), OnSlotHover);
         }
 
         public void Open(List<ItemDefinition> items)
@@ -147,7 +147,20 @@ namespace TFC.Game
             return false;
         }
 
-        /// <summary>Předmět ze slotu inventáře do truhly: na obsazené pole = prohození, jinak (−1 = klik) se připojí na konec.</summary>
+        /// <summary>
+        /// Klik na vlastní věc: do truhly jde jen to, co je z kobky. Vesnickou věc by omylem kliknutý hráč ztratil
+        /// (obsah truhly po odchodu z patra zmizí), proto ji jde odložit jen tažením.
+        /// </summary>
+        public bool Deposit(SlotRef source)
+        {
+            var item = GameSession.State.Inventory.Get(source);
+            if (item == null) return false;
+            if (item.Origin == ItemOrigin.Dungeon) return PutFrom(source, -1);
+            GameSession.Say(GameSession.Name(item) + " is from home. Drag it in if you want to leave it here.");
+            return false;
+        }
+
+        /// <summary>Předmět ze slotu inventáře do truhly: na obsazené pole = prohození, jinak (−1) se připojí na konec.</summary>
         public bool PutFrom(SlotRef source, int chestIndex)
         {
             var item = GameSession.State.Inventory.Get(source);

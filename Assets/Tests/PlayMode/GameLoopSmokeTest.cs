@@ -104,6 +104,27 @@ namespace TFC.Tests.PlayMode
                 Assert.IsFalse(dg.IsBossArena);
                 Assert.That(dg.Enemies.Count, Is.InRange(6, 10), "Počet nepřátel na patře 1 mimo 6–10");
 
+                // ---------- E u truhly: otevře ji; E, které ji zavřelo, ji v tomtéž snímku nesmí otevřít znovu ----------
+                var keys = new ScriptedInput();
+                dg.Player.Input = keys;
+                var chest = dg.Chests[0];
+                dg.Player.GetComponent<Rigidbody2D>().position = chest.transform.position;
+                dg.Player.Invulnerable = true;
+                yield return new WaitForFixedUpdate(); yield return null; yield return null;
+                keys.Interact();
+                yield return null; yield return null;
+                Assert.IsTrue(dg.ChestPanel.IsOpen, "E truhlu neotevřelo");
+                dg.ChestPanel.Close();              // jako by okno zpracovalo stisknutí dřív než hráč…
+                keys.Interact();
+                dg.Player.SendMessage("Update");    // …a hráč dostal totéž stisknutí v tomtéž snímku
+                Assert.IsFalse(dg.ChestPanel.IsOpen, "stejné stisknutí truhlu hned zase otevřelo");
+                yield return null;
+                keys.Interact();
+                yield return null; yield return null;
+                Assert.IsTrue(dg.ChestPanel.IsOpen, "další stisknutí už ji otevřít má");
+                dg.ChestPanel.Close();
+                dg.Player.Invulnerable = false;
+
                 // ---------- Smrt: návrat do vesnice, mince a vesnický chléb zůstanou ----------
                 // ... a to i u otevřené truhly: ta se musí zavřít, jinak by šlo brát věci až po uplatnění pravidel smrti
                 dg.ChestPanel.Open(new System.Collections.Generic.List<ItemDefinition> { bread });
@@ -149,7 +170,7 @@ namespace TFC.Tests.PlayMode
                 PlaytestLogger.PathOverride = null;
                 GameSession.Saves = null;
                 GameSession.NextRunSeed = 0;
-                if (File.Exists(path)) File.Delete(path);
+                save.Delete();
             }
         }
 
@@ -228,7 +249,7 @@ namespace TFC.Tests.PlayMode
                 PlaytestLogger.PathOverride = null;
                 GameSession.Saves = null;
                 GameSession.NextRunSeed = 0;
-                if (File.Exists(path)) File.Delete(path);
+                save.Delete();
             }
         }
     }

@@ -85,8 +85,15 @@ namespace TFC.Game
         public static void Init(GameConfig config, bool forceNew = false)
         {
             if (!forceNew && State != null && Config == config) return;
-            if (forceNew) NewGame(config);
-            else Continue(config);
+            if (forceNew) { NewGame(config); return; }
+            try { Continue(config); }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+                // scéna spuštěná přímo v editoru a save drží jiný program: hrát bez ukládání, ať se nepřepíše
+                Debug.LogWarning("[Save] save nejde přečíst, hraje se bez ukládání: " + e.Message);
+                Saves = null;
+                NewGame(config);
+            }
         }
 
         /// <summary>New Game v menu: nový stav (počáteční mince a dýka) a hned se uloží, intro ještě neviděno.</summary>
@@ -98,7 +105,7 @@ namespace TFC.Game
 
         /// <summary>
         /// Continue v menu: načte uloženou hru. Uložení během výpravy se při načtení vyhodnotí jako smrt (SaveSerializer).
-        /// Vrací false, když save chybí nebo je nečitelný; pak začne nová hra.
+        /// Vrací false, když save chybí nebo je nečitelný; pak začne nová hra. Zamčený soubor vyhodí výjimku a nic se nezmění.
         /// </summary>
         public static bool Continue(GameConfig config)
         {

@@ -157,11 +157,12 @@ namespace TFC.Tests
                 s.Coins = 1;
                 file.Write(s); // přepsání existujícího souboru
                 Assert.AreEqual(1, file.Load(Catalog(), Skills(), out _).Coins);
+                Assert.IsTrue(File.Exists(file.BackupPath), "předchozí uložení zůstává jako záloha");
 
                 file.Delete();
                 Assert.IsFalse(file.Exists);
             }
-            finally { if (File.Exists(path)) File.Delete(path); if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp"); }
+            finally { file.Delete(); if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp"); }
         }
 
         [Test]

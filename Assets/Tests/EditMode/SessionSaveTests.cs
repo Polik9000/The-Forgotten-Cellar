@@ -28,6 +28,7 @@ namespace TFC.Tests
             if (File.Exists(path)) File.Delete(path);
             if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp");
             if (File.Exists(path + ".unreadable")) File.Delete(path + ".unreadable");
+            if (File.Exists(path + ".bak")) File.Delete(path + ".bak");
         }
 
         private static string[] Ids(GameState s) => s.Inventory.AllItems().Select(i => i.Id).OrderBy(x => x).ToArray();
@@ -113,6 +114,35 @@ namespace TFC.Tests
             Assert.IsFalse(GameSession.Continue(config));
             Assert.AreEqual(broken, File.ReadAllText(GameSession.Saves.UnreadablePath));
             Assert.IsTrue(GameSession.Continue(config), "nová hra se uložila a jde načíst");
+        }
+
+        /// <summary>Poškozený soubor po pádu počítače: načte se předchozí uložení ze zálohy, ne nová hra.</summary>
+        [Test]
+        public void Continue_WithBrokenSave_FallsBackToThePreviousOne()
+        {
+            GameSession.NewGame(config);
+            GameSession.State.Coins = 77;
+            GameSession.AutoSave.Save(GameSession.State, SaveReason.Quit);
+            GameSession.State.Coins = 78;
+            GameSession.AutoSave.Save(GameSession.State, SaveReason.Quit); // 77 je teď v záloze
+            File.WriteAllText(path, "{ rozbité");
+            Assert.IsTrue(GameSession.Continue(config));
+            Assert.AreEqual(77, GameSession.State.Coins);
+            File.Delete(path);
+            Assert.IsTrue(GameSession.HasSave, "Continue musí být vidět i jen se zálohou");
+        }
+
+        /// <summary>Soubor na chvíli drží jiný program: Continue selže, ale dobrý save zůstane netknutý.</summary>
+        [Test]
+        public void Continue_WhenTheSaveIsLocked_ThrowsAndKeepsTheSave()
+        {
+            GameSession.NewGame(config);
+            GameSession.State.Coins = 55;
+            GameSession.AutoSave.Save(GameSession.State, SaveReason.Quit);
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Assert.Throws<IOException>(() => GameSession.Continue(config));
+            Assert.IsTrue(GameSession.Continue(config));
+            Assert.AreEqual(55, GameSession.State.Coins);
         }
     }
 }

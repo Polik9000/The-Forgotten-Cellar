@@ -7,6 +7,8 @@ namespace TFC.Core
     /// Mřížka jedné místnosti pro pohyb nepřátel: posun kruhu, který po překážkách klouže, a nejkratší cesta kolem nich.
     /// Souřadnice jsou v dlaždicích od levého dolního rohu místnosti, buňka (x, y) je čtverec x..x+1 krát y..y+1.
     /// Volné jsou i okrajové dlaždice, protože hráč na ně může taky. Čistá logika bez Unity.
+    /// Cesta počítá s nepřáteli velkými jednu dlaždici: větší by se mohl zaseknout v jednodlaždicové uličce u zdi.
+    /// Bossovi to nevadí, protože jeho aréna takové uličky nemá; velký nepřítel do běžných místností by potřeboval úpravu.
     /// </summary>
     public class RoomGrid
     {

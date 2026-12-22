@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using TFC.Core;
 using TMPro;
 using UnityEngine;
@@ -30,7 +32,9 @@ namespace TFC.Game
         public Button NewGameButton { get; private set; }
         public Button ContinueButton { get; private set; }
 
-        private TMP_Text newGameText;
+        private const string LockedLabel = "Save busy, retry";
+
+        private TMP_Text newGameText, continueText;
         private float confirmUntil = -1f;
 
         private void Start()
@@ -48,7 +52,7 @@ namespace TFC.Game
             ContinueButton = Instantiate(playButton, playButton.transform.parent);
             var rt = (RectTransform)ContinueButton.transform;
             rt.anchoredPosition = ((RectTransform)playButton.transform).anchoredPosition + new Vector2(0, continueOffset);
-            TakeOver(ContinueButton, "Continue", Continue);
+            continueText = TakeOver(ContinueButton, "Continue", Continue);
             ContinueButton.gameObject.SetActive(MenuFlow.ShowContinue(GameSession.HasSave));
 
             NewGameButton = playButton;
@@ -92,7 +96,15 @@ namespace TFC.Game
 
         public void Continue()
         {
-            bool loaded = GameSession.Continue(config);
+            bool loaded;
+            try { loaded = GameSession.Continue(config); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                // save drží jiný program (antivirus, synchronizace): zůstat v menu, nová hra by ho přepsala
+                Debug.LogWarning("[Save] save nejde přečíst: " + e.Message);
+                if (continueText != null) continueText.text = LockedLabel;
+                return;
+            }
             SceneManager.LoadScene(MenuFlow.SceneAfterContinue(GameSession.State, loaded));
         }
     }

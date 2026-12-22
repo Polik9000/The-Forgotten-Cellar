@@ -172,7 +172,7 @@ namespace TFC.Game
             if (!brain.OwnsColor) sr.color = Color.white;
             if (DirToPlayer.x != 0 && !brain.Committed) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
             brain.Tick(dt);
-            if (!brain.Committed) KeepApart(dt);
+            if (!brain.Committed && PlayerInRoom) KeepApart(dt); // doma ne: místa smečky jsou blízko u sebe a přetahovala by se
             // až po mozku: zásah musí být vidět i na omráčeném psovi nebo bossovi v nápřahu
             if (flash > 0) sr.color = HitColor;
         }
