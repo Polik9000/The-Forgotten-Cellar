@@ -275,7 +275,7 @@ namespace TFC.Tests.PlayMode
         private static bool AnyInReach(Vector2 pos)
         {
             foreach (var h in Hittables.All)
-                if (h.CanBeHit && Vector2.Distance(pos, h.Position) <= PlayerController.AttackReach - 0.2f) return true;
+                if (h.CanBeHit && Vector2.Distance(pos, h.Position) - h.ExtraReach <= PlayerController.AttackReach - 0.2f) return true;
             return false;
         }
 
@@ -404,7 +404,7 @@ namespace TFC.Tests.PlayMode
                     foreach (var h in Hittables.All)
                     {
                         if (!h.CanBeHit) continue;
-                        float d = Vector2.Distance(pos, h.Position);
+                        float d = Vector2.Distance(pos, h.Position) - h.ExtraReach;
                         if (d < best) { best = d; tpos = h.Position; haveTarget = true; }
                     }
 

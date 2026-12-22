@@ -33,6 +33,8 @@ namespace TFC.Tests.PlayMode
         private int showcaseCheatHeals;
         private int bossEngagedFrame = -1;
         private bool inventoryShown;
+        /// <summary>Galerie si snímky řídí sama, automatické screenshoty boje jsou jen pro video.</summary>
+        private bool autoShots = true;
 
         // ---------------- háčky volané z Tick() ----------------
 
@@ -40,7 +42,7 @@ namespace TFC.Tests.PlayMode
         private void ShowcaseBeforeFrame()
         {
             var p = P;
-            if (p == null || p.IsDead || GameSession.State == null) return;
+            if (!autoShots || p == null || p.IsDead || GameSession.State == null) return;
             if (GameSession.PlayerHp < GameSession.Stats.MaxHp * 0.4f)
             {
                 GameSession.PlayerHp = GameSession.Stats.MaxHp;
@@ -97,9 +99,31 @@ namespace TFC.Tests.PlayMode
             input.ToggleInventory();
             yield return Idle(1.2f);
             ShowcaseShotOnce("07b-inventory");
+            yield return Idle(0.6f);
+            Hover(SlotRef.Gear(GearSlot.Weapon), true); // popis předmětu v panelu Compare
             yield return Idle(1.4f);
             input.ToggleInventory();
             yield return Idle(0.4f);
+        }
+
+        /// <summary>Najetí myší na slot otevřeného okna (popis předmětu).</summary>
+        private static void Hover(SlotRef slot, bool enter)
+        {
+            foreach (var s in Object.FindObjectsByType<UiSlot>(FindObjectsSortMode.None))
+                if (s.Inv.HasValue && s.Inv.Value.Equals(slot))
+                {
+                    if (enter) s.OnPointerEnter(null); else s.OnPointerExit(null);
+                    return;
+                }
+        }
+
+        /// <summary>Panel nápovědy v menu (tlačítko Tutorial): pozná se podle textu, ne podle jména objektu.</summary>
+        private static GameObject TutorialPanel()
+        {
+            foreach (var t in Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (t.text.StartsWith("Movement:")) return t.transform.parent.gameObject;
+            Assert.Fail("V menu chybí nápověda");
+            return null;
         }
 
         // ---------------- vesnice a menu ----------------
@@ -156,7 +180,7 @@ namespace TFC.Tests.PlayMode
             string mp4 = Path.Combine(outDir, "showcase.mp4");
             if (File.Exists(mp4)) File.Delete(mp4);
             foreach (var old in Directory.GetFiles(outDir, "*.png")) File.Delete(old);
-            shotsTaken.Clear(); pendingShot = null; showcaseCheatHeals = 0; bossEngagedFrame = -1; inventoryShown = false;
+            shotsTaken.Clear(); pendingShot = null; showcaseCheatHeals = 0; bossEngagedFrame = -1; inventoryShown = false; autoShots = true;
             var log = new List<string>();
             void L(string s) { string line = (frame / (float)Fps).ToString("0.0") + "s " + s; log.Add(line); Debug.Log("[showcase] " + line); }
 
@@ -169,7 +193,14 @@ namespace TFC.Tests.PlayMode
                 var menu = FindIn<MainMenuController>();
                 yield return Idle(1.0f);
                 ShowcaseShotOnce("01-menu");
-                yield return Idle(1.8f);
+                yield return Idle(1.0f);
+                var tutorial = TutorialPanel();
+                tutorial.SetActive(true);
+                yield return Idle(1.0f);
+                ShowcaseShotOnce("01b-tutorial");
+                yield return Idle(2.5f);
+                tutorial.SetActive(false);
+                yield return Idle(0.5f);
                 L("menu → New Game");
                 menu.NewGameButton.onClick.Invoke();
 
@@ -282,6 +313,145 @@ namespace TFC.Tests.PlayMode
             }
             Assert.IsTrue(File.Exists(mp4), "Video nevzniklo");
         }
+
+        // ---------------- galerie ----------------
+
+        private IEnumerator Shot(string name, float settle = 0.4f)
+        {
+            yield return Idle(settle);
+            pendingShot = name;
+            yield return Tick();
+        }
+
+        private static void Give(SlotRef slot, ItemDefinition item) => Assert.IsTrue(GameSession.State.Inventory.TryPlace(slot, item), item.Id + " nejde do " + slot);
+
+        private ItemDefinition Item(string id)
+        {
+            var it = config.catalog.Find(id) as ItemDefinition;
+            Assert.IsNotNull(it, "V katalogu chybí " + id);
+            return it;
+        }
+
+        /// <summary>Plný inventář pro snímky oken: výbava z kobky i vesnice, jídlo, lektvary.</summary>
+        private void FillInventory()
+        {
+            Give(SlotRef.Gear(GearSlot.Head), Item("cap_of_stealth"));
+            Give(SlotRef.Gear(GearSlot.Body), Item("patched_vest"));
+            Give(SlotRef.Hotbar(0), Item("bread")); Give(SlotRef.Hotbar(1), Item("healing_potion"));
+            int i = 0;
+            foreach (var id in new[] { "leather_cap", "pants_of_stealth", "hand_axe", "raw_meat", "rusk", "bread", "patched_trousers" })
+                Give(SlotRef.Backpack(i++), Item(id));
+        }
+
+        /// <summary>
+        /// Snímky všech oken a místností pro kontrolu vzhledu (jen PNG do $TFC_OUT, soubory ui-*.png). Stavy se nastavují přímo,
+        /// nic se tu neměří. Spouštět ručně a s grafikou.
+        /// </summary>
+        [UnityTest, Explicit("Screenshoty oken a místností, spouštět jen ručně a s grafikou"), Timeout(900000)]
+        public IEnumerator RecordUiGallery()
+        {
+            string outDir = Environment.GetEnvironmentVariable("TFC_OUT");
+            if (string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Application.temporaryCachePath, "showcase");
+            Directory.CreateDirectory(outDir);
+            autoShots = false; pendingShot = null;
+            showcase = new ShowcaseCapture(null, outDir, ShowcaseW, ShowcaseH, Fps);
+            try
+            {
+                // ---------- Menu ----------
+                yield return SceneManager.LoadSceneAsync(SceneNames.Menu);
+                yield return null;
+                TutorialPanel().SetActive(true);
+                yield return Shot("ui-01-tutorial");
+
+                // ---------- Vesnice, obchod, inventář ----------
+                NewGame(config, ShowcaseSeed, 3);
+                GameSession.State.Coins = 63;
+                yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+                VillageBootstrap village = null;
+                yield return WaitVillage(v => village = v);
+                yield return VillageWalk(village.Player, new Vector2(10.9f, 3.4f), 0.2f, 10f);
+                yield return Shot("ui-02-stall-side");
+                yield return VillageWalk(village.Player, new Vector2(12f, 2.6f), 0.2f, 10f);
+                yield return Shot("ui-03-stall-front");
+                FillInventory();
+                village.Shop.Open();
+                village.Shop.Buy(Item("bread"));
+                yield return Shot("ui-04-shop");
+                village.Shop.Close();
+                yield return Idle(3.2f); // hláška z obchodu zmizí
+                input.ToggleInventory();
+                yield return Shot("ui-05-inventory");
+                Hover(SlotRef.Backpack(0), true);
+                yield return Shot("ui-06-inventory-compare");
+                Hover(SlotRef.Backpack(0), false);
+                input.ToggleInventory();
+                yield return Tick();
+
+                // ---------- Kobka: místnosti, truhla, studna ----------
+                GameSession.StartRun();
+                GameSession.Descend(); // patro 2 má studnu
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                var seen = new HashSet<int>();
+                foreach (var room in dg.Layout.Rooms)
+                {
+                    if (room.TemplateIndex >= 0 && !seen.Add(room.TemplateIndex)) continue;
+                    dg.Player.transform.position = World.RoomCenter(room.Pos);
+                    yield return Shot("ui-07-room-" + dg.Floor.Rooms[room.Id].Template.name.Replace("(Clone)", ""), 1.2f);
+                }
+                dg.Player.transform.position = dg.StairsDown.transform.position + new Vector3(-1.5f, -1f, 0);
+                yield return Shot("ui-07b-stairs-down", 1.2f);
+                dg.ChestPanel.Open(new List<ItemDefinition> { Item("rusk"), Item("cap_of_stealth"), Item("rusk"), Item("pants_of_stealth"), Item("raw_meat") });
+                yield return Shot("ui-08-chest");
+                Hover(SlotRef.Backpack(2), true);
+                yield return Shot("ui-09-chest-hover");
+                dg.ChestPanel.Close();
+                if (dg.Well != null)
+                {
+                    dg.Player.transform.position = dg.Well.transform.position + new Vector3(0, -1.6f, 0);
+                    yield return Shot("ui-10-well-prompt", 1.2f);
+                    dg.WellPanel.Open();
+                    dg.WellPanel.Click(SlotRef.Backpack(1));
+                    yield return Shot("ui-11-well");
+                    dg.WellPanel.Close();
+                }
+
+                // ---------- Aréna: boss padl, šipka vede k cestě nahoru ----------
+                while (GameSession.State.Run.Floor < 4) GameSession.Descend();
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                dg.Player.transform.position = FindBoss().transform.position + new Vector3(2f, -1.5f, 0);
+                yield return Idle(1f);
+                FindBoss().TakeDamage(10000f, Vector2.zero);
+                yield return Shot("ui-11b-boss-dead-guide", 0.8f);
+                dg.Player.transform.position = dg.WayUp.transform.position + new Vector3(1.5f, 0.5f, 0);
+                yield return Shot("ui-11c-way-up", 1.2f);
+                GameSession.ReturnToVillage();
+
+                // ---------- Aréna: pruh bosse spolu s hláškou, smrt ----------
+                GameSession.StartRun();
+                while (GameSession.State.Run.Floor < 4) GameSession.Descend();
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                var boss = FindBoss();
+                dg.Player.transform.position = boss.transform.position + new Vector3(0, -3f, 0);
+                yield return Shot("ui-12-boss", 1.5f);
+                GameSession.Say("Webbed! You are slowed.");
+                yield return Shot("ui-13-boss-message", 0.2f);
+                dg.Player.Invulnerable = false;
+                dg.Player.HurtTrue(1000f, "gallery");
+                yield return Shot("ui-14-death", 0.5f);
+                yield return WaitScene(SceneNames.Village);
+                yield return WaitVillage(v => village = v);
+                yield return Shot("ui-15-village-after-death");
+            }
+            finally
+            {
+                showcase.Dispose();
+                showcase = null;
+                autoShots = true;
+            }
+        }
     }
 
     /// <summary>
@@ -293,8 +463,11 @@ namespace TFC.Tests.PlayMode
     {
         private readonly RenderTexture rt;
         private readonly Texture2D tex;
+        /// <summary>Null = jen screenshoty, bez videa.</summary>
         private readonly MediaEncoder encoder;
         private readonly string shotDir;
+        /// <summary>Každý N-tý snímek videa navíc jako PNG do podsložky frames (proměnná TFC_FRAMES_EVERY, 0 = vypnuto).</summary>
+        private readonly int frameEvery;
         private Camera lastCam;
         private int sinceCanvasCheck;
 
@@ -305,6 +478,9 @@ namespace TFC.Tests.PlayMode
             this.shotDir = shotDir;
             rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
             tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            int.TryParse(Environment.GetEnvironmentVariable("TFC_FRAMES_EVERY"), out frameEvery);
+            if (mp4Path == null) { frameEvery = 0; return; }
+            if (frameEvery > 0) Directory.CreateDirectory(Path.Combine(shotDir, "frames"));
             encoder = new MediaEncoder(mp4Path, new VideoTrackAttributes
             {
                 frameRate = new MediaRational(fps),
@@ -338,14 +514,16 @@ namespace TFC.Tests.PlayMode
             tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0, false);
             tex.Apply(false);
             RenderTexture.active = prev;
-            encoder.AddFrame(tex);
+            encoder?.AddFrame(tex);
+            if (frameEvery > 0 && Frames % frameEvery == 0)
+                File.WriteAllBytes(Path.Combine(shotDir, "frames", "f" + Frames.ToString("D5") + ".png"), tex.EncodeToPNG());
             if (shotName != null) File.WriteAllBytes(Path.Combine(shotDir, shotName + ".png"), tex.EncodeToPNG());
             Frames++;
         }
 
         public void Dispose()
         {
-            encoder.Dispose();
+            encoder?.Dispose();
             if (lastCam != null && lastCam.targetTexture == rt) lastCam.targetTexture = null;
             Object.DestroyImmediate(rt);
             Object.DestroyImmediate(tex);
