@@ -63,3 +63,14 @@ Metrika = odškrtnuté body v TODO.md (`- [x]`), 0× `error CS`, všechny EditMo
 | 13 | kouřový test arény (smrt bosse → cesta nahoru → vesnice) | 75 | 380 / 380 | PlayMode `GameLoopSmokeTest` 2/2; `RecordPlaythrough` je `[Explicit]` |
 
 Metrika se v iteracích 9–13 nezvýšila, protože zbylé body TODO potřebují lidi (playtest, spuštění buildu, rozhodnutí F vs. LMB). Body 6–9 ze zadání noci jsou hotové, proto běh končí.
+## Rozšíření za MVP, 22. 12. 2026 odpoledne (`overnight/2026-12-22-expansion`)
+Metrika = odškrtnuté body v TODO.md, 0× `error CS`, všechny EditMode testy a kouřové PlayMode testy zelené. Základ je `feature/cestina-nastaveni-sloupy` (PR #6). Rozšíření přidalo do TODO 29 bodů (položky 16–21).
+
+| Iterace | Položka | Odškrtnuto v TODO | EditMode | PlayMode (smyčka, menu, nepřátelé) | Poznámka |
+|---|---|---|---|---|---|
+| 0 (baseline) | – | 81 | 448 / 448 | – | |
+| 1 | 16–19: rytíř, krypty, skilly, vyvážení | – | 514 / 514 | 32 / 32 | dva dílčí běhy s 2 a 1 pádem, opraveno |
+| 2 | 20: runy a runotepec | – | 535 / 535 | 35 / 35 | jeden dílčí běh s 1 pádem (text popisu), opraveno |
+| 3 | vlastní revize kódu | – | 536 / 536 | nepřátelé 22 / 22, menu 11 / 11 | dvojí smrt, přetékající seznam obchodu, čísla chybějící v assetech |
+| 4 | 17–21 odškrtnuty, dokumenty | 107 | – | – | každé kritérium „Hotovo když“ má test, ruční testy jsou vypsané |
+| 5 | 16: vyvážení sklepa, data vrácena | 110 | 536 / 536 | 37 / 37 | 17 úprav změřeno, žádná nesplnila obě podmínky; závěrečné ověření |
