@@ -353,6 +353,23 @@ namespace TFC.Tests.PlayMode
             Assert.AreEqual(0, EnemyController.All.Count(e => e.Definition == small), "hořící sliz se rozdělil");
         }
 
+        /// <summary>Oheň i rána můžou nepřítele dorazit v tomtéž snímku: umřít smí jen jednou (XP, kořist, malí slizové).</summary>
+        [UnityTest]
+        public IEnumerator Enemy_DiesOnlyOnce_EvenWhenHitAgainInTheSameFrame()
+        {
+            SpawnPlayer(2.5f, 2.5f);
+            var slime = Spawn(EnemyBehavior.Splitter, EmptyRoom(), 7.5f, 6.5f, 1);
+            var small = slime.Definition.SplitInto;
+            yield return null;
+            Assert.IsTrue(slime.TakeDamage(1000f, Origin));
+            Assert.IsFalse(slime.CanBeHit, "mrtvého už nejde trefit");
+            Assert.IsFalse(slime.TakeDamage(1000f, Origin));
+            yield return null;
+            foreach (var e in EnemyController.All.Where(e => e.Definition == small)) spawned.Add(e.gameObject);
+            Assert.AreEqual(2, EnemyController.All.Count(e => e.Definition == small));
+            Assert.AreEqual(slime.Definition.Xp, GameSession.State.Skills.Melee.XpIntoLevel, 1e-4, "XP jen jednou");
+        }
+
         [UnityTest]
         public IEnumerator BloodHeals_IceSlows_AndTheShieldStopsBoth()
         {

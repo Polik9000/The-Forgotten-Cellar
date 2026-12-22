@@ -41,7 +41,7 @@ namespace TFC.Game
         /// <summary>Patro, do kterého patří (null v testech bez scény).</summary>
         public DungeonBootstrap Dungeon { get; set; }
         public bool Active { get; set; }
-        public bool CanBeHit => Definition != null && (brain == null || brain.CanBeHit);
+        public bool CanBeHit => !dead && Definition != null && (brain == null || brain.CanBeHit);
         /// <summary>Volá se v Die() před zničením objektu (boss tím uklízí arénu).</summary>
         public event System.Action<EnemyController> Died;
 
@@ -65,7 +65,7 @@ namespace TFC.Game
         private EnemyBrain brain;
         private readonly Afflictions afflictions = new Afflictions();
         private float atkCd, flash, edge;
-        private bool settled;
+        private bool settled, dead;
         private System.Random rng;
 
         public static EnemyController Create(GameConfig config, EnemyDefinition def, int floor, int roomId, RoomArea area, Vector2 pos, PlayerController player, int seed)
@@ -157,8 +157,11 @@ namespace TFC.Game
             if (Hp <= 0 && (brain == null || !brain.SurvivesZeroHp())) Die();
         }
 
+        /// <summary>Objekt zmizí až na konci snímku, do té doby ho může trefit ještě něco (rána a hoření naráz). Umřít smí jen jednou.</summary>
         private void Die()
         {
+            if (dead) return;
+            dead = true;
             GameEvents.RaiseEnemyKilled(Definition.Id, Floor);
             if (!Revived) GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor));
             if (brain != null) brain.OnDeath();
