@@ -41,6 +41,7 @@ MonoBehaviour:
   keepDistanceMax: 0
   shotCooldown: 0
   tongueRange: 5
+  tongueMinRange: 1.5
   tongueWindup: 0.8
   tongueCooldown: 3
   webInterval: 0

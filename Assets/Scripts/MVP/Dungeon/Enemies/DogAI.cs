@@ -3,12 +3,20 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Sklepní pes (Charger): telegraf, rozběh po přímce, omráčení po nárazu do zdi (Core ChargerStateMachine).</summary>
+    /// <summary>
+    /// Sklepní pes (Charger): telegraf, rozběh po přímce, omráčení po nárazu do zdi (Core ChargerStateMachine).
+    /// Na konci telegrafu přestane mířit (vykřičník ztmavne), takže kdo teď ukročí stranou, rozběhu uhne.
+    /// </summary>
     public class DogAI : EnemyBrain
     {
         private ChargerStateMachine charger;
         private GameObject mark;
         private Vector2 dirLock;
+
+        public override bool Committed => charger != null && charger.Phase != ChargerPhase.Idle;
+        public ChargerPhase Phase => charger.Phase;
+        /// <summary>Pes je v telegrafu a směr rozběhu už nezmění (test, případně zvuk).</summary>
+        public bool AimLocked => charger.Phase == ChargerPhase.Telegraph && charger.TimeLeft <= Body.Definition.AimLockTime;
 
         protected override void OnInit()
         {
@@ -34,13 +42,17 @@ namespace TFC.Game
             {
                 case ChargerPhase.Idle:
                     sr.transform.rotation = Quaternion.identity;
-                    if (Body.Dist < def.ChaseRange * 0.6f) Body.Move(Body.DirToPlayer * def.Speed * dt);
+                    dirLock = Vector2.zero;
+                    // drží si odstup na rozběh: ze vzdálenosti nula by se rozběhu uhnout nedalo
+                    if (!Body.PlayerInRoom || (Body.Dist > def.ChargeDistance && Body.Dist < def.ChaseRange * 0.6f)) Body.Approach(dt, def.Speed);
                     break;
                 case ChargerPhase.Telegraph:
-                    dirLock = Body.DirToPlayer;
+                    bool aiming = !AimLocked;
+                    if (aiming || dirLock == Vector2.zero) dirLock = Body.DirToPlayer;
                     if (mark == null) mark = World.MakeSprite("Telegraph", Body.Config.art.telegraphMark, transform.position, 1500);
                     mark.transform.position = transform.position + (Vector3)(dirLock * 1.3f);
                     mark.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dirLock.y, dirLock.x) * Mathf.Rad2Deg - 90f);
+                    mark.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, aiming ? 0.45f : 1f);
                     sr.color = new Color(1f, 0.75f, 0.75f);
                     break;
                 case ChargerPhase.Charge:

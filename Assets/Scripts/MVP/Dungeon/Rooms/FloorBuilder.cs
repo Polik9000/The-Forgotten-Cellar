@@ -17,11 +17,14 @@ namespace TFC.Game
         public Vector2 Origin { get; }
         /// <summary>Vnitřek místnosti ve světových souřadnicích (z bodů patrolArea, ne z bounds, které v EditModu nemusí být aktuální).</summary>
         public Rect Interior { get; }
+        /// <summary>Kde se tu smí pohybovat nepřátelé (celá místnost bez překážek).</summary>
+        public RoomArea Area { get; }
         public PolygonCollider2D PatrolArea => Template.patrolArea;
 
         public RoomInstance(int id, RoomNode node, RoomTemplate template, Vector2 origin)
         {
             Id = id; Node = node; Template = template; Origin = origin;
+            Area = RoomArea.Of(template, origin);
             var pa = template.patrolArea;
             if (pa != null && pa.points.Length > 0)
             {
@@ -208,6 +211,7 @@ namespace TFC.Game
             var go = new GameObject(solid ? "Walls" : "Corridors");
             go.transform.SetParent(grid, false);
             var tm = go.AddComponent<Tilemap>();
+            RoomTiles.HideSeams(tm);
             var tr = go.AddComponent<TilemapRenderer>();
             tr.sortingOrder = sortingOrder;
             if (solid)

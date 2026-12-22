@@ -8,6 +8,8 @@ namespace TFC.Game
     {
         Vector3 Position { get; }
         bool CanBeHit { get; }
+        /// <summary>O kolik dál než běžného nepřítele jde cíl zasáhnout: střed velkého bosse je hluboko v jeho těle.</summary>
+        float ExtraReach { get; }
         void TakeDamage(float dmg, Vector2 from);
     }
 

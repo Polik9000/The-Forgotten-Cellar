@@ -117,6 +117,30 @@ namespace TFC.Tests
             finally { Object.DestroyImmediate(wall); }
         }
 
+        /// <summary>Za překážku se dá schovat i před pavučinou pavouka, nejen před jazykem ropuchy.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WebProjectile_StopsAtAnObstacle(bool obstacle)
+        {
+            var wall = obstacle ? MakeWall(new Vector2(2, 0), new Vector2(1f, 1f), LayerMask.NameToLayer("walls")) : null;
+            var go = new GameObject("web");
+            try
+            {
+                var web = go.AddComponent<WebProjectile>();
+                web.velocity = new Vector2(6, 0);
+                web.bounds = new Rect(-5, -5, 20, 10);
+                bool flying = true;
+                for (int i = 0; i < 30 && flying; i++) flying = web.Step(1f / 30f); // 1 s letu = 6 dlaždic
+                Assert.AreEqual(!obstacle, flying);
+                if (obstacle) Assert.Less(go.transform.position.x, 2f, "střela proletěla překážkou");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                if (wall != null) Object.DestroyImmediate(wall);
+            }
+        }
+
         /// <summary>TODO 6b: netopýr (a každý nepřítel) neopustí vnitřek své místnosti, ani když ho pohyb táhne ven.</summary>
         [Test]
         public void Enemy_CannotLeaveItsRoom()
@@ -124,7 +148,7 @@ namespace TFC.Tests
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
             var bat = NonBossEnemies().First(d => d.Behavior == EnemyBehavior.Erratic);
             var room = new Rect(10, 20, 9, 7);
-            var e = EnemyController.Create(cfg, bat, 1, 0, room, room.center, null, 1);
+            var e = EnemyController.Create(cfg, bat, 1, 0, new RoomArea(room.min, new RoomGrid(9, 7)), room.center, null, 1);
             try
             {
                 foreach (var push in new[] { new Vector2(50, 0), new Vector2(-50, 0), new Vector2(0, 50), new Vector2(0, -50), new Vector2(30, 30) })

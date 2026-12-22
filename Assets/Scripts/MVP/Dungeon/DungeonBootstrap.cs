@@ -113,7 +113,7 @@ namespace TFC.Game
             {
                 var room = Floor.Rooms[entry.RoomId];
                 var def = byId[entry.EnemyId];
-                var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Interior, pos, Player, run.CurrentFloorSeed + n++);
+                var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Area, pos, Player, run.CurrentFloorSeed + n++);
                 Enemies.Add(e);
             }
         }
@@ -125,7 +125,7 @@ namespace TFC.Game
             foreach (var d in FloorCfg.EnemyPool) if (d != null && d.Behavior == EnemyBehavior.Boss) { def = d; break; }
             if (def == null) { Debug.LogError("[DungeonBootstrap] Pool bossova patra neobsahuje bosse."); return; }
             var room = Floor.Rooms[0];
-            var e = EnemyController.Create(config, def, run.Floor, 0, room.Interior, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
+            var e = EnemyController.Create(config, def, run.Floor, 0, room.Area, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
             Enemies.Add(e);
             if (e.Brain is BossAI ai) ai.Setup(this);
             else Debug.LogError("[DungeonBootstrap] Boss nemá mozek BossAI.");
@@ -207,12 +207,15 @@ namespace TFC.Game
             var wayUpRoom = IsBossArena ? Floor.Rooms[0] : Floor.Rooms[Layout.Start.Id];
             WayUp = MakeStairs("WayUp", AnchorOrCenter(wayUpRoom, RoomAnchorKind.WayUp));
             WayUp.prompt = () => "E: Climb up to the village";
-            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say("You climb back up."); SceneManager.LoadScene(SceneNames.Village); };
+            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say("You climb back up."); LeaveTo(SceneNames.Village); };
+            // v aréně šipka ukazuje cestu i z kraje obrazovky: boss umírá jinde, než jsou schody
+            ExitMarker.Create(config, Cam, WayUp, up: true, guide: IsBossArena);
             if (IsBossArena) { WayUp.enabledForUse = false; return; }
 
             StairsDown = MakeStairs("StairsDown", AnchorOrCenter(Floor.Rooms[Layout.StairsDown.Id], RoomAnchorKind.StairsDown));
             StairsDown.prompt = () => "E: Descend";
             StairsDown.onUse = Descend;
+            ExitMarker.Create(config, Cam, StairsDown, up: false);
 
             if (Layout.WellRoom != null)
             {
@@ -273,7 +276,17 @@ namespace TFC.Game
             if (!GameSession.Descend()) return;
             GameEvents.RaiseDescended(fromFloor);
             GameSession.Say("You descend to floor " + run.Floor);
-            SceneManager.LoadScene(SceneNames.Dungeon);
+            LeaveTo(SceneNames.Dungeon);
+        }
+
+        /// <summary>
+        /// Odchod z patra. Scéna se vymění až po tomhle snímku a nepřátelé v něm ještě můžou udeřit: smrt po odchodu by
+        /// zahodila výpravu a hráč by místo ve vesnici začal znovu na patře 1.
+        /// </summary>
+        private void LeaveTo(string scene)
+        {
+            Player.Invulnerable = true;
+            SceneManager.LoadScene(scene);
         }
 
         /// <summary>Smrt (TODO 10): pravidla A3 + uložení, „YOU DIED“ a prsten přenese hráče do vesnice.</summary>
@@ -282,9 +295,21 @@ namespace TFC.Game
             // před PlayerDeath.Apply: GameSession.Die zahodí Run (patro, seed) a log potřebuje stav z okamžiku smrti
             var run = GameSession.State != null ? GameSession.State.Run : null;
             GameEvents.RaisePlayerDied(run != null ? run.Floor : 0, CurrentRoomId, Player.transform.position, Player.LastDamageSource);
+            CloseWindows();
             PlayerDeath.Apply();
             Hud.ShowDeath();
             StartCoroutine(PlayerDeath.ToVillage());
+        }
+
+        /// <summary>
+        /// Zavře truhlu, studnu i inventář. Hlad a jed tikají i s otevřeným oknem, takže hráč může umřít u truhly;
+        /// kdyby zůstala otevřená, šlo by z ní brát věci až po uplatnění pravidel smrti.
+        /// </summary>
+        private void CloseWindows()
+        {
+            if (ChestPanel.IsOpen) ChestPanel.Close();
+            if (WellPanel.IsOpen) WellPanel.Close();
+            Hud.CloseInventory();
         }
 
         /// <summary>

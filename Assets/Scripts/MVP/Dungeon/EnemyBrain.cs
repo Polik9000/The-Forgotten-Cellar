@@ -28,6 +28,9 @@ namespace TFC.Game
         /// <summary>True, když mozek sám řídí barvu spritu (schovaný had) a EnemyController ji nemá přepisovat.</summary>
         public virtual bool OwnsColor => false;
 
+        /// <summary>True, když nepřítel právě dělá něco, do čeho mu ostatní nemají strkat (rozběh, nápřah, výpad, úkryt).</summary>
+        public virtual bool Committed => false;
+
         /// <summary>Přidá mozek podle chování. Boss má BossAI.</summary>
         public static EnemyBrain AddFor(GameObject go, EnemyBehavior b)
         {

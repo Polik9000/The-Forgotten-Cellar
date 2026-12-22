@@ -14,6 +14,8 @@ namespace TFC.Game
 
         public IPlayerInput Input { get; set; }
         public bool InputEnabled { get; set; } = true;
+        /// <summary>Hráč odchází z patra: v posledním snímku před načtením scény ho už nic nesmí zabít.</summary>
+        public bool Invulnerable { get; set; }
         public Vector2 Facing { get; private set; } = Vector2.down;
         public Interactable NearestInteractable { get; private set; }
         public bool IsDead { get; private set; }
@@ -97,7 +99,7 @@ namespace TFC.Game
         /// <summary>Zásah od nepřítele. Vrací true, když hráč poškození skutečně utržil (ne při nesmrtelnosti po zásahu).</summary>
         public bool Hurt(float raw, string source = "unknown")
         {
-            if (IsDead || invuln > 0) return false;
+            if (IsDead || Invulnerable || invuln > 0) return false;
             float dmg = Mathf.Max(1f, raw - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
             GameSession.PlayerHp -= dmg;
             LastDamageSource = source;
@@ -105,25 +107,30 @@ namespace TFC.Game
             GameSession.AwardHit();
             invuln = HurtInvulnerability;
             flash = 0.2f;
-            if (GameSession.PlayerHp <= 0)
-            {
-                GameSession.PlayerHp = 0;
-                IsDead = true;
-                rb.linearVelocity = Vector2.zero;
-                Died?.Invoke();
-            }
+            if (GameSession.PlayerHp <= 0) Die();
             return true;
+        }
+
+        /// <summary>Smrt: hráč padne na zem a zešedne, o zbytek (pravidla, návrat do vesnice) se stará DungeonBootstrap.</summary>
+        private void Die()
+        {
+            GameSession.PlayerHp = 0;
+            IsDead = true;
+            rb.linearVelocity = Vector2.zero;
+            transform.rotation = Quaternion.Euler(0, 0, 90);
+            sr.color = new Color(0.5f, 0.5f, 0.55f);
+            Died?.Invoke();
         }
 
         /// <summary>Přímé poškození bez obrany (hlad, jed).</summary>
         public void HurtTrue(float dmg, string source = "unknown")
         {
-            if (IsDead) return;
+            if (IsDead || Invulnerable) return;
             GameSession.PlayerHp -= dmg;
             LastDamageSource = source;
             GameEvents.RaisePlayerHurt(dmg, source);
             flash = 0.15f;
-            if (GameSession.PlayerHp <= 0) { GameSession.PlayerHp = 0; IsDead = true; rb.linearVelocity = Vector2.zero; Died?.Invoke(); }
+            if (GameSession.PlayerHp <= 0) Die();
         }
 
         private void Update()
@@ -136,7 +143,7 @@ namespace TFC.Game
             if (invuln > 0 && flash <= 0) sr.color = new Color(1, 1, 1, (Mathf.FloorToInt(Time.time * 20) % 2 == 0) ? 0.5f : 1f);
 
             var cmd = Input != null ? Input.Poll() : default;
-            if (!InputEnabled || GameSession.UiOpen) cmd = new PlayerCommands { toggleInventory = cmd.toggleInventory };
+            if (!InputEnabled || GameSession.UiBlocksInput) cmd = new PlayerCommands { toggleInventory = cmd.toggleInventory };
 
             NearestInteractable = Interactable.Nearest(transform.position);
 
@@ -146,7 +153,9 @@ namespace TFC.Game
             if (pullTimer > 0)
             {
                 pullTimer -= Time.deltaTime;
-                rb.linearVelocity = (pullTarget - (Vector2)transform.position).normalized * 14f;
+                Vector2 pull = pullTarget - (Vector2)transform.position;
+                if (pull.magnitude < 0.25f) pullTimer = 0; // je u ropuchy, dál by kolem cíle jen cukal
+                rb.linearVelocity = pull.normalized * 14f;
             }
             else rb.linearVelocity = mv * speed;
 
@@ -175,7 +184,7 @@ namespace TFC.Game
             foreach (var e in Hittables.All)
             {
                 if (!e.CanBeHit) continue;
-                float d = Vector2.Distance(transform.position, e.Position);
+                float d = Vector2.Distance(transform.position, e.Position) - e.ExtraReach;
                 if (d < best) { best = d; target = e; }
             }
             if (target != null)
@@ -183,12 +192,12 @@ namespace TFC.Game
                 Facing = ((Vector2)(target.Position - transform.position)).normalized;
                 if (Mathf.Abs(Facing.x) > 0.1f) sr.sprite = Facing.x < 0 ? spriteLeft : spriteRight;
             }
-            float dmg = Mathf.Max(1f, GameSession.Stats.AttackDamage);
+            float dmg = GameSession.Stats.HitDamage;
             foreach (var e in Hittables.Copy())
             {
                 if (!e.CanBeHit) continue;
                 Vector2 to = e.Position - transform.position;
-                if (to.magnitude <= AttackReach && Vector2.Dot(to.normalized, Facing) > -0.2f) e.TakeDamage(dmg, transform.position);
+                if (to.magnitude <= AttackReach + e.ExtraReach && Vector2.Dot(to.normalized, Facing) > -0.2f) e.TakeDamage(dmg, transform.position);
             }
             var fx = World.MakeSprite("Slash", art.slash, transform.position + (Vector3)(Facing * 0.9f) + Vector3.up * 0.5f, 2000, null);
             fx.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(Facing.y, Facing.x) * Mathf.Rad2Deg - 90f);

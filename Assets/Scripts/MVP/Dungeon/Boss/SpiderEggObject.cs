@@ -21,6 +21,7 @@ namespace TFC.Game
         public SpiderEgg Egg => egg;
         public Vector3 Position => transform.position;
         public bool CanBeHit => egg != null && egg.IsActive;
+        public float ExtraReach => 0f;
 
         public static SpiderEggObject Create(DungeonBootstrap arena, EnemyDefinition boss, int floor, SpiderEgg egg, Vector2 pos, int seed, Action<EnemyController> onHatched)
         {
@@ -57,12 +58,19 @@ namespace TFC.Game
             Destroy(gameObject);
         }
 
+        /// <summary>Boss padl: vajíčko zmizí a nic se z něj nevylíhne, ani kdyby mělo právě v tomhle snímku.</summary>
+        public void Discard()
+        {
+            egg = null;
+            Destroy(gameObject);
+        }
+
         private void Hatch()
         {
             var def = boss.Spiderling;
             if (def != null && arena != null && arena.Player != null)
             {
-                var e = EnemyController.Create(arena.Config, def, floor, 0, arena.Floor.Rooms[0].Interior, transform.position, arena.Player, seed);
+                var e = EnemyController.Create(arena.Config, def, floor, 0, arena.Floor.Rooms[0].Area, transform.position, arena.Player, seed);
                 e.Active = true;
                 arena.Enemies.Add(e);
                 onHatched?.Invoke(e);

@@ -35,7 +35,7 @@ namespace TFC.Game
             if (now)
             {
                 GameSession.Slow.Apply();
-                if (!inside) GameSession.Say("Stuck in a web! Slowed.");
+                if (!inside) GameSession.Say("Webbed! You are slowed.");
             }
             inside = now;
         }

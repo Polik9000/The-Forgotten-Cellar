@@ -15,6 +15,7 @@ namespace TFC.Game
 
         public override bool CanBeHit => ambush == null || ambush.CanBeHit;
         public override bool OwnsColor => ambush != null && ambush.IsHidden;
+        public override bool Committed => ambush == null || ambush.IsHidden || lungeTimer > 0;
 
         protected override void OnInit()
         {
@@ -45,8 +46,8 @@ namespace TFC.Game
                 Strike();
                 return;
             }
-            if (Body.Dist > Body.Definition.ChaseRange) return;
-            if (Body.Dist > Body.Radius * 1.1f) Body.Move(Body.DirToPlayer * Body.Definition.Speed * dt);
+            if (Body.PlayerInRoom && Body.Dist > Body.Definition.ChaseRange) return;
+            if (Body.Dist > Body.Radius * 1.1f) Body.Approach(dt, Body.Definition.Speed);
             Strike();
         }
 
