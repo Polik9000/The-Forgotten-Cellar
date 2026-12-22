@@ -33,16 +33,53 @@ namespace TFC.Core
         {
             if (item == null) return "";
             var sb = new System.Text.StringBuilder();
-            sb.Append(string.IsNullOrEmpty(displayName) ? item.Id : displayName).Append(": ");
-            sb.Append(item.Type == ItemType.Gear && item.GearSlot != GearSlot.None ? "Gear (" + item.GearSlot + ")" : item.Type.ToString());
+            sb.Append(string.IsNullOrEmpty(displayName) ? item.Id : displayName).Append(": ").Append(TypeName(item));
             if (item.Damage > 0) sb.Append(", Damage ").Append(Num(item.Damage));
             if (item.Defense > 0) sb.Append(", Defense ").Append(Num(item.Defense));
             if (item.Nutrition > 0) sb.Append(", Nutrition ").Append(item.Nutrition);
+            if (item.PoisonChance > 0) sb.Append(", May poison you");
             if (item.HealAmount > 0) sb.Append(", Heals ").Append(Num(item.HealAmount));
             if (item.Rarity == Rarity.Rare) sb.Append(", Rare");
             sb.Append(", ").Append(item.Origin);
             return sb.ToString();
         }
+
+        /// <summary>
+        /// Popis předmětu na víc řádků pro panel Compare v inventáři: typ, čísla a co se s ním stane po smrti (pravidla A3).
+        /// Jen ASCII (pixelový font). Prázdný slot dá prázdný text.
+        /// </summary>
+        public static string ItemDetails(IItem item)
+        {
+            if (item == null) return "";
+            var sb = new System.Text.StringBuilder(TypeName(item));
+            if (item.Damage > 0) sb.Append("\nDamage ").Append(Num(item.Damage));
+            if (item.Defense > 0) sb.Append("\nDefense ").Append(Num(item.Defense));
+            if (item.Nutrition > 0) sb.Append("\nHunger +").Append(item.Nutrition);
+            if (item.PoisonChance > 0) sb.Append("\nMay poison you");
+            if (item.HealAmount > 0) sb.Append("\nHeals ").Append(Num(item.HealAmount));
+            if (item.Rarity == Rarity.Rare) sb.Append("\nRare");
+            sb.Append(item.Origin == ItemOrigin.Dungeon ? "\nLost if you die" : "\nKept if you die");
+            return sb.ToString();
+        }
+
+        /// <summary>Co předmět dělá, jedním krátkým řádkem do obchodu, např. „Damage 3“ nebo „Hunger +40“.</summary>
+        public static string ItemEffect(IItem item)
+        {
+            if (item.Damage > 0) return "Damage " + Num(item.Damage);
+            if (item.Defense > 0) return "Defense " + Num(item.Defense) + " (" + item.GearSlot + ")";
+            if (item.Nutrition > 0) return "Hunger +" + item.Nutrition;
+            if (item.HealAmount > 0) return "Heals " + Num(item.HealAmount);
+            return "";
+        }
+
+        /// <summary>Sloupec Stats v inventáři: staty hráče a pod nimi oba skilly s XP do dalšího levelu.</summary>
+        public static string StatsColumn(PlayerStats stats, SkillSet skills, string meleeName, string defenseName) =>
+            "Max HP " + Num(stats.MaxHp) + "\nDefense " + Num(stats.Defense) + "\nDamage " + Num(stats.HitDamage)
+            + "\n\n" + SkillLevel(meleeName, skills.Melee) + "\n" + SkillXp(skills.Melee)
+            + "\n\n" + SkillLevel(defenseName, skills.Defense) + "\n" + SkillXp(skills.Defense);
+
+        private static string TypeName(IItem item) =>
+            item.Type == ItemType.Gear && item.GearSlot != GearSlot.None ? "Gear (" + item.GearSlot + ")" : item.Type.ToString();
 
         private static string Num(float v) => v.ToString("0.##", Inv);
 

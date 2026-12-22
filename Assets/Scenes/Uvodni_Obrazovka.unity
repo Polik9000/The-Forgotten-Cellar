@@ -3860,12 +3860,30 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Movement: W, A, S, D\nInventory: E\nChest: F\n\nYou must have a weapon
-    in your hotbar to attack.\nSelect it using the number row (1\u20130), then click
-    on an enemy. If the enemy is in range, the cursor turns colored; otherwise, it's
-    grayscaled.\nThe same applies to healing potions, but you don't need to click
-    on an enemy to use them.\n\nOn the stairs, wait 1 second to be teleported to
-    the next floor."
+  m_text: 'Movement: W, A, S, D
+
+    Attack: left mouse button or Space
+
+    Interact:
+    E
+
+    Inventory: Tab
+
+    Hotbar: 1-4, then F to eat or drink the selected item
+
+
+    E
+    opens chests, uses wells and stairs, and talks to Martin. Your weapon belongs
+    in the weapon slot of the inventory. Food and potions work only from the hotbar.
+
+
+    Loot
+    the cellar, watch your hunger and decide: deeper, or back home? Every floor has
+    a way up in its first room and stairs down in the farthest one.
+
+    If you die,
+    you lose everything you found in the cellar. Coins, village gear and skills stay
+    with you.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

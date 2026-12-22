@@ -29,6 +29,12 @@ namespace TFC.Core
         /// <summary>Poškození jednoho zásahu: zbraň ve slotu zbraň × bonus Boje na blízko (bez zbraně 0).</summary>
         public float AttackDamage => inventory.WeaponDamage * skills.MeleeDamageMultiplier;
 
+        /// <summary>Poškození holýma rukama (placeholder, není v B3), aby hráč, který o zbraň přijde, nebyl úplně bezmocný.</summary>
+        public const float UnarmedDamage = 1f;
+
+        /// <summary>Kolik opravdu ubere jeden zásah hráče, i bez zbraně.</summary>
+        public float HitDamage => Math.Max(UnarmedDamage, AttackDamage);
+
         /// <summary>Kolik zásahů zabije nepřítele s daným HP (0, když hráč nemá zbraň).</summary>
         public int HitsToKill(float enemyHp)
         {

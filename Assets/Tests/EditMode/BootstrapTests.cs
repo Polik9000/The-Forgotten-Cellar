@@ -48,6 +48,23 @@ namespace TFC.Tests.EditMode
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
 
+        /// <summary>Tlačítko Tutorial v menu ukazovalo ovládání první hry (inventář E, truhla F). Musí sedět s KeyboardInput.</summary>
+        [Test]
+        public void MainMenu_TutorialDescribesTheRealControls()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Uvodni_Obrazovka.unity", OpenSceneMode.Single);
+            string text = null;
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var t in root.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                    if (t.text.StartsWith("Movement:")) text = t.text;
+            Assert.IsNotNull(text, "V menu chybí text nápovědy");
+            StringAssert.Contains("Inventory: Tab", text);
+            StringAssert.Contains("Interact: E", text);
+            StringAssert.Contains("then F to", text);
+            StringAssert.Contains("Attack: left mouse button or Space", text);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        }
+
         [Test]
         public void EveryEnemyAndItem_HasSprite()
         {

@@ -8,6 +8,9 @@ namespace TFC.Game
     /// <summary>Malé pomocné funkce pro sestavení UI kódem (canvas ve Screen Space – Camera, aby šel nahrát kamerou).</summary>
     public static class UiKit
     {
+        /// <summary>Tlačítko po kliknutí nezůstane vybrané. Jinak by ho mezerník (útok) nebo Enter stiskl znovu, třeba další nákup.</summary>
+        public static readonly Navigation NoKeyboard = new Navigation { mode = Navigation.Mode.None };
+
         public static Canvas MakeCanvas(string name, Camera cam, int order)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -64,6 +67,7 @@ namespace TFC.Game
             img.color = bg;
             var b = rt.gameObject.AddComponent<Button>();
             b.targetGraphic = img;
+            b.navigation = NoKeyboard;
             var cols = b.colors; cols.highlightedColor = new Color(1.3f, 1.3f, 1.3f); cols.pressedColor = new Color(0.7f, 0.7f, 0.7f); b.colors = cols;
             b.onClick.AddListener(() => onClick());
             var t = Text("Label", rt, font, label, fontSize, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, size, TextAlignmentOptions.Center);
@@ -80,6 +84,9 @@ namespace TFC.Game
     {
         public const int Scale = 3;
         public static readonly Color Locked = new Color(0f, 0f, 0f, 0.6f);
+        /// <summary>Tmavý text na šedém rámu a šedá samotného rámu (vzorek z Hrac_INV.png).</summary>
+        public static readonly Color Ink = new Color(0.12f, 0.1f, 0.09f);
+        public static readonly Color Paper = new Color32(135, 129, 126, 255);
 
         public static RectTransform Frame(string name, Transform parent, Sprite sprite, Vector2 anchor, Vector2 pos, Vector2? pivot = null)
         {
@@ -104,10 +111,38 @@ namespace TFC.Game
             return img;
         }
 
-        public static void Dim(Transform frame, float x, float y, float w, float h)
+        public static void Dim(Transform frame, float x, float y, float w, float h) => Fill(frame, x, y, w, h, Locked);
+
+        /// <summary>
+        /// Rám Chest_INV pro truhlu a studnu: popisek na tmavém pruhu nad ním a výplň mezery mezi horní a dolní částí
+        /// (rám je tam průhledný a prosvítal jím hráč, který stojí uprostřed obrazovky).
+        /// </summary>
+        public static RectTransform ChestFrame(string name, Transform parent, GameConfig cfg, out TextMeshProUGUI title)
         {
-            var img = Cell(frame, "Locked", x, y, w, h).gameObject.AddComponent<Image>();
-            img.color = Locked; img.raycastTarget = false;
+            var frame = Frame(name, parent, cfg.art.chestFrame, new Vector2(0.5f, 0.5f), Vector2.zero);
+            Fill(frame, 16, 33, 81, 2, new Color(0.1f, 0.1f, 0.1f));
+            var top = new Vector2(0.5f, 1);
+            UiKit.Image("TitleBack", frame, top, new Vector2(0, 4), new Vector2(460, 20), new Color(0, 0, 0, 0.75f), null, new Vector2(0.5f, 0));
+            title = UiKit.Text("Title", frame, cfg.font, "", 12, Color.white, top, new Vector2(0, 6), new Vector2(460, 16), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
+            return frame;
+        }
+
+        /// <summary>Jednobarevný obdélník, vrací objekt, který lze vypínat.</summary>
+        public static GameObject Fill(Transform frame, float x, float y, float w, float h, Color color)
+        {
+            var img = Cell(frame, "Fill", x, y, w, h).gameObject.AddComponent<Image>();
+            img.color = color; img.raycastTarget = false;
+            return img.gameObject;
+        }
+
+        /// <summary>Tmavý text v obdélníku rámu. Dlouhý text se zalomí.</summary>
+        public static TextMeshProUGUI Label(Transform frame, TMP_FontAsset font, float x, float y, float w, float h, float size, TextAlignmentOptions align)
+        {
+            var t = Cell(frame, "Label", x, y, w, h).gameObject.AddComponent<TextMeshProUGUI>();
+            if (font != null) t.font = font;
+            t.fontSize = size; t.color = Ink; t.alignment = align;
+            t.enableWordWrapping = true; t.raycastTarget = false; t.overflowMode = TextOverflowModes.Overflow;
+            return t;
         }
 
         /// <summary>Průhledné klikací pole nad slotem.</summary>
@@ -117,7 +152,7 @@ namespace TFC.Game
             var img = rt.gameObject.AddComponent<Image>();
             img.color = new Color(1, 1, 1, 0);
             var b = rt.gameObject.AddComponent<Button>();
-            b.targetGraphic = img; b.transition = Selectable.Transition.None;
+            b.targetGraphic = img; b.transition = Selectable.Transition.None; b.navigation = UiKit.NoKeyboard;
             b.onClick.AddListener(() => onClick());
         }
 

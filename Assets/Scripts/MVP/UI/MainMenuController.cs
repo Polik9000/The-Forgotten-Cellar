@@ -23,6 +23,8 @@ namespace TFC.Game
 
         private const string NewGameLabel = "New Game";
         private const string ConfirmLabel = "Overwrite save?";
+        /// <summary>Potvrzení platí až po chvilce (s), aby uloženou hru nepřepsal obyčejný dvojklik.</summary>
+        private const float ConfirmDelay = 0.4f;
 
         public GameConfig Config => config;
         public Button NewGameButton { get; private set; }
@@ -82,6 +84,7 @@ namespace TFC.Game
                 if (newGameText != null) newGameText.text = ConfirmLabel;
                 return;
             }
+            if (confirmUntil > 0 && Time.unscaledTime < confirmUntil - config.newGameConfirmSeconds + ConfirmDelay) return;
             confirmUntil = -1f;
             GameSession.NewGame(config);
             SceneManager.LoadScene(MenuFlow.SceneAfterNewGame);
