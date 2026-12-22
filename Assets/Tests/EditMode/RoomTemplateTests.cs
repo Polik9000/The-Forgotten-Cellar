@@ -39,6 +39,37 @@ namespace TFC.Tests.EditMode
             Assert.AreEqual(UnityEngine.Tilemaps.Tile.ColliderType.Grid, ((UnityEngine.Tilemaps.Tile)set.wallTile).colliderType);
         }
 
+        /// <summary>
+        /// Překážky jsou kamenné bloky, ne černá dlaždice „nic tu není“ (ta uprostřed místnosti vypadala jako díra v podlaze).
+        /// Každý blok má kraj podle sousedů a kolizi na celou buňku.
+        /// </summary>
+        [Test]
+        public void Obstacles_AreStoneBlocksWithEdgesMatchingTheirNeighbours()
+        {
+            var set = LoadSet();
+            int blocks = 0;
+            foreach (var t in set.templates.Concat(new[] { set.bossArena }).Select(p => Object.Instantiate(p)))
+            {
+                var map = t.obstacles;
+                bool Has(int x, int y) => map.HasTile(new Vector3Int(x, y, 0));
+                for (int y = 0; y < t.size.y; y++)
+                    for (int x = 0; x < t.size.x; x++)
+                    {
+                        if (!Has(x, y)) continue;
+                        blocks++;
+                        var cell = new Vector3Int(x, y, 0);
+                        string where = t.name + " " + cell;
+                        Assert.AreNotSame(set.wallTile, map.GetTile(cell), where);
+                        Assert.AreEqual(UnityEngine.Tilemaps.Tile.ColliderType.Grid, map.GetColliderType(cell), where);
+                        // rozložení listu 4×4: sloupec podle sousedů vlevo/vpravo, řádek podle sousedů nahoře/dole
+                        int Pick(bool before, bool after) => before && after ? 1 : after ? 0 : before ? 2 : 3;
+                        int col = Pick(Has(x - 1, y), Has(x + 1, y)), row = Pick(Has(x, y + 1), Has(x, y - 1));
+                        Assert.AreEqual("StoneBlock_" + (row * 4 + col), map.GetSprite(cell).name, where);
+                    }
+            }
+            Assert.Greater(blocks, 20);
+        }
+
         private static List<RoomTemplate> NormalInstances(RoomSet set)
         {
             var list = new List<RoomTemplate>();

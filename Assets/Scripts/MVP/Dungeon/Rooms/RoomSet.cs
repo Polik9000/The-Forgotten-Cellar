@@ -12,7 +12,7 @@ namespace TFC.Game
         public RoomTemplate bossArena;
         [Tooltip("Tobiasovy dlaždice (Assets/Tilemaps/netilemap_cesta-rozborena 1_N.asset), index = číslo dlaždice (TileIdx).")]
         public TileBase[] tiles;
-        [Tooltip("Tmavá dlaždice s kolizí (sprite 34, collider Grid): tmavé zdi kolem chodeb a překážky.")]
+        [Tooltip("Tmavá dlaždice s kolizí (sprite 34, collider Grid): neprůchozí tma kolem místností a chodeb. Překážky uvnitř místností jsou StoneBlock.")]
         public TileBase wallTile;
     }
 }
