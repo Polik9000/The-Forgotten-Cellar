@@ -11,6 +11,8 @@ namespace TFC.Game
         public static GameConfig Config { get; private set; }
         public static GameState State { get; private set; }
         public static Shop Shop { get; private set; }
+        public static Runesmith Runesmith { get; private set; }
+        public static RuneRules RuneRules { get; private set; }
         public static HungerMeter Hunger { get; private set; }
         public static PlayerStats Stats { get; private set; }
         /// <summary>Za koho se hraje.</summary>
@@ -141,11 +143,13 @@ namespace TFC.Game
             Config = config;
             State = state;
             Shop = config.shop.CreateShop();
+            RuneRules = config.runes.CreateRules();
+            Runesmith = new Runesmith(config.runes.InsertPrice, config.runes.ExtractPrice, config.catalog.Find);
             Hunger = config.hunger.Create();
             Poison = config.status.CreatePoison();
             Slow = config.status.CreateWebSlow();
             Character = config.CharacterFor(State.CharacterId);
-            Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense);
+            Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
             Rng = new System.Random(NextRunSeed != 0 ? NextRunSeed : Environment.TickCount);
             PlayerHp = Stats.MaxHp;
             UiOpen = false;
@@ -199,6 +203,18 @@ namespace TFC.Game
 
         public static TradeResult Buy(IItem item) => AutoSave.Buy(Shop, State, item);
         public static TradeResult Sell(SlotRef slot) => AutoSave.Sell(Shop, State, slot);
+
+        public static RuneResult InsertRune(SlotRef item, SlotRef rune)
+        {
+            var what = State.Inventory.Get(rune);
+            var res = AutoSave.Runes(State, () => Runesmith.Insert(State, item, rune));
+            if (res == RuneResult.Ok) GameEvents.RaiseRuneInserted(State.Inventory.Get(item).Id, what.Id);
+            return res;
+        }
+
+        public static RuneResult RemoveRune(SlotRef item, int index, bool keep) => AutoSave.Runes(State, () => Runesmith.Remove(State, item, index, keep));
+        public static RuneResult MergeRunes(Rune rune) => AutoSave.Runes(State, () => Runesmith.Merge(State, rune));
+
         public static TradeResult CollectFromWell()
         {
             var item = State.WellItem;
@@ -253,6 +269,9 @@ namespace TFC.Game
             AnnounceLevel(SkillId.Defense);
         }
 
+        /// <summary>Zásah zbraní s runou Krve hráče vyléčí.</summary>
+        public static void HealByHit() => PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + Stats.Runes.HealPerHit);
+
         /// <summary>
         /// Odchod z pauzy do hlavního menu: uloží se stejně jako při vypnutí hry, takže odchod uprostřed výpravy se při Continue
         /// vyhodnotí jako smrt.
@@ -301,7 +320,9 @@ namespace TFC.Game
             return false;
         }
 
-        public static string Name(IItem item) => (item as ItemDefinition) != null ? ((ItemDefinition)item).DisplayName : item.Id;
-        public static Sprite Icon(IItem item) => (item as ItemDefinition)?.Icon;
+        /// <summary>Asset předmětu, i když jsou v něm runy.</summary>
+        private static ItemDefinition Definition(IItem item) => RunedItem.Plain(item) as ItemDefinition;
+        public static string Name(IItem item) => Definition(item) != null ? Definition(item).DisplayName : item.Id;
+        public static Sprite Icon(IItem item) => Definition(item)?.Icon;
     }
 }

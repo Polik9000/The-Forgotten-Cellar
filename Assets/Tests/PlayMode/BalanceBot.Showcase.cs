@@ -382,7 +382,7 @@ namespace TFC.Tests.PlayMode
             yield return Tick();
         }
 
-        private static void Give(SlotRef slot, ItemDefinition item) => Assert.IsTrue(GameSession.State.Inventory.TryPlace(slot, item), item.Id + " nejde do " + slot);
+        private static void Give(SlotRef slot, IItem item) => Assert.IsTrue(GameSession.State.Inventory.TryPlace(slot, item), item.Id + " nejde do " + slot);
 
         private ItemDefinition Item(string id)
         {
@@ -449,6 +449,16 @@ namespace TFC.Tests.PlayMode
                 village.Shop.Buy(Item("bread"));
                 yield return Shot("ui-04-shop");
                 village.Shop.Close();
+                // runotepec: elfí výbava s runami, tři stejné ke spojení
+                Give(SlotRef.Backpack(8), RunedItem.With(Item("elven_mail"), new[] { new Rune(RuneKind.Stone), new Rune(RuneKind.Wind, 2) }));
+                Give(SlotRef.Backpack(9), Item("rune_stone1")); Give(SlotRef.Backpack(10), Item("rune_stone1")); Give(SlotRef.Backpack(11), Item("rune_stone1"));
+                yield return VillageWalk(village.Player, new Vector2(6.2f, 2.9f), 0.2f, 10f);
+                yield return Shot("ui-04e-runesmith-spot");
+                village.RunePanel.Open();
+                village.RunePanel.Select(SlotRef.Backpack(8));
+                yield return Shot("ui-04f-runesmith");
+                village.RunePanel.Close();
+                for (int b = 8; b < Inventory.BackpackSize; b++) GameSession.State.Inventory.Remove(SlotRef.Backpack(b));
                 yield return Idle(3.2f); // hláška z obchodu zmizí
                 yield return VillageWalk(village.Player, new Vector2(9.5f, 2.2f), 0.2f, 10f);
                 yield return Shot("ui-04b-dagger-left");
@@ -485,7 +495,7 @@ namespace TFC.Tests.PlayMode
                 yield return Shot("ui-07d-pause");
                 dg.Pause.Window.Close();
                 yield return Tick();
-                dg.ChestPanel.Open(new List<ItemDefinition> { Item("rusk"), Item("cap_of_stealth"), Item("rusk"), Item("pants_of_stealth"), Item("raw_meat") });
+                dg.ChestPanel.Open(new List<IItem> { Item("rusk"), Item("cap_of_stealth"), Item("rusk"), Item("pants_of_stealth"), Item("raw_meat") });
                 yield return Shot("ui-08-chest");
                 Hover(SlotRef.Backpack(2), true);
                 yield return Shot("ui-09-chest-hover");

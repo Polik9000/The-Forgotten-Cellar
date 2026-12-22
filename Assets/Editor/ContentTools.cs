@@ -20,6 +20,7 @@ namespace TFC.EditorTools
         public static void BuildAll()
         {
             BuildCharacters();
+            BuildRunes();
             BuildCryptLoot();
             BuildCryptEnemies();
             EnemyPrefabTools.BuildEnemyPrefabs();
@@ -53,28 +54,44 @@ namespace TFC.EditorTools
                 ("introFirstPage", "Your commander never taught you much. How to hold a sword, how to take a blow, how to march until you drop.\n\nOn your last day, he pressed an old map into your hand."));
         }
 
+        // ---------------- runy (A8) ----------------
+
+        private const string RuneItems = Items + "Runes/";
+
+        private static void BuildRunes()
+        {
+            AssetKit.Ensure<RuneConfig>("Assets/Data/RuneConfig.asset");
+            foreach (RuneKind kind in System.Enum.GetValues(typeof(RuneKind)))
+                for (int tier = 1; tier <= Rune.MaxTier; tier++)
+                    AssetKit.Ensure<ItemDefinition>(RuneItems + kind + tier + ".asset", ("id", "rune_" + new Rune(kind, tier).Code), ("displayName", kind + " Rune"),
+                        ("icon", Sprite(ItemArt + "Rune_" + kind + tier + ".png")), ("type", ItemType.Rune), ("rarity", Rarity.Rare), ("origin", ItemOrigin.Dungeon),
+                        ("runeKind", kind), ("runeTier", tier));
+        }
+
         // ---------------- The Elven Crypts (A6) ----------------
 
-        private static ItemDefinition Gear(string file, string id, string name, ItemType type, GearSlot slot, Rarity rarity, float damage, float defense) =>
+        private static ItemDefinition Gear(string file, string id, string name, ItemType type, GearSlot slot, Rarity rarity, float damage, float defense, int runeSlots) =>
             AssetKit.Ensure<ItemDefinition>(Items + file + ".asset", ("id", id), ("displayName", name), ("icon", Sprite(ItemArt + file + ".png")), ("type", type),
-                ("gearSlot", slot), ("rarity", rarity), ("origin", ItemOrigin.Dungeon), ("damage", damage), ("defense", defense));
+                ("gearSlot", slot), ("rarity", rarity), ("origin", ItemOrigin.Dungeon), ("damage", damage), ("defense", defense), ("runeSlots", runeSlots));
 
         private static void BuildCryptLoot()
         {
             // slabší než lektvar od Martina (10), stejně jako jídlo z truhel je méně výživné (A5); po smrti zmizí jako každá věc z kobky
             var potion = AssetKit.Ensure<ItemDefinition>(Items + "DustyPotion.asset", ("id", "dusty_potion"), ("displayName", "Dusty Potion"), ("icon", Sprite(ItemArt + "DustyPotion.png")),
                 ("type", ItemType.Consumable), ("origin", ItemOrigin.Dungeon), ("healAmount", 7));
+            // kostlivci maso nemají a hlad je tu skoro dvakrát rychlejší než na prvním patře, proto jídlo padá nejčastěji (opakování v poolu = váha)
+            var bread = AssetKit.Ensure<ItemDefinition>(Items + "ElvenBread.asset", ("id", "elven_bread"), ("displayName", "Elven Bread"), ("icon", Sprite(ItemArt + "ElvenBread.png")),
+                ("type", ItemType.Food), ("origin", ItemOrigin.Dungeon), ("nutrition", 30));
             var pool = new[]
             {
-                potion,
-                AssetKit.Ensure<ItemDefinition>(Items + "ElvenBread.asset", ("id", "elven_bread"), ("displayName", "Elven Bread"), ("icon", Sprite(ItemArt + "ElvenBread.png")),
-                    ("type", ItemType.Food), ("origin", ItemOrigin.Dungeon), ("nutrition", 25)),
-                Gear("ElvenBlade", "elven_blade", "Elven Blade", ItemType.Weapon, GearSlot.None, Rarity.Rare, 4, 0),
-                Gear("ElvenHelm", "elven_helm", "Elven Helm", ItemType.Gear, GearSlot.Head, Rarity.Common, 0, 2),
-                Gear("ElvenMail", "elven_mail", "Elven Mail", ItemType.Gear, GearSlot.Body, Rarity.Rare, 0, 3),
-                Gear("ElvenGreaves", "elven_greaves", "Elven Greaves", ItemType.Gear, GearSlot.Legs, Rarity.Common, 0, 2),
+                bread, bread, bread, potion, potion,
+                Gear("ElvenBlade", "elven_blade", "Elven Blade", ItemType.Weapon, GearSlot.None, Rarity.Rare, 4, 0, 3),
+                Gear("ElvenHelm", "elven_helm", "Elven Helm", ItemType.Gear, GearSlot.Head, Rarity.Common, 0, 2, 2),
+                Gear("ElvenMail", "elven_mail", "Elven Mail", ItemType.Gear, GearSlot.Body, Rarity.Rare, 0, 3, 3),
+                Gear("ElvenGreaves", "elven_greaves", "Elven Greaves", ItemType.Gear, GearSlot.Legs, Rarity.Common, 0, 2, 2),
             };
-            AssetKit.Ensure<LootTableDefinition>(Loot + "CryptLoot.asset", ("pool", pool), ("minItems", 1), ("maxItems", 2), ("coinChance", 0.1f), ("coinMin", 3), ("coinMax", 8));
+            AssetKit.Ensure<LootTableDefinition>(Loot + "CryptLoot.asset", ("pool", pool), ("minItems", 1), ("maxItems", 2), ("coinChance", 0.1f), ("coinMin", 3), ("coinMax", 8),
+                ("finds", System.Enum.GetValues(typeof(RuneKind)).Cast<RuneKind>().Select(k => AssetKit.Load<ItemDefinition>(RuneItems + k + "1.asset")).ToArray()), ("findChance", 0.3f));
         }
 
         private static EnemyDefinition CryptEnemy(string file, string id, string name, EnemyBehavior behavior, params (string field, object value)[] numbers) =>

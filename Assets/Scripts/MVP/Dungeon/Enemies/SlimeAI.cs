@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Sliz (Splitter): poskakuje k hráči a po smrti se rozdělí na menší (EnemyDefinition.SplitInto).</summary>
+    /// <summary>Sliz (Splitter): poskakuje k hráči a po smrti se rozdělí na menší (EnemyDefinition.SplitInto). Hořící shoří celý.</summary>
     public class SlimeAI : EnemyBrain
     {
         private const float HopSpeed = 7f, Squash = 0.14f, SplitDistance = 0.5f;
@@ -23,7 +23,7 @@ namespace TFC.Game
         public override void OnDeath()
         {
             var def = Body.Definition;
-            if (def.SplitInto == null) return;
+            if (def.SplitInto == null || Body.IsBurning) return;
             float start = (float)Body.Rng.NextDouble() * 360f;
             for (int i = 0; i < def.SplitCount; i++)
             {

@@ -43,6 +43,8 @@ namespace TFC.Game
         public static event Action<string> EnemyHit;
         /// <summary>Nepřítel padl (Id nepřítele, patro).</summary>
         public static event Action<string, int> EnemyKilled;
+        /// <summary>Runotepec vložil runu: id předmětu a id runy.</summary>
+        public static event Action<string, string> RuneInserted;
         /// <summary>Hrobník oživil kostlivce (Id oživeného).</summary>
         public static event Action<string> EnemyRevived;
         /// <summary>Truhla se ukázala být mimikem (patro).</summary>
@@ -73,6 +75,7 @@ namespace TFC.Game
         public static void RaisePlayerHurt(float dmg, string source) => PlayerHurt?.Invoke(dmg, source);
         public static void RaiseEnemyHit(string enemyId) => EnemyHit?.Invoke(enemyId);
         public static void RaiseEnemyKilled(string enemyId, int floor) => EnemyKilled?.Invoke(enemyId, floor);
+        public static void RaiseRuneInserted(string itemId, string runeId) => RuneInserted?.Invoke(itemId, runeId);
         public static void RaiseEnemyRevived(string enemyId) => EnemyRevived?.Invoke(enemyId);
         public static void RaiseMimicRevealed(int floor) => MimicRevealed?.Invoke(floor);
         public static void RaiseBossEngaged() => BossEngaged?.Invoke();

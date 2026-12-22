@@ -15,6 +15,9 @@ namespace TFC.Game
         [SerializeField, Range(0f, 1f)] private float coinChance = 0.1f;
         [SerializeField] private int coinMin = 1;
         [SerializeField] private int coinMax = 5;
+        [Tooltip("Vzácné nálezy navíc (runy): jeden z nich s danou šancí.")]
+        [SerializeField] private List<ItemDefinition> finds = new List<ItemDefinition>();
+        [SerializeField, Range(0f, 1f)] private float findChance;
 
         public IReadOnlyList<ItemDefinition> Pool => pool;
         public int MinItems => minItems;
@@ -22,8 +25,10 @@ namespace TFC.Game
         public float CoinChance => coinChance;
         public int CoinMin => coinMin;
         public int CoinMax => coinMax;
+        public IReadOnlyList<ItemDefinition> Finds => finds;
+        public float FindChance => findChance;
 
         public LootTable Create() =>
-            new LootTable(pool.Cast<IItem>().ToList(), minItems, maxItems, coinChance, coinMin, coinMax);
+            new LootTable(pool.Cast<IItem>().ToList(), minItems, maxItems, coinChance, coinMin, coinMax, finds.Cast<IItem>().ToList(), findChance);
     }
 }

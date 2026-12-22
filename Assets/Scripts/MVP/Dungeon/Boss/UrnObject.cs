@@ -1,4 +1,5 @@
 using System;
+using TFC.Core;
 using UnityEngine;
 
 namespace TFC.Game
@@ -34,14 +35,15 @@ namespace TFC.Game
         private void OnEnable() => Hittables.Register(this);
         private void OnDisable() => Hittables.Unregister(this);
 
-        public void TakeDamage(float dmg, Vector2 from, bool magic = false)
+        public bool TakeDamage(float dmg, Vector2 from, bool magic = false, RuneEffects runes = default)
         {
-            if (!CanBeHit) return;
+            if (!CanBeHit) return false;
             hp -= dmg;
             flash = 0.12f;
-            if (hp > 0) return;
+            if (hp > 0) return true;
             sr.sprite = brokenSprite;
             onBroken?.Invoke();
+            return true;
         }
 
         private void Update()

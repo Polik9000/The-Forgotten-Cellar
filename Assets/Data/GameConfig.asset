@@ -20,6 +20,7 @@ MonoBehaviour:
   status: {fileID: 11400000, guid: c46296ec642647dab3ac9f3a8296c5b4, type: 2}
   shop: {fileID: 11400000, guid: 88ebde1d5587487f9aa1fa829667b65a, type: 2}
   catalog: {fileID: 11400000, guid: adda7332f6e74265b8d399401a2eb424, type: 2}
+  runes: {fileID: 11400000, guid: 00e72e7fb4093194ca011b25140bf3a2, type: 2}
   floors:
   - {fileID: 11400000, guid: ae994387cb2345e19841479c50b974aa, type: 2}
   - {fileID: 11400000, guid: 244bdd5b87304a3c944c2e655e28bd64, type: 2}
@@ -57,6 +58,7 @@ MonoBehaviour:
     villageWell: {fileID: 21300000, guid: 6bc7bbbcc4fb8764ca901375fbe58c91, type: 3}
     cellarEntrance: {fileID: 21300000, guid: 352105b0b99dcd74a988e228a5d7546b, type: 3}
     martin: {fileID: 21300000, guid: f6ada644c83b9a142ba0bf2cdc918e84, type: 3}
+    runesmith: {fileID: 21300000, guid: 61cbf20d3466f1d43a65de2030b778b7, type: 3}
     stallFront: {fileID: 21300000, guid: a790680068a2c0c4c9b252a148a99aad, type: 3}
     shopPanel: {fileID: 21300000, guid: 32fc5e5fa230b0b428cd3bdd88583b63, type: 3}
     hungerIcon: {fileID: 21300000, guid: d82622ccf1c052c46873a1d01959c4c7, type: 3}

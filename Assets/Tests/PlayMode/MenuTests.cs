@@ -162,6 +162,35 @@ namespace TFC.Tests.PlayMode
             Assert.AreEqual("knight", GameSession.Character.Id);
         }
 
+        /// <summary>Runotepec myší: vybrat zbraň, vložit runu za mince, zničit ji až na druhé kliknutí.</summary>
+        [UnityTest]
+        public IEnumerator Runesmith_InsertsAndDestroysARune()
+        {
+            GameSession.NewGame(config);
+            GameSession.State.Coins = 30;
+            var inv = GameSession.State.Inventory;
+            Assert.IsTrue(inv.TryPlace(SlotRef.Hotbar(1), config.catalog.Find("elven_blade")));
+            Assert.IsTrue(inv.TryAdd(config.catalog.Find("rune_fire1")));
+            yield return Load(SceneNames.Village);
+            var village = Object.FindAnyObjectByType<VillageBootstrap>();
+            village.RunesmithTalk.onUse();
+            Assert.IsTrue(village.RunePanel.IsOpen);
+            yield return Click("Choose");
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return Click("Insert 5");
+            Assert.AreEqual(25, GameSession.State.Coins);
+            Assert.AreEqual(new Rune(RuneKind.Fire), inv.Get(SlotRef.Hotbar(1)).Runes.Single());
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return Click("Destroy");
+            Assert.AreEqual(1, inv.Get(SlotRef.Hotbar(1)).Runes.Count, "jedno kliknutí runu zničit nesmí");
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return Click("Really?");
+            Assert.AreEqual(0, inv.Get(SlotRef.Hotbar(1)).Runes.Count);
+            yield return Click("Close (Esc)");
+            Assert.IsFalse(village.RunePanel.IsOpen);
+            Assert.IsFalse(GameSession.UiOpen);
+        }
+
         /// <summary>Pauza zastaví svět i hráče, projde se z ní do nastavení a zpátky a po zavření hra běží dál.</summary>
         [UnityTest]
         public IEnumerator Pause_StopsTheGameAndOpensSettings()
@@ -240,6 +269,12 @@ namespace TFC.Tests.PlayMode
             yield return null;
             AssertNoEnglish("obchod");
             village.Shop.Close();
+            GameSession.State.Inventory.TryAdd(config.catalog.Find("elven_mail"));
+            GameSession.State.Inventory.TryAdd(config.catalog.Find("rune_stone1"));
+            village.RunePanel.Open();
+            yield return null;
+            AssertNoEnglish("runotepec");
+            village.RunePanel.Close();
             village.Hud.OpenInventory();
             yield return null;
             AssertNoEnglish("inventář");
@@ -247,7 +282,7 @@ namespace TFC.Tests.PlayMode
             GameSession.StartRun();
             yield return Load(SceneNames.Dungeon);
             var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
-            dungeon.ChestPanel.Open(new List<ItemDefinition> { config.catalog.Find("rusk") });
+            dungeon.ChestPanel.Open(new List<IItem> { config.catalog.Find("rusk") });
             yield return null;
             AssertNoEnglish("truhla");
             dungeon.ChestPanel.Close();

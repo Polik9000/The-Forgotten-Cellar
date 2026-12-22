@@ -27,14 +27,20 @@ namespace TFC.Core
         private readonly IReadOnlyList<IItem> pool;
         private readonly int minItems, maxItems, coinMin, coinMax;
         private readonly double coinChance;
+        private readonly IReadOnlyList<IItem> finds;
+        private readonly double findChance;
 
+        /// <param name="finds">Vzácné nálezy navíc (runy), jeden s šancí <paramref name="findChance"/>. Null = žádné.</param>
         public LootTable(IReadOnlyList<IItem> pool, int minItems, int maxItems,
-                         double coinChance, int coinMin, int coinMax)
+                         double coinChance, int coinMin, int coinMax, IReadOnlyList<IItem> finds = null, double findChance = 0)
         {
             if (pool == null || pool.Count == 0) throw new ArgumentException("Pool je prázdný.", nameof(pool));
             if (minItems < 0 || maxItems < minItems) throw new ArgumentException("Neplatný rozsah předmětů.");
             if (coinChance < 0 || coinChance > 1) throw new ArgumentException("Šance musí být 0–1.", nameof(coinChance));
             if (coinMin < 0 || coinMax < coinMin) throw new ArgumentException("Neplatný rozsah mincí.");
+            if (findChance < 0 || findChance > 1) throw new ArgumentException("Šance musí být 0–1.", nameof(findChance));
+            this.finds = finds;
+            this.findChance = finds != null && finds.Count > 0 ? findChance : 0;
             this.pool = pool;
             this.minItems = minItems;
             this.maxItems = maxItems;
@@ -71,6 +77,7 @@ namespace TFC.Core
                 if (Lucky(rng, luck.BetterItem)) KeepBest(candidates);
                 items.Add(candidates[rng.Next(candidates.Count)]);
             }
+            if (Lucky(rng, (float)findChance)) items.Add(finds[rng.Next(finds.Count)]);
             int coins = rng.NextDouble() < coinChance ? rng.Next(coinMin, coinMax + 1) : 0;
             if (items.Count == 0 && coins == 0 && count > 0) coins = rng.Next(coinMin, coinMax + 1);
             return new LootResult(items, coins);

@@ -163,6 +163,9 @@ namespace TFC.Core
         public IReadOnlyList<string> Chest(float t, int floor)
             => Add(t, "chest floor=" + I(floor));
 
+        public IReadOnlyList<string> RuneInserted(float t, string item, string rune)
+            => Add(t, "rune_insert item=" + Word(item) + " rune=" + Word(rune));
+
         /// <summary>Hrobník oživil kostlivce.</summary>
         public IReadOnlyList<string> EnemyRevived(float t, string enemy)
             => Add(t, "enemy_revived enemy=" + Word(enemy));

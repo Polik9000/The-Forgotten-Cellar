@@ -14,7 +14,7 @@ namespace TFC.Tests
 
         [Test]
         public void ItemDetails_CellarGear_WarnsThatDeathTakesIt() =>
-            Assert.AreEqual("Gear (Head)\nDefense 1\nLost if you die", HudText.ItemDetails(TestState.Item("CapOfStealth")));
+            Assert.AreEqual("Gear (Head)\nDefense 1\nFree rune slots: 1\nLost if you die", HudText.ItemDetails(TestState.Item("CapOfStealth")));
 
         [Test]
         public void ItemDetails_RawMeat_WarnsAboutPoison() =>

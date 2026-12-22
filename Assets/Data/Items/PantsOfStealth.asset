@@ -25,3 +25,6 @@ MonoBehaviour:
   damage: 0
   defense: 1
   poisonChance: 0
+  runeSlots: 1
+  runeKind: 0
+  runeTier: 1

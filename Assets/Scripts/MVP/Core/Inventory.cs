@@ -167,6 +167,24 @@ namespace TFC.Core
         /// <summary>Zbraň v ruce, nebo null, když hráč drží něco jiného nebo nic.</summary>
         public IItem HeldWeapon => SelectedHotbarItem != null && SelectedHotbarItem.Type == ItemType.Weapon ? SelectedHotbarItem : null;
 
+        /// <summary>Co hráč právě používá: nasazené brnění a zbraň v ruce (odtud platí runy).</summary>
+        public IEnumerable<IItem> UsedItems()
+        {
+            foreach (var it in gear) if (it != null) yield return it;
+            if (HeldWeapon != null) yield return HeldWeapon;
+        }
+
+        /// <summary>Adresy všech slotů: hotbar, na sobě, batoh.</summary>
+        public static IEnumerable<SlotRef> AllSlots
+        {
+            get
+            {
+                for (int i = 0; i < HotbarSize; i++) yield return SlotRef.Hotbar(i);
+                for (int i = 0; i < GearSize; i++) yield return new SlotRef(SlotArea.Gear, i);
+                for (int i = 0; i < BackpackSize; i++) yield return SlotRef.Backpack(i);
+            }
+        }
+
         public IEnumerable<IItem> AllItems()
         {
             foreach (var arr in new[] { backpack, gear, hotbar })

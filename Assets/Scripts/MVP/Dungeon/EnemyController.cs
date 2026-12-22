@@ -22,6 +22,7 @@ namespace TFC.Game
         /// <summary>Rezerva k dosahu útoku: hráč je široký.</summary>
         private const float ReachPadding = 0.35f;
         private static readonly Color HitColor = new Color(1f, 0.6f, 0.6f);
+        private static readonly Color BurningColor = new Color(1f, 0.65f, 0.3f), PoisonedColor = new Color(0.65f, 1f, 0.5f), ChilledColor = new Color(0.6f, 0.85f, 1f);
         /// <summary>Barva, do které nepřítel při nápřahu zčervená.</summary>
         public static readonly Color WindupColor = new Color(1f, 0.2f, 0.2f);
 
@@ -52,6 +53,9 @@ namespace TFC.Game
         public System.Random Rng => rng;
         public EnemyBrain Brain => brain;
         public Vector3 Position => transform.position;
+        /// <summary>Hoří po zásahu zbraní s runou Ohně (sliz se pak po smrti nerozdělí).</summary>
+        public bool IsBurning => afflictions.IsBurning;
+        public bool IsChilled => afflictions.IsChilled;
 
         private PlayerController player;
         private GameConfig config;
@@ -59,6 +63,7 @@ namespace TFC.Game
         private Vector2 home;
         private SpriteRenderer sr;
         private EnemyBrain brain;
+        private readonly Afflictions afflictions = new Afflictions();
         private float atkCd, flash, edge;
         private bool settled;
         private System.Random rng;
@@ -132,16 +137,23 @@ namespace TFC.Game
         private void OnEnable() { All.Add(this); Hittables.Register(this); }
         private void OnDisable() { All.Remove(this); Hittables.Unregister(this); }
 
-        public void TakeDamage(float dmg, Vector2 from, bool magic = false)
+        public bool TakeDamage(float dmg, Vector2 from, bool magic = false, RuneEffects runes = default)
         {
-            if (!CanBeHit) return;
+            if (!CanBeHit) return false;
             GameEvents.RaiseEnemyHit(Definition.Id);
             if (brain != null) dmg = brain.FilterDamage(dmg, from, magic);
-            if (dmg <= 0) return; // rána skončila na štítu
-            Hp -= dmg;
+            if (dmg <= 0) return false; // rána skončila na štítu
+            if (GameSession.RuneRules != null) afflictions.Apply(runes, GameSession.RuneRules); // dřív než smrt: hořící sliz se nerozdělí
             flash = 0.12f;
             var away = ((Vector2)transform.position - from).normalized;
             Move(away * 0.5f);
+            Lose(dmg);
+            return true;
+        }
+
+        private void Lose(float hp)
+        {
+            Hp -= hp;
             if (Hp <= 0 && (brain == null || !brain.SurvivesZeroHp())) Die();
         }
 
@@ -218,10 +230,17 @@ namespace TFC.Game
         {
             if (Definition == null || !Active || player == null || player.IsDead) return;
             float dt = Time.deltaTime;
-            atkCd -= dt;
             flash -= dt;
+            float fromRunes = afflictions.Tick(dt);
+            if (fromRunes > 0 && CanBeHit)
+            {
+                Lose(fromRunes);
+                if (Hp <= 0) return;
+            }
+            dt *= afflictions.SpeedMultiplier; // Led zpomalí všechno: chůzi, nápřah i pauzy mezi útoky
+            atkCd -= dt;
             if (brain == null) return;
-            if (!brain.OwnsColor) sr.color = Color.white;
+            if (!brain.OwnsColor) sr.color = afflictions.IsBurning ? BurningColor : afflictions.IsPoisoned ? PoisonedColor : afflictions.IsChilled ? ChilledColor : Color.white;
             if (DirToPlayer.x != 0 && !brain.Committed) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
             brain.Tick(dt);
             if (!brain.Committed && PlayerInRoom) KeepApart(dt); // doma ne: místa smečky jsou blízko u sebe a přetahovala by se

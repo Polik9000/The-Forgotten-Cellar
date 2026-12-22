@@ -99,6 +99,7 @@ namespace TFC.Game
             }
             if (confirmUntil > 0 && Time.unscaledTime < confirmUntil - config.newGameConfirmSeconds + ConfirmDelay) return;
             confirmUntil = -1f;
+            if (newGameText != null) newGameText.Localize("New Game"); // hráč se může vrátit do menu
             Characters.Open();
         }
 

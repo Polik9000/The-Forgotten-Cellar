@@ -63,6 +63,29 @@ namespace TFC.Core
             if (item.PoisonChance > 0) parts.Add(Loc.T("May poison you"));
             if (item.HealAmount > 0) parts.Add(Loc.F("Heals {0}", Num(item.HealAmount)));
             if (item.Rarity == Rarity.Rare) parts.Add(Loc.T("Rare"));
+            foreach (var r in item.Runes) parts.Add(RuneName(r));
+            int free = item.RuneSlots - item.Runes.Count;
+            if (free > 0) parts.Add(Loc.F("Free rune slots: {0}", free));
+            if (item.Rune is Rune rune) parts.Add(Loc.T(RuneHint(rune.Kind)));
+        }
+
+        private static readonly string[] Roman = { "", " II", " III" };
+
+        /// <summary>Jméno runy, např. „Fire Rune“ nebo „Fire Rune II“.</summary>
+        public static string RuneName(Rune rune) => Loc.T(rune.Kind + " Rune") + Roman[rune.Tier - 1];
+
+        /// <summary>Klíč do překladu: co runa dělá a kam patří.</summary>
+        public static string RuneHint(RuneKind kind)
+        {
+            switch (kind)
+            {
+                case RuneKind.Fire: return Loc.Key("Weapon: sets enemies on fire");
+                case RuneKind.Poison: return Loc.Key("Weapon: poisons enemies");
+                case RuneKind.Ice: return Loc.Key("Weapon: slows enemies");
+                case RuneKind.Blood: return Loc.Key("Weapon: hits heal you");
+                case RuneKind.Stone: return Loc.Key("Armor: more defense");
+                default: return Loc.Key("Armor: faster walking");
+            }
         }
 
         /// <summary>Co předmět dělá, jedním krátkým řádkem do obchodu, např. „Damage 3“ nebo „Hunger +40“.</summary>

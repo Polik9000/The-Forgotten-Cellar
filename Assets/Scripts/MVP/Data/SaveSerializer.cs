@@ -9,7 +9,9 @@ namespace TFC.Game
     /// <summary>Převod GameState ⇄ JSON. Poškozená nebo chybějící data nikdy nevyhodí výjimku, vrátí nový stav.</summary>
     public static class SaveSerializer
     {
-        private static string Id(IItem i) => i == null ? "" : i.Id;
+        /// <summary>Předmět se ukládá jako id, s runami jako id a jejich kódy (<see cref="ItemCode"/>).</summary>
+        private static string Id(IItem i) => ItemCode.Encode(i);
+        private static IItem Item(string code, ItemCatalog catalog) => ItemCode.Decode(code, catalog.Find);
 
         public static SaveData ToData(GameState s)
         {
@@ -66,12 +68,12 @@ namespace TFC.Game
                 s.Coins = Math.Max(0, d.coins);
                 s.IntroSeen = d.introSeen;
                 s.CharacterId = string.IsNullOrEmpty(d.character) ? null : d.character;
-                s.WellItem = catalog.Find(d.wellItem);
+                s.WellItem = Item(d.wellItem, catalog);
                 Fill(s.Inventory, SlotArea.Backpack, d.backpack, catalog);
                 Fill(s.Inventory, SlotArea.Gear, d.gear, catalog);
                 Fill(s.Inventory, SlotArea.Hotbar, d.hotbar, catalog);
                 // starší save měl čtvrtý gear slot na zbraň; teď se zbraň drží v hotbaru
-                var oldWeapon = d.gear != null && d.gear.Length > Inventory.GearSize ? catalog.Find(d.gear[Inventory.GearSize]) : null;
+                var oldWeapon = d.gear != null && d.gear.Length > Inventory.GearSize ? Item(d.gear[Inventory.GearSize], catalog) : null;
                 if (oldWeapon != null) s.Inventory.TryTake(oldWeapon);
                 s.Inventory.SelectHotbar(d.selectedHotbar);
                 s.Skills.Melee.Restore(d.meleeLevel, d.meleeXp);
@@ -97,7 +99,7 @@ namespace TFC.Game
             int max = area == SlotArea.Backpack ? Inventory.BackpackSize : area == SlotArea.Gear ? Inventory.GearSize : Inventory.HotbarSize;
             for (int i = 0; i < ids.Length && i < max; i++)
             {
-                var item = catalog.Find(ids[i]);
+                var item = Item(ids[i], catalog);
                 if (item != null) inv.TryPlace(new SlotRef(area, i), item);
             }
         }

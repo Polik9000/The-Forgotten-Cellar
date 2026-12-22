@@ -11,6 +11,7 @@ namespace TFC.Core
         Bought,
         Sold,
         WellCollected,
+        RunesChanged,
         ReturnedToVillage,
         Died,
         RunStarted,
@@ -62,6 +63,14 @@ namespace TFC.Core
         {
             var r = VillageWell.TryCollect(state);
             if (r == TradeResult.Ok) Save(state, SaveReason.WellCollected);
+            return r;
+        }
+
+        /// <summary>Práce runotepce (vložit, vyndat, spojit). Uloží se jen, když se povedla.</summary>
+        public RuneResult Runes(GameState state, Func<RuneResult> work)
+        {
+            var r = work();
+            if (r == RuneResult.Ok) Save(state, SaveReason.RunesChanged);
             return r;
         }
 

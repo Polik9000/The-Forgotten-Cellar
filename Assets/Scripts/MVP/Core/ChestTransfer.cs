@@ -16,7 +16,7 @@ namespace TFC.Core
 
     /// <summary>
     /// Přesuny předmětů mezi obsahem truhly (seznam) a inventářem hráče. Čistá logika bez Unity, UI jen volá tyto funkce.
-    /// Typ T je typ předmětu v truhle (ve hře ItemDefinition, v testech atrapa); předměty z inventáře musí být také typu T.
+    /// Typ T je typ předmětu v truhle (ve hře IItem, v testech i atrapa); předměty z inventáře musí být také typu T.
     /// </summary>
     public static class ChestTransfer
     {

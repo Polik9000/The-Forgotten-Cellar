@@ -142,7 +142,7 @@ namespace TFC.Tests.PlayMode
 
                 // ---------- Smrt: návrat do vesnice, mince a vesnický chléb zůstanou ----------
                 // ... a to i u otevřené truhly: ta se musí zavřít, jinak by šlo brát věci až po uplatnění pravidel smrti
-                dg.ChestPanel.Open(new System.Collections.Generic.List<ItemDefinition> { bread });
+                dg.ChestPanel.Open(new System.Collections.Generic.List<IItem> { bread });
                 Assert.IsFalse(dg.Hud.InventoryOpen, "Vedle truhly se otevřel i inventář");
                 // maso ležící u nohou mrtvý hráč nesebere (odnesl by si ho domů i přes pravidla smrti)
                 var meat = new GameObject("Meat").AddComponent<Pickup>();
@@ -166,6 +166,13 @@ namespace TFC.Tests.PlayMode
                 menu.NewGameButton.onClick.Invoke(); menu.NewGameButton.onClick.Invoke(); // dvojklik
                 yield return null; yield return null;
                 Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name, "Dvojklik na New Game přepsal uloženou hru");
+                // po chvilce potvrzení otevře výběr postavy; návrat z něj uloženou hru nechá být a tlačítko zase nabízí novou hru
+                yield return new WaitForSecondsRealtime(0.5f);
+                menu.NewGameButton.onClick.Invoke();
+                yield return null;
+                Assert.IsTrue(menu.Characters.IsOpen);
+                menu.Characters.Close();
+                Assert.AreEqual("New Game", menu.NewGameButton.GetComponentInChildren<TMPro.TMP_Text>().text);
                 menu.ContinueButton.onClick.Invoke();
                 yield return WaitForScene(SceneNames.Village);
                 Assert.AreEqual(coinsAfterBuy, GameSession.State.Coins, "Continue nenačetl mince");

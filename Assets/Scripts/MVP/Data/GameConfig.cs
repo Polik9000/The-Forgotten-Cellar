@@ -30,6 +30,7 @@ namespace TFC.Game
         public Sprite villageWell;
         public Sprite cellarEntrance;
         public Sprite martin;
+        public Sprite runesmith;
         /// <summary>Plachta, stín, pult a zboží stánku; kreslí se přes Martina.</summary>
         public Sprite stallFront;
         public Sprite shopPanel;
@@ -77,6 +78,7 @@ namespace TFC.Game
         public StatusEffectConfig status;
         public ShopConfig shop;
         public ItemCatalog catalog;
+        public RuneConfig runes;
         [Tooltip("Všechna patra kobky za sebou. Vrstvu (místnosti, truhly) má každé patro ve svém assetu.")]
         public FloorConfig[] floors;
         public ItemDefinition rawMeat;

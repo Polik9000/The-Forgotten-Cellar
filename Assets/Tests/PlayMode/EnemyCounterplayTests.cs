@@ -322,6 +322,61 @@ namespace TFC.Tests.PlayMode
             Assert.AreEqual(hp, GameSession.PlayerHp, 1e-3f, "úkrok před rozběhem má stačit");
         }
 
+        // ---------------- runy v boji (A8) ----------------
+
+        /// <summary>Dá hráči do ruky elfí čepel s runami; druhý slot, ať zůstane i dýka.</summary>
+        private void HoldBlade(params Rune[] runes)
+        {
+            var inv = GameSession.State.Inventory;
+            Assert.IsTrue(inv.TryPlace(SlotRef.Hotbar(3), RunedItem.With(cfg.catalog.Find("elven_blade"), runes)));
+            inv.SelectHotbar(4);
+        }
+
+        /// <summary>A6: „oheň ho spálí bez rozdělení“. Platí i pro ránu, která slize rovnou zabije.</summary>
+        [UnityTest]
+        public IEnumerator BurningSlime_DoesNotSplit()
+        {
+            SpawnPlayer(5.5f, 4.5f);
+            player.Invulnerable = true;
+            HoldBlade(new Rune(RuneKind.Fire));
+            var slime = Spawn(EnemyBehavior.Splitter, EmptyRoom(), 6.5f, 4.5f, 1);
+            var small = slime.Definition.SplitInto;
+            input.Attack();
+            yield return null; yield return null;
+            Assert.IsTrue(slime.IsBurning);
+            float hp = slime.Hp;
+            for (int i = 0; i < 60; i++) yield return null;
+            Assert.IsTrue(slime == null || slime.Hp < hp - 1f, "oheň neubírá životy");
+            for (int i = 0; i < 600 && slime != null; i++) { if (i % 30 == 0) input.Attack(); yield return null; }
+            yield return null;
+            Assert.IsTrue(slime == null, "sliz pořád žije");
+            Assert.AreEqual(0, EnemyController.All.Count(e => e.Definition == small), "hořící sliz se rozdělil");
+        }
+
+        [UnityTest]
+        public IEnumerator BloodHeals_IceSlows_AndTheShieldStopsBoth()
+        {
+            SpawnPlayer(5.5f, 4.5f);
+            player.Invulnerable = true;
+            HoldBlade(new Rune(RuneKind.Blood, 3), new Rune(RuneKind.Ice));
+            var toad = Spawn(EnemyBehavior.Puller, EmptyRoom(), 6.5f, 4.5f, 1);
+            GameSession.PlayerHp = 10f;
+            input.Attack();
+            yield return null; yield return null;
+            Assert.AreEqual(10f + GameSession.Stats.Runes.HealPerHit, GameSession.PlayerHp, 1e-3f, "Krev neléčí");
+            Assert.IsTrue(toad.IsChilled);
+            Object.Destroy(toad.gameObject);
+            for (int i = 0; i < 40; i++) yield return null;
+
+            var soldier = Spawn(EnemyBehavior.Shielded, EmptyRoom(), 6.8f, 4.5f, 1);
+            yield return null;
+            float hp = GameSession.PlayerHp;
+            input.Attack();
+            yield return null; yield return null;
+            Assert.IsFalse(soldier.IsChilled, "rána na štít nemá působit runami");
+            Assert.AreEqual(hp, GameSession.PlayerHp, 1e-3f, "zásah do štítu nemá léčit");
+        }
+
         /// <summary>Čtyři krysy u stojícího hráče se nesmí slít do jednoho bodu.</summary>
         [UnityTest]
         public IEnumerator RatPack_DoesNotStackOnOnePoint()

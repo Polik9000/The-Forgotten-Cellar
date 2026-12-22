@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 namespace TFC.Game
 {
-    /// <summary>Vesnice na jedné obrazovce (16×9 dlaždic): Martin (obchod), studna, vstup do sklepa. Jeden objekt ve scéně Village.</summary>
+    /// <summary>Vesnice na jedné obrazovce (16×9 dlaždic): Martin (obchod), runotepec, studna, vstup do sklepa. Jeden objekt ve scéně Village.</summary>
     public class VillageBootstrap : MonoBehaviour
     {
         [SerializeField] private GameConfig config;
@@ -12,9 +12,11 @@ namespace TFC.Game
         public GameConfig Config => config;
         public PlayerController Player { get; private set; }
         public ShopUI Shop { get; private set; }
+        public RunesmithUI RunePanel { get; private set; }
         public HudController Hud { get; private set; }
         public PauseMenu Pause { get; private set; }
         public Interactable MartinTalk { get; private set; }
+        public Interactable RunesmithTalk { get; private set; }
         public Interactable WellPoint { get; private set; }
         public Interactable CellarEntrance { get; private set; }
         /// <summary>Přední část stánku (plachta, pult, zboží). Kreslí se přes Martina, ale pod hráčem, který stojí před pultem.</summary>
@@ -72,9 +74,21 @@ namespace TFC.Game
             MartinTalk.radius = 2.7f;
             MartinTalk.prompt = () => Loc.T("E: Talk to Martin (shop)");
 
+            // runotepec stojí za kamenným stolem mezi domem a lucernou
+            var smith = World.MakeSprite("Runesmith", art.runesmith, RunesmithAt, 0);
+            smith.AddComponent<YSort>();
+            RunesmithTalk = smith.AddComponent<Interactable>();
+            RunesmithTalk.radius = 1.9f;
+            RunesmithTalk.prompt = () => Loc.T("E: Talk to the runesmith");
+            var table = new GameObject("RunesmithCollider") { layer = Mathf.Max(0, LayerMask.NameToLayer("walls")) };
+            table.transform.position = RunesmithAt + new Vector3(0, -0.2f, 0);
+            table.AddComponent<BoxCollider2D>().size = new Vector2(1.8f, 1.1f);
+
             Player = PlayerController.Create(config, new Vector2(8, 2.4f), InputSource);
             Shop = ShopUI.Create(config, cam);
             MartinTalk.onUse = () => Shop.Open();
+            RunePanel = RunesmithUI.Create(config, cam);
+            RunesmithTalk.onUse = () => RunePanel.Open();
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
@@ -93,6 +107,8 @@ namespace TFC.Game
         private const float StallCenter = 196f;
         /// <summary>Řazení: Martin (YSort 957) &lt; pult s plachtou &lt; hráč před pultem (YSort 971 a víc).</summary>
         private const int StallFrontOrder = 965;
+
+        private static readonly Vector3 RunesmithAt = new Vector3(5.3f, 4.45f, 0);
 
         private static Vector3 FromBackground(float px, float py) => new Vector3(px / 15f, (135f - py) / 15f, 0);
 

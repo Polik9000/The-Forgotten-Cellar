@@ -159,7 +159,7 @@ namespace TFC.Game
 
             Vector2 mv = Vector2.ClampMagnitude(cmd.move, 1f);
             if (mv.sqrMagnitude > 0.01f && SinceAttack >= SwingTime) Facing = mv.normalized;
-            float speed = character.MoveSpeed * GameSession.State.Skills.SpeedMultiplier * GameSession.Slow.SpeedMultiplier;
+            float speed = character.MoveSpeed * GameSession.State.Skills.SpeedMultiplier * (1f + GameSession.Stats.Runes.Speed) * GameSession.Slow.SpeedMultiplier;
             // skutečně ujitá dráha: kdo jde proti zdi nebo ho táhne ropucha, nic se nenaučí
             Vector2 here = transform.position;
             if (pullTimer <= 0 && mv.sqrMagnitude > 0.01f) GameSession.AwardWalk(Mathf.Min(Vector2.Distance(here, lastPosition), speed * Time.deltaTime));
@@ -218,12 +218,15 @@ namespace TFC.Game
                 if (Mathf.Abs(Facing.x) > 0.1f) sr.sprite = Facing.x < 0 ? spriteLeft : spriteRight;
             }
             float dmg = GameSession.Stats.HitDamage;
+            var runes = GameSession.Stats.Runes;
+            bool hurtSomebody = false;
             foreach (var e in Hittables.Copy())
             {
                 if (!e.CanBeHit) continue;
                 Vector2 to = e.Position - transform.position;
-                if (to.magnitude <= AttackReach + e.ExtraReach && Vector2.Dot(to.normalized, Facing) > -0.2f) e.TakeDamage(dmg, transform.position);
+                if (to.magnitude <= AttackReach + e.ExtraReach && Vector2.Dot(to.normalized, Facing) > -0.2f) hurtSomebody |= e.TakeDamage(dmg, transform.position, false, runes);
             }
+            if (hurtSomebody) GameSession.HealByHit();
             var fx = World.MakeSprite("Slash", art.slash, transform.position + (Vector3)(Facing * 0.9f) + Vector3.up * 0.5f, 2000, null);
             fx.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(Facing.y, Facing.x) * Mathf.Rad2Deg - 90f);
             fx.AddComponent<TimedVisual>().life = SwingTime;

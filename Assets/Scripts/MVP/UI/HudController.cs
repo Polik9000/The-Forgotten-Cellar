@@ -214,6 +214,7 @@ namespace TFC.Game
             var item = inv.Get(SlotRef.Backpack(index));
             if (item == null) return;
             if (item.GearSlot != GearSlot.None) { inv.Equip(index); return; }
+            if (item.Rune.HasValue) { GameSession.Say(Loc.T("The runesmith in the village can set this rune.")); return; }
             for (int h = 0; h < Inventory.HotbarSize; h++)
                 if (inv.Get(SlotRef.Hotbar(h)) == null && inv.Move(SlotRef.Backpack(index), SlotRef.Hotbar(h))) return;
             GameSession.Say(Loc.T("Your hotbar is full."));

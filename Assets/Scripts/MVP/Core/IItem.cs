@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace TFC.Core
 {
     /// <summary>
@@ -22,5 +25,11 @@ namespace TFC.Core
         float Defense { get; }
         /// <summary>Šance, že po snědení dojde k otravě (syrové maso).</summary>
         float PoisonChance { get; }
+        /// <summary>Kolik run se do předmětu vejde (0–3, lepší předměty víc).</summary>
+        int RuneSlots => 0;
+        /// <summary>Runy vložené v předmětu.</summary>
+        IReadOnlyList<Rune> Runes => Array.Empty<Rune>();
+        /// <summary>Runa sama jako předmět v batohu; u všeho ostatního null.</summary>
+        Rune? Rune => null;
     }
 }

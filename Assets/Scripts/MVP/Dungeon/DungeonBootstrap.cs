@@ -160,7 +160,7 @@ namespace TFC.Game
                 go.AddComponent<YSort>();
                 var it = go.AddComponent<Interactable>();
                 var sr = go.GetComponent<SpriteRenderer>();
-                List<ItemDefinition> contents = null;
+                List<IItem> contents = null;
                 it.radius = ChestReach;
                 it.prompt = () => contents == null || contents.Count > 0 ? Loc.T("E: Open chest") : null;
                 it.onUse = () =>
@@ -172,8 +172,7 @@ namespace TFC.Game
                         GameEvents.RaiseChestOpened(run.Floor);
                         var loot = RollChest();
                         GameSession.AwardChest();
-                        contents = new List<ItemDefinition>();
-                        foreach (var item in loot.Items) contents.Add((ItemDefinition)item);
+                        contents = new List<IItem>(loot.Items);
                         if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; GameSession.Say(Loc.F("Chest: {0} coins", loot.Coins)); }
                     }
                     if (contents.Count > 0) ChestPanel.Open(contents);

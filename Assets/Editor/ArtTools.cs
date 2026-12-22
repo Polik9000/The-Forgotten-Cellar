@@ -193,6 +193,7 @@ namespace TFC.EditorTools
             cfg.status = L<StatusEffectConfig>("Assets/Data/StatusEffects.asset");
             cfg.shop = L<ShopConfig>("Assets/Data/ShopConfig.asset");
             cfg.catalog = L<ItemCatalog>("Assets/Data/ItemCatalog.asset");
+            cfg.runes = L<RuneConfig>("Assets/Data/RuneConfig.asset");
             cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
             cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
             cfg.floors = AssetDatabase.FindAssets("t:FloorConfig", new[] { "Assets/Data/Floors" }).Select(AssetDatabase.GUIDToAssetPath).Select(L<FloorConfig>).OrderBy(f => f.Floor).ToArray();
@@ -208,7 +209,7 @@ namespace TFC.EditorTools
                 skeletonShield = S(t + "Nepřátelé/SkeletonShield.png"), arrow = S(t + "Nepřátelé/Arrow.png"), bones = S(t + "Nepřátelé/Bones.png"),
                 urn = S(t + "Nepřátelé/Urn.png"), urnBroken = S(t + "Nepřátelé/Urn_Broken.png"),
                 villageBackground = S(t + "Village/VillageBackground.png"), villageWell = S(t + "Village/VillageWell.png"),
-                cellarEntrance = S(t + "Village/CellarEntrance.png"), martin = S(t + "Village/Martin.png"),
+                cellarEntrance = S(t + "Village/CellarEntrance.png"), martin = S(t + "Village/Martin.png"), runesmith = S(t + "Village/Runesmith.png"),
                 stallFront = S(t + "Village/StallFront.png"),
                 shopPanel = S(t + "UI/ShopPanel.png"), hungerIcon = S(t + "UI/HungerIcon.png"),
                 skillMelee = S(t + "UI/Skill_Melee.png"), skillDefense = S(t + "UI/Skill_Defense.png"),
