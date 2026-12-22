@@ -45,6 +45,7 @@ Please draw the missing sprites listed below. You have access to the GitHub repo
 Existing rat and spider need a 2-frame move strip too (`Krysa_Move.png`, `Pavouk_Move.png`, 30x15) in the same style as the new ones.
 
 ### B. Items and inventory icons (15x15 each, same folder `Assets/Textury/Items/`)
+The game draws items 1:1 with the inventory frame, centred in the slot. Keep the scale of `CapOfStealth.png` (the drawing is 7x5 px) and `PantsOfStealth.png` (7x8 px): worn gear must sit on the silhouettes drawn in `Hrac_INV.png` (head 7x5, body 11x8 with sleeves, legs 7x8). Weapons point up with the handle at the bottom, because the player holds them in his hand.
 | File | What it is |
 |---|---|
 | `Bread.png` | Small loaf of bread. |

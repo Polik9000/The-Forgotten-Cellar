@@ -103,11 +103,15 @@ namespace TFC.Game
             return UiKit.Rect(name, frame, tl, tl, tl, new Vector2(x * Scale, -y * Scale), new Vector2(w * Scale, h * Scale));
         }
 
-        public static Image Icon(Transform frame, float x, float y, float w, float h)
+        /// <summary>Prázdná ikona uprostřed pole. Obrázek do ní dává <see cref="SetIcon"/>.</summary>
+        public static Image Icon(Transform frame, float x, float y, float w, float h) => IconIn(Cell(frame, "IconCell", x, y, w, h));
+
+        /// <summary>Prázdná ikona uprostřed libovolného obdélníku.</summary>
+        public static Image IconIn(RectTransform cell)
         {
-            var rt = Cell(frame, "Icon", x, y, w, h);
-            var img = rt.gameObject.AddComponent<Image>();
-            img.raycastTarget = false; img.preserveAspect = true; img.color = new Color(1, 1, 1, 0);
+            var c = new Vector2(0.5f, 0.5f);
+            var img = UiKit.Rect("Icon", cell, c, c, c, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            img.raycastTarget = false; img.color = new Color(1, 1, 1, 0);
             return img;
         }
 
@@ -183,10 +187,22 @@ namespace TFC.Game
             return root.gameObject;
         }
 
+        /// <summary>
+        /// Obrázek ve skutečné velikosti (1 px kresby = 1 px rámu) a na střed pole. Dřív se roztahoval přes celé pole a lepil se
+        /// do rohu, takže věci měly jinak velké pixely než rám a neseděly na siluety, které jsou v něm nakreslené.
+        /// </summary>
         public static void SetIcon(Image img, Sprite s)
         {
             img.sprite = s;
             img.color = s != null ? Color.white : new Color(1, 1, 1, 0);
+            if (s == null) return;
+            var rt = img.rectTransform;
+            var cell = ((RectTransform)rt.parent).sizeDelta / Scale;
+            rt.sizeDelta = s.rect.size * Scale;
+            // lichý rozdíl velikostí by obrázek posadil na půl pixelu; o půl pixelu dolů sedne přesně na siluetu kalhot
+            rt.anchoredPosition = new Vector2(HalfPixel(cell.x - s.rect.width), HalfPixel(cell.y - s.rect.height));
         }
+
+        private static float HalfPixel(float free) => Mathf.RoundToInt(free) % 2 != 0 ? -0.5f * Scale : 0f;
     }
 }

@@ -299,15 +299,77 @@ for (const [n, f] of [['Krysa', 'Krysa.png'], ['Pavouk', 'Pavouk.png']]) {
   if (fs.existsSync(src)) { const a = readPng(src); add(ENEMY + n + '_Move.png', strip([a, a.shifted(0, 1)])); }
 }
 
-// ---------- Předměty (15x15) ----------
-add(ITEMS + 'Bread.png', (() => { const c = new Cv(15, 15); c.ellipse(7, 8, 6, 4, 'C'); c.ellipse(7, 7, 5, 3, 'n'); c.ellipse(7, 7, 4, 2, 'C'); c.line(4, 5, 5, 9, 'n').line(7, 5, 8, 9, 'n').line(10, 5, 11, 9, 'n'); c.rect(3, 11, 9, 1, 'B'); return c.outline('k'); })());
-add(ITEMS + 'Rusk.png', (() => { const c = new Cv(15, 15); c.rect(2, 5, 11, 7, 'C'); c.rect(3, 6, 9, 5, 'c'); c.px(2, 5, '.').px(12, 11, '.'); c.clear(2, 5); c.clear(12, 11); [[4, 7], [7, 8], [10, 7], [6, 10], [9, 10], [11, 9]].forEach(([x, y]) => c.px(x, y, 'n')); c.line(3, 11, 12, 11, 'B'); return c.outline('k'); })());
-add(ITEMS + 'RawMeat.png', (() => { const c = new Cv(15, 15); c.ellipse(6, 8, 5, 4, 'M'); c.ellipse(6, 8, 3, 2, 'm'); c.line(3, 6, 9, 6, 'c'); c.line(4, 10, 8, 10, 'c'); c.rect(10, 6, 4, 3, 'c'); c.px(14, 5, 'c').px(14, 9, 'c'); c.px(10, 6, 'M').px(10, 8, 'M'); return c.outline('k'); })());
-add(ITEMS + 'LeatherCap.png', (() => { const c = new Cv(15, 15); c.ellipse(7, 8, 5, 4, 't'); c.rect(2, 8, 11, 4, 't'); c.rect(1, 11, 13, 2, 'T'); c.clear(1, 8); c.line(4, 6, 6, 5, 'h'); for (let x = 3; x < 12; x += 2) c.px(x, 10, 'T'); return c.outline('k'); })());
-add(ITEMS + 'PatchedVest.png', (() => { const c = new Cv(15, 15); c.poly([[3, 2], [6, 2], [7, 4], [8, 2], [11, 2], [13, 5], [11, 6], [11, 13], [3, 13], [3, 6], [1, 5]], 't'); c.line(7, 4, 7, 13, 'T'); c.rect(8, 8, 3, 3, 'h'); [[8, 8], [10, 8], [8, 10], [10, 10]].forEach(([x, y]) => c.px(x, y, 'T')); return c.outline('k'); })());
-add(ITEMS + 'PatchedTrousers.png', (() => { const c = new Cv(15, 15); c.rect(3, 1, 9, 3, 'u'); c.rect(3, 4, 4, 10, 'u'); c.rect(8, 4, 4, 10, 'u'); c.rect(4, 7, 3, 3, 'h'); c.px(4, 7, 'T').px(6, 9, 'T'); c.line(3, 3, 11, 3, 'U'); c.line(3, 13, 6, 13, 'U').line(8, 13, 11, 13, 'U'); return c.outline('k'); })());
-add(ITEMS + 'HandAxe.png', (() => { const c = new Cv(15, 15); c.line(3, 13, 10, 6, 'b', 2); c.poly([[8, 2], [13, 3], [13, 8], [10, 8], [8, 6]], 'W'); c.line(9, 3, 12, 4, 'w'); c.line(9, 7, 12, 7, 'w'); return c.outline('k'); })());
-add(ITEMS + 'Coin.png', (() => { const c = new Cv(9, 9); c.ellipse(4, 4, 3, 3, 'y'); c.ring(4, 4, 3, 3, 1, 'Y'); c.px(3, 3, 'c'); c.rect(4, 3, 1, 3, 'Y'); return c.outline('k'); })());
+// ---------- Předměty (plátno 15x15) ----------
+// Měřítko podle Tobiasových předmětů: CapOfStealth má 7x5 px, PantsOfStealth 7x8, HealingPotion 7x11, Dagger 4x9. Hra je kreslí
+// 1:1 s rámem inventáře, takže výbava musí sedět na siluety v Hrac_INV.png (hlava 7x5, tělo 11x8 i s rukávy, nohy 7x8).
+// Řádky mapy mají 15 znaků, tečka je průhledná; kresba je uprostřed plátna a dostane černý obrys.
+function item(top, rows) {
+  const c = new Cv(15, 15);
+  rows.forEach((row, y) => { if (row.length !== 15) throw new Error('řádek nemá 15 znaků: ' + row); for (let x = 0; x < 15; x++) if (row[x] !== '.') c.px(x, top + y, row[x]); });
+  return c.outline('k');
+}
+add(ITEMS + 'LeatherCap.png', item(5, [
+  '......hhh......',
+  '.....hhttt.....',
+  '....ttttttt....',
+  '....TTTTTTT....',
+  '....T.....T....',
+]));
+add(ITEMS + 'PatchedVest.png', item(3, [
+  '....tt...tt....',
+  '...tttt.tttt...',
+  '...ttttTtttt...',
+  '....tttTttt....',
+  '....tttThht....',
+  '....tttThht....',
+  '....tttTttt....',
+  '....TTTTTTT....',
+]));
+add(ITEMS + 'PatchedTrousers.png', item(4, [
+  '....uuuuuuu....',
+  '....UUUUUUU....',
+  '....uuu.uuu....',
+  '....uhh.uuu....',
+  '....uhh.uuu....',
+  '....uuu.uuu....',
+  '....uuu.uuu....',
+  '....UUU.UUU....',
+]));
+add(ITEMS + 'HandAxe.png', item(2, [
+  '.......WWb.....',
+  '......WWWb.....',
+  '.....wWWWb.....',
+  '.....wWWWb.....',
+  '......WWWb.....',
+  '.......wwb.....',
+  '.........b.....',
+  '.........b.....',
+  '.........b.....',
+  '.........n.....',
+  '.........n.....',
+]));
+add(ITEMS + 'Bread.png', item(5, [
+  '.....nnnnn.....',
+  '....nCnCnCn....',
+  '...nCnCnCnCn...',
+  '...nnnnnnnnn...',
+  '....BBBBBBB....',
+]));
+add(ITEMS + 'Rusk.png', item(5, [
+  '...CCCCCCCCC...',
+  '...CcncccncC...',
+  '...CccccnccC...',
+  '...CcnccccnC...',
+  '...BBBBBBBBB...',
+]));
+add(ITEMS + 'RawMeat.png', item(5, [
+  '....MMMM.......',
+  '...McccMM..cc..',
+  '...MmmmMMccc...',
+  '...McccMM..cc..',
+  '....MMMM.......',
+]));
+add(ITEMS + 'Coin.png', (() => { const c = new Cv(7, 7); c.ellipse(3, 3, 2, 2, 'y'); c.px(2, 2, 'c'); c.px(3, 2, 'Y').px(3, 3, 'Y').px(3, 4, 'Y'); return c.outline('k'); })());
 
 // ---------- UI a ikony ----------
 add(UI + 'Skill_Melee.png', (() => { const c = new Cv(15, 15); c.line(2, 2, 11, 11, 'W', 2); c.line(12, 2, 3, 11, 'W', 2); c.line(10, 12, 13, 13, 'b', 2); c.line(1, 13, 4, 12, 'b', 2); c.px(12, 12, 'B'); return c.outline('k'); })());

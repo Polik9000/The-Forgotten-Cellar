@@ -130,17 +130,17 @@ namespace TFC.Game
         {
             var tl = new Vector2(0, 1);
             // šedé pole jako v inventáři: výbava Stealth je černá a na tmavém panelu by nebyla vidět
-            UiKit.Image("Slot", list, tl, new Vector2(0, y), new Vector2(32, 32), PixelUi.Paper);
-            UiKit.Image("Icon", list, tl, new Vector2(0, y), new Vector2(32, 32), Color.white, GameSession.Icon(item)).preserveAspect = true;
-            UiKit.Text("Name", list, config.font, name, 14, Color.white, tl, new Vector2(40, y - 1), new Vector2(210, 18));
-            UiKit.Text("Effect", list, config.font, HudText.ItemEffect(item), 10, Muted, tl, new Vector2(40, y - 19), new Vector2(210, 14));
-            UiKit.Button("Action", list, config.font, action, 12, new Vector2(1, 1), new Vector2(0, y - 2), new Vector2(100, 28), color, () =>
+            var slot = UiKit.Image("Slot", list, tl, new Vector2(0, y), new Vector2(45, 45), PixelUi.Paper);
+            PixelUi.SetIcon(PixelUi.IconIn(slot.rectTransform), GameSession.Icon(item));
+            UiKit.Text("Name", list, config.font, name, 14, Color.white, tl, new Vector2(54, y - 7), new Vector2(194, 18));
+            UiKit.Text("Effect", list, config.font, HudText.ItemEffect(item), 10, Muted, tl, new Vector2(54, y - 25), new Vector2(194, 14));
+            UiKit.Button("Action", list, config.font, action, 12, new Vector2(1, 1), new Vector2(0, y - 8), new Vector2(100, 28), color, () =>
             {
                 if (Time.unscaledTime < nextClick) return;
                 nextClick = Time.unscaledTime + ClickPause;
                 onClick();
             });
-            y -= 40;
+            y -= 47;
         }
 
         /// <summary>

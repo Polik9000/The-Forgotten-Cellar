@@ -98,12 +98,12 @@ namespace TFC.Game
                 var raycaster = canvas.GetComponent<GraphicRaycaster>();
                 if (raycaster != null) raycaster.enabled = false;
                 image = UiKit.Image("Ghost", canvas.transform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 15 * PixelUi.Scale, new Color(1, 1, 1, 0.9f));
-                image.preserveAspect = true;
                 ghost = image.rectTransform;
             }
             canvas.worldCamera = cam;
             image.sprite = sprite;
             image.enabled = sprite != null;
+            if (sprite != null) ghost.sizeDelta = sprite.rect.size * PixelUi.Scale;
             ghost.gameObject.SetActive(true);
             Move(screenPos, cam);
         }
