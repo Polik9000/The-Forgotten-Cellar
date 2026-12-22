@@ -116,7 +116,7 @@ namespace TFC.Tests
         {
             var full = With("ElvenBlade", new Rune(RuneKind.Ice, 3), new Rune(RuneKind.Ice, 3), new Rune(RuneKind.Ice, 3));
             var fx = RuneEffects.Of(new[] { full }, Rules());
-            Assert.AreEqual(RuneEffects.MaxSlow, fx.Slow, 1e-5f);
+            Assert.AreEqual(Rules().IceMaxSlow, fx.Slow, 1e-5f);
             var a = new Afflictions();
             a.Apply(fx, Rules());
             Assert.Greater(a.SpeedMultiplier, 0.3f);
@@ -125,7 +125,7 @@ namespace TFC.Tests
         [Test]
         public void Afflictions_BurnForTheirTime_AndANewHitOnlyRefreshesThem()
         {
-            var rules = new RuneRules(new[] { 2f, 4f, 7f }, 3f, new[] { 1f, 2f, 3f }, 8f, new[] { 0.2f, 0.3f, 0.5f }, 2f, new[] { 1f, 2f, 3f }, new[] { 1f, 2f, 3f }, new[] { 1f, 2f, 3f });
+            var rules = new RuneRules(new[] { 2f, 4f, 7f }, 3f, new[] { 1f, 2f, 3f }, 8f, new[] { 0.2f, 0.3f, 0.5f }, 2f, 0.6f, new[] { 1f, 2f, 3f }, new[] { 1f, 2f, 3f }, new[] { 1f, 2f, 3f });
             var fire = RuneEffects.Of(new[] { With("ElvenBlade", new Rune(RuneKind.Fire)) }, rules);
             var a = new Afflictions();
             Assert.AreEqual(0f, a.Tick(1f));

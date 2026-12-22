@@ -12,9 +12,11 @@ namespace TFC.Core
         public float FireSeconds { get; }
         public float PoisonSeconds { get; }
         public float IceSeconds { get; }
+        /// <summary>Víc runami Ledu nejde nepřítele zpomalit, jinak by se zastavil úplně.</summary>
+        public float IceMaxSlow { get; }
 
         public RuneRules(float[] fireDamagePerSecond, float fireSeconds, float[] poisonDamagePerSecond, float poisonSeconds, float[] iceSlow, float iceSeconds,
-            float[] bloodHealPerHit, float[] stoneDefense, float[] windSpeed)
+            float iceMaxSlow, float[] bloodHealPerHit, float[] stoneDefense, float[] windSpeed)
         {
             strength[RuneKind.Fire] = fireDamagePerSecond;
             strength[RuneKind.Poison] = poisonDamagePerSecond;
@@ -24,7 +26,7 @@ namespace TFC.Core
             strength[RuneKind.Wind] = windSpeed;
             foreach (var kv in strength)
                 if (kv.Value == null || kv.Value.Length != Rune.MaxTier) throw new ArgumentException("Runa " + kv.Key + " potřebuje sílu pro " + Rune.MaxTier + " stupně.");
-            FireSeconds = fireSeconds; PoisonSeconds = poisonSeconds; IceSeconds = iceSeconds;
+            FireSeconds = fireSeconds; PoisonSeconds = poisonSeconds; IceSeconds = iceSeconds; IceMaxSlow = iceMaxSlow;
         }
 
         public float Strength(Rune rune) => strength[rune.Kind][rune.Tier - 1];
@@ -33,9 +35,6 @@ namespace TFC.Core
     /// <summary>Součet účinků run, které hráč právě používá (zbraň v ruce a nasazené brnění).</summary>
     public readonly struct RuneEffects
     {
-        /// <summary>Víc runami Ledu nejde nepřítele zastavit úplně.</summary>
-        public const float MaxSlow = 0.6f;
-
         public float BurnPerSecond { get; }
         public float PoisonPerSecond { get; }
         /// <summary>O kolik je zasažený nepřítel pomalejší (0,2 = o 20 %).</summary>
@@ -45,11 +44,11 @@ namespace TFC.Core
         /// <summary>O kolik je hráč rychlejší (0,05 = o 5 %).</summary>
         public float Speed { get; }
 
-        private RuneEffects(float[] sum)
+        private RuneEffects(float[] sum, RuneRules rules)
         {
             BurnPerSecond = sum[(int)RuneKind.Fire];
             PoisonPerSecond = sum[(int)RuneKind.Poison];
-            Slow = Math.Min(MaxSlow, sum[(int)RuneKind.Ice]);
+            Slow = Math.Min(rules.IceMaxSlow, sum[(int)RuneKind.Ice]);
             HealPerHit = sum[(int)RuneKind.Blood];
             Defense = sum[(int)RuneKind.Stone];
             Speed = sum[(int)RuneKind.Wind];
@@ -60,7 +59,7 @@ namespace TFC.Core
             var sum = new float[6];
             foreach (var item in used)
                 foreach (var rune in item.Runes) sum[(int)rune.Kind] += rules.Strength(rune);
-            return new RuneEffects(sum);
+            return new RuneEffects(sum, rules);
         }
     }
 

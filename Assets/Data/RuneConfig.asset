@@ -27,6 +27,7 @@ MonoBehaviour:
   - 0.35
   - 0.5
   iceSeconds: 2
+  iceMaxSlow: 0.6
   bloodHealPerHit:
   - 0.2
   - 0.4

@@ -17,6 +17,8 @@ namespace TFC.Game
         [Tooltip("Led: o kolik je zasažený pomalejší (0,2 = o 20 %).")]
         [SerializeField] private float[] iceSlow = { 0.2f, 0.35f, 0.5f };
         [SerializeField] private float iceSeconds = 2f;
+        [Tooltip("Strop zpomalení, když je ve zbrani víc run Ledu. Pod 1, jinak by nepřítel zamrzl úplně.")]
+        [SerializeField, Range(0f, 0.95f)] private float iceMaxSlow = 0.6f;
         [Tooltip("Krev: kolik HP hráči vrátí jeden zásah, který nepřítele zranil.")]
         [SerializeField] private float[] bloodHealPerHit = { 0.2f, 0.4f, 0.7f };
 
@@ -32,6 +34,6 @@ namespace TFC.Game
         public int InsertPrice => insertPrice;
         public int ExtractPrice => extractPrice;
 
-        public RuneRules CreateRules() => new RuneRules(fireDamagePerSecond, fireSeconds, poisonDamagePerSecond, poisonSeconds, iceSlow, iceSeconds, bloodHealPerHit, stoneDefense, windSpeed);
+        public RuneRules CreateRules() => new RuneRules(fireDamagePerSecond, fireSeconds, poisonDamagePerSecond, poisonSeconds, iceSlow, iceSeconds, iceMaxSlow, bloodHealPerHit, stoneDefense, windSpeed);
     }
 }
