@@ -32,7 +32,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 388106e94c7303a4fb0ab99b845befdd, type: 2}
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
-  startingCoins: 20
+  startingCoins: 10
   deathToVillageSeconds: 2.5
   newGameConfirmSeconds: 3
   introMinSecondsPerPage: 0.3

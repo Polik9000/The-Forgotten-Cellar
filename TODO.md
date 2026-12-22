@@ -374,9 +374,9 @@ Zadal Tobias 22. 12. 2026: po MVP pokračovat podle [`docs/koncept-a-mvp.md`](do
 ## 16. Vyvážení MVP podle bota `[B1, B3]`
 Závisí na: 15 (data z bota)
 
-- [ ] Bot změří úpravy dat bez zásahu do čísel z B3: lektvar v truhlách, startovní mince, drop jídla (5 seedů, skilly 3 a 4).
-- [ ] Úprava, která splní podmínku, je v assetech; ostatní ne. Čísla jsou v `docs/balance-bot-<datum>.md`.
-- [ ] Rychlost střely pavouka je v `Spider.asset`, ne v kódu.
+- [x] Bot změří úpravy dat bez zásahu do čísel z B3: lektvar v truhlách, startovní mince, drop jídla (5 seedů, skilly 3 a 4).
+- [x] Úprava, která splní podmínku, je v assetech; ostatní ne. Čísla jsou v `docs/balance-bot-<datum>.md`. *(nezůstala žádná, viz BLOCKED.md; běh 4)*
+- [x] Rychlost střely pavouka je v `Spider.asset`, ne v kódu. *(`shotSpeed`; hlídá `DataAssetTests`)*
 
 **Hotovo když:**
 - celá výprava projde aspoň u 3 z 5 seedů a boss pořád nejde vyhrát bez uhýbání (0 z 5), nebo žádná úprava v assetech nezůstane,
