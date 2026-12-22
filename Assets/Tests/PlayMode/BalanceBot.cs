@@ -33,7 +33,7 @@ namespace TFC.Tests.PlayMode
     /// Špatné vyvážení je výsledek (řádky [balance]), ne selhání testu; test spadne jen na výjimce ve hře nebo zaseknutí scény.
     /// Bot nepoužívá žádné cheat-léčení. Výstup: log řádky "[balance] ..." a Temp/balance-results.md (markdown tabulky, append).
     /// </summary>
-    public class BalanceBot
+    public partial class BalanceBot
     {
         private const int Fps = 30;
         private const float BossTimeoutS = 300f;
@@ -145,9 +145,11 @@ namespace TFC.Tests.PlayMode
         private IEnumerator Tick()
         {
             Upkeep();
+            if (showcase != null) ShowcaseBeforeFrame();
             frame++;
             yield return null;
             Monitor();
+            if (showcase != null) ShowcaseCaptureFrame();
         }
 
         private void Monitor()
@@ -469,12 +471,15 @@ namespace TFC.Tests.PlayMode
                 yield return Tick(); yield return Tick();
                 if (dg.ChestPanel.IsOpen)
                 {
+                    if (showcase != null) { yield return Idle(1.0f); ShowcaseShotOnce("07-chest"); yield return Idle(0.8f); }
                     dg.ChestPanel.TakeAll();
                     yield return Tick();
+                    if (showcase != null) yield return Idle(0.8f);
                     dg.ChestPanel.Close();
                     yield return Tick();
                     AutoEquipAndStock();
                     st.Chests++;
+                    if (showcase != null) yield return ShowcaseInventoryOnce();
                     yield break;
                 }
                 if (chest.openContents != null && chest.openContents() != null) { st.Chests++; yield break; } // otevřená, jen mince / prázdná
