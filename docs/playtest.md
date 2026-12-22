@@ -1,6 +1,6 @@
-# Playtest MVP: návod pro testery
+# Playtest: návod pro testery
 
-Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra umí česky i anglicky, jazyk se přepíná v menu **Nastavení**. Jedna výprava k bossovi má trvat **12–15 minut**. Chceme hlavně zjistit, jestli tě baví smyčka „jít hlouběji, nebo se vrátit domů“ a jestli po smrti nebo návratu **sám chceš jít znovu dolů**.
+Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra umí česky i anglicky, jazyk se přepíná v menu **Nastavení**. Jedna výprava k prvnímu bossovi (patro 4) má trvat **12–15 minut**. Chceme hlavně zjistit, jestli tě baví smyčka „jít hlouběji, nebo se vrátit domů“ a jestli po smrti nebo návratu **sám chceš jít znovu dolů**.
 
 ## 1. Spuštění
 1. Rozbal ZIP, který ti poslal Tobias, kamkoli (třeba na plochu). Hra nepotřebuje instalaci ani Unity.
@@ -16,31 +16,40 @@ Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra umí �
 | Pohyb | W A S D nebo šipky |
 | Vzít věc z hotbaru do ruky | 1–4 nebo kolečko myši |
 | Použít, co držíš (zbraní udeřit, jídlo sníst, lektvar vypít) | levé tlačítko myši nebo mezerník |
-| Interakce (truhla, schody, studna, Martin, cesta nahoru) | E |
+| Interakce (truhla, schody, studna, Martin, runotepec, cesta nahoru) | E |
 | Inventář | Tab (předměty jde přetahovat myší, klik je rychlé nasazení, najetí myší ukáže, co věc dělá) |
 | Truhla | E: nahoře je truhla, pod ní tvůj batoh a hotbar; klik přesune věc na druhou stranu, věci z vesnice jdou odložit jen tažením |
 | Přeskočit intro | Přeskočit nebo Esc |
+| Posunout dlouhý seznam (Martin, runotepec) | kolečko myši |
 | Zavřít okno, pauza (tutoriál, nastavení, hlavní menu) | Esc |
 
-Pravé tlačítko myši nic nedělá (úskok v této verzi není).
+Pravé tlačítko myši nic nedělá (úskok ani blok v této verzi nejsou).
 
 ## 3. Co zkusit (v tomto pořadí)
-1. **Nová hra** → intro → vesnice. Ovládání najdeš i ve hře pod tlačítkem **Tutoriál**. U obchodníka Martina kup jídlo (chléb), dá se ti rovnou do hotbaru, a sestup do sklepa.
+1. **Nová hra** → **výběr postavy** → intro → vesnice. Zloděj je rychlejší, rytíř víc vydrží. Ovládání najdeš i ve hře pod tlačítkem **Tutoriál**. U obchodníka Martina kup jídlo (chléb), dá se ti rovnou do hotbaru, a sestup do sklepa.
 2. **Patra 1–3:** projdi místnosti, otevírej truhly, bojuj. Na každém patře je ve startovní místnosti **cesta nahoru** (vrátíš se domů se vším, co neseš) a v nejvzdálenější místnosti **schody dolů**.
-3. **Studna** (bývá na patře 2): pošli jí nahoru jeden předmět. Ve vesnici si ho pak vyzvedneš u studny.
+3. **Studna** (bývá na patrech 2 a 6): pošli jí nahoru jeden předmět. Ve vesnici si ho pak vyzvedneš u studny.
 4. **Hlad:** ukazatel sytosti klesá, na nule ztrácíš životy. Jí se z ruky: vezmi jídlo z hotbaru (1–4) a klikni levým tlačítkem. Pak si zase vezmi zbraň. Když je hotbar plný, padá jídlo do batohu; v inventáři (Tab) ho klikem přesuneš.
-5. **Matka pavouků** čeká za schody z patra 3 (vlastní aréna): zapřádá arénu pavučinami (zpomalí tě) a klade vajíčka (rozbij je, než se vylíhnou). Po její smrti se otevře cesta nahoru.
-6. **Aspoň jednou umři.** Ve vesnici zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Věci z kobky zmizí.
-7. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Pokračovat**. Mince, předměty i skilly musí zůstat. Když hru zavřeš nebo odejdeš do hlavního menu během výpravy, počítá se to jako smrt.
-8. Hraj, dokud tě to baví. Až tě to bavit přestane, zapiš si, kdy a proč.
+5. **Matka pavouků** čeká za schody z patra 3 (vlastní aréna): zapřádá arénu pavučinami (zpomalí tě) a klade vajíčka (rozbij je, než se vylíhnou). Po její smrti se otevře **cesta dolů**. Kdo chce domů, sejde po ní a hned v první místnosti krypt najde cestu nahoru.
+6. **Elfí krypty (patra 5–7).** Jsou těžší než sklep, počítej s tím, že tam napoprvé umřeš. Čekají tam kostlivci, slizy, duch a hrobník a každý chce jiný postup. Zkus na ně přijít sám a zapiš si, co ti dalo zabrat.
+7. **Kostěný rytíř (patro 8).** Po smrti se složí zpátky, pokud mu v tom nezabráníš. Rozhlédni se po aréně.
+8. **Runy** bývají v truhlách krypt. Ve vesnici je runotepec vloží do zbraně nebo brnění (stojí to mince). Tři stejné runy spojí v silnější.
+9. **Skilly** jsou čtyři a rostou samy: Boj, Obrana, Chůze a Lootění. Vidíš je vlevo nahoře a v inventáři.
+10. **Aspoň jednou umři.** Ve vesnici zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Věci z kobky zmizí, i s runami, které v nich jsou.
+11. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Pokračovat**. Mince, předměty i skilly musí zůstat. Když hru zavřeš nebo odejdeš do hlavního menu během výpravy, počítá se to jako smrt.
+12. Hraj, dokud tě to baví. Až tě to bavit přestane, zapiš si, kdy a proč.
 
 ## 4. Co nahlásit
 Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 - **Chtěl jsi po smrti nebo návratu sám jít znovu dolů?** (ano / ne / proč)
+- Za koho jsi hrál a proč. Zkusil jsi i druhou postavu? Byl rozdíl znát?
 - Jak dlouho trvala výprava k bossovi (odhad stačí, přesný čas je v logu).
 - Na jaké úrovni byly skilly **Boj** a **Obrana** u bosse (vidíš je v HUD vlevo).
 - Na kterém patře byla studna a jestli ti přišla moc vzácná, nebo moc častá.
-- Porazil jsi Matku pavouků? Na kolikátý pokus? Bylo to moc lehké, nebo moc těžké?
+- Porazil jsi Matku pavouků? Na kolikátý pokus? Bylo to moc lehké, nebo moc těžké? Musel jsi jí uhýbat, nebo stačilo stát a pít lektvary?
+- Kam jsi došel v kryptách? Který nepřítel byl nejlepší a který jen otravný?
+- Přišel jsi na to, jak zabránit Kostěnému rytíři, aby vstal?
+- Použil jsi runy? Byl jejich účinek v boji vidět?
 - Co bylo nejlepší a co nejvíc otravné (hlad, nepřátelé, inventář, obchod…).
 - **Chyby:** co jsi dělal, co se stalo a co jsi čekal. Screenshot pomůže (Win+Shift+S).
 
@@ -48,8 +57,19 @@ Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 ```
 %USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\
 ```
-- `playtest-log.txt`: událostní log (délka pater, kde a proč jsi umřel, co jsi snědl, levely skillů, studna, boss). Neobsahuje nic osobního. Řádek vypadá třeba takto: `[04:12.3] death floor=2 room=3 x=12.5 y=-4.0 cause=rat max_hp=21.0 melee=3 defense=2 run_seconds=252.3`. Log se píše jen v Development buildu a jde vypnout v `GameConfig` → `Playtest Log` (Off / DevelopmentOnly / Always).
+- `playtest-log.txt`: událostní log (postava, délka pater, kde a proč jsi umřel, co jsi snědl, levely skillů, studna, truhly, runy, bossové). Neobsahuje nic osobního. Řádek vypadá třeba takto: `[04:12.3] death floor=2 room=3 x=12.5 y=-4.0 cause=rat max_hp=21.0 melee=3 defense=2 run_seconds=252.3`. Log se píše jen v Development buildu a jde vypnout v `GameConfig` → `Playtest Log` (Off / DevelopmentOnly / Always).
 - `save.json`: uložená hra.
+
+### Co je v logu nového (rozšíření za MVP)
+| Řádek | Kdy se zapíše |
+|---|---|
+| `run_start seed=… character=thief` | začátek výpravy, za koho se hraje (`thief`, `knight`) |
+| `floor_enter floor=5 boss=false layer=crypts` | vstup na patro, ve které vrstvě je (`cellar`, `crypts`) |
+| `skill_up skill=walking level=2` | nový level, nově i `walking` a `looting` |
+| `enemy_revived enemy=skeleton_soldier` | hrobník oživil kostlivce |
+| `mimic floor=7` | truhla byla mimik |
+| `boss_collapsed`, `boss_reassembled`, `urn_broken` | Kostěný rytíř se rozpadl, složil se zpátky, hráč rozbil urnu |
+| `rune_insert item=elven_blade rune=rune_fire1` | runotepec vložil runu |
 
 ## 5. Pro Tobiase: jak build připravit
 1. V Unity spusť menu **TFC/Build/Windows playtest (Development)**. Výsledek je v `Builds/Windows/` (složka je v `.gitignore`).
