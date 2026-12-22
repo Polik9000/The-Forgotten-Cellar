@@ -149,6 +149,8 @@ namespace TFC.Tests.PlayMode
         {
             GameSession.NextRunSeed = seed;
             GameSession.Init(cfg, true);
+            // za koho bot hraje: proměnná TFC_CHARACTER (např. knight), jinak první postava, tedy zloděj
+            GameSession.NewGame(cfg, cfg.CharacterFor(System.Environment.GetEnvironmentVariable("TFC_CHARACTER")));
             GameSession.State.Skills.Melee.Restore(level, 0);
             GameSession.State.Skills.Defense.Restore(level, 0);
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
