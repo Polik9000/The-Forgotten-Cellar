@@ -18,3 +18,9 @@ MonoBehaviour:
   meleeDamagePerLevel: 0.03
   defenseHpPerLevel: 1
   defenseXpPerHit: 1
+  walkingSpeedPerLevel: 0.01
+  walkingHungerPerLevel: 0.02
+  walkingXpPerTile: 0.04
+  lootingExtraItemPerLevel: 0.04
+  lootingBetterItemPerLevel: 0.04
+  lootingXpPerChest: 5

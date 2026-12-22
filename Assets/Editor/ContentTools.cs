@@ -29,6 +29,7 @@ namespace TFC.EditorTools
             RefreshCatalog();
             ArtTools.BuildGameConfig();
             AssetDatabase.SaveAssets();
+            AssetKit.WriteAllNumbers();
             Debug.Log("[ContentTools] hotovo");
         }
 

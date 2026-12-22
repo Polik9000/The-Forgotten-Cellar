@@ -22,3 +22,5 @@ MonoBehaviour:
   coinChance: 0.1
   coinMin: 1
   coinMax: 5
+  finds: []
+  findChance: 0

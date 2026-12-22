@@ -79,6 +79,18 @@ namespace TFC.EditorTools
         }
 
         /// <summary>
+        /// Zapíše do datových assetů všechna pole. Když ScriptableObject dostane nové pole, v souboru chybí a jeho hodnota žije jen v kódu
+        /// jako výchozí. Nastavené hodnoty se nemění. Hlídá to test DataAssetTests.
+        /// </summary>
+        [MenuItem("TFC/Data/Write all numbers into assets")]
+        public static void WriteAllNumbers()
+        {
+            var paths = AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/Data" }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            AssetDatabase.ForceReserializeAssets(paths, ForceReserializeAssetsOptions.ReserializeAssets);
+            Debug.Log("[AssetKit] zapsáno assetů: " + paths.Length);
+        }
+
+        /// <summary>
         /// Změna čísel z příkazové řádky (ladění podle bota). Každé -set je „cesta assetu|pole|hodnota“, víc seznamů se odděluje čárkou:
         /// Unity.exe -batchmode -quit -projectPath . -executeMethod TFC.EditorTools.AssetKit.SetFromCommandLine -set "Assets/Data/GameConfig.asset|startingCoins|10"
         /// </summary>
