@@ -159,7 +159,7 @@ namespace TFC.Core
             { "Send {0} up? Click it again to confirm.  Esc: cancel", "Poslat nahoru: {0}? Potvrď dalším klikem.  Esc: zrušit" },
             { "Pick ONE item to send up to the village. Once per run!  Esc: close", "Vyber JEDNU věc, kterou pošleš domů. Jednou za výpravu!  Esc: zavřít" },
             { "A snake lunges out!", "Vyskočil na tebe had!" },
-            { "The toad's tongue stuns you and pulls you in!", "Ropucha tě přitáhla jazykem!" },
+            { "The toad's tongue stuns you and pulls you in!", "Ropucha tě omráčila jazykem a přitáhla!" },
             { "Webbed! You are slowed.", "Pavučina! Zpomaluje tě." },
             { "The gravedigger raises the dead!", "Hrobník oživuje mrtvé!" },
             { "The chest bites!", "Truhla kouše!" },
