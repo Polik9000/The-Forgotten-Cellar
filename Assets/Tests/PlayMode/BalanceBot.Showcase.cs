@@ -186,6 +186,14 @@ namespace TFC.Tests.PlayMode
         // ---------------- vesnice a menu ----------------
 
         /// <summary>Chůze ve vesnici rovnou čarou (vesnice je jedna volná obrazovka bez patra a A*).</summary>
+        /// <summary>Přenese hráče do vesnice a vrátí místo před Martinovým pultem.</summary>
+        private static Vector2 ToStall(VillageBootstrap v)
+        {
+            if (v.Area != VillageArea.Village) v.GoToVillage();
+            v.Player.Place((Vector2)v.MartinTalk.transform.position + new Vector2(-1.5f, -2.6f));
+            return (Vector2)v.MartinTalk.transform.position + new Vector2(0, -1.7f);
+        }
+
         private IEnumerator VillageWalk(PlayerController p, Vector2 target, float tol, float timeout)
         {
             float t = 0;
@@ -291,7 +299,7 @@ namespace TFC.Tests.PlayMode
                 GameSession.NextRunSeed = ShowcaseSeed;
                 yield return Idle(1.0f);
                 ShowcaseShotOnce("03-village");
-                yield return VillageWalk(village.Player, new Vector2(13.1f, 2.6f), 0.3f, 10f);
+                yield return VillageWalk(village.Player, ToStall(village), 0.3f, 10f);
                 yield return Idle(0.3f);
                 input.Interact();
                 yield return Idle(1.0f);
@@ -307,7 +315,8 @@ namespace TFC.Tests.PlayMode
                 AutoEquipAndStock();
                 L("bought bread, coins=" + GameSession.State.Coins);
                 yield return Idle(0.4f);
-                yield return VillageWalk(village.Player, new Vector2(8f, 4.4f), 0.3f, 10f);
+                village.EnterHouse();
+                yield return VillageWalk(village.Player, (Vector2)village.CellarEntrance.transform.position + Vector2.left, 0.3f, 10f);
                 yield return Idle(0.3f);
                 input.Interact();
                 yield return Tick();
@@ -458,9 +467,12 @@ namespace TFC.Tests.PlayMode
                 yield return SceneManager.LoadSceneAsync(SceneNames.Village);
                 VillageBootstrap village = null;
                 yield return WaitVillage(v => village = v);
-                yield return VillageWalk(village.Player, new Vector2(10.9f, 3.4f), 0.2f, 10f);
-                yield return Shot("ui-02-stall-side");
-                yield return VillageWalk(village.Player, new Vector2(12f, 2.6f), 0.2f, 10f);
+                yield return Shot("ui-02a-yard", 1f);
+                village.EnterHouse();
+                yield return Shot("ui-02b-house-broken", 1f);
+                village.GoToVillage();
+                yield return Shot("ui-02-arrival", 1f);
+                yield return VillageWalk(village.Player, ToStall(village), 0.2f, 10f);
                 yield return Shot("ui-03-stall-front");
                 FillInventory();
                 village.Shop.Open();
@@ -470,7 +482,7 @@ namespace TFC.Tests.PlayMode
                 // runotepec: elfí výbava s runami, tři stejné ke spojení
                 Give(SlotRef.Backpack(8), RunedItem.With(Item("elven_mail"), new[] { new Rune(RuneKind.Stone), new Rune(RuneKind.Wind, 2) }));
                 Give(SlotRef.Backpack(9), Item("rune_stone1")); Give(SlotRef.Backpack(10), Item("rune_stone1")); Give(SlotRef.Backpack(11), Item("rune_stone1"));
-                yield return VillageWalk(village.Player, new Vector2(6.2f, 2.9f), 0.2f, 10f);
+                yield return VillageWalk(village.Player, (Vector2)village.RunesmithTalk.transform.position + new Vector2(1.6f, -1.6f), 0.2f, 20f);
                 yield return Shot("ui-04e-runesmith-spot");
                 village.RunePanel.Open();
                 village.RunePanel.Select(SlotRef.Backpack(8));
@@ -478,8 +490,11 @@ namespace TFC.Tests.PlayMode
                 village.RunePanel.Close();
                 for (int b = 8; b < Inventory.BackpackSize; b++) GameSession.State.Inventory.Remove(SlotRef.Backpack(b));
                 yield return Idle(3.2f); // hláška z obchodu zmizí
-                yield return VillageWalk(village.Player, new Vector2(24f, 3f), 0.3f, 20f);
-                yield return Shot("ui-04g-guild-street", 1f);
+                foreach (var t in new[] { 0, 1, 2, 4, 5 })
+                {
+                    village.Player.Place((Vector2)village.Teachers[t].transform.position + new Vector2(0, -2f));
+                    yield return Shot("ui-04g-street-" + t, 1.2f);
+                }
                 foreach (var sk in SkillSet.All) GameSession.State.Skills[sk].Restore(9, 0);
                 village.Abilities.OpenTeacher(SpecialistId.Knight);
                 yield return Shot("ui-04h-teacher");
@@ -508,9 +523,11 @@ namespace TFC.Tests.PlayMode
                 yield return null;
                 GameSession.State.Village.Material = 3;
                 GameSession.State.Village.AddSuspicion(35);
-                village.Player.transform.position = new Vector3(2.4f, 3.6f, 0);
+                GameSession.State.Coins += 200; GameSession.State.Village.Material += 20;
+                foreach (var r in new[] { Repair.Storage, Repair.Bed, Repair.Workshop }) GameSession.DoRepair(r);
+                village.EnterHouse();
                 yield return Shot("ui-04j-home", 1f);
-                village.Services.OpenHome();
+                village.Services.OpenHome(Repair.Storage);
                 yield return Shot("ui-04k-home-repairs");
                 village.Services.Close();
                 yield return null;
@@ -522,15 +539,15 @@ namespace TFC.Tests.PlayMode
                 yield return Shot("ui-04m-storage");
                 village.Storage.Close();
                 yield return null;
-                village.Player.transform.position = new Vector3(17f, 3f, 0);
+                village.GoToVillage();
                 yield return Shot("ui-04n-guard-street", 1f);
                 village.Abilities.OpenTeacher(SpecialistId.Priest);
                 yield return Shot("ui-04o-priest");
                 village.Abilities.Close();
-                yield return VillageWalk(village.Player, new Vector2(9.5f, 2.2f), 0.2f, 20f);
+                yield return VillageWalk(village.Player, (Vector2)village.Player.transform.position + Vector2.left, 0.2f, 20f);
                 yield return Shot("ui-04b-dagger-left");
                 input.SelectHotbar(2);
-                yield return VillageWalk(village.Player, new Vector2(10.5f, 2.2f), 0.2f, 10f);
+                yield return VillageWalk(village.Player, (Vector2)village.Player.transform.position + Vector2.right, 0.2f, 10f);
                 yield return Shot("ui-04c-bread-in-hand");
                 input.SelectHotbar(3);
                 yield return Shot("ui-04d-potion-in-hand");

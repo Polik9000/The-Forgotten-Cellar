@@ -98,7 +98,7 @@ namespace TFC.Tests.PlayMode
                 Assert.IsNotNull(bread, "Martin neprodává chléb");
                 // Martin stojí uvnitř stánku: pult se kreslí přes něj, hráč u pultu zase přes pult
                 Assert.Less(village.MartinTalk.GetComponent<SpriteRenderer>().sortingOrder, village.StallFront.sortingOrder, "Martin se kreslí přes pult");
-                village.Player.GetComponent<Rigidbody2D>().position = new Vector2(village.MartinTalk.transform.position.x, 2.8f);
+                village.Player.GetComponent<Rigidbody2D>().position = (Vector2)village.MartinTalk.transform.position + new Vector2(0, -1.5f);
                 yield return new WaitForFixedUpdate(); yield return null; yield return null;
                 Assert.Greater(village.Player.Renderer.sortingOrder, village.StallFront.sortingOrder, "Hráč u pultu je za pultem");
                 int coins = GameSession.State.Coins;

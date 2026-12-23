@@ -197,7 +197,9 @@ namespace TFC.Tests.PlayMode
                 var vp = village.Player;
                 L("village start, coins=" + GameSession.State.Coins);
                 yield return Wait(1.5f);
-                yield return WalkTo(vp, new Vector2(13.1f, 2.6f), 0.3f);
+                village.GoToVillage();
+                vp.Place((Vector2)village.MartinTalk.transform.position + new Vector2(-1.5f, -2.6f));
+                yield return WalkTo(vp, (Vector2)village.MartinTalk.transform.position + new Vector2(0, -1.7f), 0.3f);
                 yield return Wait(0.3f);
                 input.Interact(); yield return Frame();
                 yield return Wait(1.2f);
@@ -218,6 +220,7 @@ namespace TFC.Tests.PlayMode
                 }
                 L("bought food, coins=" + GameSession.State.Coins);
                 input.ToggleInventory(); yield return Wait(2.2f); input.ToggleInventory(); yield return Wait(0.5f);
+                village.EnterHouse();
                 yield return UseInteractable(vp, village.CellarEntrance);
                 yield return Wait(0.2f);
 
@@ -248,9 +251,12 @@ namespace TFC.Tests.PlayMode
                 vp = village.Player;
                 yield return Wait(1.2f);
                 L("back in village, wellItem=" + (GameSession.State.WellItem != null));
+                village.LeaveHouse();
                 yield return UseInteractable(vp, village.WellPoint);
                 yield return Wait(1.5f);
-                yield return WalkTo(vp, new Vector2(13.1f, 2.6f), 0.3f);
+                village.GoToVillage();
+                vp.Place((Vector2)village.MartinTalk.transform.position + new Vector2(-1.5f, -2.6f));
+                yield return WalkTo(vp, (Vector2)village.MartinTalk.transform.position + new Vector2(0, -1.7f), 0.3f);
                 input.Interact(); yield return Frame();
                 yield return Wait(1.0f);
                 inv = GameSession.State.Inventory;

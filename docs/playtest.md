@@ -34,7 +34,7 @@ Pravé tlačítko myši nic nedělá (úskok ani blok v této verzi nejsou).
 5. **Matka pavouků** čeká za schody z patra 3 (vlastní aréna): zapřádá arénu pavučinami (zpomalí tě) a klade vajíčka (rozbij je, než se vylíhnou). Po její smrti se otevře **cesta dolů**. Kdo chce domů, sejde po ní a hned v první místnosti krypt najde cestu nahoru.
 6. **Elfí krypty (patra 5–7).** Jsou těžší než sklep, počítej s tím, že tam napoprvé umřeš. Čekají tam kostlivci, slizy, duch a hrobník a každý chce jiný postup. Zkus na ně přijít sám a zapiš si, co ti dalo zabrat.
 7. **Kostěný rytíř (patro 8).** Po smrti se složí zpátky, pokud mu v tom nezabráníš. Rozhlédni se po aréně.
-   **Vesnice:** u baráku vlevo opravíš úložiště, postel a dílnu, u studny silnější lano a zámek. Vedle obchodu stojí odčarovač a stráž. Pod mincemi vidíš podezření, zkus i něco ukrást.
+   **Barák a vesnice:** ve svém baráku opravíš truhlu, postel a dílnu a jde se z něj do sklepa. Venku u studny je silnější lano a zámek. Po cestě nahoru dojdeš do vesnice: Martin je hned vpravo, ostatní najdeš podle cedulí nad domy. Pod mincemi vidíš podezření, zkus i něco ukrást.
    **Kaple (patra 9–12) a trůn (patro 13):** ve tmě zapaluj pochodně klávesou F, u Martina je lucerna. Napiš, jestli je u pána zla poznat, kam nešlapat a že se má nejdřív porazit pomocník.
    **Pasti:** hroty, šipky ze zdi a prasklá podlaha, která tě shodí o patro níž. Napiš, jestli jsou dost vidět.
 8. **Runy** bývají v truhlách krypt. Ve vesnici je runotepec vloží do zbraně nebo brnění (stojí to mince). Tři stejné runy spojí v silnější.

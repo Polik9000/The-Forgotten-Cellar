@@ -121,6 +121,7 @@ namespace TFC.Game
             foreach (var a in character.StartingAbilities) state.Abilities.Learn(a);
             SetState(config, state);
             AutoSave.Save(State, SaveReason.NewGame);
+            ArrivesHome = false;
         }
 
         /// <summary>
@@ -140,6 +141,7 @@ namespace TFC.Game
                 return false;
             }
             SetState(config, state);
+            ArrivesHome = true;
             if (State.Suspended != null) Resume();
             // bez vysvětlení by to vypadalo, že hra věci z kobky prostě ztratila
             if (lost != null) Say(lost.Count > 0
@@ -202,8 +204,12 @@ namespace TFC.Game
         }
         private static bool quitHooked;
 
+        /// <summary>Kde hráč ve vesnici stojí na začátku: po nové hře přichází po cestě, jinak (návrat, smrt, Continue) je doma.</summary>
+        public static bool ArrivesHome { get; private set; }
+
         public static void StartRun()
         {
+            ArrivesHome = true;
             int seed = NextRunSeed != 0 ? NextRunSeed : Rng.Next(1, int.MaxValue);
             AutoSave.StartRun(State, seed, Config.Plan());
             State.Story.Reach(1);

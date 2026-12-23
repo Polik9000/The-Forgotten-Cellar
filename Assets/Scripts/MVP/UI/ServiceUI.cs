@@ -154,9 +154,18 @@ namespace TFC.Game
 
         private static float NextEffect(Repair r) => Village.Next(State, r)?.Effect ?? Village.Effect(State, r);
 
-        public void OpenHome() => Open(Loc.T("Your house"), Loc.T("What you store here is safe even if you die."), HomeRows);
+        /// <summary>Truhla s deníky, postel, nebo pracovní stůl v baráku.</summary>
+        public void OpenHome(Repair part)
+        {
+            switch (part)
+            {
+                case Repair.Bed: Open(Loc.T("Your bed"), Loc.T("A good sleep before a run."), BedRows); break;
+                case Repair.Workshop: Open(Loc.T("Your workshop"), Loc.T("A sharp blade cuts deeper."), WorkshopRows); break;
+                default: Open(Loc.T("Your chest"), Loc.T("What you store here is safe even if you die."), StorageRows); break;
+            }
+        }
 
-        private IEnumerable<Row> HomeRows()
+        private IEnumerable<Row> StorageRows()
         {
             int size = Village.StorageSize(State);
             if (size > 0) yield return new Row
@@ -168,10 +177,18 @@ namespace TFC.Game
             yield return new Row
             {
                 Icon = config.art.diary, Name = Loc.T("Diaries"), Info = Loc.F("Found in the cellar: {0} of {1}", found, config.story.diaries.Length), Button = Loc.T("Read"), Ready = found > 0,
-                OnClick = () => { if (found == 0) return; Close(); story.OpenDiaries(OpenHome); },
+                OnClick = () => { if (found == 0) return; Close(); story.OpenDiaries(() => OpenHome(Repair.Storage)); },
             };
             yield return RepairRow(Repair.Storage, Loc.T("Repair the storage"), Loc.F("Places for things at home: {0}", (int)NextEffect(Repair.Storage)));
+        }
+
+        private IEnumerable<Row> BedRows()
+        {
             yield return RepairRow(Repair.Bed, Loc.T("Repair the bed"), Loc.F("You start every run with {0} extra HP.", (int)NextEffect(Repair.Bed)));
+        }
+
+        private IEnumerable<Row> WorkshopRows()
+        {
             yield return RepairRow(Repair.Workshop, Loc.T("Repair the workshop"), Loc.F("Your weapons do {0} % more damage.", Mathf.RoundToInt(NextEffect(Repair.Workshop) * 100)));
         }
 

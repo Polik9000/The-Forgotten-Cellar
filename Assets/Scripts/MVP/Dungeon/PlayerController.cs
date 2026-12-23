@@ -153,6 +153,14 @@ namespace TFC.Game
             invuln = Mathf.Max(invuln, HurtInvulnerability);
         }
 
+        /// <summary>Přesune hráče jinam (dveře, cesta mezi dvorkem a vesnicí).</summary>
+        public void Place(Vector2 to)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.position = to;
+            transform.position = to;
+        }
+
         /// <summary>Obnoví životy nejvýš do plných a vrátí, kolik jich přibylo.</summary>
         public static float Heal(float hp) => GameSession.Heal(hp);
 

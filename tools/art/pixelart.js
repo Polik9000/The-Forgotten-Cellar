@@ -483,7 +483,7 @@ add(VIL + 'Runesmith.png', (() => {
 })());
 // Stánek má dvě vrstvy. Zadní (tmavý vnitřek, police, sloupky) je v pozadí vesnice. Přední (plachta, stín pod ní, pult a zboží)
 // je StallFront.png a ve hře se kreslí PŘES Martina, takže Martin stojí za pultem a ne na něm.
-// STALL = levý horní roh předního spritu v pixelech pozadí (stejná čísla má VillageBootstrap.StallFrontX/Y).
+// STALL = levý horní roh předního spritu v pixelech pozadí .
 const STALL = { x: 165, y: 39, w: 62, h: 60 };
 function stallBack(c) {
   c.rect(168, 50, 56, 28, '#261C14'); // vnitřek
@@ -532,28 +532,6 @@ function stallFront() {
   return c;
 }
 add(VIL + 'StallFront.png', stallFront());
-add(VIL + 'VillageBackground.png', (() => {
-  setSeed(42); const c = new Cv(240, 135);
-  for (let y = 0; y < 48; y++) { const t = y / 48; const r = Math.round(30 + t * 150), g = Math.round(22 + t * 70), b = Math.round(48 + t * 20); c.rect(0, y, 240, 1, `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`); }
-  for (let i = 0; i < 40; i++) c.px(Math.floor(rnd() * 240), Math.floor(rnd() * 25), '#C8C0E0');
-  c.rect(0, 48, 240, 87, '#4A3C2A');
-  for (let i = 0; i < 700; i++) c.px(Math.floor(rnd() * 240), 48 + Math.floor(rnd() * 87), rnd() < 0.5 ? '#3E3224' : '#5A4A34');
-  // kočičí hlavy náměstí
-  for (let y = 70; y < 130; y += 6) for (let x = ((y / 6) % 2) * 4 + 30; x < 210; x += 8) c.rect(x, y, 6, 4, rnd() < 0.5 ? '#5C5546' : '#524B3D');
-  // lesní silueta
-  for (let x = 0; x < 240; x += 7) { const h = 14 + Math.floor(rnd() * 14); c.poly([[x, 48], [x + 3, 48 - h], [x + 7, 48]], '#1B2A22'); }
-  // dům vlevo
-  c.rect(8, 22, 56, 44, '#6B5A3A'); c.poly([[4, 22], [36, 4], [68, 22]], '#3A2A22'); c.rect(8, 22, 56, 2, '#4A3A22');
-  for (let y = 26; y < 66; y += 4) c.line(8, y, 63, y, '#5B4A2E');
-  c.rect(30, 40, 14, 26, '#3A2A1A'); c.rect(40, 54, 2, 2, 'y'); c.rect(14, 32, 10, 10, '#2A2A3A'); c.rect(15, 33, 8, 8, '#E8C23A'); c.line(19, 33, 19, 40, '#6B4A2B'); c.line(15, 37, 22, 37, '#6B4A2B');
-  c.rect(48, 32, 10, 10, '#2A2A3A'); c.rect(49, 33, 8, 8, '#E8C23A'); c.line(53, 33, 53, 40, '#6B4A2B');
-  // stánek obchodníka vpravo
-  stallBack(c); // přední část (plachta, pult, zboží) je StallFront.png
-  // lucerny
-  [[96, 34], [150, 34]].forEach(([x, y]) => { c.rect(x - 3, y + 28, 9, 2, '#3A2E20'); c.rect(x, y, 2, 28, '#2A2018'); c.rect(x - 1, y + 25, 4, 4, '#2A2018').rect(x - 1, y + 27, 4, 1, '#3A2E22'); c.rect(x - 3, y - 5, 8, 7, '#2A2018').rect(x - 2, y - 4, 6, 5, '#E8C23A').rect(x - 1, y - 3, 3, 2, '#FFF0A8'); c.rect(x - 1, y - 6, 4, 1, '#2A2018'); });
-  return c;
-})());
-
 // ---------- Rytíř (druhá třída, předběžný) ----------
 // Stejně kreslený a stejně vysoký (25 px) jako Tobiasův zloděj (Assets/Textury/zlodej): bez obrysu, pohled z boku, KR doprava, KL doleva.
 const KNIGHT = 'Assets/Textury/rytir/';
@@ -718,30 +696,180 @@ add(UI + 'Repair_Well.png', (() => { const c = new Cv(15, 15); c.ring(7, 6, 4, 4
 add(UI + 'Repair_WellLock.png', (() => { const c = new Cv(15, 15); c.ring(7, 5, 3, 3, 1, 'W').rect(3, 7, 9, 6, 'y').rect(3, 11, 9, 2, 'Y').rect(7, 9, 1, 2, 'k'); return c.outline('k'); })());
 add(ITEMS + 'Material.png', (() => { const c = new Cv(15, 15); c.rect(1, 9, 13, 3, 'h').rect(1, 11, 13, 1, 't').rect(2, 5, 11, 3, 'C').rect(2, 7, 11, 1, 'h').rect(3, 2, 8, 2, 'h'); return c.outline('k'); })());
 add(ITEMS + 'PlainClothes.png', item(3, ['....CC...CC....', '...CCCCcCCCC...', '...CCCCcCCCC...', '....CCCcCCC....', '....CCCcCCC....', '....CCCcCCC....', '....CCCcCCC....', '....ttttttt....']));
-// Druhá polovina vesnice: cvičiště, věž mága, kaple. Navazuje na pravý okraj VillageBackground.
-add(VIL + 'GuildStreet.png', (() => {
-  setSeed(77); const W = 240, c = new Cv(W, 135);
-  for (let y = 0; y < 48; y++) { const t = y / 48; const r = Math.round(30 + t * 150), g = Math.round(22 + t * 70), b = Math.round(48 + t * 20); c.rect(0, y, W, 1, '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')); }
-  for (let i = 0; i < 40; i++) c.px(Math.floor(rnd() * W), Math.floor(rnd() * 25), '#C8C0E0');
-  c.rect(0, 48, W, 87, '#4A3C2A');
-  for (let i = 0; i < 700; i++) c.px(Math.floor(rnd() * W), 48 + Math.floor(rnd() * 87), rnd() < 0.5 ? '#3E3224' : '#5A4A34');
-  for (let y = 82; y < 118; y += 6) for (let x = ((y / 6) % 2) * 4; x < 226; x += 8) c.rect(x, y, 6, 4, rnd() < 0.5 ? '#5C5546' : '#524B3D');
-  for (let x = 0; x < W; x += 7) { const h = 14 + Math.floor(rnd() * 14); c.poly([[x, 48], [x + 3, 48 - h], [x + 7, 48]], '#1B2A22'); }
-  // stopařova chata z klád
-  c.rect(8, 34, 44, 32, '#5A4630'); for (let y = 37; y < 66; y += 5) c.rect(8, y, 44, 1, '#463622'); c.poly([[3, 34], [30, 14], [57, 34]], '#2F3A26'); c.rect(23, 45, 12, 21, '#33261A').rect(32, 55, 1, 2, 'y').rect(40, 42, 8, 8, '#2A2A3A').rect(41, 43, 6, 6, '#E8C23A');
-  // překupníkův vůz s plachtou
-  c.ellipse(72, 46, 15, 12, '#4A3C52').rect(56, 47, 33, 12, '#4A3C52').rect(56, 56, 33, 5, '#3A2A1A').rect(66, 41, 13, 15, '#1D1720').ring(63, 63, 4, 4, 1, 'B').ring(82, 63, 4, 4, 1, 'B');
-  // cvičiště: slaměný terč a panák
-  c.rect(117, 40, 2, 26, 'B').ellipse(118, 44, 8, 8, 'C').ring(118, 44, 6, 6, 2, 'M').ellipse(118, 44, 1, 1, 'M');
-  c.rect(103, 44, 2, 22, 'B').rect(97, 47, 14, 2, 'B').ellipse(104, 40, 3, 3, 'C').rect(101, 45, 7, 10, 'C').rect(101, 49, 7, 1, 'h');
-  for (let x = 92; x < 132; x += 8) c.rect(x, 62, 2, 7, 't'); c.rect(92, 64, 40, 1, 't');
-  // věž mága
-  c.rect(146, 20, 26, 46, '#5A5E66'); for (let y = 23; y < 66; y += 5) for (let x = 146 + (y % 2) * 4; x < 170; x += 8) c.rect(x, y, 5, 1, '#474B53'); c.poly([[141, 20], [159, -6], [177, 20]], '#3B4FA0'); c.rect(154, 28, 9, 10, '#22283A').rect(155, 29, 7, 8, '#7FB0F0').rect(153, 48, 12, 18, '#2E2415').px(162, 57, 'y');
-  // kaple
-  c.rect(188, 32, 46, 34, '#8A8378'); for (let y = 36; y < 66; y += 6) c.rect(188, y, 46, 1, '#756E63'); c.poly([[183, 32], [211, 12], [239, 32]], '#4A2E2A'); c.rect(210, 2, 2, 11, '#D9B84A').rect(207, 5, 8, 2, '#D9B84A'); c.rect(204, 46, 14, 20, '#33261A').rect(210, 46, 2, 20, '#241A10'); for (const x of [193, 222]) c.rect(x, 40, 7, 12, '#2A2A3A').rect(x + 1, 41, 5, 10, '#D88A3A').rect(x + 3, 41, 1, 10, '#6E2430');
-  [[88, 34], [180, 34]].forEach(([x, y]) => { c.rect(x - 3, y + 28, 9, 2, '#3A2E20'); c.rect(x, y, 2, 28, '#2A2018').rect(x - 3, y - 5, 8, 7, '#2A2018').rect(x - 2, y - 4, 6, 5, '#E8C23A').rect(x - 1, y - 3, 3, 2, '#FFF0A8').rect(x - 1, y - 6, 4, 1, '#2A2018'); });
+// ---------- Dvorek, vesnice a barák (15 px = 1 dlaždice, pohled shora, domy zepředu) ----------
+function grass(w, h, sd) {
+  setSeed(sd); const c = new Cv(w, h); c.rect(0, 0, w, h, '#39452B');
+  for (let i = 0; i < w * h / 14; i++) c.px(Math.floor(rnd() * w), Math.floor(rnd() * h), rnd() < 0.5 ? '#334026' : '#42502F');
+  for (let i = 0; i < w * h / 420; i++) { const x = Math.floor(rnd() * w), y = Math.floor(rnd() * h); c.line(x, y, x - 1, y - 2, '#56683A').line(x + 1, y, x + 2, y - 2, '#4B5C34'); }
+  return c;
+}
+/** Hliněná cesta s rozježděnými kraji. */
+function dirt(c, x, y, w, h) {
+  c.rect(x, y, w, h, '#6A5638');
+  for (let i = 0; i < w * h / 9; i++) c.px(x + Math.floor(rnd() * w), y + Math.floor(rnd() * h), rnd() < 0.5 ? '#5D4B30' : '#776344');
+  for (let i = 0; i < w; i++) for (const e of [y, y + h - 1]) if (rnd() < 0.45) c.px(x + i, e, '#4B4A2C');
+  for (let i = 0; i < h; i++) for (const e of [x, x + w - 1]) if (rnd() < 0.45) c.px(e, y + i, '#4B4A2C');
+  return c;
+}
+function cobbles(c, x, y, w, h) {
+  c.rect(x, y, w, h, '#4A4438');
+  for (let r = 0; r * 6 < h; r++) for (let i = (r % 2) * -4; i < w; i += 8) { const a = Math.max(0, i), b = Math.min(w, i + 7); if (b > a) c.rect(x + a, y + r * 6, b - a, Math.min(5, h - r * 6), ['#6B6353', '#635B4C', '#726A59'][Math.floor(rnd() * 3)]); }
+  return c;
+}
+function tree(c, x, y) { c.ellipse(x, y + 1, 9, 4, '#27311E').rect(x - 1, y - 5, 3, 6, '#3A2A1A').ellipse(x, y - 12, 8, 8, '#1E2D1C').ellipse(x - 1, y - 13, 7, 7, '#2A3D25').ellipse(x - 3, y - 16, 3, 3, '#3A5230'); return c; }
+function fenceH(c, x, y, w) { c.rect(x, y - 6, w, 2, '#7A5C38').rect(x, y - 2, w, 2, '#6B4F30').rect(x, y, w, 1, '#2A3320'); for (let i = 0; i < w; i += 10) c.rect(x + i, y - 9, 3, 10, '#8A6A42').rect(x + i + 2, y - 9, 1, 10, '#5A4228'); return c; }
+function fenceV(c, x, y, h) { c.rect(x, y, 2, h, '#7A5C38').rect(x + 2, y, 1, h, '#4A3822'); for (let i = 0; i < h; i += 10) c.rect(x - 1, y + i, 4, 7, '#8A6A42').rect(x + 2, y + i, 1, 7, '#5A4228').rect(x - 1, y + i, 4, 1, '#A07E52'); return c; }
+function flowers(c, x, y, n, col) { for (let i = 0; i < n; i++) { const a = x + Math.floor(rnd() * 14), b = y + Math.floor(rnd() * 8); c.px(a, b + 1, '#56683A').px(a, b, col); } return c; }
+
+// Dvorek podle Tobiasova náčrtu: vlevo cesta, plot kolem baráku, pěšina brankou k baráku, studna pod pěšinou.
+add(VIL + 'YardBackground.png', (() => {
+  const c = grass(240, 135, 311);
+  dirt(c, 22, 0, 45, 135); for (const x of [33, 54]) for (let y = 0; y < 135; y++) if (rnd() < 0.8) c.rect(x, y, 3, 1, '#574529');
+  dirt(c, 66, 69, 92, 14); dirt(c, 146, 69, 13, 42); dirt(c, 146, 106, 40, 14);
+  for (const y of [14, 40, 66, 92, 118]) tree(c, 9, y + 4);
+  flowers(c, 92, 20, 7, '#D9B84A'); flowers(c, 126, 34, 6, '#C86A5A'); flowers(c, 210, 122, 6, '#D9B84A'); flowers(c, 86, 56, 4, '#CFC8E0');
+  fenceV(c, 76, 9, 58); fenceV(c, 76, 86, 49); fenceH(c, 76, 12, 164);
+  c.rect(74, 62, 6, 8, '#A07E52').rect(74, 62, 6, 1, '#C49A66').rect(74, 83, 6, 8, '#A07E52').rect(74, 83, 6, 1, '#C49A66'); // sloupky branky
   return c;
 })());
+
+// Městečko 40×27 dlaždic: od jihu vede ulice mezi domy na náměstí s kašnou, tři příčné ulice, domy stojí těsně vedle sebe.
+const TOWN = { w: 600, h: 405 };
+add(VIL + 'VillageBackground.png', (() => {
+  const { w: W, h: H } = TOWN, c = grass(W, H, 512), Y = v => H - Math.round(v * 15), X = v => Math.round(v * 15);
+  const street = (x0, x1, y0, y1) => cobbles(c, X(x0), Y(y1), X(x1) - X(x0), Y(y0) - Y(y1));
+  c.rect(0, Y(23), W, Y(4) - Y(23), '#4A4330'); // udusaná hlína mezi domy
+  for (let k = 0; k < 2600; k++) c.px(Math.floor(rnd() * W), Y(23) + Math.floor(rnd() * (Y(4) - Y(23))), rnd() < 0.5 ? '#3F3928' : '#565038');
+  street(0, 40, 1.9, 4.8); street(0, 40, 9.4, 12.6); street(0, 40, 16.3, 19.4); street(16.9, 23.1, 0, 19.4); street(11.4, 28.6, 9.4, 19.4);
+  // náměstí: světlejší kruhová dlažba kolem kašny
+  for (let r = 46; r > 0; r -= 6) for (let a = 0; a < r * 1.3; a++) { const g = a / (r * 1.3) * Math.PI * 2; c.rect(300 + Math.cos(g) * r * 1.25, Y(13.7) + Math.sin(g) * r * 0.8, 4, 3, ['#7D7462', '#756C5B', '#857B68'][Math.floor(rnd() * 3)]); }
+  for (const y of [1.9, 9.4]) for (let x = 0; x < W; x += 9) if (Math.abs(x - 300) > 50 && (y < 5 || Math.abs(x - 300) > 130)) c.rect(x, Y(y), 8, 2, '#8A8170'); // obrubník
+  for (let k = 0; k < 90; k++) { const x = Math.floor(rnd() * W), y = [Y(3), Y(11), Y(17.6)][k % 3] + Math.floor(rnd() * 30) - 15; c.px(x, y, '#56683A').px(x + 1, y, '#4B5C34'); }
+  for (let x = 6; x < W; x += 15) tree(c, x, 22 + (x % 4) * 4);
+  for (let x = 6; x < W; x += 16) if (Math.abs(x - 300) > 56) tree(c, x, H - 3 + (x % 3));
+  return c;
+})());
+
+/** Dům zepředu: stěna w×wall, sedlová střecha, dveře a okna (x od levého kraje stěny). gable = štít jako na náčrtu, jinak střecha okapem dopředu. */
+function house(o) {
+  const over = 4, W = o.w + over * 2 + 2, H = o.wall + o.roof + 2, c = new Cv(W, H), x0 = over + 1, y0 = o.roof + 1;
+  c.rect(x0, y0, o.w, o.wall, o.color);
+  if (o.stone) for (let y = 0, r = 0; y < o.wall; y += 5, r++) { c.rect(x0, y0 + y, o.w, 1, o.line); for (let x = (r % 2) * 4 + 2; x < o.w; x += 9) c.rect(x0 + x, y0 + y, 1, 5, o.line); }
+  else for (let y = 4; y < o.wall; y += 5) c.rect(x0, y0 + y, o.w, 1, o.line);
+  c.rect(x0, y0 + o.wall - 3, o.w, 3, '#5E574C').rect(x0, y0 + o.wall - 3, o.w, 1, '#7A7264');
+  c.rect(x0, y0, o.w, 5, 'k', 255).rect(x0, y0, o.w, 5, o.line); // stín pod okapem
+  if (o.gable) {
+    c.poly([[0, y0 + 2], [W / 2, 1], [W, y0 + 2]], o.roofColor);
+    c.poly([[9, y0 + 1], [W / 2, 7], [W - 9, y0 + 1]], o.color); for (let y = y0 - 3; y > 9; y -= 5) { const t = (y - 7) / (y0 - 6), h = (W / 2 - 9) * t - 1; if (h > 1) c.rect(W / 2 - h, y, h * 2, 1, o.line); }
+    c.line(0, y0 + 2, W / 2, 1, o.roofLight, 1).line(W - 1, y0 + 2, W / 2, 1, o.roofLight, 1);
+  } else {
+    c.poly([[0, y0 + 3], [9, 1], [W - 9, 1], [W, y0 + 3]], o.roofColor);
+    for (let y = 4; y < y0 + 2; y += 4) { const i = Math.round(9 * (1 - (y - 1) / (y0 + 2))) + 1; c.rect(i, y, W - i * 2, 1, o.roofLight); for (let x = i + (y % 8 ? 2 : 5); x < W - i; x += 7) c.rect(x, y + 1, 1, 3, o.roofLight); }
+    c.rect(1, y0 + 2, W - 2, 1, 'k');
+  }
+  if (o.timber) { // hrázdění: tmavé trámy na světlé omítce
+    const t = o.timber, mid = o.wall > 44 ? 24 : 0;
+    c.rect(x0, y0, 2, o.wall, t).rect(x0 + o.w - 2, y0, 2, o.wall, t).rect(x0, y0 + 4, o.w, 2, t);
+    if (mid) { c.rect(x0, y0 + mid, o.w, 3, t); for (let x = 14; x < o.w - 8; x += 18) c.rect(x0 + x, y0 + 5, 2, mid - 4, t); c.line(x0 + 2, y0 + mid, x0 + 13, y0 + 6, t, 2).line(x0 + o.w - 3, y0 + mid, x0 + o.w - 14, y0 + 6, t, 2); }
+    else c.rect(x0 + Math.floor(o.w / 2) - 1, y0 + 5, 2, 8, t);
+    c.rect(x0, y0 + o.wall - 3, o.w, 3, '#5E574C');
+  }
+  const d = o.door; if (d !== undefined) { c.rect(x0 + d - 1, y0 + o.wall - 24, 15, 24, '#241A10').rect(x0 + d, y0 + o.wall - 23, 13, 23, o.doorColor || '#5A3A22'); for (const i of [4, 8]) c.rect(x0 + d + i, y0 + o.wall - 23, 1, 23, '#3E2816'); c.rect(x0 + d + 10, y0 + o.wall - 12, 2, 2, 'y'); }
+  for (const x of o.windows || []) c.rect(x0 + x, y0 + 11, 12, 11, '#33261A').rect(x0 + x + 1, y0 + 12, 10, 9, o.glass || '#E8C23A').rect(x0 + x + 5, y0 + 12, 1, 9, '#5A4228').rect(x0 + x + 1, y0 + 16, 10, 1, '#5A4228');
+  for (const x of o.upper || []) c.rect(x0 + x, y0 + 8, 11, 13, '#33261A').rect(x0 + x + 1, y0 + 9, 9, 11, o.glass || '#E8C23A').rect(x0 + x + 5, y0 + 9, 1, 11, '#5A4228').rect(x0 + x + 1, y0 + 14, 9, 1, '#5A4228').rect(x0 + x - 1, y0 + 21, 13, 2, '#6B4320').rect(x0 + x, y0 + 20, 3, 1, '#C86A5A').rect(x0 + x + 5, y0 + 20, 2, 1, '#D9B84A').rect(x0 + x + 9, y0 + 20, 2, 1, '#C86A5A');
+  for (const x of o.lower || []) c.rect(x0 + x, y0 + o.wall - 19, 12, 10, '#33261A').rect(x0 + x + 1, y0 + o.wall - 18, 10, 8, o.glass || '#E8C23A').rect(x0 + x + 5, y0 + o.wall - 18, 1, 8, '#5A4228');
+  if (o.chimney !== undefined) c.rect(x0 + o.chimney, 0, 8, 12, '#6B4A3E').rect(x0 + o.chimney, 0, 8, 2, '#8A6454').rect(x0 + o.chimney, 6, 8, 1, '#523830');
+  if (o.extra) o.extra(c, x0, y0);
+  return c.outline('k');
+}
+/** Dům a vedle něj něco na dvorku; obojí stojí na spodní hraně obrázku. */
+function beside(h, prop, gap) { const c = new Cv(h.w + prop.w + gap, Math.max(h.h, prop.h)); c.blit(h, 0, c.h - h.h).blit(prop, h.w + gap, c.h - prop.h); return c; }
+
+// Barák hráče: opuštěný, zašlý, s přibitými prkny přes okno.
+add(VIL + 'HomeHouse.png', house({ w: 75, wall: 50, roof: 27, gable: true, color: '#6B5A3A', line: '#574829', roofColor: '#3A2A22', roofLight: '#5A4234', door: 7, windows: [32, 55], glass: '#1D1A22', extra: (c, x, y) => {
+  c.line(x + 53, y + 13, x + 68, y + 20, '#8A6A42', 2).line(x + 53, y + 20, x + 68, y + 12, '#7A5C38', 2);
+  c.rect(x + 26, y + 32, 14, 4, '#7F6C48').rect(x + 60, y + 34, 11, 4, '#4E4026').rect(x + 34, y - 14, 9, 8, '#1D1A22').rect(x + 38, y - 14, 1, 8, '#574829');
+  for (const [a, b] of [[44, 44], [47, 40], [49, 45], [71, 42], [73, 38]]) c.rect(x + a, y + b, 1, 47 - b, '#56683A'); } }));
+add(VIL + 'House_Tracker.png', house({ w: 62, wall: 34, roof: 30, color: '#5A4630', line: '#463622', roofColor: '#2F3A26', roofLight: '#435238', door: 24, windows: [6, 44], extra: (c, x, y) => c.line(x + 28, y - 4, x + 24, y - 9, 'c').line(x + 32, y - 4, x + 36, y - 9, 'c') }));
+add(VIL + 'House_Knight.png', beside(house({ w: 54, wall: 34, roof: 30, stone: true, color: '#7C7568', line: '#676055', roofColor: '#6E2430', roofLight: '#8A3440', door: 21, windows: [4, 38] }),
+  (() => { const c = new Cv(18, 30); c.rect(8, 12, 2, 17, 'B').rect(1, 13, 16, 2, 'B').ellipse(9, 6, 3, 3, 'C').rect(5, 11, 8, 11, 'C').rect(5, 16, 8, 1, 'h'); return c.outline('k'); })(), 1));
+add(VIL + 'House_Archer.png', beside(house({ w: 54, wall: 34, roof: 30, color: '#7A5630', line: '#624423', roofColor: '#8A5A2B', roofLight: '#A8713A', door: 21, windows: [4, 38] }),
+  (() => { const c = new Cv(20, 30); c.line(5, 28, 9, 14, 'B', 2).line(15, 28, 11, 14, 'B', 2).ellipse(10, 11, 8, 8, 'C').ring(10, 11, 6, 6, 2, 'M').ellipse(10, 11, 1, 1, 'M').line(10, 11, 16, 5, 'h'); return c.outline('k'); })(), 1));
+add(VIL + 'House_Mage.png', house({ w: 40, wall: 48, roof: 34, gable: true, stone: true, color: '#5F6470', line: '#4C515C', roofColor: '#3B4FA0', roofLight: '#5A70C8', door: 13, windows: [3, 25], glass: '#7FB0F0', extra: (c, x, y) => c.rect(x + 16, y - 14, 8, 8, '#22283A').rect(x + 17, y - 13, 6, 6, '#BFE0FF').rect(x + 20, y - 33, 1, 3, 'y') }));
+add(VIL + 'House_Priest.png', house({ w: 72, wall: 40, roof: 36, gable: true, stone: true, color: '#A39A88', line: '#8A8172', roofColor: '#4A2E2A', roofLight: '#6B4640', door: 29, doorColor: '#6B4226', windows: [7, 53], glass: '#D88A3A', extra: (c, x, y) => c.ellipse(x + 36, y - 9, 6, 6, '#33261A').ellipse(x + 36, y - 9, 5, 5, '#D88A3A').rect(x + 36, y - 14, 1, 11, '#6E2430').rect(x + 31, y - 9, 11, 1, '#6E2430') }));
+add(VIL + 'House_Runesmith.png', house({ w: 64, wall: 34, roof: 30, stone: true, color: '#5F5952', line: '#4B4640', roofColor: '#33373F', roofLight: '#4A505B', door: 8, windows: [], extra: (c, x, y) => { c.rect(x + 32, y + 12, 26, 19, '#1A120E').rect(x + 34, y + 24, 22, 7, '#6E2A14').rect(x + 37, y + 21, 15, 8, '#E07A24').rect(x + 41, y + 19, 7, 8, '#F8C84A').rect(x + 31, y + 10, 28, 2, '#8A8378'); c.rect(x + 45, 0, 10, 12, '#4B4640').rect(x + 45, 0, 10, 2, '#6B655C'); } }));
+add(VIL + 'House_Disenchanter.png', house({ w: 62, wall: 34, roof: 30, color: '#3A4F50', line: '#2C3E3F', roofColor: '#1F3F42', roofLight: '#2F5A5C', door: 24, doorColor: '#2A2233', windows: [6, 44], glass: '#6FD0C8' }));
+// Překupník bydlí ve voze s plachtou.
+add(VIL + 'House_Fence.png', (() => { const c = new Cv(74, 60); c.ellipse(37, 24, 31, 21, '#4A3C52').rect(5, 24, 65, 18, '#4A3C52'); for (const x of [16, 27, 48, 59]) c.rect(x, 7, 1, 35, '#362B3C'); c.ellipse(37, 26, 11, 13, '#15101A').rect(26, 26, 23, 16, '#15101A').rect(33, 33, 8, 8, 'h').rect(33, 33, 8, 3, 't').rect(36, 35, 2, 2, 'y'); c.rect(3, 41, 69, 8, '#5A3A22').rect(3, 41, 69, 1, '#7A5230').rect(3, 45, 69, 1, '#3E2816'); for (const x of [16, 58]) c.ellipse(x, 50, 8, 8, '#2A1C10').ring(x, 50, 8, 8, 2, '#7A5230').rect(x - 7, 50, 15, 1, '#7A5230').rect(x, 43, 1, 15, '#7A5230').ellipse(x, 50, 1, 1, 'y'); return c.outline('k'); })());
+// Obyčejné domy, které vyplňují ulice (hospoda, pekárna a měšťanské domky). Komín je vždy vlevo na 9. pixelu stěny.
+const TOWNHOUSES = [
+  { w: 62, wall: 52, roof: 26, color: '#CDBF9C', line: '#BCAE8B', timber: '#4A3220', roofColor: '#7A3A2A', roofLight: '#96503C', door: 25, upper: [7, 26, 45], lower: [6, 44], chimney: 9 },
+  { w: 58, wall: 36, roof: 28, color: '#B8A27E', line: '#A8926F', timber: '#54361F', roofColor: '#4A5236', roofLight: '#606A48', door: 6, lower: [24, 41], chimney: 9 },
+  { w: 58, wall: 52, roof: 34, gable: true, color: '#C9B48A', line: '#B6A178', timber: '#3E2A1A', roofColor: '#5A3A2E', roofLight: '#7A5242', door: 38, upper: [10, 36], lower: [6, 21], chimney: 19 },
+  { w: 60, wall: 50, roof: 26, stone: true, color: '#8F8778', line: '#7B7466', roofColor: '#3E4656', roofLight: '#56607A', door: 24, upper: [6, 25, 44], lower: [6, 43], chimney: 9 },
+  // pekárna: pruhovaná stříška a preclík na štítu
+  { w: 62, wall: 40, roof: 28, color: '#D8C49A', line: '#C6B186', timber: '#6B4226', roofColor: '#8A4A2A', roofLight: '#A8623C', door: 6, chimney: 9, extra: (c, x, y) => { c.rect(x + 24, y + 18, 32, 14, '#33261A').rect(x + 25, y + 19, 30, 12, '#E8C23A'); for (const b of [27, 35, 43, 50]) c.ellipse(x + b + 1, y + 28, 2, 1, '#B07A42'); for (let i = 0; i < 6; i++) c.rect(x + 23 + i * 6, y + 13, 6, 5, i % 2 ? '#E8DDB0' : '#B8462E').rect(x + 23 + i * 6, y + 17, 6, 1, i % 2 ? '#C9B27A' : '#8A3220'); c.ring(x + 40, y + 6, 4, 3, 1, '#D8A05A'); } },
+  // hospoda: široká, vývěsní štít s korbelem
+  { w: 78, wall: 54, roof: 28, color: '#BFA878', line: '#AD9768', timber: '#3E2716', roofColor: '#5E2E2A', roofLight: '#7C443C', door: 32, doorColor: '#6E3A1C', upper: [7, 25, 43, 61], lower: [8, 58], chimney: 9, extra: (c, x, y) => c.rect(x + 49, y + 27, 9, 10, '#8A5A2B').rect(x + 50, y + 28, 7, 8, '#E8DDB0').rect(x + 51, y + 30, 4, 5, '#D89A2A').rect(x + 51, y + 29, 4, 1, '#FFFFFF').rect(x + 55, y + 31, 1, 3, '#D89A2A') },
+];
+TOWNHOUSES.forEach((o, i) => add(VIL + 'Town_House' + i + '.png', house(o)));
+
+// Věci na ulici. Pořadí drží ArtTools (GameArt.townProps).
+const prop = (n, w, h, draw) => add(VIL + 'Town_' + n + '.png', (() => { const c = new Cv(w, h); draw(c); return c.outline('k'); })());
+prop('Fountain', 60, 48, c => { c.ellipse(29, 33, 27, 12, '#6B655C').ellipse(29, 30, 27, 12, '#9A9184').ellipse(29, 30, 23, 9, '#5E574C').ellipse(29, 31, 22, 8, '#3A6A8C'); for (const [x, y] of [[14, 30], [20, 35], [40, 34], [44, 29], [33, 37]]) c.rect(x, y, 4, 1, '#7FB0D0'); c.rect(26, 12, 7, 20, '#8A8174').rect(26, 12, 2, 20, '#A79E90').ellipse(29, 14, 11, 4, '#9A9184').ellipse(29, 13, 9, 2, '#4A7A9C').rect(27, 4, 5, 9, '#8A8174').ellipse(29, 4, 3, 3, '#A79E90').line(19, 16, 18, 27, '#A8D0E8').line(39, 16, 40, 27, '#A8D0E8').line(24, 17, 23, 30, '#A8D0E8').line(35, 17, 36, 30, '#A8D0E8'); });
+const market = (a, b, goods) => c => { c.rect(4, 12, 2, 24, 'b').rect(36, 12, 2, 24, 'b').rect(3, 24, 36, 5, '#8A5A2B').rect(3, 24, 36, 1, '#B07A42').rect(3, 29, 36, 8, '#6B4320'); for (let x = 9; x < 38; x += 6) c.rect(x, 30, 1, 7, '#54341A'); goods.forEach((g, i) => c.ellipse(8 + i * 5, 23, 2, 2, g).px(7 + i * 5, 22, '#FFFFFF', 255)); for (let i = 0; i < 7; i++) c.rect(i * 6, 3, 6, 9, i % 2 ? a : b).rect(1 + i * 6, 12, 4, 2, i % 2 ? a : b); };
+prop('MarketRed', 42, 38, market('#E8DDB0', '#A03A30', ['#C04030', '#C04030', '#D89A2A', '#D89A2A', '#7A9A3A', '#7A9A3A']));
+prop('MarketBlue', 42, 38, market('#E8DDB0', '#3A5A8A', ['#8FA8B8', '#8FA8B8', '#B8C8D0', '#C86A5A', '#8FA8B8', '#B8C8D0']));
+prop('Barrel', 15, 18, c => c.rect(2, 2, 11, 14, '#8A5A2B').rect(1, 5, 13, 8, '#8A5A2B').rect(1, 5, 13, 1, '#5E574C').rect(1, 12, 13, 1, '#5E574C').rect(5, 2, 1, 14, '#6B4320').rect(9, 2, 1, 14, '#6B4320').rect(3, 2, 9, 2, '#A8713A'));
+prop('Crates', 26, 26, c => c.rect(1, 12, 13, 13, '#8A6A42').rect(2, 13, 11, 11, '#7A5C38').line(2, 13, 12, 23, '#8A6A42', 2).rect(14, 14, 11, 11, '#9A7A4E').rect(15, 15, 9, 9, '#8A6A42').rect(5, 2, 12, 10, '#9A7A4E').rect(6, 3, 10, 8, '#7A5C38').line(6, 10, 15, 3, '#9A7A4E', 1));
+prop('HayCart', 46, 32, c => { c.ellipse(22, 11, 18, 9, '#C9A24A').rect(4, 11, 36, 7, '#B8923A'); for (let k = 0; k < 40; k++) c.px(5 + (k * 13) % 34, 5 + (k * 7) % 12, k % 2 ? '#E0BE6A' : '#9A7828'); c.rect(2, 17, 40, 5, '#7A5230').rect(2, 17, 40, 1, '#9A7046').line(40, 19, 45, 25, '#7A5230', 2).ring(13, 24, 6, 6, 2, '#5A3A1C').ring(32, 24, 6, 6, 2, '#5A3A1C').rect(8, 24, 11, 1, '#5A3A1C').rect(27, 24, 11, 1, '#5A3A1C'); });
+prop('Bench', 30, 14, c => c.rect(1, 1, 28, 3, '#9A7046').rect(1, 6, 28, 3, '#8A6038').rect(3, 4, 2, 9, '#4A3822').rect(25, 4, 2, 9, '#4A3822'));
+prop('Lamp', 13, 42, c => c.rect(5, 11, 3, 29, '#2A2018').rect(3, 38, 7, 3, '#3A2E20').rect(2, 2, 9, 9, '#2A2018').rect(3, 3, 7, 7, '#E8C23A').rect(5, 4, 3, 4, '#FFF0A8').rect(4, 0, 5, 2, '#2A2018'));
+prop('Laundry', 58, 28, c => { c.rect(1, 1, 2, 26, 'b').rect(55, 1, 2, 26, 'b').line(2, 4, 29, 7, '#C8C0B0').line(29, 7, 56, 4, '#C8C0B0'); [['#E0D8C4', 8, 10], ['#6E8AA8', 7, 13], ['#B85A4A', 8, 9], ['#E0D8C4', 6, 12], ['#8A9A5A', 7, 10]].forEach(([k, w, h], i) => c.rect(6 + i * 10, 6, w, h, k)); });
+prop('Notice', 24, 28, c => c.rect(3, 8, 2, 19, 'b').rect(19, 8, 2, 19, 'b').rect(1, 4, 22, 14, '#8A5A2B').rect(0, 1, 24, 3, '#5A3A2E').rect(4, 7, 6, 7, '#E8DDB0').rect(12, 6, 7, 5, '#D8CDA0').rect(13, 12, 5, 4, '#E8DDB0').rect(5, 9, 4, 1, '#6B5A3A').rect(13, 8, 5, 1, '#6B5A3A'));
+prop('Tree', 40, 50, c => { c.rect(17, 30, 6, 17, '#5A4228').rect(17, 30, 2, 17, '#6E5434').ellipse(20, 20, 17, 17, '#2A3D25').ellipse(18, 17, 14, 13, '#3A5230').ellipse(14, 12, 6, 5, '#4E6B3E').ellipse(26, 20, 5, 4, '#466038').ellipse(20, 47, 9, 1, '#5E574C'); });
+prop('Flowers', 26, 13, c => { c.rect(1, 6, 24, 6, '#8A8170').rect(2, 7, 22, 4, '#5A4630'); ['#C86A5A', '#D9B84A', '#CFC8E0', '#C86A5A', '#D9B84A'].forEach((k, i) => c.rect(3 + i * 4, 4, 2, 4, '#56683A').rect(2 + i * 4, 2, 4, 3, k)); });
+prop('Smoke', 9, 9, c => c.ellipse(4, 4, 3, 3, '#B8B0A8')); add(VIL + 'Town_Smoke.png', (() => { const c = new Cv(9, 9); c.ellipse(4, 4, 4, 4, '#B8B0A8', 90).ellipse(4, 4, 2, 2, '#CFC8C0', 140); return c; })());
+prop('Bubble', 17, 12, c => { c.rect(1, 1, 14, 7, '#F2EAD0').rect(4, 8, 3, 2, '#F2EAD0'); for (const x of [4, 7, 10]) c.rect(x, 4, 2, 2, '#4A4438'); });
+
+// Obyvatelé, kteří jen tak chodí po městě.
+const skirt = (c, k, d) => { c.rect(5, 17, 13, 8, k).rect(5, 23, 13, 2, d); };
+add(VIL + 'Folk_0.png', villager('#8A4A5A', '#6E3646', '#6B4226', c => { skirt(c, '#8A4A5A', '#6E3646'); c.rect(8, 15, 7, 9, '#E0D8C4').rect(6, 4, 1, 7, '#6B4226').rect(16, 4, 1, 7, '#6B4226'); }));
+add(VIL + 'Folk_1.png', villager('#6B7A8A', '#526070', '#3A2A1C', c => { c.rect(5, 2, 13, 2, '#7A5C38').rect(8, 0, 7, 2, '#7A5C38').rect(9, 12, 1, 7, '#4A3A28').rect(13, 12, 1, 7, '#4A3A28'); }));
+add(VIL + 'Folk_2.png', villager('#D8CDB4', '#B8AC90', '#8A5A2B', c => { c.rect(7, 0, 9, 4, '#F2EAD8').rect(8, 14, 7, 9, '#F2EAD8').rect(9, 10, 5, 1, '#8A5A2B'); }));
+add(VIL + 'Folk_3.png', villager('#5A7A5A', '#466046', '#B8B0A4', c => { skirt(c, '#5A7A5A', '#466046'); c.rect(6, 2, 11, 3, '#B85A4A').rect(6, 5, 1, 6, '#B85A4A').rect(16, 5, 1, 6, '#B85A4A').rect(2, 18, 5, 4, '#9A7046').rect(3, 17, 3, 1, '#C04030'); }));
+add(VIL + 'Folk_4.png', villager('#7A6248', '#5E4A36', '#CFC8BE', c => { c.rect(8, 10, 7, 4, '#CFC8BE').line(20, 12, 20, 27, 't').rect(18, 12, 3, 1, 't'); }));
+add(VIL + 'Folk_5.png', villager('#A8763A', '#8A5E2C', '#1F1A18', c => { c.rect(6, 11, 11, 2, '#3A5A8A').rect(7, 1, 9, 3, '#3A5A8A'); }));
+const child = (cloth, hair, dress) => { const c = new Cv(15, 20); c.rect(5, 15, 2, 4, 'B').rect(8, 15, 2, 4, 'B').rect(4, 9, 7, 7, cloth).rect(3, 10, 1, 4, 's').rect(11, 10, 1, 4, 's').rect(4, 3, 7, 6, 's').rect(4, 2, 7, 2, hair).px(5, 5, 'k').px(9, 5, 'k').rect(6, 7, 3, 1, 'S'); if (dress) c.rect(3, 13, 9, 4, cloth).rect(3, 3, 1, 5, hair).rect(11, 3, 1, 5, hair); return c.outline('k'); };
+add(VIL + 'Folk_6.png', child('#B85A4A', '#D8A84A', true));
+add(VIL + 'Folk_7.png', child('#4A7A9C', '#6B4226', false));
+add(VIL + 'Folk_8.png', (() => { const c = new Cv(22, 15); c.rect(4, 5, 11, 5, '#8A6A42').rect(4, 8, 11, 2, '#A8885A').rect(14, 2, 5, 5, '#8A6A42').rect(18, 5, 2, 2, '#5A4228').rect(14, 1, 2, 3, '#5A4228').px(17, 3, 'k').rect(5, 10, 2, 4, '#6B4F30').rect(12, 10, 2, 4, '#6B4F30').line(3, 5, 1, 2, '#8A6A42'); return c.outline('k'); })()); // pes
+add(VIL + 'Folk_9.png', (() => { const c = new Cv(13, 12); c.ellipse(5, 6, 3, 2, '#E8E0D0').rect(8, 2, 2, 4, '#E8E0D0').rect(8, 1, 2, 1, '#C04030').rect(10, 3, 1, 1, '#D89A2A').px(9, 3, 'k').rect(1, 3, 2, 3, '#CFC6B4').rect(5, 9, 1, 2, '#D89A2A').rect(7, 9, 1, 2, '#D89A2A'); return c.outline('k'); })()); // slepice
+add(VIL + 'StallBack.png', (() => { const t = new Cv(240, 135); stallBack(t); return new Cv(56, 28).blit(t, -168, -50); })());
+// Cedule se jménem: vlevo políčko na obrázek řemesla, vpravo místo na text.
+add(VIL + 'NameBoard.png', (() => { const c = new Cv(70, 17); c.rect(1, 1, 68, 15, '#8A5A2B').rect(1, 1, 68, 1, '#B07A42').rect(1, 14, 68, 2, '#6B4320').rect(2, 2, 13, 12, '#E8DDB0').rect(17, 8, 51, 1, '#7F5226'); return c.outline('k'); })());
+
+// Vnitřek baráku (jedna obrazovka, kolem je tma) a zařízení: rozbité a opravené.
+const ROOM = { x: 45, y: 22, w: 150, h: 91, wall: 26 };
+add(VIL + 'HomeInterior.png', (() => {
+  setSeed(645); const c = new Cv(240, 135); c.rect(0, 0, 240, 135, '#0B0908'); const { x, y, w, h, wall } = ROOM;
+  c.rect(x - 5, y - 5, w + 10, h + 10, '#2B2018').rect(x - 5, y - 5, w + 10, 1, '#4A3A2A');
+  c.rect(x, y, w, wall, '#5B4A32'); for (let i = 0; i < w; i += 9) c.rect(x + i, y, 1, wall, '#483A26'); c.rect(x, y, w, 3, '#3A2D1D').rect(x, y + wall - 3, w, 3, '#3E3020');
+  c.rect(x, y + wall, w, h - wall, '#6E5433'); for (let r = 0; r * 8 < h - wall; r++) { c.rect(x, y + wall + r * 8, w, 1, '#573F24'); for (let i = (r * 23) % 40; i < w; i += 40) c.rect(x + i, y + wall + r * 8, 1, Math.min(8, h - wall - r * 8), '#573F24'); }
+  for (let i = 0; i < 260; i++) c.px(x + Math.floor(rnd() * w), y + wall + Math.floor(rnd() * (h - wall)), rnd() < 0.5 ? '#644B2C' : '#7A5F3C');
+  c.rect(x, y + wall, w, 3, '#4A3720');
+  for (const a of [40, 98]) c.rect(x + a, y + 6, 14, 13, '#2A2018').rect(x + a + 1, y + 7, 12, 11, '#33405E').rect(x + a + 6, y + 7, 1, 11, '#2A2018').rect(x + a + 1, y + 12, 12, 1, '#2A2018').px(x + a + 3, y + 9, '#CFC8E0');
+  c.line(x + 148, y + 3, x + 138, y + 3, '#8A8378').line(x + 149, y + 12, x + 138, y + 3, '#8A8378').line(x + 149, y + 7, x + 143, y + 3, '#6B655C'); // pavučina
+  c.rect(x + 67, y + h, 16, 5, '#33402A').rect(x + 66, y + h, 1, 5, '#8A6A42').rect(x + 83, y + h, 1, 5, '#8A6A42'); // dveře ven
+  c.rect(x + 65, y + h - 9, 20, 8, '#6E2430').rect(x + 66, y + h - 8, 18, 1, '#8A3440').rect(x + 66, y + h - 3, 18, 1, '#8A3440');
+  return c;
+})());
+add(VIL + 'Home_Storage0.png', (() => { const c = new Cv(26, 22); c.rect(2, 9, 22, 11, '#5A4228').rect(2, 9, 22, 2, '#3E2C18').rect(6, 11, 3, 6, '#1A120A').line(3, 8, 21, 2, '#6B4F30', 2).rect(16, 14, 5, 2, '#3E2C18'); return c.outline('k'); })());
+add(VIL + 'Home_Storage1.png', (() => { const c = new Cv(26, 22); c.rect(2, 4, 22, 16, '#8A5A2B').rect(2, 4, 22, 6, '#A06A34').rect(2, 4, 22, 1, '#C08848').rect(2, 10, 22, 1, '#4A2E14').rect(5, 4, 2, 16, '#7C8590').rect(19, 4, 2, 16, '#7C8590').rect(11, 8, 4, 5, 'y').rect(12, 10, 2, 2, 'k'); return c.outline('k'); })());
+add(VIL + 'Home_Bed0.png', (() => { const c = new Cv(24, 34); c.rect(2, 2, 20, 5, '#5A4228').rect(2, 7, 2, 24, '#5A4228').rect(20, 7, 2, 20, '#5A4228').rect(4, 10, 16, 2, '#4A3620').rect(4, 17, 16, 2, '#4A3620').line(5, 23, 18, 29, '#4A3620', 2).rect(6, 8, 7, 3, '#8A8064').px(9, 14, '#8A8064').px(14, 21, '#8A8064'); return c.outline('k'); })());
+add(VIL + 'Home_Bed1.png', (() => { const c = new Cv(24, 34); c.rect(2, 2, 20, 5, '#8A5A2B').rect(2, 2, 20, 1, '#B07A42').rect(2, 7, 20, 24, '#D8D0B8').rect(5, 8, 14, 6, '#F2EAD0').rect(5, 13, 14, 1, '#B8AE94').rect(2, 16, 20, 15, '#7A2C38').rect(2, 16, 20, 2, '#9A4450').rect(2, 24, 20, 1, '#5E2030').rect(2, 30, 20, 2, '#6B4320'); return c.outline('k'); })());
+add(VIL + 'Home_Workshop0.png', (() => { const c = new Cv(38, 24); c.line(3, 9, 34, 13, '#6B4F30', 3).rect(5, 12, 3, 10, '#5A4228').line(30, 14, 34, 21, '#5A4228', 2).rect(12, 19, 6, 2, '#4A3620').rect(20, 17, 3, 3, '#5E574C'); return c.outline('k'); })());
+add(VIL + 'Home_Workshop1.png', (() => { const c = new Cv(38, 24); c.rect(2, 9, 34, 4, '#A06A34').rect(2, 9, 34, 1, '#C08848').rect(4, 13, 3, 9, '#6B4320').rect(31, 13, 3, 9, '#6B4320').rect(7, 17, 24, 2, '#5A3A1C').rect(5, 5, 8, 4, '#7C8590').rect(4, 5, 10, 1, '#A7B0BA').line(18, 8, 24, 3, 'h').rect(23, 1, 5, 3, 'W').rect(29, 6, 5, 3, '#6E2430'); return c.outline('k'); })());
 
 // ---------- The Elven Crypts: výbava ----------
 // Přilba, zbroj a holenice sedí na siluety v Hrac_INV.png stejně jako výbava ze sklepa (7x5, 11x8, 7x8).
@@ -1213,12 +1341,6 @@ function main() {
     for (const [cv, px, py] of placed) for (let yy = 0; yy < cv.h; yy++) for (let xx = 0; xx < cv.w; xx++) { const v = cv.get(xx, yy); if (v[3] > 0) for (let sy = 0; sy < scale; sy++) for (let sx = 0; sx < scale; sx++) sheet.d.set([v[0], v[1], v[2], 255], ((py + yy * scale + sy) * sheet.w + px + xx * scale + sx) * 4); }
     fs.writeFileSync(path.join(__dirname, 'preview', name + '.png'), sheet.png());
   }
-  // náhled vesnice tak, jak se skládá ve hře: pozadí, Martin, přední část stánku
-  const bg = out[VIL + 'VillageBackground.png'].copy().blit(out[VIL + 'Martin.png'], 187, 57); const front = out[VIL + 'StallFront.png'];
-  for (let y = 0; y < front.h; y++) for (let x = 0; x < front.w; x++) { const v = front.get(x, y), a = v[3] / 255; if (a > 0) { const b = bg.get(STALL.x + x, STALL.y + y); bg.d.set([0, 1, 2].map(i => Math.round(v[i] * a + b[i] * (1 - a))).concat(255), ((STALL.y + y) * bg.w + STALL.x + x) * 4); } }
-  const bs = new Cv(960, 540);
-  for (let yy = 0; yy < 135; yy++) for (let xx = 0; xx < 240; xx++) { const v = bg.get(xx, yy); for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) bs.d.set(v, ((yy * 4 + sy) * 960 + xx * 4 + sx) * 4); }
-  fs.writeFileSync(path.join(__dirname, 'preview', 'village_bg.png'), bs.png());
   console.log('zapsáno ' + written.length + ', přeskočeno (existující, nepřepsáno) ' + skipped.length);
   if (skipped.length) console.log(skipped.join('\n'));
 }

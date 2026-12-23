@@ -334,8 +334,8 @@ namespace TFC.EditorTools
                 ("chaseRange", 9), ("attackWindup", 2.2f), ("shotCooldown", 4), ("keepDistanceMin", 3), ("keepDistanceMax", 6), ("curseTime", 8), ("maxPerFloor", 3));
             CryptEnemy("Imp", "imp", "Imp", EnemyBehavior.Blinker, ("maxHp", 5), ("dmg", 3), ("xp", 6), ("speed", 1.5f), ("attackSpeed", 1), ("attackRange", 0.3f),
                 ("chaseRange", 10), ("idleTime", 1.2f), ("telegraphTime", 0.9f), ("attackWindup", 0.7f), ("shotSpeed", 7), ("keepDistanceMin", 2.5f), ("keepDistanceMax", 5));
-            CryptEnemy("StoneGolem", "stone_golem", "Stone Golem", EnemyBehavior.Crusher, ("maxHp", 14), ("dmg", 4.4f), ("xp", 10), ("speed", 1.3f), ("attackSpeed", 1.6f), ("attackRange", 1.3f),
-                ("chaseRange", 8), ("attackWindup", 1), ("bodyRadius", 0.8f), ("armor", 0.6f), ("maxPerFloor", 2));
+            CryptEnemy("StoneGolem", "stone_golem", "Stone Golem", EnemyBehavior.Crusher, ("maxHp", 11), ("dmg", 3.6f), ("xp", 10), ("speed", 1.3f), ("attackSpeed", 1.6f), ("attackRange", 1.3f),
+                ("chaseRange", 8), ("attackWindup", 1), ("bodyRadius", 0.8f), ("armor", 0.35f), ("maxPerFloor", 2));
             CryptEnemy("Worm", "worm", "Worm", EnemyBehavior.Burrower, ("maxHp", 8), ("dmg", 3.6f), ("xp", 8), ("speed", 3), ("attackSpeed", 1), ("attackRange", 1.1f),
                 ("chaseRange", 8), ("idleTime", 1.6f), ("telegraphTime", 0.9f), ("stunTime", 2.6f), ("bodyRadius", 0.7f), ("maxPerFloor", 3));
         }

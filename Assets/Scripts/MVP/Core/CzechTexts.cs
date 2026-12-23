@@ -449,7 +449,6 @@ namespace TFC.Core
             { "{0} weighs {1}, the well lifts only {2}. Repair it in the village.", "{0} váží {1}, studna uveze jen {2}. Oprav ji ve vesnici." },
             { "{0} is too heavy for the well.", "{0}: na studnu moc těžké." },
             { "F: Repair the well", "F: Opravit studnu" },
-            { "F: Your house", "F: Tvůj barák" },
             { "F: Talk to the disenchanter", "F: Promluvit s odčarovačem" },
             { "F: Talk to the guard", "F: Promluvit se stráží" },
             { "Pickpocket", "Kapsář" },
@@ -587,6 +586,17 @@ namespace TFC.Core
             { "They have something new to say.", "Má pro tebe něco nového." },
             { "You have heard this already.", "Tohle už znáš." },
             { "Talk", "Mluvit" },
+            { "Your yard", "Tvůj dvorek" },
+            { "Your bed", "Tvoje postel" },
+            { "A good sleep before a run.", "Dobrý spánek před výpravou." },
+            { "Your workshop", "Tvoje dílna" },
+            { "A sharp blade cuts deeper.", "Ostrá čepel seká hloub." },
+            { "Your chest", "Tvoje truhla" },
+            { "F: Go inside", "F: Jít dovnitř" },
+            { "F: Go outside", "F: Jít ven" },
+            { "F: Your chest", "F: Tvoje truhla" },
+            { "F: Your workshop", "F: Tvoje dílna" },
+            { "F: Your bed", "F: Tvoje postel" },
             // >>> nove
         };
     }

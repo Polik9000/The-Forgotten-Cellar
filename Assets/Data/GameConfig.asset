@@ -127,7 +127,62 @@ MonoBehaviour:
     bones: {fileID: 21300000, guid: 68d68cc0e46f3e14db26886833deacd1, type: 3}
     urn: {fileID: 21300000, guid: a8f86004e7e402f40bf604191926e09b, type: 3}
     urnBroken: {fileID: 21300000, guid: 872b654c4808b05409856682edb4c1c2, type: 3}
+    yardBackground: {fileID: 21300000, guid: 0aa256d730ab27545bd3181c38795b49, type: 3}
     villageBackground: {fileID: 21300000, guid: 0ccaac1d380aef14e98cb69b74b7e0b9, type: 3}
+    homeInterior: {fileID: 21300000, guid: 48bd3406111000843b2c7fdaf4172139, type: 3}
+    homeHouse: {fileID: 21300000, guid: e3c754215b22ebb4084bdbcdea80bab3, type: 3}
+    houses:
+    - {fileID: 21300000, guid: 774dd6e6c9f650f40a2e838174cb3cd3, type: 3}
+    - {fileID: 21300000, guid: f183f38fe99fc9344be5c992a264223b, type: 3}
+    - {fileID: 21300000, guid: a334846d6bda1d641b735d47702195fa, type: 3}
+    - {fileID: 21300000, guid: bea7f894309b3f447a9f96297e32a4de, type: 3}
+    - {fileID: 21300000, guid: 8ec7c423b85d94048969965842cc0a00, type: 3}
+    - {fileID: 21300000, guid: e9a50a38695ea0748b996a4777db5bbe, type: 3}
+    - {fileID: 21300000, guid: 4132447117a1be24faee458ace5683ca, type: 3}
+    - {fileID: 21300000, guid: 4060d76440768c1448fb93fc73d1ff2b, type: 3}
+    townHouses:
+    - {fileID: 21300000, guid: 294ea09c2c3fb2a45b14415e73c689e4, type: 3}
+    - {fileID: 21300000, guid: 27f0395cd6cd4664ea05428f8bf3218d, type: 3}
+    - {fileID: 21300000, guid: 4d93c90b9fc016744964a3713a366d84, type: 3}
+    - {fileID: 21300000, guid: fe833453a71ec584baaf92be9ea6d450, type: 3}
+    - {fileID: 21300000, guid: fff3d17ea2ed81a4f825a52c436b7255, type: 3}
+    - {fileID: 21300000, guid: 0b24b7bc83ce837458ae0ad6415460f0, type: 3}
+    townProps:
+    - {fileID: 21300000, guid: b1a7a94a06fd4d54b81c09229591449f, type: 3}
+    - {fileID: 21300000, guid: 911a5f3568c94524f82e66335ec0f567, type: 3}
+    - {fileID: 21300000, guid: ca6e3a4bb28837c4d9156eb75a5daed1, type: 3}
+    - {fileID: 21300000, guid: ba428880cf046a341a4e0b8ef197869d, type: 3}
+    - {fileID: 21300000, guid: 240f93972e08bdc46934957a6e0bfbc6, type: 3}
+    - {fileID: 21300000, guid: 278afd309c1fa8c4fb298845d45d13b1, type: 3}
+    - {fileID: 21300000, guid: 49df19eee92bd60489e75dd892611512, type: 3}
+    - {fileID: 21300000, guid: 5a482fdaa89e2b3488cea7d1fc912870, type: 3}
+    - {fileID: 21300000, guid: fb70cd2657de21d4da6e262720c91672, type: 3}
+    - {fileID: 21300000, guid: 0f401472f512c8646a014bfeac66a747, type: 3}
+    - {fileID: 21300000, guid: d865e28d207b2db4ab8fcdb977a91f01, type: 3}
+    - {fileID: 21300000, guid: cc89418e16fc07f419521942c1977742, type: 3}
+    townsfolk:
+    - {fileID: 21300000, guid: 82a1dc43116189147ae93b3b4ff20c72, type: 3}
+    - {fileID: 21300000, guid: 61353e301b3780548a43113d7ef8c39f, type: 3}
+    - {fileID: 21300000, guid: 0e28376f43a6a4e498b455b6d816e3d9, type: 3}
+    - {fileID: 21300000, guid: 0c615ed7683bf5647922bba8af057c1b, type: 3}
+    - {fileID: 21300000, guid: 41ad56a6dd8dd16438c63d71e46481b6, type: 3}
+    - {fileID: 21300000, guid: b768aaf03c7c7aa448db0b9d4374f00e, type: 3}
+    - {fileID: 21300000, guid: af876d21fe105d84580cd69477217c10, type: 3}
+    - {fileID: 21300000, guid: 90396f877816f574c832adbb2786d8f1, type: 3}
+    - {fileID: 21300000, guid: 86fe9d2d241d53a4e997781102648388, type: 3}
+    - {fileID: 21300000, guid: 993adadfcb4b9404e95a1ff6c4c02679, type: 3}
+    chimneySmoke: {fileID: 21300000, guid: 7be9532dcad03314088dc86074b1a8ad, type: 3}
+    chatBubble: {fileID: 21300000, guid: 73de653e61f91cc44b85bc38099abff3, type: 3}
+    stallBack: {fileID: 21300000, guid: deb3151d71ae97b47af76a49ed07773f, type: 3}
+    nameBoard: {fileID: 21300000, guid: d2e5b1be489c3fa4d9d5a3db43f62e09, type: 3}
+    homeBroken:
+    - {fileID: 21300000, guid: 535d9bb10ebdc5d429414619b17c158c, type: 3}
+    - {fileID: 21300000, guid: 6aba99e35807a5b4fb7eba2198404e12, type: 3}
+    - {fileID: 21300000, guid: 1e3ab37ad5ed89548a6342b91598d22e, type: 3}
+    homeRepaired:
+    - {fileID: 21300000, guid: 9bb8ef64293df874b9593495770786eb, type: 3}
+    - {fileID: 21300000, guid: e0e65a8d601a6c94981997d46bfafc22, type: 3}
+    - {fileID: 21300000, guid: b68d44d8dd3d4dd4c8113ebdbe563834, type: 3}
     villageWell: {fileID: 21300000, guid: 6bc7bbbcc4fb8764ca901375fbe58c91, type: 3}
     cellarEntrance: {fileID: 21300000, guid: 352105b0b99dcd74a988e228a5d7546b, type: 3}
     martin: {fileID: 21300000, guid: f6ada644c83b9a142ba0bf2cdc918e84, type: 3}
@@ -150,7 +205,6 @@ MonoBehaviour:
     skillWalking: {fileID: 21300000, guid: e65c6ff345ff16848a3386a71a6133e6, type: 3}
     skillLooting: {fileID: 21300000, guid: 9e6d51d4d94588d47b1cf72bce2e7648, type: 3}
     mouseRight: {fileID: 21300000, guid: fca016927e41a824895133bac659ca5d, type: 3}
-    guildStreet: {fileID: 21300000, guid: c237da28048c7594f834f7a319a07be1, type: 3}
     specialists:
     - {fileID: 21300000, guid: cef0633ec4aed624eaf2f0f88ba7a393, type: 3}
     - {fileID: 21300000, guid: bb3f8b1775ba63d4cab24f3038cbcabd, type: 3}

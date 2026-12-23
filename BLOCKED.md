@@ -32,6 +32,8 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Konec:** po porážce pána zla se cestou nahoru ukáže komiks a hra pokračuje, dolů se dá jít znovu.
 - **Hudba** je od Tobiasova kamaráda: základ a melodie, 32 s, které se dají hrát přes sebe. V menu hraje jen základ, v intru se přidá melodie, ve vesnici je melodie s tichým základem, v kobce tišší základ a u bosse obojí naplno. Poměry a rychlost přelévání jsou v `GameConfig` → `audio`. Další skladby: přepsat `Assets/Hudba/Zaklad.wav` a `Melodie.wav` stejně dlouhými soubory. *(Zbývá: jméno autora do titulků a jeho souhlas, až se hra bude zveřejňovat.)*
 - **Zvuky** (`Assets/Zvuky`) jsou předběžné ze skriptu `tools/audio/sfx.js`, stačí je přepsat vlastním WAV stejného jména.
+- **Vesnice:** dovnitř se chodí jen do hráčova baráku. Ostatní stojí před svým domem, jinak by byl nákup po každé výpravě samé přecházení. Po nové hře se začíná na cestě, po návratu, smrti a Continue doma. Domy kreslí `tools/art/pixelart.js`, polohy domů, věcí a trasy obyvatel jsou v `TownLayout`.
+- **Kamenný golem** má míň životů a tenčí kůži (11 HP, brnění 0,35, rána 3,6). S původními čísly na něj slabší zbraň potřebovala kolem 40 zásahů a měl na svědomí víc než půlku smrtí botů.
 - **Prsten zahojí rány po každém bossovi** (vstup do krypt, kaple a trůnní síně, `healsOnEntry` ve vrstvě). Koncept to neuvádí; bez toho se boti do kaple dostávali polomrtví a skoro nikdo hru nedohrál.
 
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)

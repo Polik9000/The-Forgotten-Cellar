@@ -101,6 +101,9 @@ namespace TFC.Game
             player.InventoryToggled += ToggleInventory;
         }
 
+        /// <summary>Panel skillů je vidět i mimo inventář. Ve vesnici zakrýval cedule a lidi, tam zůstane schovaný.</summary>
+        public bool ShowSkills { get; set; } = true;
+
         /// <summary>Řádek panelu skillů: ikona, „Melee Lv 3“, pruh XP do dalšího levelu a „XP 4.0/12.1“.</summary>
         private class SkillRowUi
         {
@@ -423,7 +426,7 @@ namespace TFC.Game
             }
             // otevřený panel (inventář, truhla, studna) má hotbar vlastní, tak ten dolní nekreslíme dvakrát
             hotbarRoot.SetActive(!GameSession.UiOpen);
-            skillRoot.SetActive(!GameSession.UiOpen);
+            skillRoot.SetActive(!GameSession.UiOpen && ShowSkills);
             var it = player.NearestInteractable;
             string pr = it != null && it.prompt != null ? it.prompt() : null;
             promptText.text = GameSession.UiOpen ? "" : pr ?? "";

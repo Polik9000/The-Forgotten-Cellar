@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: stone_golem
   displayName: Stone Golem
-  maxHp: 14
-  dmg: 4.4
+  maxHp: 11
+  dmg: 3.6
   xp: 10
   speed: 1.3
   attackSpeed: 1.6
@@ -79,7 +79,7 @@ MonoBehaviour:
   brightDamage: 1.5
   brightSpeed: 0.6
   curseTime: 0
-  armor: 0.6
+  armor: 0.35
   leastDamage: 0.35
   chilledDamage: 1.3
   moveRest: 2.5

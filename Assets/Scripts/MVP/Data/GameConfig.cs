@@ -67,7 +67,25 @@ namespace TFC.Game
         public Sprite bones;
         public Sprite urn;
         public Sprite urnBroken;
+        /// <summary>Tři místa vesnice: dvorek hráče, vesnice a vnitřek jeho baráku.</summary>
+        public Sprite yardBackground;
         public Sprite villageBackground;
+        public Sprite homeInterior;
+        public Sprite homeHouse;
+        /// <summary>Domy specialistů v pořadí SpecialistId, pak runotepec a odčarovač.</summary>
+        public Sprite[] houses;
+        /// <summary>Obyčejné domy, které vyplňují ulice, věci na ulici v pořadí TownProp a obyvatelé v pořadí Townsfolk.</summary>
+        public Sprite[] townHouses;
+        public Sprite[] townProps;
+        public Sprite[] townsfolk;
+        public Sprite chimneySmoke;
+        public Sprite chatBubble;
+        public Sprite stallBack;
+        /// <summary>Cedule nad domem: obrázek řemesla a jméno.</summary>
+        public Sprite nameBoard;
+        /// <summary>Zařízení baráku v pořadí Storage, Bed, Workshop, rozbité a opravené.</summary>
+        public Sprite[] homeBroken;
+        public Sprite[] homeRepaired;
         public Sprite villageWell;
         public Sprite cellarEntrance;
         public Sprite martin;
@@ -87,8 +105,7 @@ namespace TFC.Game
         public Sprite skillWalking;
         public Sprite skillLooting;
         public Sprite mouseRight;
-        /// <summary>Druhá polovina vesnice a specialisté v pořadí SpecialistId.</summary>
-        public Sprite guildStreet;
+        /// <summary>Specialisté v pořadí SpecialistId.</summary>
         public Sprite[] specialists;
         public Sprite skillRanged;
         public Sprite skillMagic;
