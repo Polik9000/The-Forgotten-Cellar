@@ -262,6 +262,12 @@ namespace TFC.Core
             { "Gravedigger", "Hrobník" },
             { "Mimic", "Mimik" },
             { "Bone Knight", "Kostěný rytíř" },
+
+            // ---------- plná hra (část A) ----------
+            { "Save and quit", "Uložit a odejít" },
+            { "Saves at floor start", "Jen na začátku patra" },
+            { "You are back on floor {0}.", "Jsi zpátky na patře {0}." },
+            // >>> nove
         };
     }
 }

@@ -18,6 +18,8 @@ namespace TFC.Core
         FloorChanged,
         WellSent,
         Quit,
+        Suspended,
+        Resumed,
     }
 
     /// <summary>

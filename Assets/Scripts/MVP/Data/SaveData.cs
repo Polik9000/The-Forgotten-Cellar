@@ -26,5 +26,13 @@ namespace TFC.Game
         public string character = "";
         /// <summary>Hra se uložila během výpravy (po dalším spuštění se vyhodnotí jako smrt).</summary>
         public bool inRun;
+        /// <summary>Výprava odložená na začátku patra: po načtení pokračuje, místo aby se počítala jako smrt.</summary>
+        public bool suspended;
+        public int runSeed;
+        public int runFloor;
+        public float runHp;
+        public float runHunger;
+        public bool wellUsed;
+        public string[] gearFound = new string[0];
     }
 }

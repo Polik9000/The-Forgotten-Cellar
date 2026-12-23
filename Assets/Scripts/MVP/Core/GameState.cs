@@ -19,6 +19,11 @@ namespace TFC.Core
         /// <summary>Už se v této výpravě poslal předmět studnou?</summary>
         public bool WellUsedThisRun { get; set; }
 
+        /// <summary>
+        /// Hráč výpravu odložil na začátku patra. Jednorázové: po načtení se zruší a save se hned přepíše, aby se k témuž místu nešlo vracet.
+        /// </summary>
+        public SuspendedRun Suspended { get; set; }
+
         public bool IsOnRun => Run != null;
 
         public GameState(SkillSet skills)

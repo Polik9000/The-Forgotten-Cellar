@@ -123,7 +123,7 @@ namespace TFC.Game
             bool loaded = false;
             GameState state = null;
             System.Collections.Generic.List<IItem> lost = null;
-            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded, out lost);
+            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded, out lost, config.Plan());
             if (!loaded)
             {
                 if (HasSave) Saves.KeepUnreadable();
@@ -131,11 +131,33 @@ namespace TFC.Game
                 return false;
             }
             SetState(config, state);
+            if (State.Suspended != null) Resume();
             // bez vysvětlení by to vypadalo, že hra věci z kobky prostě ztratila
             if (lost != null) Say(lost.Count > 0
                 ? Loc.F("You quit during a run, so the cellar kept {0} item(s).", lost.Count)
                 : Loc.T("You quit during a run. The ring pulled you back home."));
             return true;
+        }
+
+        /// <summary>
+        /// „Uložit a odejít“ na začátku patra. Stav zůstane odložený, i když se pak zapisuje znovu při vypnutí hry.
+        /// </summary>
+        public static void SuspendRun()
+        {
+            State.Suspended = new SuspendedRun(PlayerHp, Hunger.Value);
+            AutoSave.Save(State, SaveReason.Suspended);
+            UiOpen = false;
+        }
+
+        /// <summary>Pokračování odložené výpravy. Save se hned přepíše na běžnou výpravu: další odchod už se počítá jako smrt.</summary>
+        private static void Resume()
+        {
+            PlayerHp = Mathf.Min(Stats.MaxHp, State.Suspended.Hp);
+            Hunger.Restore(State.Suspended.Hunger);
+            State.Suspended = null;
+            AutoSave.Save(State, SaveReason.Resumed);
+            Say(Loc.F("You are back on floor {0}.", State.Run.Floor));
+            GameEvents.RaiseRunResumed(State.Run.Floor);
         }
 
         private static void SetState(GameConfig config, GameState state)

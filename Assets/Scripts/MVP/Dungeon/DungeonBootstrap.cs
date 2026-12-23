@@ -103,7 +103,7 @@ namespace TFC.Game
             if (!IsBossArena) Map = MiniMap.Create(Hud.Canvas.transform, this);
             ChestPanel = ChestUI.Create(config, Cam);
             WellPanel = WellUI.Create(config, Cam, SendToWell);
-            Pause = PauseMenu.Create(config, Cam, Player);
+            Pause = PauseMenu.Create(config, Cam, Player, () => CanSuspend);
 
             UpdateCurrentRoom();
             var pp = Player.transform.position;
@@ -369,8 +369,16 @@ namespace TFC.Game
         /// Aktuální místnost se mění jen uvnitř obdélníku místnosti; v chodbě platí poslední. Řídí, kteří nepřátelé jsou aktivní.
         /// V aréně je jedna místnost a všichni nepřátelé jsou vždy aktivní (i ti, které bossova logika přidá později).
         /// </summary>
+        private bool leftStart;
+        /// <summary>
+        /// Odložit výpravu jde jen na začátku patra, než hráč opustí startovní místnost: patro se po načtení postaví znovu,
+        /// takže později by šlo truhly vybírat pořád dokola.
+        /// </summary>
+        public bool CanSuspend => !IsBossArena && !leftStart && !Player.IsDead;
+
         private void UpdateCurrentRoom()
         {
+            if (!IsBossArena && !World.InsideRoom(Player.transform.position, Layout.Start.Pos)) leftStart = true;
             if (IsBossArena)
             {
                 foreach (var e in Enemies) if (e != null && !e.Active) e.Active = true;

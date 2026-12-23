@@ -18,6 +18,19 @@ namespace TFC.Core
             Plan = plan ?? DungeonPlan.CellarOnly;
         }
 
+        /// <summary>Obnoví odloženou výpravu na začátku daného patra.</summary>
+        public static RunState Resume(int seed, DungeonPlan plan, int floor, IEnumerable<string> gearFound)
+        {
+            var run = new RunState(seed, plan);
+            if (floor < 1 || floor > run.Plan.LastFloor) throw new System.ArgumentOutOfRangeException(nameof(floor));
+            run.Floor = floor;
+            if (gearFound != null) foreach (var id in gearFound) run.foundGear.Add(id);
+            return run;
+        }
+
+        /// <summary>Id výbavy, která v této výpravě už padla.</summary>
+        public IEnumerable<string> GearFound => foundGear;
+
         public bool IsBossFloor => Plan.IsBossFloor(Floor);
         public bool IsLastFloor => Floor >= Plan.LastFloor;
 

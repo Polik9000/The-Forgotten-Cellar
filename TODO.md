@@ -19,14 +19,14 @@ Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabu
 | Ověřování | EditMode testy z příkazové řádky (viz CLAUDE.md) + ruční scénář. Práce běží lokálně, kde je Unity. |
 | Studna v kobce | náhodná místnost, ale ne na každém patře. Konfiguruje se v `FloorConfig`, výchozí je patro 2. Rozhodne se playtestem (každé 2. patro / jen po bossovi / 2 za vrstvu). |
 | `Hra.unity` | zůstane jako reference, vyřadí se z Build Settings. `Assets/_Recovery/` se smaže. |
-| Pravé tlačítko (úskok) | do MVP nepatří |
+| Pravé tlačítko (úskok) | schopnost třídy od začátku podle A4 (plná hra, 23. 12. 2026) |
 | Druhá třída (rozšíření) | Rytíř. Mág potřebuje manu a kouzla, lukostřelec střelbu. |
 | Cesta z arény sklepa (rozšíření) | jen dolů; domů ze startovní místnosti každého patra, výprava začíná vždy na patře 1 (A2) |
 | Runy (rozšíření) | Oheň, Jed, Led a Krev do zbraně, Kámen a Vítr do brnění; padají až v kryptách |
 | Prodej vesnické výbavy | nejde, obchodník ho odmítne |
 | Prodej jídla z kobky | 1 mince (23. 12. 2026) |
 | XP pro Obranu | za zásahy, které hráč dostane |
-| Odchod ze hry během výpravy | počítá se jako smrt, aby nešlo savescumovat (k potvrzení při playtestu) |
+| Odchod ze hry během výpravy | počítá se jako smrt. Výjimka od 23. 12. 2026: „Uložit a odejít“ na začátku patra, pokračovat jde jen jednou |
 
 ## Rozpory současného kódu s B3
 
@@ -480,6 +480,46 @@ Závisí na: 17–20
 Čeká na ruční test: boje v chodbách (hlavně lučištníci), rychlost krys, jak vypadá hlídkování, klávesy E a F, kurzor v oknech, délka omráčení, čitelnost mapy.
 
 ---
+
+# Plná hra podle části A (schválil Tobias 23. 12. 2026)
+
+Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy, commitem a obnoveným buildem. Vlastní rozhodnutí a čísla jdou do BLOCKED.md. Grafika a zvuky jsou předběžné ze skriptu, rytíř a lukostřelec zatím nemají jméno.
+
+## 23. Základ
+- [x] Rozsah v CLAUDE.md, tyhle položky, save beze změny verze (nová pole mají výchozí hodnoty).
+- [x] „Uložit a odejít“ na začátku patra.
+
+**Hotovo když:** test načte Tobiasův save z 23. 12. 2026; odložená výprava pokračuje právě jednou.
+
+## 24. Bot
+- [ ] Uhýbá psovi, hadovi, ropuše a střelám, jí a pije lektvary; umí kampaň (víc výprav se stejným postupem).
+- [ ] Nové výchozí měření v `docs/balance-bot-2026-12-23.md`.
+
+## 25. Základ boje `[A4, A8]`
+- [ ] Pravé tlačítko, míření myší a zaměřovač, mana, střely hráče, druh zbraně (zblízka, luk, hůl).
+- [ ] Skilly Boj na dálku a Magie; XP dostane skill, kterým nepřítel padl.
+- [ ] Stropy 10 a 20, schopnosti s požadovaným levelem, ukládání.
+
+## 26. Čtyři třídy `[A4]`
+- [ ] Mág a lukostřelec, úskok zloděje, blok rytíře; ze startovní místnosti nejde beztrestně střílet.
+
+## 27. Vesnice `[A7, A8]`
+- [ ] Šest specialistů (stropy a schopnosti), barák (úložiště, postel, dílna), studna (nosnost, zámek), odčarovač, podezření, krádeže.
+
+## 28. Pasti a obtížnosti `[A4, A5]`
+- [ ] Hroty, šipky ze zdi, propadla; Easy, Medium, Hard. Starý save = Medium.
+
+## 29. The Shadow Chapel `[A6]`
+- [ ] Tma a světlo, stín, kultista, imp, golem, červ, čtyři učitelé.
+
+## 30. The Bone Throne `[A6, A9]`
+- [ ] Pán zla, všech pět fází.
+
+## 31. Příběh `[A9]`
+- [ ] Komiksové intro, deníky, rozhovory se specialisty, konec.
+
+## 32. Zvuky a závěrečné vyvážení
+- [ ] Zvuky ze skriptu. Každá třída na Medium dohraje bez grindu, stát u bosse nestačí.
 
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.

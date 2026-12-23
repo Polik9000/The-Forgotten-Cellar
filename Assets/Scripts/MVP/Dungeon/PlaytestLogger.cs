@@ -107,6 +107,7 @@ namespace TFC.Game
         private static void Subscribe()
         {
             GameEvents.RunStarted += OnRunStarted;
+            GameEvents.RunResumed += OnRunResumed;
             GameEvents.FloorEntered += OnFloorEntered;
             GameEvents.Descended += OnDescended;
             GameEvents.ReturnedToVillage += OnReturned;
@@ -130,6 +131,7 @@ namespace TFC.Game
         private static void Unsubscribe()
         {
             GameEvents.RunStarted -= OnRunStarted;
+            GameEvents.RunResumed -= OnRunResumed;
             GameEvents.FloorEntered -= OnFloorEntered;
             GameEvents.Descended -= OnDescended;
             GameEvents.ReturnedToVillage -= OnReturned;
@@ -159,6 +161,7 @@ namespace TFC.Game
         }
 
         private static void OnRunStarted(int seed) => Append(Journal.RunStart(Now, seed, Character));
+        private static void OnRunResumed(int floor) => Append(Journal.RunResume(Now, floor));
         private static void OnFloorEntered(int floor, bool boss) => Append(Journal.FloorEnter(Now, floor, boss, LayerOf(floor)));
         private static void OnDescended(int from) => Append(Journal.Descend(Now));
         private static void OnReturned(int floor) => Append(Journal.Return(Now, floor, Melee, Defense));

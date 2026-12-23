@@ -105,6 +105,56 @@ namespace TFC.Tests
             StringAssert.Contains("the cellar kept 1 item", GameSession.LastMessage, "hráč se musí dozvědět, proč o maso přišel");
         }
 
+        /// <summary>Odložená výprava pokračuje na stejném patře se stejným stavem, ale jen jednou.</summary>
+        [Test]
+        public void SuspendedRun_ContinuesOnce()
+        {
+            GameSession.NewGame(config);
+            GameSession.FinishIntro();
+            GameSession.StartRun();
+            Assert.IsTrue(GameSession.Descend());
+            int seed = GameSession.State.Run.CurrentFloorSeed;
+            var cap = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/Data/Items/CapOfStealth.asset");
+            GameSession.State.Inventory.TryAdd(cap);
+            GameSession.State.Run.MarkGearFound(cap);
+            GameSession.State.WellUsedThisRun = true;
+            GameSession.PlayerHp = 7;
+            GameSession.Hunger.Restore(42);
+            GameSession.SuspendRun();
+            GameSession.AutoSave.Save(GameSession.State, SaveReason.Quit); // vypnutí hry z menu odložení nezruší
+
+            Assert.IsTrue(GameSession.Continue(config));
+            Assert.AreEqual(SceneNames.Dungeon, MenuFlow.SceneAfterContinue(GameSession.State, true));
+            Assert.AreEqual(2, GameSession.State.Run.Floor);
+            Assert.AreEqual(seed, GameSession.State.Run.CurrentFloorSeed);
+            Assert.IsTrue(GameSession.State.Run.WasGearFound(cap));
+            Assert.IsTrue(GameSession.State.WellUsedThisRun);
+            Assert.AreEqual(7f, GameSession.PlayerHp);
+            Assert.AreEqual(42f, GameSession.Hunger.Value, 1e-3f);
+            CollectionAssert.Contains(Ids(GameSession.State), "cap_of_stealth");
+
+            Assert.IsTrue(GameSession.Continue(config), "druhé načtení bez uložení");
+            Assert.IsFalse(GameSession.State.IsOnRun, "podruhé je to smrt");
+            CollectionAssert.DoesNotContain(Ids(GameSession.State), "cap_of_stealth");
+        }
+
+        /// <summary>Tobiasův save z 23. 12. 2026 (před plnou hrou) se musí načíst beze ztráty.</summary>
+        [Test]
+        public void SaveFromBeforeTheFullGame_Loads()
+        {
+            File.WriteAllText(path, "{\"version\":1,\"coins\":13,\"backpack\":[\"\",\"\"],\"gear\":[\"\",\"\",\"\"],\"hotbar\":[\"old_sword\",\"\",\"\",\"\"],\"selectedHotbar\":1,\"wellItem\":\"\",\"meleeLevel\":10,\"meleeXp\":0.0,\"defenseLevel\":8,\"defenseXp\":0.128,\"walkingLevel\":9,\"walkingXp\":1.69,\"lootingLevel\":9,\"lootingXp\":5.64,\"introSeen\":true,\"character\":\"knight\",\"inRun\":false}");
+            Assert.IsTrue(GameSession.Continue(config));
+            var s = GameSession.State;
+            Assert.AreEqual(13, s.Coins);
+            Assert.AreEqual("knight", s.CharacterId);
+            Assert.AreEqual("old_sword", s.Inventory.HeldWeapon.Id);
+            Assert.AreEqual(10, s.Skills.Melee.Level);
+            Assert.AreEqual(8, s.Skills.Defense.Level);
+            Assert.AreEqual(9, s.Skills.Walking.Level);
+            Assert.AreEqual(9, s.Skills.Looting.Level);
+            Assert.IsFalse(s.IsOnRun);
+        }
+
         /// <summary>Nečitelný save nahradí nová hra, ale jeho kopie zůstane vedle, aby se dal zachránit.</summary>
         [Test]
         public void Continue_WithUnreadableSave_KeepsACopyOfIt()

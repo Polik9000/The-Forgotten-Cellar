@@ -35,6 +35,16 @@ namespace TFC.Game
                 character = s.CharacterId ?? "",
                 inRun = s.IsOnRun,
             };
+            if (s.IsOnRun && s.Suspended != null)
+            {
+                d.suspended = true;
+                d.runSeed = s.Run.Seed;
+                d.runFloor = s.Run.Floor;
+                d.runHp = s.Suspended.Hp;
+                d.runHunger = s.Suspended.Hunger;
+                d.wellUsed = s.WellUsedThisRun;
+                d.gearFound = new List<string>(s.Run.GearFound).ToArray();
+            }
             for (int i = 0; i < d.backpack.Length; i++) d.backpack[i] = Id(s.Inventory.Get(SlotRef.Backpack(i)));
             for (int i = 0; i < d.gear.Length; i++) d.gear[i] = Id(s.Inventory.Get(new SlotRef(SlotArea.Gear, i)));
             for (int i = 0; i < d.hotbar.Length; i++) d.hotbar[i] = Id(s.Inventory.Get(SlotRef.Hotbar(i)));
@@ -54,7 +64,8 @@ namespace TFC.Game
             FromJson(json, catalog, skills, out loadedFromSave, out _);
 
         /// <summary>Jako výše; <paramref name="lost"/> jsou věci ztracené odchodem ze hry během výpravy (null, když hráč na výpravě nebyl).</summary>
-        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
+        /// <param name="plan">Patra kobky. Bez nich se odložená výprava nedá obnovit a počítá se jako odchod.</param>
+        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost, DungeonPlan plan = null)
         {
             loadedFromSave = false;
             lost = null;
@@ -81,7 +92,13 @@ namespace TFC.Game
                 s.Skills.Walking.Restore(d.walkingLevel, d.walkingXp);
                 s.Skills.Looting.Restore(d.lootingLevel, d.lootingXp);
 
-                if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
+                if (d.inRun && d.suspended && plan != null && d.runFloor >= 1 && d.runFloor <= plan.LastFloor && d.runHp > 0)
+                {
+                    s.Run = RunState.Resume(d.runSeed, plan, d.runFloor, d.gearFound);
+                    s.WellUsedThisRun = d.wellUsed;
+                    s.Suspended = new SuspendedRun(d.runHp, d.runHunger);
+                }
+                else if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
                 loadedFromSave = true;
                 return s;
             }
@@ -135,9 +152,10 @@ namespace TFC.Game
         /// <paramref name="lost"/>: věci ztracené odchodem ze hry během výpravy, null, když hráč na výpravě nebyl.
         /// Když soubor drží jiný program, vyhodí výjimku: volající nesmí začít novou hru, přepsala by dobrý save.
         /// </summary>
-        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
+        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost, DungeonPlan plan = null)
         {
-            var state = SaveSerializer.FromJson(Read(Path), catalog, skills, out loadedFromSave, out lost);
+            var state = SaveSerializer.FromJson(Read(Path), catalog, skills, out loadedFromSave, out lost, plan);
+            // záloha je starší: odložená výprava z ní by se dala rozehrát podruhé
             return loadedFromSave ? state : SaveSerializer.FromJson(Read(BackupPath), catalog, skills, out loadedFromSave, out lost);
         }
 

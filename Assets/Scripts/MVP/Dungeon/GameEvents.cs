@@ -15,6 +15,8 @@ namespace TFC.Game
     {
         /// <summary>Výprava začala (seed).</summary>
         public static event Action<int> RunStarted;
+        /// <summary>Odložená výprava pokračuje (patro).</summary>
+        public static event Action<int> RunResumed;
         /// <summary>Hráč vstoupil na patro (číslo patra, je to boss aréna).</summary>
         public static event Action<int, bool> FloorEntered;
         /// <summary>Hráč sestoupil po schodech (z jakého patra).</summary>
@@ -61,6 +63,7 @@ namespace TFC.Game
         public static event Action<float> BossDefeated;
 
         public static void RaiseRunStarted(int seed) => RunStarted?.Invoke(seed);
+        public static void RaiseRunResumed(int floor) => RunResumed?.Invoke(floor);
         public static void RaiseFloorEntered(int floor, bool bossArena) => FloorEntered?.Invoke(floor, bossArena);
         public static void RaiseDescended(int fromFloor) => Descended?.Invoke(fromFloor);
         public static void RaiseReturnedToVillage(int floor) => ReturnedToVillage?.Invoke(floor);

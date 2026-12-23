@@ -481,6 +481,10 @@ namespace TFC.Tests.PlayMode
                 GameSession.Descend(); // patro 2 má studnu
                 yield return LoadDungeon();
                 dg.Player.Invulnerable = true;
+                dg.Pause.Open();
+                yield return Shot("ui-07e-pause-floor-start");
+                dg.Pause.Window.Close();
+                yield return Tick();
                 var seen = new HashSet<int>();
                 foreach (var room in dg.Layout.Rooms)
                 {

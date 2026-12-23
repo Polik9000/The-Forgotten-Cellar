@@ -46,6 +46,13 @@ namespace TFC.Core
             regenTimer = 0;
         }
 
+        /// <summary>Vrátí uloženou hodnotu (odložená výprava).</summary>
+        public void Restore(float saved)
+        {
+            Refill();
+            value = Math.Max(0, Math.Min(Max, saved));
+        }
+
         /// <summary>Doplní hlad (clamp na Max).</summary>
         public void Eat(int nutrition)
         {

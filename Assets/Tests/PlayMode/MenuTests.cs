@@ -319,6 +319,29 @@ namespace TFC.Tests.PlayMode
             Assert.AreEqual(1f, Time.timeScale);
         }
 
+        /// <summary>„Uložit a odejít“ jde jen ve startovní místnosti, než ji hráč opustí.</summary>
+        [UnityTest]
+        public IEnumerator Pause_SavesTheRunOnlyAtTheFloorStart()
+        {
+            GameSession.NewGame(config);
+            GameSession.StartRun();
+            yield return Load(SceneNames.Dungeon);
+            var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
+            dungeon.Pause.Open();
+            yield return null;
+            Assert.IsTrue(dungeon.Pause.Window.SuspendButton.interactable);
+            dungeon.Pause.Window.Close();
+            var start = dungeon.Player.transform.position;
+            var other = dungeon.Floor.Rooms.Values.First(r => r.Id != dungeon.Layout.Start.Id);
+            dungeon.Player.Invulnerable = true;
+            dungeon.Player.transform.position = other.Interior.center;
+            yield return null;
+            yield return null;
+            dungeon.Player.transform.position = start;
+            yield return null;
+            Assert.IsFalse(dungeon.CanSuspend, "patro už je rozehrané");
+        }
+
         /// <summary>
         /// Česká hra nesmí ukázat anglický text: na obrazovce není žádné slovo, které je v anglických textech a v českých ne.
         /// </summary>
