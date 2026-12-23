@@ -21,3 +21,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3d264daa4b754fdf9345fba147a8c0b1, type: 2}
   sellCommon: 5
   sellRare: 20
+  sellFood: 1

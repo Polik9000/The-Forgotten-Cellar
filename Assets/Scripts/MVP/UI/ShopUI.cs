@@ -41,8 +41,8 @@ namespace TFC.Game
             UiKit.Image("Border", rt, new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(780, 4), new Color(0.76f, 0.35f, 0.12f), null, new Vector2(0.5f, 1));
             UiKit.Text("Title", rt, f, "", 24, Color.white, new Vector2(0, 1), new Vector2(20, -16), new Vector2(400, 30)).Localize("Martin's Shop");
             coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), new Vector2(1, 1), new Vector2(-20, -18), new Vector2(250, 24), TextAlignmentOptions.TopRight, new Vector2(1, 1));
-            UiKit.Text("BuyHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(20, -58), new Vector2(200, 20)).Localize("Buy");
-            UiKit.Text("SellHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(410, -58), new Vector2(300, 20)).Localize("Sell cellar gear");
+            UiKit.Text("BuyHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(20, -58), new Vector2(360, 20)).Localize("Buy (gear survives death)");
+            UiKit.Text("SellHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(410, -58), new Vector2(300, 20)).Localize("Sell cellar finds");
             buyList = UiKit.ScrollList("BuyList", rt, new Vector2(20, -84), new Vector2(360, 6 * RowHeight), RowHeight);
             sellList = UiKit.ScrollList("SellList", rt, new Vector2(410, -84), new Vector2(350, 6 * RowHeight), RowHeight);
             messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), new Vector2(0, 0), new Vector2(20, 16), new Vector2(560, 20), TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
@@ -123,7 +123,7 @@ namespace TFC.Game
                 Row(sellList, ref y, item, name, Loc.F("Sell {0}", GameSession.Shop.SellPrice(item)), SellColor, () => Sell(s));
             }
             UiKit.FitRows(sellList, -y);
-            if (y == 0) UiKit.Text("None", sellList, config.font, Loc.T("Nothing to sell. Bring gear from the cellar."), 12, Muted, new Vector2(0, 1), new Vector2(0, 0), new Vector2(340, 20));
+            if (y == 0) UiKit.Text("None", sellList, config.font, Loc.T("Nothing to sell. Bring gear or food from the cellar."), 12, Muted, new Vector2(0, 1), new Vector2(0, 0), new Vector2(340, 20));
         }
 
         private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), Muted = new Color(0.6f, 0.6f, 0.6f);

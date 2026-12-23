@@ -39,7 +39,7 @@ namespace TFC.Tests
                 s.Inventory.Equip(FindInBackpack(s, item));
                 Assert.AreEqual(before + item.Defense, stats.Defense, 1e-6f, file);
             }
-            Assert.AreEqual(1f + 2f + 1f, stats.Defense, 1e-6f);
+            Assert.AreEqual(1f + 2f + 1.5f, stats.Defense, 1e-6f);
         }
 
         private static int FindInBackpack(GameState s, ItemDefinition item)

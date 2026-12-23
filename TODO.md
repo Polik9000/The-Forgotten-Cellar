@@ -24,6 +24,7 @@ Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabu
 | Cesta z arény sklepa (rozšíření) | jen dolů; domů ze startovní místnosti každého patra, výprava začíná vždy na patře 1 (A2) |
 | Runy (rozšíření) | Oheň, Jed, Led a Krev do zbraně, Kámen a Vítr do brnění; padají až v kryptách |
 | Prodej vesnické výbavy | nejde, obchodník ho odmítne |
+| Prodej jídla z kobky | 1 mince (23. 12. 2026) |
 | XP pro Obranu | za zásahy, které hráč dostane |
 | Odchod ze hry během výpravy | počítá se jako smrt, aby nešlo savescumovat (k potvrzení při playtestu) |
 

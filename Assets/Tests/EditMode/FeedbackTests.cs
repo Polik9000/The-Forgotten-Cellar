@@ -116,7 +116,7 @@ namespace TFC.Tests
                 if (roll.Items.Count == 0) Assert.Greater(roll.Coins, 0, "truhla není nikdy prázdná");
                 food += n;
             }
-            Assert.That(food / (float)chests, Is.InRange(0.65f, 0.75f), "dřív to bylo 1,5 sucharu na truhlu");
+            Assert.That(food / (float)chests, Is.InRange(0.45f, 0.55f), "dřív to bylo 1,5 sucharu na truhlu");
         }
     }
 }

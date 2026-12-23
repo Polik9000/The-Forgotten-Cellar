@@ -184,7 +184,8 @@ namespace TFC.Core
             { "Took {0} from the well.", "Vytaženo ze studny: {0}" },
             { "Martin's Shop", "Martinův obchod" },
             { "Buy", "Nákup" },
-            { "Sell cellar gear", "Prodej výbavy ze sklepa" },
+            { "Sell cellar finds", "Prodej věcí ze sklepa" },
+            { "Buy (gear survives death)", "Koupit (výbava ti po smrti zůstane)" },
             { "Close (Esc)", "Zavřít (Esc)" },
             { "Welcome! Bread keeps you fed down there.", "Vítej! Vezmi si chléb, dole dostaneš hlad." },
             { "Buy {0}", "Koupit {0}" },
@@ -194,7 +195,7 @@ namespace TFC.Core
             { "Sold {0} for {1}", "Prodáno: {0} za {1}" },
             { "Not enough coins.", "Nemáš dost mincí." },
             { "Martin does not buy that.", "Tohle Martin nekupuje." },
-            { "Nothing to sell. Bring gear from the cellar.", "Nemáš co prodat. Přines výbavu ze sklepa." },
+            { "Nothing to sell. Bring gear or food from the cellar.", "Nemáš co prodat. Přines ze sklepa výbavu nebo jídlo." },
 
             // ---------- runotepec ----------
             { "F: Talk to the runesmith", "F: Promluvit s runotepcem" },

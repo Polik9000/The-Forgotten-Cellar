@@ -26,7 +26,7 @@ MonoBehaviour:
   prefab: {fileID: 8526820131416749874, guid: bde9bf623c0e52f44a086c8a114f8c18, type: 3}
   packMin: 2
   packMax: 4
-  meatDropChance: 0.25
+  meatDropChance: 0.12
   bodyRadius: 0.55
   scalesWithFloor: 1
   maxPerFloor: 0

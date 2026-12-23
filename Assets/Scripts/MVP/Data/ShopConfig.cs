@@ -12,12 +12,14 @@ namespace TFC.Game
         [SerializeField] private List<ItemDefinition> stock = new List<ItemDefinition>();
         [SerializeField] private int sellCommon = 5;
         [SerializeField] private int sellRare = 20;
+        [SerializeField] private int sellFood = 1;
 
         public IReadOnlyList<ItemDefinition> Stock => stock;
         public int SellCommon => sellCommon;
         public int SellRare => sellRare;
+        public int SellFood => sellFood;
 
         public Shop CreateShop() =>
-            new Shop(new ShopRules(sellCommon, sellRare, stock.Cast<IItem>().ToList()));
+            new Shop(new ShopRules(sellCommon, sellRare, stock.Cast<IItem>().ToList(), sellFood));
     }
 }

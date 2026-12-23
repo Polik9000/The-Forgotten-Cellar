@@ -91,7 +91,7 @@ namespace TFC.EditorTools
                 Gear("ElvenMail", "elven_mail", "Elven Mail", ItemType.Gear, GearSlot.Body, Rarity.Rare, 0, 3, 3),
                 Gear("ElvenGreaves", "elven_greaves", "Elven Greaves", ItemType.Gear, GearSlot.Legs, Rarity.Common, 0, 2, 2),
             };
-            AssetKit.Ensure<LootTableDefinition>(Loot + "CryptLoot.asset", ("pool", pool), ("minItems", 1), ("maxItems", 2), ("coinChance", 0.1f), ("coinMin", 3), ("coinMax", 8),
+            AssetKit.Ensure<LootTableDefinition>(Loot + "CryptLoot.asset", ("pool", pool), ("minItems", 1), ("maxItems", 2), ("coinChance", 0.4f), ("coinMin", 4), ("coinMax", 10),
                 ("finds", System.Enum.GetValues(typeof(RuneKind)).Cast<RuneKind>().Select(k => AssetKit.Load<ItemDefinition>(RuneItems + k + "1.asset")).ToArray()), ("findChance", 0.3f));
         }
 

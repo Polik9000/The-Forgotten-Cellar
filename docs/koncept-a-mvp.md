@@ -25,7 +25,7 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 | Zůstane | Ztratíš |
 |---|---|
 | mince | výbavu z kobky, kterou máš u sebe |
-| výbavu koupenou ve vesnici (je slabší) | runy v ní |
+| výbavu koupenou ve vesnici (slabší než z hlubších pater) | runy v ní |
 | odčarovanou výbavu | jídlo a spotřební věci z kobky |
 | předmět poslaný studnou | |
 | levely skillů | |
@@ -235,7 +235,7 @@ Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 
 **Hlad:** ukazatel 100. Na 1. patře ubude 1 bod za 3 s (plný vydrží asi 5 minut), na každém dalším patře o 20 % rychleji. Na nule ztrácíš 1 HP za 2 s. Dokud je sytost aspoň 30, zraněnému přibude 1 HP za 150 s (asi jedno za patro). Chléb z vesnice +40 (zabírá slot), suchar z truhly +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po dobu 5 s).
 
-**Chování po prvním hraní (23. 12. 2026):** nepřítel o hráči neví, dokud ho v místnosti neuvidí (nebo nedostane ránu); do té doby chodí náhodně po místnosti. Když ho ztratí z očí, ještě 2,5 s ho hledá a pak zase hlídkuje. Smečka se svolá. Kdo už honí, jde za hráčem chodbami i do dalších místností; do startovní místnosti nesmí. Po ztrátě se vrátí domů. Pes v chodbě neútočí rozběhem. Ropucha jazykem hráče na 0,75 s omráčí. Na zkoušku je v kobce mapa patra: malá vpravo nahoře, pod M velká.
+**Chování po prvním hraní (23. 12. 2026):** nepřítel o hráči neví, dokud ho v místnosti neuvidí (nebo nedostane ránu); do té doby chodí náhodně po místnosti. Když ho ztratí z očí, ještě 2,5 s ho hledá a pak zase hlídkuje. Smečka se svolá. Kdo už honí, jde za hráčem chodbami i do dalších místností; do startovní místnosti nesmí. Po ztrátě se vrátí domů. Pes v chodbě neútočí rozběhem. Když do hráče za rozběhu narazí, zarazí se a je omráčený jako po nárazu do zdi. Ropucha jazykem hráče na 0,75 s omráčí. Na zkoušku je v kobce mapa patra: malá vpravo nahoře, pod M velká.
 
 **Ekonomika**
 
@@ -246,7 +246,8 @@ Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 | Vesnická výbava (kus) | 15–40 mincí |
 | Prodej běžné výbavy z kobky | 5 mincí |
 | Prodej vzácné výbavy z kobky | 20 mincí |
+| Prodej jídla z kobky | 1 mince |
 
-Truhla: 1–2 předměty, z toho nejvýš jedno jídlo (ve sklepě v 70 % truhel), 10% šance na 1–5 mincí. Když by zůstala prázdná, dá mince.
+Truhla: 1–2 předměty, z toho nejvýš jedno jídlo (ve sklepě v 50 % truhel), 40% šance na 2–6 mincí (v kryptách 4–10). Syrové maso padá z nepřátel v 12 %. Kožená čapka a záplatované kalhoty mají obranu 1,5. Když by zůstala prázdná, dá mince.
 
 **Skilly:** XP = XP nepřítele, hlouběji ×1,2 za patro. Boj na blízko +3 % poškození za level, Obrana +1 HP za level. Level 1–10, potřebné XP rostou o 10 % za level. Hráč bez grindu má u bosse zhruba level 3–4 a musí boss zvládnout. S grindem až na level 10 je boss výrazně snazší.

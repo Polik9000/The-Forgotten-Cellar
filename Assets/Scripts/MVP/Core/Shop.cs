@@ -10,17 +10,18 @@ namespace TFC.Core
     {
         public int SellCommon { get; }
         public int SellRare { get; }
+        public int SellFood { get; }
         public IReadOnlyList<IItem> Stock { get; }
 
-        public ShopRules(int sellCommon, int sellRare, IReadOnlyList<IItem> stock)
+        public ShopRules(int sellCommon, int sellRare, IReadOnlyList<IItem> stock, int sellFood = 1)
         {
-            SellCommon = sellCommon; SellRare = sellRare; Stock = stock;
+            SellCommon = sellCommon; SellRare = sellRare; SellFood = sellFood; Stock = stock;
         }
     }
 
     /// <summary>
-    /// Obchodník Martin. Nákup za BuyPrice předmětu; výkup jen výbavy z kobky
-    /// (běžná/vzácná dle rarity), vesnickou výbavu a jídlo neodkoupí. Neplatný obchod nic nezmění.
+    /// Obchodník Martin. Nákup za BuyPrice předmětu; výkup jen věcí z kobky:
+    /// výbavy (běžná/vzácná dle rarity) a jídla. Vesnické věci neodkoupí. Neplatný obchod nic nezmění.
     /// </summary>
     public class Shop
     {
@@ -42,9 +43,9 @@ namespace TFC.Core
         }
 
         public bool IsSellable(IItem item) =>
-            item != null && item.Origin == ItemOrigin.Dungeon && (item.Type == ItemType.Gear || item.Type == ItemType.Weapon);
+            item != null && item.Origin == ItemOrigin.Dungeon && (item.Type == ItemType.Gear || item.Type == ItemType.Weapon || item.Type == ItemType.Food);
 
-        public int SellPrice(IItem item) => item.Rarity == Rarity.Rare ? rules.SellRare : rules.SellCommon;
+        public int SellPrice(IItem item) => item.Type == ItemType.Food ? rules.SellFood : item.Rarity == Rarity.Rare ? rules.SellRare : rules.SellCommon;
 
         public TradeResult TrySell(GameState state, SlotRef slot)
         {

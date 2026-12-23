@@ -111,15 +111,15 @@ namespace TFC.Tests
             Assert.IsNotNull(def);
             Assert.AreEqual(1, def.MinItems);
             Assert.AreEqual(2, def.MaxItems);
-            Assert.AreEqual(0.10f, def.CoinChance, 1e-6f);
-            Assert.AreEqual(1, def.CoinMin);
-            Assert.AreEqual(5, def.CoinMax);
+            Assert.AreEqual(0.4f, def.CoinChance, 1e-6f);
+            Assert.AreEqual(2, def.CoinMin);
+            Assert.AreEqual(6, def.CoinMax);
             Assert.IsNotEmpty(def.Pool);
             Assert.IsTrue(def.Pool.All(i => i != null && i.Origin == ItemOrigin.Dungeon));
             var roll = def.Create().Roll(new System.Random(1));
             Assert.That(roll.Items.Count, Is.InRange(0, 2));
             Assert.AreEqual(1, def.MaxFood, "nejvýš jedno jídlo v truhle");
-            Assert.AreEqual(0.7f, def.FoodChance, 1e-6f);
+            Assert.AreEqual(0.5f, def.FoodChance, 1e-6f);
         }
 
         [Test]

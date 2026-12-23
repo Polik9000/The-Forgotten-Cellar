@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TFC.Game
 {
     /// <summary>
-    /// Sklepní pes (Charger): telegraf, rozběh po přímce, omráčení po nárazu do zdi (Core ChargerStateMachine).
+    /// Sklepní pes (Charger): telegraf, rozběh po přímce, omráčení po nárazu do zdi nebo do hráče (Core ChargerStateMachine).
     /// Na konci telegrafu přestane mířit (vykřičník ztmavne), takže kdo teď ukročí stranou, rozběhu uhne.
     /// </summary>
     public class DogAI : EnemyBrain
@@ -50,7 +50,11 @@ namespace TFC.Game
                 case ChargerPhase.Charge:
                     mark.Hide();
                     if (Body.Move(dirLock * def.ChargeSpeed * dt)) charger.NotifyWallHit();
-                    if (Body.Dist < Body.Radius + 0.35f && charger.RegisterPlayerHit()) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                    if (Body.Dist < Body.Radius + 0.35f && charger.RegisterPlayerHit())
+                    {
+                        Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                        charger.NotifyPlayerImpact();
+                    }
                     break;
                 case ChargerPhase.Stunned:
                     mark.Hide();

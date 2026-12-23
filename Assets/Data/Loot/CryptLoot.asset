@@ -24,9 +24,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9771dce0bd2002345bce30a5c078dbee, type: 2}
   minItems: 1
   maxItems: 2
-  coinChance: 0.1
-  coinMin: 3
-  coinMax: 8
+  coinChance: 0.4
+  coinMin: 4
+  coinMax: 10
   finds:
   - {fileID: 11400000, guid: 695ac8d8648a66148aaf1eae31b197fd, type: 2}
   - {fileID: 11400000, guid: 181895c44119cfa48acaadd472e80ab8, type: 2}
