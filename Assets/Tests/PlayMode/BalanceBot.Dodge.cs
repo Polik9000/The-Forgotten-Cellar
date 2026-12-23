@@ -49,6 +49,7 @@ namespace TFC.Tests.PlayMode
                 Escape();
                 return Move(SideStep(pos, shot.transform.position));
             }
+            if (LeaveZone(pos)) return true;
             EnemyController close = null; float closest = float.MaxValue;
             foreach (var e in EnemyController.All)
             {
@@ -59,8 +60,7 @@ namespace TFC.Tests.PlayMode
                 if (dogRuns && d < 6f && Noticed(e)) { Escape(); return Move(SideStep(pos, at)); }
                 // jazyk ropuchy: zmizet z dosahu, nebo dojít až k ní
                 if (e.Brain is ToadAI toad && toad.Committed && Noticed(e)) { Escape(); return Move(d < e.Definition.TongueRange * 0.5f ? (at - pos).normalized : FleeDir(pos, at)); }
-                bool swings = (e.Brain is SoldierAI s && s.IsSwinging) || (e.Brain is GhostAI g && g.IsWindingUp);
-                if (swings && d < ContactRange(e) + 0.4f && Noticed(e) && !input.HoldAbility) { Escape(); return Move(FleeDir(pos, at)); }
+                if (e.Brain.IsWindingUp && !(e.Brain is GolemAI) && d < ContactRange(e) + 0.4f && Noticed(e) && !input.HoldAbility) { Escape(); return Move(FleeDir(pos, at)); }
                 if (d < closest) { closest = d; close = e; }
             }
             if (!kite || close == null || closest >= (Ranged ? 3f : ContactRange(close) + 0.05f)) return false;
@@ -68,6 +68,18 @@ namespace TFC.Tests.PlayMode
             if (close.Brain is DogAI) return false;
             if (close.Definition.Speed > (Ranged ? 0.9f : KiteSpeed) * GameSession.Character.MoveSpeed) return false;
             return Move(FleeDir(pos, close.transform.position));
+        }
+
+        /// <summary>Odejde z místa, kam za chvíli dopadne rána.</summary>
+        private bool LeaveZone(Vector2 pos)
+        {
+            foreach (var z in DangerZone.All)
+            {
+                if (!z.Armed || !z.Contains(pos, 0.35f) || !Noticed(z)) continue;
+                Escape();
+                return Move(z.IsLine ? SideStep(pos, pos - z.Direction) : FleeDir(pos, z.Center));
+            }
+            return false;
         }
 
         private readonly HashSet<Vector2Int> walkable = new HashSet<Vector2Int>();

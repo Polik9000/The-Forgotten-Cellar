@@ -118,6 +118,22 @@ namespace TFC.Game
         [Tooltip("Životy urny na kraji arény (Kostěný rytíř).")]
         [SerializeField] private float urnHp;
 
+        [Header("Stín: na silném světle")]
+        [Tooltip("Násobič ran, které dostane na světle pochodně, lucerny nebo kouzla, a jeho rychlosti v něm.")]
+        [SerializeField] private float brightDamage = 1.5f;
+        [SerializeField] private float brightSpeed = 0.6f;
+
+        [Header("Kultista: kletba")]
+        [Tooltip("Jak dlouho hráče po kletbě nic nevyléčí (s). Kouzlí ji po dobu nápřahu, pauzu má z rychlosti střelby.")]
+        [SerializeField] private float curseTime;
+
+        [Header("Kamenný golem: kůže")]
+        [Tooltip("Kolik ubere z každé rány (roste s patrem) a jaký díl projde vždycky.")]
+        [SerializeField] private float armor;
+        [SerializeField, Range(0f, 1f)] private float leastDamage = 0.35f;
+        [Tooltip("Násobič ran do zmrzlého (runa Led, ledová past).")]
+        [SerializeField] private float chilledDamage = 1.3f;
+
         public string Id => id;
         public string DisplayName => Loc.T(displayName);
         public float MaxHp => maxHp;
@@ -193,6 +209,12 @@ namespace TFC.Game
         public float ReviveCooldown => reviveCooldown;
         public float ReviveHpFraction => reviveHpFraction;
         public float UrnHp => urnHp;
+        public float BrightDamage => brightDamage;
+        public float BrightSpeed => brightSpeed;
+        public float CurseTime => curseTime;
+        public float LeastDamage => leastDamage;
+        public float ChilledDamage => chilledDamage;
+        public float ArmorOnFloor(int floor) => scalesWithFloor ? EnemyScaling.Scale(armor, floor) : armor;
         public BossParams Boss => new BossParams(webInterval, eggInterval, eggHatchTime, maxEggs);
         public TongueAttack CreateTongue() => new TongueAttack(tongueRange, tongueWindup, tongueCooldown);
         public KiteBehavior CreateKite() => new KiteBehavior(keepDistanceMin, keepDistanceMax, shotCooldown);

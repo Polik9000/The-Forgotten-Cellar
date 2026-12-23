@@ -28,15 +28,18 @@ namespace TFC.EditorTools
     {
         private const string ManifestPath = "tools/art/manifest.json";
         public const string StoneBlockPng = "Assets/Textury/Dungeon/StoneBlock.png";
-        public const string CryptTilesPng = "Assets/Textury/Dungeon/CryptTiles.png", CryptPillarPng = "Assets/Textury/Dungeon/CryptPillar.png", CryptDecorPng = "Assets/Textury/Dungeon/CryptDecor.png";
+        /// <summary>Listy vrstvy: CryptTiles.png, ChapelPillar.png a podobně.</summary>
+        public static string LayerSheet(string layer, string part) => "Assets/Textury/Dungeon/" + layer + part + ".png";
+        private static readonly string[] ThemedLayers = { "Crypt", "Chapel" }, SheetParts = { "Tiles", "Pillar", "Decor" };
         private const string CursorPng = "Assets/Textury/UI/CursorGame.png";
         /// <summary>Listy dlaždic: cesta a hrana dlaždice v px. Importují se rozřezané, ostatní PNG z manifestu jsou jeden sprite.</summary>
-        private static readonly Dictionary<string, int> Sheets = new Dictionary<string, int> { { StoneBlockPng, 15 }, { CryptTilesPng, 15 }, { CryptPillarPng, 15 }, { CryptDecorPng, 15 } };
+        private static readonly Dictionary<string, int> Sheets =
+            ThemedLayers.SelectMany(l => SheetParts, LayerSheet).Append(StoneBlockPng).ToDictionary(p => p, _ => 15);
         /// <summary>
         /// Stojící postavy nepřátel: pivot mají kousek nad nohama jako hráč, aby se s ním správně řadily a měřila se vzdálenost od nohou.
         /// Ostatní nepřátelé jsou kreslení shora a mají ho uprostřed.
         /// </summary>
-        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight" };
+        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight", "Shadow", "Cultist", "Imp", "StoneGolem", "Worm", "TorchLit", "TorchOut" };
         private const float PivotAboveFeetPx = 5f;
 
         public static bool IsManifestPath(string assetPath)
@@ -209,6 +212,8 @@ namespace TFC.EditorTools
                 rubble = S(t + "Dungeon/Rubble.png"),
                 dungeonWell = S(t + "Dungeon/DungeonWell.png"),
                 spikesDown = S(t + "Dungeon/SpikesDown.png"), spikesUp = S(t + "Dungeon/SpikesUp.png"), pit = S(t + "Dungeon/Pit.png"), dartHole = S(t + "Dungeon/DartHole.png"),
+                zone = S(t + "MVP/Zone.png"), torchLit = S(t + "Dungeon/TorchLit.png"), torchOut = S(t + "Dungeon/TorchOut.png"),
+                impMark = S(t + "Nepřátelé/ImpMark.png"), wormTrail = S(t + "Nepřátelé/WormTrail.png"), curse = S(t + "UI/Status_Curse.png"), unlit = UnlitMaterial(),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
@@ -239,6 +244,17 @@ namespace TFC.EditorTools
             var missing = cfg.MissingReferences();
             if (missing.Count > 0) Debug.LogWarning("[ArtTools] GameConfig má nevyplněno: " + string.Join(", ", missing));
             return cfg;
+        }
+
+        /// <summary>Uložený materiál, ne Shader.Find za běhu: do buildu se shader dostane, jen když na něj něco odkazuje.</summary>
+        private static Material UnlitMaterial()
+        {
+            const string path = "Assets/Data/SpriteUnlit.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default"));
+            AssetDatabase.CreateAsset(m, path);
+            return m;
         }
 
         /// <summary>Dlaždice z Tobiasovy tilemapy seřazené podle čísla na konci názvu (netilemap_cesta-rozborena 1_N).</summary>

@@ -26,8 +26,11 @@ namespace TFC.EditorTools
             BuildRangedClasses();
             BuildVillage();
             BuildCryptEnemies();
+            BuildChapelLoot();
+            BuildChapelEnemies();
             EnemyPrefabTools.BuildEnemyPrefabs();
             RoomTools.BuildCryptRooms();
+            RoomTools.BuildChapelRooms();
             BuildLayers();
             RefreshCatalog();
             ArtTools.BuildGameConfig();
@@ -87,6 +90,7 @@ namespace TFC.EditorTools
             A(AbilityId.Butcher, "Butcher", "Animals drop meat almost twice as often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 3, 15, false, 0, 0, 0.8f, 0, 0);
             A(AbilityId.TrapDetector, "Trap Detector", "Traps glow, so you see them in time.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 5, 20, false, 0, 0, 1, 0, 0);
             A(AbilityId.Lockpick, "Lockpick", "Opens locked chests. They hold more than the others.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 6, 30, false, 0, 0, 1, 0, 0);
+            A(AbilityId.Light, "Light", "A bright glow around you. Shadows cannot stand it.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 15, false, 4, 1, 0, 45, 6);
             A(AbilityId.Pickpocket, "Pickpocket", "Stealing from Martin works much more often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 4, 20, false, 0, 0, 0.2f, 0, 0);
             A(AbilityId.HeavyStrike, "Heavy Strike", "A slow swing that hits very hard.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 10, 30, true, 0, 3, 2.8f, 0.4f, 0.3f);
             A(AbilityId.Spin, "Spin", "Hits everyone around you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 20, 110, true, 0, 4, 1.9f, 0, 0.5f);
@@ -249,6 +253,48 @@ namespace TFC.EditorTools
                 ("reviveTime", 6), ("reviveHpFraction", 0.5f), ("urnHp", 8));
         }
 
+        // ---------------- The Shadow Chapel (A6) ----------------
+
+        private static void BuildChapelLoot()
+        {
+            var vial = AssetKit.Ensure<ItemDefinition>(Items + "DarkVial.asset", ("id", "dark_vial"), ("displayName", "Dark Vial"), ("icon", Sprite(ItemArt + "DarkVial.png")),
+                ("type", ItemType.Consumable), ("origin", ItemOrigin.Dungeon), ("healAmount", 11));
+            var bread = AssetKit.Ensure<ItemDefinition>(Items + "BlackBread.asset", ("id", "black_bread"), ("displayName", "Black Bread"), ("icon", Sprite(ItemArt + "BlackBread.png")),
+                ("type", ItemType.Food), ("origin", ItemOrigin.Dungeon), ("nutrition", 35));
+            var pool = new[]
+            {
+                bread, bread, bread, vial, vial,
+                Gear("ShadowBlade", "shadow_blade", "Shadow Blade", ItemType.Weapon, GearSlot.None, Rarity.Rare, 5.5f, 0, 3),
+                Weapon("ShadowBow", "shadow_bow", "Shadow Bow", ItemOrigin.Dungeon, WeaponKind.Bow, 5.5f, 0.65f, 7.5f, 0, 3, Rarity.Rare),
+                Weapon("ShadowStaff", "shadow_staff", "Shadow Staff", ItemOrigin.Dungeon, WeaponKind.Staff, 5.5f, 0.7f, 6.5f, 0, 3, Rarity.Rare),
+                Gear("CultHood", "cult_hood", "Cult Hood", ItemType.Gear, GearSlot.Head, Rarity.Common, 0, 3, 2),
+                Gear("CultMail", "cult_mail", "Cult Mail", ItemType.Gear, GearSlot.Body, Rarity.Rare, 0, 4.5f, 3),
+                Gear("CultGreaves", "cult_greaves", "Cult Greaves", ItemType.Gear, GearSlot.Legs, Rarity.Common, 0, 3, 2),
+            };
+            AssetKit.Ensure<LootTableDefinition>(Loot + "ChapelLoot.asset", ("pool", pool), ("minItems", 1), ("maxItems", 2), ("coinChance", 0.45f), ("coinMin", 6), ("coinMax", 14),
+                ("finds", System.Enum.GetValues(typeof(RuneKind)).Cast<RuneKind>().Select(k => AssetKit.Load<ItemDefinition>(RuneItems + k + "1.asset")).ToArray()), ("findChance", 0.4f));
+
+            var lantern = AssetKit.Ensure<ItemDefinition>(Items + "Lantern.asset", ("id", "lantern"), ("displayName", "Lantern"), ("icon", Sprite(ItemArt + "Lantern.png")),
+                ("type", ItemType.Tool), ("origin", ItemOrigin.Village), ("buyPrice", 30), ("lightRadius", 5), ("weight", 2));
+            var shop = AssetKit.Load<ShopConfig>("Assets/Data/ShopConfig.asset");
+            if (!shop.Stock.Contains(lantern)) AssetKit.Set(shop, ("stock", shop.Stock.Concat(new[] { lantern }).ToArray()));
+        }
+
+        /// <summary>Základní čísla; na patře 9 se násobí zhruba 3,9 a dál už rostou pomalu (DifficultyConfig).</summary>
+        private static void BuildChapelEnemies()
+        {
+            CryptEnemy("Shadow", "shadow", "Shadow", EnemyBehavior.Lurker, ("maxHp", 6), ("dmg", 3.2f), ("xp", 6), ("speed", 3.1f), ("attackSpeed", 1.4f), ("attackRange", 0.5f),
+                ("chaseRange", 9), ("attackWindup", 0.5f), ("keepDistanceMax", 4.5f), ("packMax", 2));
+            CryptEnemy("Cultist", "cultist", "Cultist", EnemyBehavior.Curser, ("maxHp", 6), ("dmg", 2.6f), ("xp", 7), ("speed", 2.1f), ("attackSpeed", 1.5f), ("attackRange", 0.3f),
+                ("chaseRange", 9), ("attackWindup", 2.2f), ("shotCooldown", 4), ("keepDistanceMin", 3), ("keepDistanceMax", 6), ("curseTime", 8), ("maxPerFloor", 3));
+            CryptEnemy("Imp", "imp", "Imp", EnemyBehavior.Blinker, ("maxHp", 5), ("dmg", 3), ("xp", 6), ("speed", 1.5f), ("attackSpeed", 1), ("attackRange", 0.3f),
+                ("chaseRange", 10), ("idleTime", 1.2f), ("telegraphTime", 0.9f), ("attackWindup", 0.7f), ("shotSpeed", 7), ("keepDistanceMin", 2.5f), ("keepDistanceMax", 5));
+            CryptEnemy("StoneGolem", "stone_golem", "Stone Golem", EnemyBehavior.Crusher, ("maxHp", 14), ("dmg", 4.4f), ("xp", 10), ("speed", 1.3f), ("attackSpeed", 1.6f), ("attackRange", 1.3f),
+                ("chaseRange", 8), ("attackWindup", 1), ("bodyRadius", 0.8f), ("armor", 0.6f), ("maxPerFloor", 2));
+            CryptEnemy("Worm", "worm", "Worm", EnemyBehavior.Burrower, ("maxHp", 8), ("dmg", 3.6f), ("xp", 8), ("speed", 3), ("attackSpeed", 1), ("attackRange", 1.1f),
+                ("chaseRange", 8), ("idleTime", 1.6f), ("telegraphTime", 0.9f), ("stunTime", 2.6f), ("bodyRadius", 0.7f), ("maxPerFloor", 3));
+        }
+
         /// <summary>Patra krypt: první tři druhy, na dalším patře dva nové, na třetím všichni (stejně jako ve sklepě), pak boss.</summary>
         private static void BuildLayers()
         {
@@ -274,6 +320,18 @@ namespace TFC.EditorTools
             Traps("Floor5", 4, TrapKind.Darts, TrapKind.Spikes, TrapKind.Pit);
             Traps("Floor6", 5, TrapKind.Spikes, TrapKind.Darts, TrapKind.Pit);
             Traps("Floor7", 5, TrapKind.Darts, TrapKind.Spikes);
+            var early = new[] { Enemy("Shadow"), Enemy("Cultist"), Enemy("Imp") };
+            var middle = early.Concat(new[] { Enemy("StoneGolem") }).ToArray();
+            Floor(9, early, 2.2f, false);
+            Floor(10, middle, 2.3f, true);
+            Floor(11, middle.Concat(new[] { Enemy("Worm") }).ToArray(), 2.4f, false);
+            Traps("Floor9", 5, TrapKind.Spikes, TrapKind.Darts, TrapKind.Pit);
+            Traps("Floor10", 5, TrapKind.Darts, TrapKind.Spikes, TrapKind.Pit);
+            Traps("Floor11", 6, TrapKind.Spikes, TrapKind.Darts);
+            var chapel = AssetKit.Ensure<LayerConfig>(Layers + "Chapel.asset", ("id", "chapel"), ("displayName", "The Shadow Chapel"),
+                ("rooms", AssetKit.Load<RoomSet>(RoomTools.ChapelSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")),
+                ("dark", true), ("ambient", 0.09f), ("arenaAmbient", 0.7f));
+            foreach (var f in new[] { "Floor9", "Floor10", "Floor11" }) SetLayer(f, chapel);
             foreach (var f in new[] { "Floor1", "Floor2", "Floor3", "FloorBoss" }) SetLayer(f, cellar);
             foreach (var f in new[] { "Floor5", "Floor6", "Floor7", "FloorBoneKnight" }) SetLayer(f, crypts);
         }

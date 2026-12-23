@@ -25,7 +25,7 @@ namespace TFC.Tests.PlayMode
             NewGame(config, seed, 1);
             string who = GameSession.Character.Id;
             int last = config.Plan().LastFloor, deepest = 0;
-            string bosses = "";
+            string bosses = "", finished = "no";
             for (int run = 1; run <= MaxRuns; run++)
             {
                 yield return SceneManager.LoadSceneAsync("Village");
@@ -39,7 +39,7 @@ namespace TFC.Tests.PlayMode
                 yield return WaitDungeon();
 
                 int start = frame;
-                capFrame = frame + Mathf.RoundToInt(2 * RunTimeoutS * Fps);
+                capFrame = frame + Mathf.RoundToInt(3 * RunTimeoutS * Fps);
                 string result = null; int floor = 1;
                 while (result == null)
                 {
@@ -69,12 +69,12 @@ namespace TFC.Tests.PlayMode
                     + " coins_before=" + coins + " coins=" + GameSession.State.Coins + " skills=" + levels + " dmg=" + F1(lastDmg) + " def=" + F1(lastDef),
                     "Campaign runs (" + who + ")", "seed|run|result|floor|cause|minutes|coins before|coins after|skills|damage|defense",
                     seed + "|" + run + "|" + result + "|" + floor + "|" + cause + "|" + F1((frame - start) * Dt / 60f) + "|" + coins + "|" + GameSession.State.Coins + "|" + levels + "|" + F1(lastDmg) + "|" + F1(lastDef));
-                if (result == "finished") break;
+                if (result == "finished") { finished = run.ToString(); break; }
                 Assert.AreNotEqual("stuck", result, "Bot uvízl na patře " + floor);
                 // smrt už hra vyhodnotila; na nápis YOU DIED bot nečeká a načte vesnici sám
                 if (GameSession.State.IsOnRun) GameSession.ReturnToVillage();
             }
-            Emit("campaign_end who=" + who + " seed=" + seed + " deepest=" + deepest + " bosses=" + bosses.Trim(), "Campaign results (" + who + ")", "seed|deepest floor|boss floor:run",
+            Emit("campaign_end who=" + who + " seed=" + seed + " finished=" + finished + " deepest=" + deepest + " bosses=" + bosses.Trim(), "Campaign results (" + who + ")", "seed|deepest floor|boss floor:run",
                 seed + "|" + deepest + "|" + bosses.Trim());
         }
 

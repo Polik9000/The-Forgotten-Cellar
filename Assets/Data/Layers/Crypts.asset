@@ -16,3 +16,9 @@ MonoBehaviour:
   displayName: The Elven Crypts
   rooms: {fileID: 11400000, guid: 5b16dca98e631fa49b6bdaf582a2d18d, type: 2}
   chestLoot: {fileID: 11400000, guid: bcc80f1af1ba3d1439cdf91ed42b9d55, type: 2}
+  dark: 0
+  ambient: 1
+  arenaAmbient: 1
+  sightRadius: 3.2
+  torchRadius: 3.4
+  torchesBurning: 0.4

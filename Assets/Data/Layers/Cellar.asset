@@ -16,3 +16,9 @@ MonoBehaviour:
   displayName: The Cellar
   rooms: {fileID: 11400000, guid: 3ae8cd7ce9cd6b44b8eb6c1b2407edf4, type: 2}
   chestLoot: {fileID: 11400000, guid: daf74fd435cb452c90b4d6961aeeeeed, type: 2}
+  dark: 0
+  ambient: 1
+  arenaAmbient: 1
+  sightRadius: 3.2
+  torchRadius: 3.4
+  torchesBurning: 0.4

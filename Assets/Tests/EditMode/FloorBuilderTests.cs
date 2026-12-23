@@ -12,6 +12,7 @@ namespace TFC.Tests.EditMode
     /// <summary>Stavba pater ze šablon (FloorBuilder), rozmístění nepřátel (EnemyPlacement) a boss aréna.</summary>
     [TestFixture("cellar")]
     [TestFixture("crypts")]
+    [TestFixture("chapel")]
     public class FloorBuilderTests
     {
         private static readonly Doors[] Dirs = { Doors.North, Doors.East, Doors.South, Doors.West };

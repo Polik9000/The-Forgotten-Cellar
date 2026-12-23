@@ -39,8 +39,8 @@ namespace TFC.Tests.PlayMode
                 input.HoldAbility = Swinging(e) && d < ContactRange(e) + 0.6f && Noticed(e);
         }
 
-        private static bool Swinging(EnemyController e) =>
-            (e.Brain is SoldierAI s && s.IsSwinging) || (e.Brain is GhostAI g && g.IsWindingUp) || (e.Brain is BoneKnightAI b && b.IsWindingUp);
+        /// <summary>Úder golema do země kryt nezastaví, z toho se musí odejít.</summary>
+        private static bool Swinging(EnemyController e) => e.Brain.IsWindingUp && !(e.Brain is GolemAI);
 
         /// <summary>Nejdřív stropy (bez nich skill neroste), pak nejlevnější schopnost skillu, který třída používá.</summary>
         private void Learn()

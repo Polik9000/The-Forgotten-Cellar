@@ -18,7 +18,7 @@ namespace TFC.Game
         private TextMeshProUGUI hpText, hungerText, manaText, coinsText, locationText, promptText, messageText, deathText;
         private readonly SkillRowUi[] skillRows = new SkillRowUi[SkillSet.All.Length];
         private Image hungerFillImg;
-        private Image poisonIcon, slowIcon;
+        private Image poisonIcon, slowIcon, curseIcon;
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
         private readonly GameObject[] hotbarSelected = new GameObject[Inventory.HotbarSize];
         private GameObject invPanel;
@@ -68,6 +68,7 @@ namespace TFC.Game
 
             poisonIcon = UiKit.Image("Poison", canvas.transform, tl, new Vector2(240, -8), new Vector2(18, 18), Color.white, art.statusPoison);
             slowIcon = UiKit.Image("Slow", canvas.transform, tl, new Vector2(262, -8), new Vector2(18, 18), Color.white, art.statusSlow);
+            curseIcon = UiKit.Image("Curse", canvas.transform, tl, new Vector2(284, -8), new Vector2(18, 18), Color.white, art.curse);
             // panel skillů (TODO 12): level a XP do dalšího levelu, pod hladem; s otevřeným oknem se schová, aby nelezl zpod něj
             var skills = UiKit.Rect("Skills", canvas.transform, tl, tl, tl, Vector2.zero, Vector2.zero);
             skillRoot = skills.gameObject;
@@ -384,6 +385,7 @@ namespace TFC.Game
             UpdateAbilitySlots();
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
+            curseIcon.enabled = GameSession.IsCursed;
             var sk = GameSession.State.Skills;
             foreach (var id in SkillSet.All) UpdateRow(skillRows[(int)id], id, sk[id]);
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);

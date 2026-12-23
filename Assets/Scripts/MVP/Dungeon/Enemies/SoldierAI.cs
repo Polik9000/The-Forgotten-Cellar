@@ -22,6 +22,7 @@ namespace TFC.Game
         /// <summary>Kam se dívá a kam míří štít (stupně, 0 = doprava).</summary>
         public float Facing => guard.Facing;
         public bool IsSwinging => swing != null && swing.Phase == BossAttackPhase.Windup;
+        public override bool IsWindingUp => IsSwinging;
         public override bool Committed => IsSwinging;
         public override bool OwnsColor => IsSwinging;
 

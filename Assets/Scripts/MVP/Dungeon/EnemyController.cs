@@ -221,6 +221,8 @@ namespace TFC.Game
         public bool AtHome => area.Contains(transform.position);
         /// <summary>Dá se za hráčem dojít: kamkoli po patře kromě startovní místnosti, bez patra jen ve vlastní místnosti.</summary>
         public bool CanFollow => PlayerInHome || (Roam != null && Roam.IsFree(player.transform.position));
+        /// <summary>Je tam volno a smí tam?</summary>
+        public bool CanStandAt(Vector2 p) => (Roam ?? area).IsFree(p);
         /// <summary>Hráč stojí v chodbě: tam se rozběhu uhnout nedá.</summary>
         public bool PlayerInCorridor => Roam != null && !World.InsideRoom(player.transform.position, World.GridOf(player.transform.position));
 

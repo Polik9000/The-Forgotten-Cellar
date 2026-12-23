@@ -35,6 +35,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c85d5da810ef2fd41b28defcd06d8cc0, type: 2}
   - {fileID: 11400000, guid: cb55dc8c70246234d82df17b3457d4b7, type: 2}
   - {fileID: 11400000, guid: 388106e94c7303a4fb0ab99b845befdd, type: 2}
+  - {fileID: 11400000, guid: 7cfeca7a12398c14a87b7429cc4910da, type: 2}
+  - {fileID: 11400000, guid: 6e25ba1aeec998f4ba735dd5c0eb4e47, type: 2}
+  - {fileID: 11400000, guid: b6f143cb85e8e474296a3fab64740eff, type: 2}
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
@@ -56,6 +59,13 @@ MonoBehaviour:
     spikesUp: {fileID: 21300000, guid: 8d8c5cc0ec788d545aa2f23d6231bb55, type: 3}
     pit: {fileID: 21300000, guid: 9413e7e106956ad46aa2d3e856337d29, type: 3}
     dartHole: {fileID: 21300000, guid: 4ecc41145a2203042908c5083e881c39, type: 3}
+    zone: {fileID: 21300000, guid: b56419a8ae9a11c439423f6f4b202478, type: 3}
+    torchLit: {fileID: 21300000, guid: 257e624f95d23874881dca2cedc4ecf6, type: 3}
+    torchOut: {fileID: 21300000, guid: c742e078877f86f4ca76cebcbb7dd533, type: 3}
+    impMark: {fileID: 21300000, guid: 41fd8ca2df1787e4e80024dc114a637d, type: 3}
+    wormTrail: {fileID: 21300000, guid: 47c478caae2af5a4db023ca2634c0c9f, type: 3}
+    curse: {fileID: 21300000, guid: 51dd3188dc2d64c47ad44c63c620a082, type: 3}
+    unlit: {fileID: 2100000, guid: d50bcee50d0734e439fc6c055bf84501, type: 2}
     chestClosed: {fileID: 8901121445482423661, guid: edfac48d6c394b1499426d90a4f02709, type: 3}
     chestOpen: {fileID: 6233541171952373190, guid: 53013064c6003664689b8a1a2d6e0ebf, type: 3}
     coin: {fileID: 21300000, guid: f7beb88b5e7823046aa0ba9eef98fd11, type: 3}

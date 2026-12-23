@@ -13,6 +13,6 @@ namespace TFC.Core
         /// Používá se z ruky, tedy z vybraného slotu hotbaru jako v Minecraftu: zbraň, jídlo, lektvar.
         /// Výbava se místo toho obléká v inventáři a runy patří k runotepci.
         /// </summary>
-        public static bool IsUsedFromHand(this IItem item) => item.Type != ItemType.Gear && item.Type != ItemType.Rune;
+        public static bool IsUsedFromHand(this IItem item) => item.Type != ItemType.Gear && item.Type != ItemType.Rune && item.Type != ItemType.Tool;
     }
 }

@@ -32,7 +32,7 @@ namespace TFC.Game
         public bool HasRisen => revival.HasRisen;
         public UrnObject Urn => urn;
         /// <summary>Jde poznat z dálky, že teď udeří (bot, testy).</summary>
-        public bool IsWindingUp => sweep.Phase == BossAttackPhase.Windup;
+        public override bool IsWindingUp => sweep.Phase == BossAttackPhase.Windup;
         public override bool CanBeHit => revival == null || revival.Phase == BoneRevivalPhase.Fighting;
         public override bool OwnsColor => sweep != null && (IsWindingUp || charger.Phase != ChargerPhase.Idle);
         protected override string DefeatText => Loc.T("The Bone Knight will not rise again.");

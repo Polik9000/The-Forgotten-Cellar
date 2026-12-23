@@ -607,12 +607,37 @@ namespace TFC.Tests.PlayMode
         {
             NewGame(config, seed, KitItems[kit].level);
             GiveKit(kit);
+            yield return LayerRun(seed, kit.ToString(), 5);
+        }
+
+        /// <summary>Výbava z předchozí vrstvy, jak ji v kampaních mívá ten, kdo k ní dojde; zbraň podle třídy.</summary>
+        private void GiveGear(string material, int level)
+        {
+            foreach (var id in SkillSet.All) GameSession.State.Skills[id].Restore(level, 0);
+            string weapon = Ranged ? (GameSession.Character.Weapon == WeaponKind.Bow ? "bow" : "staff") : "blade";
+            string[] gear = material == "elven" ? new[] { "elven_helm", "elven_mail", "elven_greaves" } : new[] { "cult_hood", "cult_mail", "cult_greaves" };
+            foreach (var id in gear.Append(material + "_" + weapon).Append("healing_potion").Append("healing_potion").Append("bread"))
+                Assert.IsTrue(GameSession.State.Inventory.TryTake(config.catalog.Find(id)), id);
+            AutoEquipAndStock();
+            GameSession.PlayerHp = GameSession.Stats.MaxHp;
+        }
+
+        /// <summary>The Shadow Chapel od patra 9 s elfí výbavou a skilly 10.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ChapelRun([ValueSource(nameof(Seeds))] int seed)
+        {
+            NewGame(config, seed, 10);
+            GiveGear("elven", 10);
+            yield return LayerRun(seed, GameSession.Character.Id, 9);
+        }
+
+        private IEnumerator LayerRun(int seed, string kit, int floor)
+        {
             GameSession.StartRun();
-            DescendTo(5);
+            DescendTo(floor);
             yield return LoadDungeon();
             capFrame = frame + Mathf.RoundToInt(RunTimeoutS * Fps);
             string result = null;
-            int floor = 5;
             for (; result == null; floor++)
             {
                 int from = frame;
@@ -631,6 +656,7 @@ namespace TFC.Tests.PlayMode
                 if (dead) { result = "death"; break; }
                 if (frame >= capFrame) { result = "timeout"; break; }
                 if (result != null) break;
+                if (GameSession.State.Run.IsLastFloor) { result = "finished"; break; }
                 bool left = false;
                 yield return UseExit(dg.StairsDown, ok => left = ok);
                 if (!left) { result = dead ? "death" : "stuck"; break; }

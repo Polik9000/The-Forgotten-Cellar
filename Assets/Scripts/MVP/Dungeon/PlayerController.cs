@@ -141,12 +141,7 @@ namespace TFC.Game
         }
 
         /// <summary>Obnoví životy nejvýš do plných a vrátí, kolik jich přibylo.</summary>
-        public static float Heal(float hp)
-        {
-            float before = GameSession.PlayerHp;
-            GameSession.PlayerHp = Mathf.Max(before, Mathf.Min(GameSession.Stats.MaxHp, before + hp));
-            return GameSession.PlayerHp - before;
-        }
+        public static float Heal(float hp) => GameSession.Heal(hp);
 
         /// <summary>Kdo hráči naposledy ubral HP (Id nepřítele, "hunger", "poison"); příčina smrti pro playtest log.</summary>
         public string LastDamageSource { get; private set; } = "unknown";
@@ -272,15 +267,12 @@ namespace TFC.Game
             else if (attackCd <= 0 && !Abilities.HandsBusy) Attack();
         }
 
-        private float curse;
         /// <summary>Kletba kultisty: dokud trvá, nic hráče nevyléčí.</summary>
-        public bool IsCursed => curse > 0;
-        public void Curse(float seconds) => curse = Mathf.Max(curse, seconds);
+        public bool IsCursed => GameSession.IsCursed;
 
         /// <summary>Kam míří: na myš, bez ní na nejbližšího nepřítele v dostřelu, jinak kam jde.</summary>
         private void TakeAim(PlayerCommands cmd)
         {
-            curse -= Time.deltaTime;
             AimPoint = cmd.hasAim ? cmd.aimPoint : (Vector2?)null;
             Vector2 here = transform.position, to = Facing;
             if (AimPoint.HasValue) to = AimPoint.Value - here;

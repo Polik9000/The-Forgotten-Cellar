@@ -16,7 +16,7 @@ namespace TFC.Game
         private float bob;
 
         public bool IsSolid => form.IsSolid;
-        public bool IsWindingUp => form.IsWindingUp;
+        public override bool IsWindingUp => form.IsWindingUp;
         public override bool PassesWalls => true;
         public override bool StaysActive => awake;
         public override bool OwnsColor => true;

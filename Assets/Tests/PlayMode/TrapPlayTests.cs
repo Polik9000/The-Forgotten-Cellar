@@ -15,7 +15,7 @@ namespace TFC.Tests.PlayMode
         private DungeonBootstrap dungeon;
 
         [TearDown]
-        public void TearDown() { Time.captureFramerate = 0; }
+        public void TearDown() { Time.captureFramerate = 0; GameSession.NextRunSeed = 0; }
 
         private IEnumerator Enter(int seed)
         {

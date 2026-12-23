@@ -18,6 +18,15 @@ namespace TFC.Game
         public Sprite spikesUp;
         public Sprite pit;
         public Sprite dartHole;
+        /// <summary>The Shadow Chapel: kruh dopadu, pochodně, značka impa, hlína nad červem, znak kletby.</summary>
+        public Sprite zone;
+        public Sprite torchLit;
+        public Sprite torchOut;
+        public Sprite impMark;
+        public Sprite wormTrail;
+        public Sprite curse;
+        /// <summary>Materiál bez světla (věci, které musí být vidět i ve tmě).</summary>
+        public Material unlit;
         public Sprite chestClosed;
         public Sprite chestOpen;
         public Sprite coin;

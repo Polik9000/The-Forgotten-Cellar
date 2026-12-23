@@ -28,6 +28,7 @@ MonoBehaviour:
   weaponKind: 0
   attackCooldown: 0
   range: 0
+  lightRadius: 0
   weight: 3
   runeSlots: 2
   runeKind: 0

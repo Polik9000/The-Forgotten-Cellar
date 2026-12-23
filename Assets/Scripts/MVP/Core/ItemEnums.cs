@@ -1,7 +1,7 @@
 namespace TFC.Core
 {
     /// <summary>Hodnoty jsou uložené v assetech, nové se přidávají na konec.</summary>
-    public enum ItemType { Weapon, Gear, Food, Consumable, Rune }
+    public enum ItemType { Weapon, Gear, Food, Consumable, Rune, Tool }
 
     /// <summary>Čím zbraň útočí: zblízka, šípem, nebo kouzlem. Určuje i skill, který roste. Hodnoty jsou v assetech.</summary>
     public enum WeaponKind { Melee, Bow, Staff }

@@ -161,6 +161,74 @@ namespace TFC.EditorTools
             "U.1.....u.....2.U",
         };
 
+        private const string ChapelDataDir = DataDir + "/Chapel";
+        public const string ChapelSetPath = ChapelDataDir + "/ChapelRoomSet.asset";
+
+        /// <summary>The Shadow Chapel: t = pochodeň; ozdoby: 1 svíčky, 2 popel, 3 kruh kultu, 4 prasklina.</summary>
+        private static readonly (string prefab, string[] rows)[] Chapel =
+        {
+            // modlitebna s lavicemi
+            ("Chapel_Prayer", new[]
+            {
+                "ct.1...te",
+                ".XX...XX.",
+                "....w....",
+                "u.......d",
+                "..2...e..",
+                ".XX...XX.",
+                "e......tc",
+            }),
+            // místnost obřadu
+            ("Chapel_Ritual", new[]
+            {
+                "e..X.X..c",
+                ".t.....t.",
+                "X...w...X",
+                "u...3...d",
+                "X.......X",
+                ".t..e..t.",
+                "c..X.X..e",
+            }),
+            // cely
+            ("Chapel_Cells", new[]
+            {
+                "eX.....Xc",
+                ".Xt...tX.",
+                "....w....",
+                "u..4....d",
+                "....e....",
+                ".X.....X.",
+                "cX..1..Xe",
+            }),
+            // knihovna kultu: police podél stěn
+            ("Chapel_Library", new[]
+            {
+                "c.......e",
+                "XXt...tXX",
+                "....w....",
+                "u.2.....d",
+                "......e..",
+                "XX.....XX",
+                "e...1...c",
+            }),
+        };
+
+        /// <summary>Kaple, kde čeká učitel: volný střed, čtyři sloupy a v rozích místa pro krystaly arcimága.</summary>
+        private static readonly string[] ChapelArenaRows =
+        {
+            "U.......1.......U",
+            "..t.....B.....t..",
+            "....X.......X....",
+            ".................",
+            ".X.............X.",
+            "........3........",
+            ".X.............X.",
+            ".................",
+            "....X.......X....",
+            "..t.....p.....t..",
+            "U.......u.......U",
+        };
+
         [MenuItem("TFC/Dungeon/Build room templates")]
         public static void BuildRoomTemplates() => BuildCellar(false);
 
@@ -180,13 +248,22 @@ namespace TFC.EditorTools
             Build(RoomSetPath, Normal, ArenaPrefab, ArenaRows, tiles, EnsureWallTile(tiles), EnsureBlock(StoneBlockPath, ArtTools.StoneBlockPng), null, overwrite);
         }
 
-        private static void BuildCrypts(bool overwrite)
+        [MenuItem("TFC/Dungeon/Build chapel rooms")]
+        public static void BuildChapelRooms() => BuildLayer("Chapel", ChapelDataDir, ChapelSetPath, Chapel, ChapelArenaRows, false);
+
+        [MenuItem("TFC/Dungeon/Rebuild chapel rooms (overwrite)")]
+        public static void RebuildChapelRooms() => BuildLayer("Chapel", ChapelDataDir, ChapelSetPath, Chapel, ChapelArenaRows, true);
+
+        private static void BuildCrypts(bool overwrite) => BuildLayer("Crypt", CryptDataDir, CryptSetPath, Crypts, CryptArenaRows, overwrite);
+
+        /// <summary>Vrstva s vlastními listy dlaždic (Vrstva + Tiles / Decor / Pillar .png).</summary>
+        private static void BuildLayer(string name, string dir, string setPath, (string prefab, string[] rows)[] rooms, string[] arena, bool overwrite)
         {
-            EnsureFolder(CryptDataDir);
-            var tiles = EnsureTiles(ArtTools.CryptTilesPng, "CryptTile", TileIdx.Count);
-            var decor = EnsureTiles(ArtTools.CryptDecorPng, "CryptDecor", 4);
+            EnsureFolder(dir);
+            var tiles = EnsureTiles(dir, ArtTools.LayerSheet(name, "Tiles"), name + "Tile", TileIdx.Count);
+            var decor = EnsureTiles(dir, ArtTools.LayerSheet(name, "Decor"), name + "Decor", 4);
             var wallTile = AssetDatabase.LoadAssetAtPath<Tile>(WallTilePath); // tma kolem místností je všude stejná
-            Build(CryptSetPath, Crypts, "Crypt_BossArena", CryptArenaRows, tiles, wallTile, EnsureBlock(CryptDataDir + "/CryptPillar.asset", ArtTools.CryptPillarPng), decor, overwrite);
+            Build(setPath, rooms, name + "_BossArena", arena, tiles, wallTile, EnsureBlock(dir + "/" + name + "Pillar.asset", ArtTools.LayerSheet(name, "Pillar")), decor, overwrite);
         }
 
         private static void Build(string setPath, (string prefab, string[] rows)[] rooms, string arenaPrefab, string[] arenaRows,
@@ -221,13 +298,13 @@ namespace TFC.EditorTools
         private static void EnsureFolder(string path) => AssetKit.EnsureFolder(path);
 
         /// <summary>Dlaždice z rozřezaného listu, číslo v názvu = pořadí v listu.</summary>
-        private static TileBase[] EnsureTiles(string sheet, string name, int count)
+        private static TileBase[] EnsureTiles(string dir, string sheet, string name, int count)
         {
             var sprites = ArtTools.ImportSheet(sheet);
             var tiles = new TileBase[count];
             for (int i = 0; i < count; i++)
             {
-                string path = CryptDataDir + "/" + name + "_" + i + ".asset";
+                string path = dir + "/" + name + "_" + i + ".asset";
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
                 if (tile == null) { tile = ScriptableObject.CreateInstance<Tile>(); AssetDatabase.CreateAsset(tile, path); }
                 tile.sprite = sprites[i];
@@ -405,6 +482,7 @@ namespace TFC.EditorTools
                 case 'p': kind = RoomAnchorKind.PlayerEntry; return true;
                 case 'B': kind = RoomAnchorKind.BossSpawn; return true;
                 case 'U': kind = RoomAnchorKind.Urn; return true;
+                case 't': kind = RoomAnchorKind.Torch; return true;
                 default: kind = default; return false;
             }
         }

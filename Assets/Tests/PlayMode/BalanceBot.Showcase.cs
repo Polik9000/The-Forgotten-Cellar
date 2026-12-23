@@ -163,23 +163,23 @@ namespace TFC.Tests.PlayMode
         }
 
         /// <summary>Všichni nepřátelé krypt vedle sebe v první místnosti (aktivní, takže voják kryje a lučištník míří).</summary>
-        private IEnumerator CryptLineup()
+        private IEnumerator Lineup(int floor, string shot)
         {
             var room = dg.Floor.Rooms[dg.Layout.Start.Id];
             var made = new List<EnemyController>();
             var center = World.RoomCenter(dg.Layout.Start.Pos);
             dg.Player.transform.position = center + new Vector2(-4.3f, -3f);
             int i = 0;
-            foreach (var def in config.FloorFor(7).EnemyPool)
+            foreach (var def in config.FloorFor(floor).EnemyPool)
             {
-                var e = EnemyController.Create(config, def, 5, room.Id, room.Area, center + new Vector2(-2f + 2.1f * (i % 3), 2.2f - 2.4f * (i / 3)), dg.Player, 7 + i++);
+                var e = EnemyController.Create(config, def, floor, room.Id, room.Area, center + new Vector2(-2f + 2.1f * (i % 3), 2.2f - 2.4f * (i / 3)), dg.Player, 7 + i++);
                 e.Dungeon = dg;
                 e.Active = true;
                 dg.Enemies.Add(e);
                 made.Add(e);
             }
-            yield return Shot("ui-22-crypt-enemies", 0.1f);
-            yield return Shot("ui-22b-crypt-enemies-fighting", 1.0f);
+            yield return Shot(shot, 0.1f);
+            yield return Shot(shot + "-fighting", 1.0f);
             foreach (var e in made) if (e != null) Object.Destroy(e.gameObject);
         }
 
@@ -573,7 +573,7 @@ namespace TFC.Tests.PlayMode
                 dg.Player.Invulnerable = true;
                 yield return Shot("ui-20-crypts-start", 1.2f);
                 yield return RoomSheet("ui-21-all-crypt-rooms");
-                yield return CryptLineup();
+                yield return Lineup(7, "ui-22-crypt-enemies");
                 while (GameSession.State.Run.Floor < 8) GameSession.Descend();
                 yield return LoadDungeon();
                 dg.Player.Invulnerable = true;
@@ -585,6 +585,25 @@ namespace TFC.Tests.PlayMode
                 yield return Shot("ui-25-bone-knight-collapsed", 0.6f);
                 dg.Player.transform.position = ((BoneKnightAI)knight.Brain).Urn.transform.position + new Vector3(0, -1.4f, 0);
                 yield return Shot("ui-26-urn", 1.0f);
+
+                // ---------- Kaple: tma, pochodně, nepřátelé, učitel ----------
+                DescendTo(9);
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                yield return Shot("ui-30-chapel-start", 1.2f);
+                foreach (var room in dg.Layout.Rooms)
+                {
+                    if (room.IsStart) continue;
+                    dg.Player.transform.position = World.RoomCenter(room.Pos);
+                    yield return Shot("ui-31-chapel-dark", 1.2f);
+                    break;
+                }
+                Assert.IsTrue(GameSession.State.Inventory.TryTake(config.catalog.Find("lantern")));
+                yield return Shot("ui-31b-chapel-lantern", 0.3f);
+                float night = World.SetAmbient(1f);
+                yield return RoomSheet("ui-32-all-chapel-rooms");
+                yield return Lineup(11, "ui-33-chapel-enemies");
+                World.SetAmbient(night);
                 GameSession.ReturnToVillage();
 
                 // ---------- Aréna: pruh bosse spolu s hláškou, smrt ----------

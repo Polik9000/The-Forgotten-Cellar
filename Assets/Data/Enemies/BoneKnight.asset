@@ -76,3 +76,9 @@ MonoBehaviour:
   reviveCooldown: 4
   reviveHpFraction: 0.5
   urnHp: 8
+  brightDamage: 1.5
+  brightSpeed: 0.6
+  curseTime: 0
+  armor: 0
+  leastDamage: 0.35
+  chilledDamage: 1.3

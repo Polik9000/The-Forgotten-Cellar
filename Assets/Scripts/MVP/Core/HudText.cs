@@ -62,6 +62,7 @@ namespace TFC.Core
             if (item.Nutrition > 0) parts.Add(Loc.F("Hunger +{0}", item.Nutrition));
             if (item.PoisonChance > 0) parts.Add(Loc.T("May poison you"));
             if (item.HealAmount > 0) parts.Add(Loc.F("Heals {0}", Num(item.HealAmount)));
+            if (item.LightRadius > 0) parts.Add(Loc.T("Lights your way while you carry it"));
             if (item.Rarity == Rarity.Rare) parts.Add(Loc.T("Rare"));
             foreach (var r in item.Runes) parts.Add(RuneName(r));
             int free = item.RuneSlots - item.Runes.Count;
@@ -95,6 +96,7 @@ namespace TFC.Core
             if (item.Defense > 0) return Loc.F("Defense {0} ({1})", Num(item.Defense), Loc.T(item.GearSlot.ToString()));
             if (item.Nutrition > 0) return Loc.F("Hunger +{0}", item.Nutrition);
             if (item.HealAmount > 0) return Loc.F("Heals {0}", Num(item.HealAmount));
+            if (item.LightRadius > 0) return Loc.T("Shines in the dark");
             return "";
         }
 

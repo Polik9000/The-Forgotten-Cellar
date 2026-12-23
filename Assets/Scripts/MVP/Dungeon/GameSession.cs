@@ -169,6 +169,7 @@ namespace TFC.Game
             Config = config;
             State = state;
             Difficulty = config.difficulty.Rules(state.Difficulty);
+            config.difficulty.ApplyScaling();
             Village = config.village.Create();
             Village.Sensitivity = Difficulty.Suspicion;
             Shop = config.shop.CreateShop(Village);
@@ -177,6 +178,7 @@ namespace TFC.Game
             Hunger = config.hunger.Create();
             Poison = config.status.CreatePoison();
             Slow = config.status.CreateWebSlow();
+            curse = 0f;
             Character = config.CharacterFor(State.CharacterId);
             Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
             Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
@@ -223,6 +225,7 @@ namespace TFC.Game
         /// <summary>Doma jed ani pavučina nepůsobí (vesnice je netiká), proto se po návratu a smrti zruší.</summary>
         private static void ClearStatuses()
         {
+            curse = 0f;
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
         }
@@ -385,7 +388,34 @@ namespace TFC.Game
         }
 
         /// <summary>Zásah zbraní s runou Krve hráče vyléčí.</summary>
-        public static void HealByHit() => PlayerHp = Mathf.Max(PlayerHp, Mathf.Min(Stats.MaxHp, PlayerHp + Stats.Runes.HealPerHit));
+        public static void HealByHit() => Heal(Stats.Runes.HealPerHit);
+
+        private static float curse;
+        /// <summary>Kletba kultisty: dokud trvá, nic hráče nevyléčí.</summary>
+        public static bool IsCursed => curse > 0;
+        public static float CurseLeft => Mathf.Max(0f, curse);
+        public static void Curse(float seconds) => curse = Mathf.Max(curse, seconds);
+        public static void TickCurse(float dt) => curse -= dt;
+
+        /// <summary>Jediná cesta, jak hráči vrátit životy: nejvýš do plných a pod kletbou nic. Vrací, kolik jich přibylo.</summary>
+        public static float Heal(float hp)
+        {
+            if (IsCursed) return 0f;
+            float before = PlayerHp;
+            PlayerHp = Mathf.Max(before, Mathf.Min(Stats.MaxHp, before + hp));
+            return PlayerHp - before;
+        }
+
+        /// <summary>Jak daleko svítí nejlepší lucerna, kterou má u sebe (dlaždice, 0 = žádnou nemá).</summary>
+        public static float CarriedLight
+        {
+            get
+            {
+                float best = 0f;
+                foreach (var it in State.Inventory.AllItems()) best = Mathf.Max(best, it.LightRadius);
+                return best;
+            }
+        }
 
         /// <summary>
         /// Odchod z pauzy do hlavního menu: uloží se stejně jako při vypnutí hry, takže odchod uprostřed výpravy se při Continue
@@ -426,9 +456,10 @@ namespace TFC.Game
             if (item.Type == ItemType.Consumable && item.HealAmount > 0)
             {
                 if (PlayerHp >= Stats.MaxHp) { Say(Loc.T("You are already at full health.")); return false; }
+                if (IsCursed) { Say(Loc.T("The curse keeps you from healing.")); return false; }
                 inv.Remove(slot);
                 float before = PlayerHp;
-                PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + item.HealAmount);
+                Heal(item.HealAmount);
                 Say(Loc.F("Healed {0}", item.HealAmount));
                 GameEvents.RaisePotionUsed(item.Id, PlayerHp - before);
                 return true;

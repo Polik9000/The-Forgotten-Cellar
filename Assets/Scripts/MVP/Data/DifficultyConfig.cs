@@ -20,6 +20,11 @@ namespace TFC.Game
         [SerializeField] private Level medium = new Level(1f, 1f, 1f, 1f);
         [SerializeField] private Level hard = new Level(1.25f, 1.3f, 1.2f, 1.5f);
 
+        [Header("Od kterého patra roste síla nepřátel pomaleji než +20 % z B3, a násobič za patro")]
+        [SerializeField] private int deepFrom = 8;
+        [SerializeField] private float deepMultiplier = 1.08f;
+        public void ApplyScaling() => EnemyScaling.Configure(deepFrom, deepMultiplier);
+
         public DifficultyRules Rules(Difficulty d) => (d == Difficulty.Easy ? easy : d == Difficulty.Hard ? hard : medium).Rules;
     }
 }

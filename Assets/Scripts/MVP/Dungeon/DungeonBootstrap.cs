@@ -73,7 +73,9 @@ namespace TFC.Game
             IsBossArena = run.IsBossFloor;
 
             Cam = World.EnsureCamera(CameraOrtho);
-            World.EnsureGlobalLight();
+            World.Unlit = config.art.unlit;
+            Lights.Dark = FloorCfg.Layer.Dark && !IsBossArena;
+            World.SetAmbient(IsBossArena ? FloorCfg.Layer.ArenaAmbient : FloorCfg.Layer.Ambient);
 
             Vector2 startPos;
             if (IsBossArena)
@@ -103,6 +105,7 @@ namespace TFC.Game
             }
             else SpawnBoss(run);
             SpawnFeatures();
+            SpawnLights(run);
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
@@ -322,6 +325,27 @@ namespace TFC.Game
             return false;
         }
 
+        /// <summary>Záře kolem hráče (jen ve tmě); s lucernou nebo kouzlem Světlo dosáhne dál.</summary>
+        private LightSource glow;
+
+        private void SpawnLights(RunState run)
+        {
+            var layer = FloorCfg.Layer;
+            var rng = new System.Random(run.CurrentFloorSeed + 11);
+            foreach (var room in Floor.Rooms.Values)
+                foreach (var at in room.AnchorPositions(RoomAnchorKind.Torch))
+                    Torch.Create(config, at, layer.TorchRadius, IsBossArena || room.Node.IsStart || rng.NextDouble() < layer.TorchesBurning);
+            if (Lights.Dark) glow = LightSource.Create(Player.transform, layer.SightRadius, new Color(0.95f, 0.92f, 1f), false);
+        }
+
+        private void UpdateGlow()
+        {
+            if (glow == null) return;
+            float own = Mathf.Max(GameSession.CarriedLight, Player.Abilities.LightRadius);
+            glow.Radius = Mathf.Max(FloorCfg.Layer.SightRadius, own);
+            glow.Strong = own > FloorCfg.Layer.SightRadius;
+        }
+
         private void SpawnFeatures()
         {
             if (IsBossArena)
@@ -495,13 +519,15 @@ namespace TFC.Game
         {
             if (!Built || Player == null) return;
             UpdateCurrentRoom();
+            UpdateGlow();
             if (Player.IsDead) return;
             // hlad a jed
             float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.Difficulty.Hunger * GameSession.State.Skills.HungerMultiplier
                 * (1f - GameSession.Power(AbilityId.Endurance)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));
             if (starve > 0) Player.HurtTrue(starve, "hunger");
             int regen = GameSession.Hunger.Regen(Time.deltaTime, GameSession.PlayerHp < GameSession.Stats.MaxHp);
-            if (regen > 0 && !Player.IsCursed) GameSession.PlayerHp = Mathf.Min(GameSession.Stats.MaxHp, GameSession.PlayerHp + regen);
+            if (regen > 0) GameSession.Heal(regen);
+            GameSession.TickCurse(Time.deltaTime);
             if (GameSession.Poison.IsActive) { float d = GameSession.Poison.Tick(Time.deltaTime) * (1f - GameSession.Power(AbilityId.PoisonResistance)); if (d > 0) Player.HurtTrue(d, "poison"); }
             GameSession.Slow.Tick(Time.deltaTime);
         }

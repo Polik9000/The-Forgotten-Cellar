@@ -31,6 +31,9 @@ namespace TFC.Game
         /// <summary>True, když nepřítel právě dělá něco, do čeho mu ostatní nemají strkat (rozběh, nápřah, výpad, úkryt).</summary>
         public virtual bool Committed => false;
 
+        /// <summary>Napřahuje se k ráně zblízka: je čas ustoupit nebo se krýt.</summary>
+        public virtual bool IsWindingUp => false;
+
         /// <summary>Kdo o hráči neví, chodí po místnosti. Ne nástraha (schovaný had, mimik) ani boss.</summary>
         public virtual bool Patrols => true;
 
@@ -78,6 +81,11 @@ namespace TFC.Game
                 case EnemyBehavior.Reviver: return typeof(GravediggerAI);
                 case EnemyBehavior.Mimic: return typeof(MimicAI);
                 case EnemyBehavior.BoneKnight: return typeof(BoneKnightAI);
+                case EnemyBehavior.Lurker: return typeof(ShadowAI);
+                case EnemyBehavior.Curser: return typeof(CultistAI);
+                case EnemyBehavior.Blinker: return typeof(ImpAI);
+                case EnemyBehavior.Crusher: return typeof(GolemAI);
+                case EnemyBehavior.Burrower: return typeof(WormAI);
                 default: return null;
             }
         }

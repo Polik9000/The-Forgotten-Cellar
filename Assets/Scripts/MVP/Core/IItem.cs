@@ -32,6 +32,8 @@ namespace TFC.Core
         float Range => 0f;
         /// <summary>Váha pro studnu: slabší uveze jen lehké věci.</summary>
         float Weight => 1f;
+        /// <summary>Jak daleko svítí, když ho má hráč u sebe (dlaždice).</summary>
+        float LightRadius => 0f;
         /// <summary>Kolik run se do předmětu vejde (0–3, lepší předměty víc).</summary>
         int RuneSlots => 0;
         /// <summary>Runy vložené v předmětu.</summary>
