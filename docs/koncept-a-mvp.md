@@ -132,7 +132,10 @@ Vyvolaní bossové jsou slabší verze originálů.
 
 ## A7. Vesnice
 
-- **Barák:** základna. Opravy přidají úložiště, postel (bonus HP na začátku výpravy) a dílnu.
+- **Tři místa** *(podle Tobiasova náčrtu z 23. 12. 2026)*: dvorek s cestou, plotem, studnou a barákem, vnitřek baráku a samotná vesnice. Po cestě nahoru se jde do vesnice, dolů zpátky.
+- **Barák:** základna, jako jediný dům se dá projít. Uvnitř je truhla, postel, dílna a vstup do sklepa. Opravy přidají úložiště, postel (bonus HP na začátku výpravy) a dílnu.
+- **Městečko:** náměstí s kašnou a trhem, domy těsně vedle sebe a obyvatelé, kteří jen tak chodí nebo si povídají (nejde s nimi mluvit).
+- **Domy ve vesnici:** každý člověk stojí před svým domem a nad ním je cedule s obrázkem a jménem, aby bylo zdálky poznat, kdo je kde.
 - **Studna:** vyzvedneš předmět poslaný z kobky. Opravy zvyšují nosnost a přidají zámek.
 - **Obchodník Martin:** nákup a prodej, jídlo, materiál na opravy.
 - **Specialisté:** stopař, překupník, rytíř, lukostřelec, mág, kněz. Učí stropy skillů a nové schopnosti.

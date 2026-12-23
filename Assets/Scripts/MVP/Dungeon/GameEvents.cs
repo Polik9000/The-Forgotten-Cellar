@@ -15,6 +15,8 @@ namespace TFC.Game
     {
         /// <summary>Výprava začala (seed).</summary>
         public static event Action<int> RunStarted;
+        /// <summary>Odložená výprava pokračuje (patro).</summary>
+        public static event Action<int> RunResumed;
         /// <summary>Hráč vstoupil na patro (číslo patra, je to boss aréna).</summary>
         public static event Action<int, bool> FloorEntered;
         /// <summary>Hráč sestoupil po schodech (z jakého patra).</summary>
@@ -43,6 +45,10 @@ namespace TFC.Game
         public static event Action<string> EnemyHit;
         /// <summary>Nepřítel padl (Id nepřítele, patro).</summary>
         public static event Action<string, int> EnemyKilled;
+        /// <summary>Hráč použil schopnost (jméno AbilityId).</summary>
+        public static event Action<string> AbilityUsed;
+        /// <summary>Specialista naučil hráče schopnost (jméno AbilityId).</summary>
+        public static event Action<string> AbilityLearned;
         /// <summary>Runotepec vložil runu: id předmětu a id runy.</summary>
         public static event Action<string, string> RuneInserted;
         /// <summary>Hrobník oživil kostlivce (Id oživeného).</summary>
@@ -60,7 +66,14 @@ namespace TFC.Game
         /// <summary>Boss padl (délka boje v sekundách).</summary>
         public static event Action<float> BossDefeated;
 
+        /// <summary>Hráč našel deník (jeho id).</summary>
+        public static event Action<string> DiaryFound;
+        public static void RaiseDiaryFound(string id) => DiaryFound?.Invoke(id);
+
+        public static void RaiseAbilityUsed(string id) => AbilityUsed?.Invoke(id);
+        public static void RaiseAbilityLearned(string id) => AbilityLearned?.Invoke(id);
         public static void RaiseRunStarted(int seed) => RunStarted?.Invoke(seed);
+        public static void RaiseRunResumed(int floor) => RunResumed?.Invoke(floor);
         public static void RaiseFloorEntered(int floor, bool bossArena) => FloorEntered?.Invoke(floor, bossArena);
         public static void RaiseDescended(int fromFloor) => Descended?.Invoke(fromFloor);
         public static void RaiseReturnedToVillage(int floor) => ReturnedToVillage?.Invoke(floor);

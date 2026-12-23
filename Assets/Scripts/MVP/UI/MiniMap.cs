@@ -11,7 +11,7 @@ namespace TFC.Game
     public class MiniMap : MonoBehaviour
     {
         private static readonly Color Here = new Color(1f, 0.8f, 0.2f), Seen = new Color32(214, 202, 176, 230),
-            Unseen = new Color32(90, 85, 82, 210), Link = new Color32(150, 140, 125, 220), WellColor = new Color(0.35f, 0.65f, 1f);
+            Unseen = new Color32(90, 85, 82, 210), Link = new Color32(150, 140, 125, 220), WellColor = new Color(0.35f, 0.65f, 1f), ChestColor = new Color(0.72f, 0.42f, 0.12f);
 
         private DungeonBootstrap dungeon;
         private MapMemory memory;
@@ -72,21 +72,30 @@ namespace TFC.Game
             root.sizeDelta = total;
             Box("Back", new Vector2(-gap, -gap), total + new Vector2(2 * gap, 2 * gap), new Color(0, 0, 0, Expanded ? 0.8f : 0.55f));
 
+            // Orientace ukáže celé patro, Zlodějské oko truhly, které hráč ještě neotevřel
+            bool all = GameSession.Knows(AbilityId.Orientation);
+            bool Known(RoomNode r) => all || memory.IsKnown(r.Id);
+            var chests = new System.Collections.Generic.HashSet<int>();
+            if (GameSession.Knows(AbilityId.ThiefsEye))
+                foreach (var c in dungeon.Chests)
+                    if (c != null && c.enabledForUse && c.openContents?.Invoke() == null) { var at = layout.At(World.GridOf(c.transform.position)); if (at != null) chests.Add(at.Id); }
+
             Vector2 At(RoomNode r) => new Vector2((r.Pos.X - minX) * pitch.x, (r.Pos.Y - minY) * pitch.y);
             foreach (var r in layout.Rooms)
             {
-                if (!memory.IsKnown(r.Id)) continue;
+                if (!Known(r) && !chests.Contains(r.Id)) continue;
                 // chodby stačí kreslit na sever a na východ, druhá strana je soused
                 var north = layout.Neighbor(r, Doors.North);
-                if (north != null && memory.IsKnown(north.Id))
+                if (north != null && Known(north))
                     Box("Link", At(r) + new Vector2(size.x / 2 - gap / 2, size.y), new Vector2(gap, gap), Link);
                 var east = layout.Neighbor(r, Doors.East);
-                if (east != null && memory.IsKnown(east.Id))
+                if (east != null && Known(east))
                     Box("Link", At(r) + new Vector2(size.x, size.y / 2 - gap / 2), new Vector2(gap, gap), Link);
 
                 Box("Room", At(r), size, r.Id == shownRoom ? Here : memory.IsVisited(r.Id) ? Seen : Unseen);
-                if (!memory.IsVisited(r.Id)) continue;
                 var mark = Expanded ? new Vector2(10, 10) : new Vector2(4, 4);
+                if (chests.Contains(r.Id)) Box("Chest", At(r) + new Vector2(size.x - mark.x, 0), mark, ChestColor);
+                if (!memory.IsVisited(r.Id) && !(all && r.HasStairsDown)) continue;
                 var middle = At(r) + (size - mark) / 2;
                 if (r.IsStart) Box("WayUp", middle, mark, ExitMarker.UpColor);
                 else if (r.HasStairsDown) Box("StairsDown", middle, mark, ExitMarker.DownColor);

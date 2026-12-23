@@ -20,13 +20,16 @@ namespace TFC.Core
         public static string SceneAfterNewGame => SceneNames.Intro;
 
         /// <summary>
-        /// Continue jde rovnou do vesnice. Výjimka: hráč odešel ze hry dřív, než intro dočetl nebo přeskočil
+        /// Continue jde rovnou do vesnice, u odložené výpravy zpátky do kobky. Výjimka: hráč odešel ze hry dřív, než intro dočetl nebo přeskočil
         /// (uloženo „intro neviděno“), pak se intro ukáže znovu. Nečitelný save = nová hra = intro.
         /// </summary>
         public static string SceneAfterContinue(GameState loaded, bool loadedFromSave) =>
-            loadedFromSave && loaded.IntroSeen ? SceneNames.Village : SceneNames.Intro;
+            !loadedFromSave || !loaded.IntroSeen ? SceneNames.Intro : loaded.IsOnRun ? SceneNames.Dungeon : SceneAfterRun(loaded);
 
         public static string SceneAfterIntro => SceneNames.Village;
+
+        /// <summary>Kam po výpravě: domů, a když padl pán zla, nejdřív na závěr (stejná scéna jako intro).</summary>
+        public static string SceneAfterRun(GameState state) => state.Story.EndingPending ? SceneNames.Intro : SceneNames.Village;
 
         /// <summary>Konec intra (dočteno nebo Skip): příznak pro ukládání.</summary>
         public static void FinishIntro(GameState state) => state.IntroSeen = true;

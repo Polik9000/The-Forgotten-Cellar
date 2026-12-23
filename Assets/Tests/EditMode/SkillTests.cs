@@ -18,7 +18,8 @@ namespace TFC.Tests
         {
             var c = Cfg();
             Assert.AreEqual(1.1f, c.Growth, 1e-6f);
-            Assert.AreEqual(10, c.MaxLevel);
+            Assert.AreEqual(30, c.MaxLevel);
+            CollectionAssert.AreEqual(new[] { 10, 20 }, c.ToRules().Limits, "stropy z A8");
             Assert.AreEqual(0.03f, c.MeleeDamagePerLevel, 1e-6f);
             Assert.AreEqual(1f, c.DefenseHpPerLevel, 1e-6f);
             Assert.Greater(c.BaseXp, 0f);
@@ -34,14 +35,22 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void CannotExceedLevelTen()
+        public void StopsAtTen_UntilTheLimitIsRaised()
         {
             var s = Cfg().CreateSkillSet();
             s.Melee.AddXp(1e9);
             Assert.AreEqual(10, s.Melee.Level);
-            Assert.IsTrue(s.Melee.IsMaxLevel);
+            Assert.IsTrue(s.Melee.IsAtLimit);
             Assert.AreEqual(0, s.Melee.AddXp(1000));
             Assert.AreEqual(10, s.Melee.Level);
+            s.Melee.RaiseLimit();
+            Assert.AreEqual(0, s.Melee.XpIntoLevel, "XP ze stropu se nestřádají");
+            s.Melee.AddXp(1e9);
+            Assert.AreEqual(20, s.Melee.Level);
+            s.Melee.RaiseLimit();
+            s.Melee.AddXp(1e9);
+            Assert.AreEqual(30, s.Melee.Level);
+            Assert.IsTrue(s.Melee.IsMaxLevel);
         }
 
         [Test]

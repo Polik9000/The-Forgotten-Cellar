@@ -25,3 +25,5 @@ MonoBehaviour:
   hungerMultiplier: 1.2
   hasWell: 1
   chestCount: 2
+  trapCount: 3
+  trapKinds: 000000000200000001000000

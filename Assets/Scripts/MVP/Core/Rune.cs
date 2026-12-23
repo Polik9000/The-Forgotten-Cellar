@@ -52,17 +52,24 @@ namespace TFC.Core
 
         public IItem Base { get; }
 
-        private RunedItem(IItem item, Rune[] runes) { Base = item; this.runes = runes; }
+        /// <summary>Odčarovaná věc z kobky: po smrti zůstane jako vesnická.</summary>
+        public bool IsCleansed { get; }
+
+        private RunedItem(IItem item, Rune[] runes, bool cleansed) { Base = item; this.runes = runes; IsCleansed = cleansed; }
+
+        /// <summary>Tentýž předmět i s runami, ale bez kletby kobky.</summary>
+        public static IItem Cleanse(IItem item) => new RunedItem(Plain(item), new List<Rune>(item.Runes).ToArray(), true);
 
         /// <summary>Předmět s danými runami; bez run je to zase ten obyčejný.</summary>
         public static IItem With(IItem item, IReadOnlyList<Rune> runes)
         {
             var plain = Plain(item);
             if (runes.Count > plain.RuneSlots) throw new ArgumentException(plain.Id + " má jen " + plain.RuneSlots + " slotů na runy.");
-            if (runes.Count == 0) return plain;
+            bool cleansed = item is RunedItem old && old.IsCleansed;
+            if (runes.Count == 0 && !cleansed) return plain;
             var copy = new Rune[runes.Count];
             for (int i = 0; i < copy.Length; i++) copy[i] = runes[i];
-            return new RunedItem(plain, copy);
+            return new RunedItem(plain, copy, cleansed);
         }
 
         /// <summary>Předmět bez run (asset), ať je zabalený, nebo ne.</summary>
@@ -73,12 +80,16 @@ namespace TFC.Core
         public GearSlot GearSlot => Base.GearSlot;
         public Rarity Rarity => Base.Rarity;
         public int BuyPrice => Base.BuyPrice;
-        public ItemOrigin Origin => Base.Origin;
+        public ItemOrigin Origin => IsCleansed ? ItemOrigin.Village : Base.Origin;
+        public float Weight => Base.Weight;
         public int Nutrition => Base.Nutrition;
         public float HealAmount => Base.HealAmount;
         public float Damage => Base.Damage;
         public float Defense => Base.Defense;
         public float PoisonChance => Base.PoisonChance;
+        public WeaponKind WeaponKind => Base.WeaponKind;
+        public float AttackCooldown => Base.AttackCooldown;
+        public float Range => Base.Range;
         public int RuneSlots => Base.RuneSlots;
         public IReadOnlyList<Rune> Runes => runes;
     }
@@ -87,12 +98,14 @@ namespace TFC.Core
     public static class ItemCode
     {
         private const char Separator = '+';
+        private const string Cleansed = "home";
 
         public static string Encode(IItem item)
         {
             if (item == null) return "";
             var code = item.Id;
             foreach (var r in item.Runes) code += Separator + r.Code;
+            if (item is RunedItem runed && runed.IsCleansed) code += Separator + Cleansed;
             return code;
         }
 
@@ -106,7 +119,8 @@ namespace TFC.Core
             var runes = new List<Rune>();
             for (int i = 1; i < parts.Length && runes.Count < item.RuneSlots; i++)
                 if (Rune.TryParse(parts[i], out var rune) && rune.Fits(item)) runes.Add(rune);
-            return RunedItem.With(item, runes);
+            item = RunedItem.With(item, runes);
+            return Array.IndexOf(parts, Cleansed) > 0 ? RunedItem.Cleanse(item) : item;
         }
     }
 }

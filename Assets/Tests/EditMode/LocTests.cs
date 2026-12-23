@@ -94,6 +94,9 @@ namespace TFC.Tests.EditMode
                 names.AddRange(new[] { Text(guid, "className"), Text(guid, "description"), Text(guid, "introFirstPage") }.Where(t => t != ""));
             Assert.Greater(names.Count, 15);
             names.AddRange(IntroSequence.DefaultPages);
+            var story = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset").story;
+            names.AddRange(story.diaries.SelectMany(d => new[] { d.title, d.text }).Concat(story.talks.SelectMany(t => t.lines).Select(l => l.text)).Concat(story.ending));
+            foreach (var guid in AssetDatabase.FindAssets("t:SummonDefinition")) names.Add(Text(guid, "line"));
             names.AddRange(new[] { ItemType.Weapon, ItemType.Gear, ItemType.Food, ItemType.Consumable }.Select(t => t.ToString()));
             names.AddRange(new[] { GearSlot.Head, GearSlot.Body, GearSlot.Legs }.Select(t => t.ToString()));
             names.AddRange(new[] { ItemOrigin.Village, ItemOrigin.Dungeon }.Select(t => t.ToString()));

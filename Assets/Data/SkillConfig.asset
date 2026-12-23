@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   baseXp: 10
   growth: 1.1
-  maxLevel: 10
+  maxLevel: 30
+  limits: 0a00000014000000
   meleeDamagePerLevel: 0.03
+  meleeSpeedPerLevel: 0.01
   defenseHpPerLevel: 1
   defenseXpPerHit: 1
   walkingSpeedPerLevel: 0.01
@@ -24,3 +26,51 @@ MonoBehaviour:
   lootingExtraItemPerLevel: 0.04
   lootingBetterItemPerLevel: 0.04
   lootingXpPerChest: 5
+  rangedDamagePerLevel: 0.03
+  rangedRangePerLevel: 0.02
+  rangedReloadPerLevel: 0.01
+  magicPowerPerLevel: 0.03
+  magicManaPerLevel: 1
+  magicXpPerMana: 0.1
+  manaRegen: 0.6
+  abilities:
+  - {fileID: 11400000, guid: f6b7b39666989d943bb850a394054ed2, type: 2}
+  - {fileID: 11400000, guid: 8f8a49a6f0b1f2b4cbe9c6a0d61bf57d, type: 2}
+  - {fileID: 11400000, guid: c083970739b1038428c8832ac13f3d82, type: 2}
+  - {fileID: 11400000, guid: 26f100d2c6dd2604aa5aadc743e2b2bd, type: 2}
+  - {fileID: 11400000, guid: abb82183fd8a525409c87129ad37b0c2, type: 2}
+  - {fileID: 11400000, guid: 5b8e4af8ececba94181f4e9a66525378, type: 2}
+  - {fileID: 11400000, guid: e3654660fe015634d868c1bd3b392f39, type: 2}
+  - {fileID: 11400000, guid: dbcf0a6e632307446a0bd7b5245e65b8, type: 2}
+  - {fileID: 11400000, guid: 8be67d0f1b13d774280cee73d0eead15, type: 2}
+  - {fileID: 11400000, guid: 30426b2568813204983b9bf5b5fac532, type: 2}
+  - {fileID: 11400000, guid: 9f79a073c8dc797439ea31a9d730ba2a, type: 2}
+  - {fileID: 11400000, guid: 42ae647a48dbc3b4593ff3066f7043aa, type: 2}
+  - {fileID: 11400000, guid: 34ba2f2a31ffdf64b98d8e71d51211e0, type: 2}
+  - {fileID: 11400000, guid: c05a7a00ef134d549873e5de37627b31, type: 2}
+  - {fileID: 11400000, guid: 70462ab03c2613c438a331987afb5b3c, type: 2}
+  - {fileID: 11400000, guid: 879475cab23ff6244b6603cb54cd3dcc, type: 2}
+  - {fileID: 11400000, guid: 19dab04f7c141a04bb5c61f8f2b89aad, type: 2}
+  - {fileID: 11400000, guid: 979eca39332be104cb82853077280481, type: 2}
+  - {fileID: 11400000, guid: d0ab8d08fd420d84189887d52d46b3fa, type: 2}
+  - {fileID: 11400000, guid: 172f0487b0fabf840b3a40b698fd492a, type: 2}
+  - {fileID: 11400000, guid: d0ea1be1410247041a633529fb7dbaf9, type: 2}
+  - {fileID: 11400000, guid: 97aef6779d1b3b343b50930167a6c145, type: 2}
+  - {fileID: 11400000, guid: 7d0d68853066601408b5cadd21e6c760, type: 2}
+  - {fileID: 11400000, guid: ae040dcf15af9504d96c7a45e1d0f630, type: 2}
+  - {fileID: 11400000, guid: 5f60178471d9272459897751d9fecbc5, type: 2}
+  - {fileID: 11400000, guid: 2c91c99cb29845a4a98a5097b493e385, type: 2}
+  - {fileID: 11400000, guid: 922ed1e80c321584a89d64e3d0ba2e7c, type: 2}
+  - {fileID: 11400000, guid: 58a8e5661368e50449ac962d6c277d4b, type: 2}
+  - {fileID: 11400000, guid: 79e24f4773756034fb6670d2c08c8849, type: 2}
+  - {fileID: 11400000, guid: ce2903e91cf4a434ea7a6a8609a5fb1e, type: 2}
+  - {fileID: 11400000, guid: efddd6a9569c0ac4285d3bea7d04934d, type: 2}
+  - {fileID: 11400000, guid: da4215d798f44834ab009aaff96199e3, type: 2}
+  - {fileID: 11400000, guid: eebfa3a4b12b40e46aef91cca9b72be7, type: 2}
+  - {fileID: 11400000, guid: 20561f49c9fae9d4ca30007847b274cd, type: 2}
+  - {fileID: 11400000, guid: c974557877bac3a47ba2986ddf600fb7, type: 2}
+  - {fileID: 11400000, guid: 8abcc5d78f699cc46acdc294c972ffb3, type: 2}
+  - {fileID: 11400000, guid: 9a57034da3c33764bbeff050ae8c9d03, type: 2}
+  - {fileID: 11400000, guid: 2bb1c72fc5d0bfc4aa97f412a2535a9c, type: 2}
+  - {fileID: 11400000, guid: f7488d57ed41d7c4b8bdc9e2d166578a, type: 2}
+  - {fileID: 11400000, guid: 902651899c107464397c20a919b99d5c, type: 2}

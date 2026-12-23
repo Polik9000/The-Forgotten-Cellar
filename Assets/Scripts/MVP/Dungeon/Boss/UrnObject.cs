@@ -20,13 +20,16 @@ namespace TFC.Game
         /// <summary>Rytíř se skládá: urna pulzuje, aby hráč věděl, kam běžet.</summary>
         public bool Glowing { get; set; }
 
-        public static UrnObject Create(GameConfig config, Vector2 pos, float hp, Action onBroken)
+        public static UrnObject Create(GameConfig config, Vector2 pos, float hp, Action onBroken) => Create(config.art.urn, config.art.urnBroken, pos, hp, onBroken);
+
+        /// <summary>Stejná věc v jiné podobě (krystal arcimága).</summary>
+        public static UrnObject Create(Sprite whole, Sprite broken, Vector2 pos, float hp, Action onBroken)
         {
-            var go = World.MakeSprite("Urn", config.art.urn, pos, 0);
+            var go = World.MakeSprite("Urn", whole, pos, 0);
             go.AddComponent<YSort>();
             var u = go.AddComponent<UrnObject>();
             u.sr = go.GetComponent<SpriteRenderer>();
-            u.brokenSprite = config.art.urnBroken;
+            u.brokenSprite = broken;
             u.hp = hp;
             u.onBroken = onBroken;
             return u;
@@ -35,7 +38,7 @@ namespace TFC.Game
         private void OnEnable() => Hittables.Register(this);
         private void OnDisable() => Hittables.Unregister(this);
 
-        public bool TakeDamage(float dmg, Vector2 from, bool magic = false, RuneEffects runes = default)
+        public bool TakeDamage(float dmg, Vector2 from, SkillId by = SkillId.Melee, RuneEffects runes = default)
         {
             if (!CanBeHit) return false;
             hp -= dmg;

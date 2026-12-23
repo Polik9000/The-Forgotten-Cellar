@@ -1,5 +1,41 @@
 # BLOCKED
 
+## Plná hra podle části A (větev `feature/plna-hra`, od 23. 12. 2026): co jsem zvolil
+Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
+
+- **Druhá schopnost je na klávese Q** a patří tam jen kouzla, až po naučení Druhého kouzla. Okno schopností je na K.
+- **Manu mají všechny třídy** (mág 20, ostatní 8–10), jinak by se nemág neměl proč učit kouzla. Hůl střílí slabý výboj zadarmo, luk nepotřebuje šípy.
+- **Startovní schopnosti:** zloděj úskok, rytíř blok, mág ohnivá koule a Vaření, lukostřelec odskok. Strop skillu tím nezvedají, ten se platí zvlášť.
+- **Průstřel je strop 20** (tak je v tabulce A8), proto s ním lukostřelec nezačíná, i když ho A4 nabízí jako jednu z možností.
+- **Vaření je pasivní:** syrové maso se upeče samo při jídle, když na to má hráč manu.
+- **Truhly i Martin dávají jen zbraně třídy, za kterou hraješ.** Ostatní věci jsou společné.
+- **Ceny:** schopnosti 15–35 mincí, strop 10 za 30, strop 20 za 110. Vychází to z výdělku v `docs/balance-bot-2026-12-23.md`.
+- **Ze startovní místnosti patra střely ven neletí.** Nepřátelé do ní nesmějí, takže by je odtud šlo beztrestně postřílet.
+- **Vesnice (`Assets/Data/VillageConfig.asset`):** opravy stojí mince i materiál od Martina (úložiště 5 a 10 míst, postel +3 a +6 životů na začátku výpravy, dílna +10 % poškození zbraní, studna uveze 2, pak 4 a 8, zámek proti vykradení). Odčarování 40, vzácná věc 90.
+- **Podezření** roste od 5. prodané věci za návštěvu, za brnění z kobky na sobě, od 100 mincí a za chycenou krádež. Od 30 Martin zdraží o čtvrtinu, od 50 hrozí prohlídka (čtvrtina mincí), od 65 vykradená studna, od 85 útok. **Útok vesničanů není boj ve vesnici**, jen další výprava začne se 60 % zdraví.
+- **Krást jde u Martina přímo v obchodě,** tlačítko ukazuje šanci. Zloděj má o 35 procentních bodů víc.
+- **Obtížnosti (`DifficultyConfig.asset`)** se volí u výběru postavy a za hry nejdou změnit. Lehká: nepřátelé 80 % životů a 70 % síly, hlad 80 %. Těžká: 125 %, 130 % a 120 %. Starší uložená hra je Střední.
+- **Pasti (`TrapConfig.asset`)** zraňují jen hráče, ne nepřátele, a jdou vždycky obejít. Propadlo shodí o patro níž; nad arénou bosse žádné není.
+- **Paklíč** otevírá zamčenou truhlu, která je na patře navíc (šance 50 % od patra 2, dvojitý obsah). Bez něj hráč o nic běžného nepřijde.
+- **Mág se jmenuje Kuba (A4), rytíř a lukostřelec jméno nemají.** Sprity mága, lukostřelce, specialistů, luků, holí a ikon jsou ze skriptu, na překreslení.
+- **Stínová kaple (patra 9–12):** od patra 9 roste síla nepřátel o 8 % za patro místo 20 % (`DifficultyConfig.deepFrom/deepMultiplier`), jinak by na patře 12 byli skoro osmkrát silnější než na začátku. Hlad tam ubývá 2,2–2,5×, studna je na patře 10.
+- **Tma:** hráč vidí 3,2 dlaždice kolem sebe, s lucernou (Martin, 30 mincí, stačí ji nosit) nebo s kouzlem Světlo 5. Pochodně hoří asi dvě z pěti, ostatní jde zapálit klávesou F. V aréně učitele tma není.
+- **Slabiny nepřátel kaple jsou bonus, ne podmínka:** golema zraní každá rána aspoň z 35 %, těžký úder a led víc. Stín jde trefit všude, kam hráč vidí, na silném světle dostává 1,5×.
+- **Učitelé:** 330–430 HP, dvě fáze, mezi obyčejnými ranami střídají zvláštní útoky. Arcimág ve druhé fázi kouzlí jen to, co hráč umí (jinak ohnivou kouli). Ukradená věc se vrátí zásahem, smrtí šéfa cechu i smrtí hráče.
+- **Měření botem (výbava z kaple, skilly 11, jen začáteční schopnosti, Medium):** kdo jen stojí a bije, s žádným učitelem nevyhraje (0 z 26), kdo uhýbá, vyhraje skoro vždycky (25 z 26).
+- **Kostěný trůn (patro 13):** jen aréna s pánem zla, 400 HP. Prsten při příchodu zahojí rány a doplní manu, protože se tam jde rovnou od učitele (koncept to neuvádí).
+- **Vyvolaní bossové** mají 70, 85 a 100 HP a vlastní sílu (`Assets/Data/Summons`). Matka pavouků umí všechno, Kostěný rytíř nemá urnu a podruhé nevstane, učitel nemá druhou fázi. Pán zla se přes každého doléčí nejvýš o 10 % svých životů.
+- **Propast** stojí 4 životy bez ohledu na obranu a prsten vrátí hráče na nejbližší pevné místo, rovnou nezabíjí. Úskokem se dá přeskočit. Mosty mezi ostrůvky se přesouvají po 9 s a vždycky se dá dojít všude.
+- **Měření botem (výbava z kaple, skilly 12, čtyři lektvary, Medium):** kdo stojí a bije, nevyhraje (0 z 24), kdo uhýbá, vyhraje 23 z 24. Nejtěžší to má zloděj.
+- **Příběh (`Assets/Data/StoryConfig.asset`):** devět deníků, po jednom na patrech 1–3, 5–7 a 9–11. Leží tam, dokud je hráč nenajde, smrt je nebere a při čtení stojí čas. Lidé ve vesnici říkají víc po 3 a 6 denících a jinak po konci.
+- **Vymyšlené, koncept to neuvádí:** pisatelé deníků (Jonáš, Věra, Tomáš), že prsten na schodu nechala Věra a že prsten chrání obyčejný kov, a proto mince zůstávají (na to se koncept ptá). Všechny texty jdou přepsat.
+- **Konec:** po porážce pána zla se cestou nahoru ukáže komiks a hra pokračuje, dolů se dá jít znovu.
+- **Hudba** je od Tobiasova kamaráda: základ a melodie, 32 s, které se dají hrát přes sebe. V menu hraje jen základ, v intru se přidá melodie, ve vesnici je melodie s tichým základem, v kobce tišší základ a u bosse obojí naplno. Poměry a rychlost přelévání jsou v `GameConfig` → `audio`. Další skladby: přepsat `Assets/Hudba/Zaklad.wav` a `Melodie.wav` stejně dlouhými soubory. *(Zbývá: jméno autora do titulků a jeho souhlas, až se hra bude zveřejňovat.)*
+- **Zvuky** (`Assets/Zvuky`) jsou předběžné ze skriptu `tools/audio/sfx.js`, stačí je přepsat vlastním WAV stejného jména.
+- **Vesnice:** dovnitř se chodí jen do hráčova baráku. Ostatní stojí před svým domem, jinak by byl nákup po každé výpravě samé přecházení. Po nové hře se začíná na cestě, po návratu, smrti a Continue doma. Domy kreslí `tools/art/pixelart.js`, polohy domů, věcí a trasy obyvatel jsou v `TownLayout`.
+- **Kamenný golem** má míň životů a tenčí kůži (11 HP, brnění 0,35, rána 3,6). S původními čísly na něj slabší zbraň potřebovala kolem 40 zásahů a měl na svědomí víc než půlku smrtí botů.
+- **Prsten zahojí rány po každém bossovi** (vstup do krypt, kaple a trůnní síně, `healsOnEntry` ve vrstvě). Koncept to neuvádí; bez toho se boti do kaple dostávali polomrtví a skoro nikdo hru nedohrál.
+
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)
 Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu jsem zvolil výchozí řešení a jde změnit.
 

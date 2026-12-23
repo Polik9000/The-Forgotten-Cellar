@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51545208a78c4e199dbf4688b4adfe23, type: 3}
+  m_Name: FloorDarkLord
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.FloorConfig
+  floor: 13
+  layer: {fileID: 11400000, guid: 0754eeec18c9bd442a397113aba3e07b, type: 2}
+  isBossFloor: 1
+  enemyPool:
+  - {fileID: 11400000, guid: b085a8ee291da1b43b549ca9b420a8bd, type: 2}
+  minEnemies: 1
+  maxEnemies: 1
+  hungerMultiplier: 2.6
+  hasWell: 0
+  chestCount: 0
+  trapCount: 0
+  trapKinds: 

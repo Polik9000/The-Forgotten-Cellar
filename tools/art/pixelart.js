@@ -483,7 +483,7 @@ add(VIL + 'Runesmith.png', (() => {
 })());
 // Stánek má dvě vrstvy. Zadní (tmavý vnitřek, police, sloupky) je v pozadí vesnice. Přední (plachta, stín pod ní, pult a zboží)
 // je StallFront.png a ve hře se kreslí PŘES Martina, takže Martin stojí za pultem a ne na něm.
-// STALL = levý horní roh předního spritu v pixelech pozadí (stejná čísla má VillageBootstrap.StallFrontX/Y).
+// STALL = levý horní roh předního spritu v pixelech pozadí .
 const STALL = { x: 165, y: 39, w: 62, h: 60 };
 function stallBack(c) {
   c.rect(168, 50, 56, 28, '#261C14'); // vnitřek
@@ -532,28 +532,6 @@ function stallFront() {
   return c;
 }
 add(VIL + 'StallFront.png', stallFront());
-add(VIL + 'VillageBackground.png', (() => {
-  setSeed(42); const c = new Cv(240, 135);
-  for (let y = 0; y < 48; y++) { const t = y / 48; const r = Math.round(30 + t * 150), g = Math.round(22 + t * 70), b = Math.round(48 + t * 20); c.rect(0, y, 240, 1, `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`); }
-  for (let i = 0; i < 40; i++) c.px(Math.floor(rnd() * 240), Math.floor(rnd() * 25), '#C8C0E0');
-  c.rect(0, 48, 240, 87, '#4A3C2A');
-  for (let i = 0; i < 700; i++) c.px(Math.floor(rnd() * 240), 48 + Math.floor(rnd() * 87), rnd() < 0.5 ? '#3E3224' : '#5A4A34');
-  // kočičí hlavy náměstí
-  for (let y = 70; y < 130; y += 6) for (let x = ((y / 6) % 2) * 4 + 30; x < 210; x += 8) c.rect(x, y, 6, 4, rnd() < 0.5 ? '#5C5546' : '#524B3D');
-  // lesní silueta
-  for (let x = 0; x < 240; x += 7) { const h = 14 + Math.floor(rnd() * 14); c.poly([[x, 48], [x + 3, 48 - h], [x + 7, 48]], '#1B2A22'); }
-  // dům vlevo
-  c.rect(8, 22, 56, 44, '#6B5A3A'); c.poly([[4, 22], [36, 4], [68, 22]], '#3A2A22'); c.rect(8, 22, 56, 2, '#4A3A22');
-  for (let y = 26; y < 66; y += 4) c.line(8, y, 63, y, '#5B4A2E');
-  c.rect(30, 40, 14, 26, '#3A2A1A'); c.rect(40, 54, 2, 2, 'y'); c.rect(14, 32, 10, 10, '#2A2A3A'); c.rect(15, 33, 8, 8, '#E8C23A'); c.line(19, 33, 19, 40, '#6B4A2B'); c.line(15, 37, 22, 37, '#6B4A2B');
-  c.rect(48, 32, 10, 10, '#2A2A3A'); c.rect(49, 33, 8, 8, '#E8C23A'); c.line(53, 33, 53, 40, '#6B4A2B');
-  // stánek obchodníka vpravo
-  stallBack(c); // přední část (plachta, pult, zboží) je StallFront.png
-  // lucerny
-  [[96, 34], [150, 34]].forEach(([x, y]) => { c.rect(x - 3, y + 28, 9, 2, '#3A2E20'); c.rect(x, y, 2, 28, '#2A2018'); c.rect(x - 1, y + 25, 4, 4, '#2A2018').rect(x - 1, y + 27, 4, 1, '#3A2E22'); c.rect(x - 3, y - 5, 8, 7, '#2A2018').rect(x - 2, y - 4, 6, 5, '#E8C23A').rect(x - 1, y - 3, 3, 2, '#FFF0A8'); c.rect(x - 1, y - 6, 4, 1, '#2A2018'); });
-  return c;
-})());
-
 // ---------- Rytíř (druhá třída, předběžný) ----------
 // Stejně kreslený a stejně vysoký (25 px) jako Tobiasův zloděj (Assets/Textury/zlodej): bez obrysu, pohled z boku, KR doprava, KL doleva.
 const KNIGHT = 'Assets/Textury/rytir/';
@@ -575,6 +553,323 @@ add(ITEMS + 'OldSword.png', item(1, [
   '.......w.......', '......WWw......', '......WWw......', '......WWw......', '......WWw......', '......WWw......', '......WWw......', '......WWw......',
   '....hhhhhhh....', '.......b.......', '.......b.......', '......nnn......',
 ]));
+
+// ---------- Mág a lukostřelec (předběžní) ----------
+// Stejné proporce jako rytíř a zloděj: 10×25 px, bez obrysu, KR doprava, KL doleva.
+function hero(rows, pal) { const c = new Cv(10, rows.length); rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') c.px(x, y, pal[ch]); })); return c; }
+const MAGE = hero([
+  '.....HH...', '....HHh...', '...HHHh...', '..HHHHhh..', '.YYYYYYYY.', 'HHHHHHHHHH', '..NDEFEC..', '..NEEEEC..', '...WWWE...',
+  '..RRWWRR..', '.RRRWWRRR.', '.RSRRRRSR.', '.RSRYYRSR.', '.RSRRRRSR.', '.RSRRRRSR.', '.CCRRRRCC.', '..SRRRRS..', '..SRRRRS..', '..SRRRRS..',
+  '..SRRRRS..', '..SRRRRRS.', '..SRRRRRS.', '.SSRRRRRS.', '.YYYYYYYY.', '..BB..BB..',
+], { H: '#3B4FA0', h: '#2A3872', Y: '#D9B84A', D: '#D69767', E: '#FFCD94', C: '#E5AA7A', F: '#4C2D17', N: '#5B4632', W: '#CFC8BE', R: '#4A5FB8', S: '#33448C', B: '#3A2A1A' });
+const ARCHER = hero([
+  '...GGG....', '..GGGGG...', '.GGGGGGG..', '.GgHHHGG..', '.GgDEFEC..', '.GgEEEEC..', '..gDEEE...', '...ggg....',
+  'Q.GGGGGG..', 'QQGLLLGGG.', 'QBGLLLGGG.', 'QBGLLLgGG.', 'QBGLLLgGG.', '.BGLLLgGG.', '.BGLLLgGG.', '.TTTYTTCC.', '..GLLLG...',
+  '..GGLGG...', '..TT.TT...', '..TT.TT...', '..TT.TT...', '..TT.TT...', '..BB.BB...', '..BB.BB...', '..BBB.BBB.',
+], { G: '#4E7A3A', g: '#355427', H: '#B8722E', D: '#D69767', E: '#FFCD94', C: '#E5AA7A', F: '#4C2D17', L: '#6B8F4A', Q: '#E8DDB0', B: '#5A3A22', T: '#6B4A2B', Y: '#D9B84A' });
+for (const [dir, who] of [['mag', MAGE], ['lukostrelec', ARCHER]]) { add('Assets/Textury/' + dir + '/R.png', who); add('Assets/Textury/' + dir + '/L.png', flipped(who)); }
+
+// ---------- Luky, hole a střely hráče ----------
+// Zbraň se v ruce drží hrotem nahoru; luk má tětivu vlevo (k hráči).
+function bow(wood, dark, tip) {
+  return item(1, ['.......t.......', '......gtw......', '......g.ww.....', '......g..w.....', '......g..wd....', '......g..dd....', '......g..dd....', '......g..wd....', '......g..w.....', '......g.ww.....', '......gtw......', '.......t.......']
+    .map(r => r.replace(/t/g, '@').replace(/w/g, '%').replace(/d/g, '&').replace(/g/g, 'W')).map(r => r.replace(/@/g, tip).replace(/%/g, wood).replace(/&/g, dark)));
+}
+function staff(wood, gem, glow) {
+  return item(0, ['.......g.......', '......gGg......', '.....wgggw.....', '.....w.g.w.....', '......www......', '.......w.......', '.......w.......', '.......w.......', '.......w.......', '.......w.......', '.......w.......', '.......w.......', '.......w.......']
+    .map(r => r.replace(/G/g, '@').replace(/g/g, '%').replace(/w/g, wood).replace(/@/g, glow).replace(/%/g, gem)));
+}
+add(ITEMS + 'ShortBow.png', bow('b', 'B', 'n'));
+add(ITEMS + 'HuntingBow.png', bow('h', 'B', 'y'));
+add(ITEMS + 'ElvenBow.png', bow('1', '2', '3'));
+add(ITEMS + 'OldStaff.png', staff('t', 'z', 'W'));
+add(ITEMS + 'OakStaff.png', staff('h', 'o', 'y'));
+add(ITEMS + 'ElvenStaff.png', staff('2', '9', '1'));
+add(ITEMS + 'CookedMeat.png', item(5, ['....bbbb.......', '...bnnnbb..cc..', '...bnnobbccc...', '...bnnnbb..cc..', '....bbbb.......']));
+add(MVP + 'MagicBolt.png', (() => { const c = new Cv(9, 7); c.ellipse(5, 3, 2, 2, '#6FA8F0').rect(4, 2, 3, 3, '#CFE4FF').rect(0, 3, 3, 1, '#4A6FC0').px(1, 2, '#4A6FC0').px(2, 4, '#6FA8F0'); return c; })());
+add(MVP + 'Fireball.png', (() => { const c = new Cv(13, 11); c.ellipse(8, 5, 4, 4, '#C24A1E').ellipse(8, 5, 3, 3, '#E8742E').ellipse(9, 5, 1, 1, '#FFE08A').rect(1, 4, 4, 1, '#E8742E').rect(0, 6, 4, 1, '#C24A1E').px(3, 2, '#C24A1E').px(4, 8, '#E8742E'); return c; })());
+add(MVP + 'Lightning.png', (() => { const c = new Cv(15, 5); [2, 1, 1, 2, 3, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2].forEach((y, x) => { c.px(x, y, '#FFFFFF'); c.px(x, y === 0 ? 1 : y - 1, '#9AD0FF'); }); return c; })());
+add(MVP + 'Snare.png', (() => { const c = new Cv(13, 9); c.ring(6, 4, 5, 3, 1, 'u'); for (const x of [2, 5, 8, 11]) c.px(x, 2, 'W').px(x - 1, 6, 'W'); c.rect(5, 4, 3, 1, 'w'); return c.outline('k'); })());
+add(MVP + 'IceTrap.png', (() => { const c = new Cv(17, 13); c.ellipse(8, 6, 7, 5, '#5E9CC0', 150).ring(8, 6, 7, 5, 1, '#CFEFFF').line(3, 6, 13, 6, '#CFEFFF').line(8, 2, 8, 10, '#CFEFFF').line(5, 3, 11, 9, '#93D3F2').line(11, 3, 5, 9, '#93D3F2'); return c; })());
+add(MVP + 'Crosshair.png', (() => { const c = new Cv(9, 9); c.rect(4, 0, 1, 3, 'c').rect(4, 6, 1, 3, 'c').rect(0, 4, 3, 1, 'c').rect(6, 4, 3, 1, 'c').px(4, 4, 'o'); return c.outline('k'); })());
+add(UI + 'MouseRight.png', mouse([
+  '...kkkkk...', '..kCCkook..', '.kCCCkoook.', '.kCCCkoook.', '.kCCCkbbbk.', '.kkkkkkkkk.', '.kCCCCCCCk.',
+  '.kCCCCCCCk.', '.kCCCCCCCk.', '.kCCCCCCCk.', '.kcCCCCCck.', '..kcccCCk..', '...kkkkk...',
+]));
+add(UI + 'Skill_Ranged.png', (() => { const c = new Cv(15, 15); c.line(4, 1, 9, 4, 'h', 2).line(9, 4, 9, 10, 'h', 2).line(9, 10, 4, 13, 'h', 2).line(4, 2, 4, 13, 'W').line(1, 7, 13, 7, 'c').px(12, 6, 'W').px(12, 8, 'W'); return c.outline('k'); })());
+add(UI + 'Skill_Magic.png', (() => { const c = new Cv(15, 15); c.line(7, 1, 7, 13, '#8FB8F0').line(1, 7, 13, 7, '#8FB8F0').ellipse(7, 7, 3, 3, '#4A6FC0').rect(6, 6, 3, 3, '#CFE4FF').px(3, 3, '#8FB8F0').px(11, 3, '#8FB8F0').px(3, 11, '#8FB8F0').px(11, 11, '#8FB8F0'); return c.outline('k'); })());
+
+// ---------- Ikony schopností (A8) ----------
+// Tmavá destička v barvě skillu a znak 9×9. Soubory Ability_<AbilityId>.png.
+const ABILITIES = {
+  Walking: ['#5E9A5A', {
+    Dodge: '......##.|.#...##..|##..####.|.#...##..|..#.####.|.#....#..|##...#.#.|.#..#...#|.........',
+    Sprint: '....##...|....##...|.######..|#..##..#.|..###....|..#.##...|.#....##.|#......#.|.........',
+    SilentStep: '.........|..###....|.#####...|.#####...|..####...|....###..|.....###.|#.#.#....|.........',
+    Endurance: '.##...##.|####.####|#########|#########|.#######.|..#####..|...###...|....#....|.........',
+    LightFoot: '.......#.|.....###.|...#####.|..####.#.|.####.##.|.###.##..|##.###...|#........|.........',
+    Orientation: '....#....|...###...|..#.#.#..|.#..#..#.|####.####|.#..#..#.|..#.#.#..|...###...|....#....',
+  }],
+  Looting: ['#C9A13A', {
+    ThiefsEye: '.........|..#####..|.#..#..#.|#..###..#|#..###..#|.#..#..#.|..#####..|.........|.........',
+    LuckyHand: '.##...##.|####.####|####.####|.#######.|....#....|.#######.|####.####|.##.#.##.|.....#...',
+    TrapDetector: '#...#...#|##.###.##|#########|.........|..#...#..|...#.#...|....#....|...#.#...|..#...#..',
+    Lockpick: '..###....|.#...#...|.#...#...|..###....|...#.....|...#.....|...###...|...#.....|...###...',
+    Pickpocket: '....#....|...###...|..#...#..|.#######.|#.......#|#..###..#|#...#...#|#.......#|.#######.',
+    Butcher: '.######..|########.|########.|######.#.|########.|.....##..|......#..|......##.|.......##',
+  }],
+  Melee: ['#B8543A', {
+    HeavyStrike: '..#####..|.#######.|.#######.|..#####..|....#....|....#....|.#..#..#.|#.#.#.#.#|.........',
+    Spin: '..####...|.#....#..|#......#.|#..##..##|#..##.###|#......#.|.#...#...|..###....|.........',
+    CritChance: '....#....|....#....|..#.#.#..|...###...|#########|...###...|..#.#.#..|....#....|....#....',
+    CritBonus: '#...#...#|.#..#..#.|..#####..|..#####..|#########|..#####..|..#####..|.#..#..#.|#...#...#',
+    ShieldBash: '.#####.#.|.#####..#|.#####.##|.#####..#|.#####.#.|..###....|..###....|...#.....|.........',
+    Counterattack: '..#......|.##......|########.|.##....##|..#....##|......#..|.########|......#..|.........',
+    Bleeding: '....#....|...##....|...###...|..####...|..#####..|.######..|.######..|..####.#.|......###',
+  }],
+  Ranged: ['#6B9A3A', {
+    Aiming: '...###...|..#.#.#..|.#..#..#.|#.......#|####.####|#.......#|.#..#..#.|..#.#.#..|...###...',
+    PiercingShot: '...#.....|...#...#.|...#...##|#########|...#...##|...#...#.|...#.....|.........|.........',
+    DoubleShot: '......#..|......##.|########.|......##.|..#......|..##.....|########.|..##.....|..#......',
+    PoisonArrows: '......###|.......##|......#.#|.....#...|..#.#....|.####....|#####....|####.....|.##......',
+    Backstep: '...#.....|..##.....|.#######.|..##....#|...#....#|........#|......##.|.........|.........',
+    LayTrap: '#.......#|##.#.#.##|.#.#.#.#.|.#######.|....#....|.#######.|.#.#.#.#.|##.#.#.##|#.......#',
+  }],
+  Magic: ['#5A74C8', {
+    SecondSpell: '.#.......|###......|.#...#...|....###..|...#####.|....###..|.#...#...|###......|.#.......',
+    ChargedSpell: '....#....|.#..#..#.|..#...#..|...###...|##.###.##|...###...|..#...#..|.#..#..#.|....#....',
+    Fireball: '....#....|...##....|...###.#.|.#.#####.|.#######.|.#######.|.###.###.|..##.##..|...###...',
+    ChainLightning: '.....##..|....##...|...##....|..#####..|....##...|...##....|..##.....|..#......|.........',
+    IceTrap: '....#....|.#..#..#.|..#.#.#..|...###...|#########|...###...|..#.#.#..|.#..#..#.|....#....',
+    Heal: '...###...|...###...|...###...|#########|#########|#########|...###...|...###...|...###...',
+    Light: '....#....|#..###..#|.#.....#.|...###...|#..###..#|...###...|.#.....#.|#..###..#|....#....',
+    Cooking: '..#...#..|...#...#.|..#...#..|.........|#########|.#######.|.#######.|..#####..|.........',
+    MagicShield: '#########|#...#...#|#..###..#|#.#####.#|#..###..#|#...#...#|.#.....#.|..#...#..|...###...',
+  }],
+  Defense: ['#7C8590', {
+    Block: '#########|####.####|####.####|#.......#|####.####|####.####|.###.###.|..##.##..|...###...',
+    LastStand: '...###...|..#####..|.#.###.#.|.#######.|..##.##..|..#####..|.........|.#.#.#.#.|#########',
+    Regeneration: '.##...##.|####.####|#########|####.####|.##...##.|..##.##..|...###...|....#....|.........',
+    Thorns: '#...#...#|.#.###.#.|..#####..|.#######.|#########|.#######.|..#####..|.#.###.#.|#...#...#',
+    FirmStance: '...###...|...###...|....#....|..#####..|....#....|...#.#...|..#...#..|.##...##.|#########',
+    PoisonResistance: '....#..#.|...##.#..|...###...|..###.#..|..##.##..|.##.####.|.#.#####.|..#####..|.#.......',
+  }],
+};
+for (const [skill, [color, list]] of Object.entries(ABILITIES)) for (const [id, map] of Object.entries(list)) {
+  const rows = map.split('|');
+  if (rows.length !== 9 || rows.some(r => r.length !== 9)) throw new Error('ikona schopnosti nemá 9×9: ' + skill + ' ' + id);
+  const c = new Cv(15, 15);
+  c.rect(0, 0, 15, 15, 'k').rect(1, 1, 13, 13, color).rect(2, 2, 11, 11, '#241F1E');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') c.px(3 + x, 3 + y, y < 4 ? '#F2EAD0' : 'C'); }));
+  add(UI + 'Ability_' + id + '.png', c);
+}
+
+// ---------- Specialisté a jejich ulice ----------
+/** Vesničan zepředu, 18×27 px jako Martin. Barvy: oděv, stín oděvu, vlasy nebo pokrývka hlavy; doplněk domaluje funkce. */
+function villager(cloth, shade, hair, extra) {
+  const c = new Cv(22, 29);
+  c.rect(8, 23, 3, 4, 'B').rect(12, 23, 3, 4, 'B');
+  c.rect(6, 12, 11, 12, cloth).rect(6, 21, 11, 3, shade).rect(4, 13, 2, 7, cloth).rect(17, 13, 2, 7, cloth).rect(4, 13, 1, 7, shade).rect(18, 13, 1, 7, shade);
+  c.rect(4, 20, 2, 2, 's').rect(17, 20, 2, 2, 's').rect(6, 18, 11, 1, 'B').rect(11, 18, 1, 1, 'y');
+  c.rect(7, 4, 9, 8, 's').rect(7, 3, 9, 3, hair).px(7, 6, hair).px(15, 6, hair).rect(9, 7, 1, 2, 'k').rect(13, 7, 1, 2, 'k').rect(10, 10, 3, 1, 'S');
+  extra(c);
+  return c.outline('k');
+}
+add(VIL + 'Tracker.png', villager('#5C6B3A', '#454F2B', '#5A3A22', c => { c.rect(6, 3, 11, 2, '#454F2B').rect(8, 1, 7, 2, '#5C6B3A').line(15, 0, 17, 2, 'M').line(19, 8, 19, 26, 'h'); }));
+add(VIL + 'Fence.png', villager('#4A3C52', '#362B3C', '#241F1E', c => { c.rect(6, 2, 11, 3, '#362B3C').rect(6, 5, 1, 7, '#362B3C').rect(16, 5, 1, 7, '#362B3C').rect(8, 9, 7, 3, '#6E2430').ellipse(3, 22, 2, 2, 'h').px(3, 21, 'y'); }));
+add(VIL + 'OldKnight.png', villager('#7C8590', '#4C535C', '#A09E9E', c => { c.rect(9, 12, 5, 10, '#6E2430').rect(10, 14, 3, 1, 'y').rect(4, 12, 3, 3, '#A7B0BA').rect(16, 12, 3, 3, '#A7B0BA').rect(8, 10, 7, 2, '#A09E9E').rect(20, 9, 1, 12, 'W').rect(19, 20, 3, 1, 'y').rect(20, 21, 1, 3, 'b'); }));
+add(VIL + 'Bowman.png', villager('#8A5A2B', '#6B4A2B', '#B8722E', c => { c.rect(7, 2, 9, 2, '#B8722E').line(1, 8, 3, 12, 'h').line(3, 12, 3, 19, 'h').line(3, 19, 1, 23, 'h').line(1, 9, 1, 22, 'W').rect(14, 11, 3, 1, 'c').line(8, 13, 14, 20, '#4A3A22'); }));
+add(VIL + 'Mage.png', villager('#4A5FB8', '#33448C', '#CFC8BE', c => { c.poly([[5, 5], [11, 0], [18, 5]], '#3B4FA0').rect(4, 4, 15, 1, '#D9B84A').rect(8, 10, 7, 5, '#CFC8BE').rect(9, 15, 5, 1, '#A89F86').line(20, 7, 20, 26, 't').rect(19, 5, 3, 3, '#6FA8F0').px(20, 6, '#FFFFFF'); }));
+add(VIL + 'Priest.png', villager('#E0D8C4', '#B0A68E', '#6B4A2B', c => { c.rect(10, 12, 3, 12, '#B8923A').rect(11, 14, 1, 5, '#FFF0C0').rect(10, 15, 3, 1, '#FFF0C0').rect(7, 3, 9, 1, '#E0D8C4').rect(18, 17, 3, 4, '#6E2430').rect(19, 18, 1, 2, 'y'); }));
+add(VIL + 'Disenchanter.png', villager('#2E5A5C', '#1F3F42', '#D8D0B8', c => { c.rect(6, 2, 11, 3, '#1F3F42').rect(6, 5, 1, 8, '#1F3F42').rect(16, 5, 1, 8, '#1F3F42').rect(3, 17, 4, 5, '#6FD0C8').rect(4, 18, 2, 2, '#E8FFFC').rect(4, 16, 2, 1, 'y').rect(9, 13, 5, 1, '#6FD0C8'); }));
+add(VIL + 'Guard.png', villager('#6E2430', '#4E1820', '#7C8590', c => { c.rect(6, 1, 11, 4, '#7C8590').rect(6, 5, 1, 4, '#7C8590').rect(16, 5, 1, 4, '#7C8590').rect(6, 1, 11, 1, '#A7B0BA').rect(7, 13, 9, 5, '#7C8590').rect(8, 14, 7, 1, '#A7B0BA').line(20, 2, 20, 27, 'h').poly([[18, 5], [20, 0], [22, 5]], 'W'); }));
+// Pasti (15×15, jedna dlaždice)
+add('Assets/Textury/Dungeon/SpikesDown.png', (() => { const c = new Cv(15, 15); c.rect(1, 1, 13, 13, 'w').rect(2, 2, 11, 11, 'u'); for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) c.rect(3 + x * 4, 3 + y * 4, 2, 2, 'k'); return c; })());
+add('Assets/Textury/Dungeon/SpikesUp.png', (() => { const c = new Cv(15, 15); c.rect(1, 1, 13, 13, 'w').rect(2, 2, 11, 11, 'U'); for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { const X = 3 + x * 4, Y = 4 + y * 4; c.rect(X, Y - 3, 1, 4, 'W').rect(X + 1, Y - 2, 1, 3, 'w').px(X - 1, Y, 'w').px(X, Y - 3, '#FFFFFF'); } return c; })());
+add('Assets/Textury/Dungeon/Pit.png', (() => { const c = new Cv(15, 15); c.ellipse(7, 7, 6, 6, '#6B5A4A').ellipse(7, 7, 5, 5, '#4F4236'); c.line(7, 7, 2, 2, 'k').line(7, 7, 12, 3, 'k').line(7, 7, 3, 12, 'k').line(7, 7, 11, 12, 'k').line(2, 2, 1, 6, 'k').line(12, 3, 13, 8, 'k').line(3, 12, 8, 13, 'k').line(4, 4, 9, 4, 'k').line(5, 9, 10, 10, 'k').rect(6, 6, 3, 3, 'K'); return c; })());
+add('Assets/Textury/Dungeon/DartHole.png', (() => { const c = new Cv(15, 15); c.rect(1, 3, 6, 9, 'u').rect(1, 3, 6, 1, 'w').rect(1, 11, 6, 1, 'U').rect(3, 5, 4, 2, 'P').rect(3, 8, 4, 2, 'P').rect(5, 5, 2, 2, 'k').rect(5, 8, 2, 2, 'k'); return c.outline('k'); })());
+// Opravy, stavební materiál a obyčejné oblečení (15×15 jako předměty)
+add(UI + 'Repair_Storage.png', (() => { const c = new Cv(15, 15); c.rect(2, 4, 11, 9, 'h').rect(2, 4, 11, 3, 't').rect(2, 7, 11, 1, 'B').rect(7, 6, 2, 3, 'y'); return c.outline('k'); })());
+add(UI + 'Repair_Bed.png', (() => { const c = new Cv(15, 15); c.rect(1, 4, 2, 9, 't').rect(12, 7, 2, 6, 't').rect(3, 8, 9, 3, 'M').rect(3, 7, 3, 2, 'c').rect(1, 11, 13, 1, 'T'); return c.outline('k'); })());
+add(UI + 'Repair_Workshop.png', (() => { const c = new Cv(15, 15); c.rect(2, 7, 11, 3, 'u').rect(4, 10, 7, 1, 'U').rect(5, 11, 5, 2, 'u').line(4, 6, 9, 2, 'h').rect(8, 1, 4, 3, 'W'); return c.outline('k'); })());
+add(UI + 'Repair_Well.png', (() => { const c = new Cv(15, 15); c.ring(7, 6, 4, 4, 2, 'C').rect(6, 9, 2, 4, 'C').px(6, 10, 'h').px(7, 12, 'h').px(4, 5, 'h').px(9, 7, 'h'); return c.outline('k'); })());
+add(UI + 'Repair_WellLock.png', (() => { const c = new Cv(15, 15); c.ring(7, 5, 3, 3, 1, 'W').rect(3, 7, 9, 6, 'y').rect(3, 11, 9, 2, 'Y').rect(7, 9, 1, 2, 'k'); return c.outline('k'); })());
+add(ITEMS + 'Material.png', (() => { const c = new Cv(15, 15); c.rect(1, 9, 13, 3, 'h').rect(1, 11, 13, 1, 't').rect(2, 5, 11, 3, 'C').rect(2, 7, 11, 1, 'h').rect(3, 2, 8, 2, 'h'); return c.outline('k'); })());
+add(ITEMS + 'PlainClothes.png', item(3, ['....CC...CC....', '...CCCCcCCCC...', '...CCCCcCCCC...', '....CCCcCCC....', '....CCCcCCC....', '....CCCcCCC....', '....CCCcCCC....', '....ttttttt....']));
+// ---------- Dvorek, vesnice a barák (15 px = 1 dlaždice, pohled shora, domy zepředu) ----------
+function grass(w, h, sd) {
+  setSeed(sd); const c = new Cv(w, h); c.rect(0, 0, w, h, '#39452B');
+  for (let i = 0; i < w * h / 14; i++) c.px(Math.floor(rnd() * w), Math.floor(rnd() * h), rnd() < 0.5 ? '#334026' : '#42502F');
+  for (let i = 0; i < w * h / 420; i++) { const x = Math.floor(rnd() * w), y = Math.floor(rnd() * h); c.line(x, y, x - 1, y - 2, '#56683A').line(x + 1, y, x + 2, y - 2, '#4B5C34'); }
+  return c;
+}
+/** Hliněná cesta s rozježděnými kraji. */
+function dirt(c, x, y, w, h) {
+  c.rect(x, y, w, h, '#6A5638');
+  for (let i = 0; i < w * h / 9; i++) c.px(x + Math.floor(rnd() * w), y + Math.floor(rnd() * h), rnd() < 0.5 ? '#5D4B30' : '#776344');
+  for (let i = 0; i < w; i++) for (const e of [y, y + h - 1]) if (rnd() < 0.45) c.px(x + i, e, '#4B4A2C');
+  for (let i = 0; i < h; i++) for (const e of [x, x + w - 1]) if (rnd() < 0.45) c.px(e, y + i, '#4B4A2C');
+  return c;
+}
+function cobbles(c, x, y, w, h) {
+  c.rect(x, y, w, h, '#4A4438');
+  for (let r = 0; r * 6 < h; r++) for (let i = (r % 2) * -4; i < w; i += 8) { const a = Math.max(0, i), b = Math.min(w, i + 7); if (b > a) c.rect(x + a, y + r * 6, b - a, Math.min(5, h - r * 6), ['#6B6353', '#635B4C', '#726A59'][Math.floor(rnd() * 3)]); }
+  return c;
+}
+function tree(c, x, y) { c.ellipse(x, y + 1, 9, 4, '#27311E').rect(x - 1, y - 5, 3, 6, '#3A2A1A').ellipse(x, y - 12, 8, 8, '#1E2D1C').ellipse(x - 1, y - 13, 7, 7, '#2A3D25').ellipse(x - 3, y - 16, 3, 3, '#3A5230'); return c; }
+function fenceH(c, x, y, w) { c.rect(x, y - 6, w, 2, '#7A5C38').rect(x, y - 2, w, 2, '#6B4F30').rect(x, y, w, 1, '#2A3320'); for (let i = 0; i < w; i += 10) c.rect(x + i, y - 9, 3, 10, '#8A6A42').rect(x + i + 2, y - 9, 1, 10, '#5A4228'); return c; }
+function fenceV(c, x, y, h) { c.rect(x, y, 2, h, '#7A5C38').rect(x + 2, y, 1, h, '#4A3822'); for (let i = 0; i < h; i += 10) c.rect(x - 1, y + i, 4, 7, '#8A6A42').rect(x + 2, y + i, 1, 7, '#5A4228').rect(x - 1, y + i, 4, 1, '#A07E52'); return c; }
+function flowers(c, x, y, n, col) { for (let i = 0; i < n; i++) { const a = x + Math.floor(rnd() * 14), b = y + Math.floor(rnd() * 8); c.px(a, b + 1, '#56683A').px(a, b, col); } return c; }
+
+// Dvorek podle Tobiasova náčrtu: vlevo cesta, plot kolem baráku, pěšina brankou k baráku, studna pod pěšinou.
+add(VIL + 'YardBackground.png', (() => {
+  const c = grass(240, 135, 311);
+  dirt(c, 22, 0, 45, 135); for (const x of [33, 54]) for (let y = 0; y < 135; y++) if (rnd() < 0.8) c.rect(x, y, 3, 1, '#574529');
+  dirt(c, 66, 69, 92, 14); dirt(c, 146, 69, 13, 42); dirt(c, 146, 106, 40, 14);
+  for (const y of [14, 40, 66, 92, 118]) tree(c, 9, y + 4);
+  flowers(c, 92, 20, 7, '#D9B84A'); flowers(c, 126, 34, 6, '#C86A5A'); flowers(c, 210, 122, 6, '#D9B84A'); flowers(c, 86, 56, 4, '#CFC8E0');
+  fenceV(c, 76, 9, 58); fenceV(c, 76, 86, 49); fenceH(c, 76, 12, 164);
+  c.rect(74, 62, 6, 8, '#A07E52').rect(74, 62, 6, 1, '#C49A66').rect(74, 83, 6, 8, '#A07E52').rect(74, 83, 6, 1, '#C49A66'); // sloupky branky
+  return c;
+})());
+
+// Městečko 40×27 dlaždic: od jihu vede ulice mezi domy na náměstí s kašnou, tři příčné ulice, domy stojí těsně vedle sebe.
+const TOWN = { w: 600, h: 405 };
+add(VIL + 'VillageBackground.png', (() => {
+  const { w: W, h: H } = TOWN, c = grass(W, H, 512), Y = v => H - Math.round(v * 15), X = v => Math.round(v * 15);
+  const street = (x0, x1, y0, y1) => cobbles(c, X(x0), Y(y1), X(x1) - X(x0), Y(y0) - Y(y1));
+  c.rect(0, Y(23), W, Y(4) - Y(23), '#4A4330'); // udusaná hlína mezi domy
+  for (let k = 0; k < 2600; k++) c.px(Math.floor(rnd() * W), Y(23) + Math.floor(rnd() * (Y(4) - Y(23))), rnd() < 0.5 ? '#3F3928' : '#565038');
+  street(0, 40, 1.9, 4.8); street(0, 40, 9.4, 12.6); street(0, 40, 16.3, 19.4); street(16.9, 23.1, 0, 19.4); street(11.4, 28.6, 9.4, 19.4);
+  // náměstí: světlejší kruhová dlažba kolem kašny
+  for (let r = 46; r > 0; r -= 6) for (let a = 0; a < r * 1.3; a++) { const g = a / (r * 1.3) * Math.PI * 2; c.rect(300 + Math.cos(g) * r * 1.25, Y(13.7) + Math.sin(g) * r * 0.8, 4, 3, ['#7D7462', '#756C5B', '#857B68'][Math.floor(rnd() * 3)]); }
+  for (const y of [1.9, 9.4]) for (let x = 0; x < W; x += 9) if (Math.abs(x - 300) > 50 && (y < 5 || Math.abs(x - 300) > 130)) c.rect(x, Y(y), 8, 2, '#8A8170'); // obrubník
+  for (let k = 0; k < 90; k++) { const x = Math.floor(rnd() * W), y = [Y(3), Y(11), Y(17.6)][k % 3] + Math.floor(rnd() * 30) - 15; c.px(x, y, '#56683A').px(x + 1, y, '#4B5C34'); }
+  for (let x = 6; x < W; x += 15) tree(c, x, 22 + (x % 4) * 4);
+  for (let x = 6; x < W; x += 16) if (Math.abs(x - 300) > 56) tree(c, x, H - 3 + (x % 3));
+  return c;
+})());
+
+/** Dům zepředu: stěna w×wall, sedlová střecha, dveře a okna (x od levého kraje stěny). gable = štít jako na náčrtu, jinak střecha okapem dopředu. */
+function house(o) {
+  const over = 4, W = o.w + over * 2 + 2, H = o.wall + o.roof + 2, c = new Cv(W, H), x0 = over + 1, y0 = o.roof + 1;
+  c.rect(x0, y0, o.w, o.wall, o.color);
+  if (o.stone) for (let y = 0, r = 0; y < o.wall; y += 5, r++) { c.rect(x0, y0 + y, o.w, 1, o.line); for (let x = (r % 2) * 4 + 2; x < o.w; x += 9) c.rect(x0 + x, y0 + y, 1, 5, o.line); }
+  else for (let y = 4; y < o.wall; y += 5) c.rect(x0, y0 + y, o.w, 1, o.line);
+  c.rect(x0, y0 + o.wall - 3, o.w, 3, '#5E574C').rect(x0, y0 + o.wall - 3, o.w, 1, '#7A7264');
+  c.rect(x0, y0, o.w, 5, 'k', 255).rect(x0, y0, o.w, 5, o.line); // stín pod okapem
+  if (o.gable) {
+    c.poly([[0, y0 + 2], [W / 2, 1], [W, y0 + 2]], o.roofColor);
+    c.poly([[9, y0 + 1], [W / 2, 7], [W - 9, y0 + 1]], o.color); for (let y = y0 - 3; y > 9; y -= 5) { const t = (y - 7) / (y0 - 6), h = (W / 2 - 9) * t - 1; if (h > 1) c.rect(W / 2 - h, y, h * 2, 1, o.line); }
+    c.line(0, y0 + 2, W / 2, 1, o.roofLight, 1).line(W - 1, y0 + 2, W / 2, 1, o.roofLight, 1);
+  } else {
+    c.poly([[0, y0 + 3], [9, 1], [W - 9, 1], [W, y0 + 3]], o.roofColor);
+    for (let y = 4; y < y0 + 2; y += 4) { const i = Math.round(9 * (1 - (y - 1) / (y0 + 2))) + 1; c.rect(i, y, W - i * 2, 1, o.roofLight); for (let x = i + (y % 8 ? 2 : 5); x < W - i; x += 7) c.rect(x, y + 1, 1, 3, o.roofLight); }
+    c.rect(1, y0 + 2, W - 2, 1, 'k');
+  }
+  if (o.timber) { // hrázdění: tmavé trámy na světlé omítce
+    const t = o.timber, mid = o.wall > 44 ? 24 : 0;
+    c.rect(x0, y0, 2, o.wall, t).rect(x0 + o.w - 2, y0, 2, o.wall, t).rect(x0, y0 + 4, o.w, 2, t);
+    if (mid) { c.rect(x0, y0 + mid, o.w, 3, t); for (let x = 14; x < o.w - 8; x += 18) c.rect(x0 + x, y0 + 5, 2, mid - 4, t); c.line(x0 + 2, y0 + mid, x0 + 13, y0 + 6, t, 2).line(x0 + o.w - 3, y0 + mid, x0 + o.w - 14, y0 + 6, t, 2); }
+    else c.rect(x0 + Math.floor(o.w / 2) - 1, y0 + 5, 2, 8, t);
+    c.rect(x0, y0 + o.wall - 3, o.w, 3, '#5E574C');
+  }
+  const d = o.door; if (d !== undefined) { c.rect(x0 + d - 1, y0 + o.wall - 24, 15, 24, '#241A10').rect(x0 + d, y0 + o.wall - 23, 13, 23, o.doorColor || '#5A3A22'); for (const i of [4, 8]) c.rect(x0 + d + i, y0 + o.wall - 23, 1, 23, '#3E2816'); c.rect(x0 + d + 10, y0 + o.wall - 12, 2, 2, 'y'); }
+  for (const x of o.windows || []) c.rect(x0 + x, y0 + 11, 12, 11, '#33261A').rect(x0 + x + 1, y0 + 12, 10, 9, o.glass || '#E8C23A').rect(x0 + x + 5, y0 + 12, 1, 9, '#5A4228').rect(x0 + x + 1, y0 + 16, 10, 1, '#5A4228');
+  for (const x of o.upper || []) c.rect(x0 + x, y0 + 8, 11, 13, '#33261A').rect(x0 + x + 1, y0 + 9, 9, 11, o.glass || '#E8C23A').rect(x0 + x + 5, y0 + 9, 1, 11, '#5A4228').rect(x0 + x + 1, y0 + 14, 9, 1, '#5A4228').rect(x0 + x - 1, y0 + 21, 13, 2, '#6B4320').rect(x0 + x, y0 + 20, 3, 1, '#C86A5A').rect(x0 + x + 5, y0 + 20, 2, 1, '#D9B84A').rect(x0 + x + 9, y0 + 20, 2, 1, '#C86A5A');
+  for (const x of o.lower || []) c.rect(x0 + x, y0 + o.wall - 19, 12, 10, '#33261A').rect(x0 + x + 1, y0 + o.wall - 18, 10, 8, o.glass || '#E8C23A').rect(x0 + x + 5, y0 + o.wall - 18, 1, 8, '#5A4228');
+  if (o.chimney !== undefined) c.rect(x0 + o.chimney, 0, 8, 12, '#6B4A3E').rect(x0 + o.chimney, 0, 8, 2, '#8A6454').rect(x0 + o.chimney, 6, 8, 1, '#523830');
+  if (o.extra) o.extra(c, x0, y0);
+  return c.outline('k');
+}
+/** Dům a vedle něj něco na dvorku; obojí stojí na spodní hraně obrázku. */
+function beside(h, prop, gap) { const c = new Cv(h.w + prop.w + gap, Math.max(h.h, prop.h)); c.blit(h, 0, c.h - h.h).blit(prop, h.w + gap, c.h - prop.h); return c; }
+
+// Barák hráče: opuštěný, zašlý, s přibitými prkny přes okno.
+add(VIL + 'HomeHouse.png', house({ w: 75, wall: 50, roof: 27, gable: true, color: '#6B5A3A', line: '#574829', roofColor: '#3A2A22', roofLight: '#5A4234', door: 7, windows: [32, 55], glass: '#1D1A22', extra: (c, x, y) => {
+  c.line(x + 53, y + 13, x + 68, y + 20, '#8A6A42', 2).line(x + 53, y + 20, x + 68, y + 12, '#7A5C38', 2);
+  c.rect(x + 26, y + 32, 14, 4, '#7F6C48').rect(x + 60, y + 34, 11, 4, '#4E4026').rect(x + 34, y - 14, 9, 8, '#1D1A22').rect(x + 38, y - 14, 1, 8, '#574829');
+  for (const [a, b] of [[44, 44], [47, 40], [49, 45], [71, 42], [73, 38]]) c.rect(x + a, y + b, 1, 47 - b, '#56683A'); } }));
+add(VIL + 'House_Tracker.png', house({ w: 62, wall: 34, roof: 30, color: '#5A4630', line: '#463622', roofColor: '#2F3A26', roofLight: '#435238', door: 24, windows: [6, 44], extra: (c, x, y) => c.line(x + 28, y - 4, x + 24, y - 9, 'c').line(x + 32, y - 4, x + 36, y - 9, 'c') }));
+add(VIL + 'House_Knight.png', beside(house({ w: 54, wall: 34, roof: 30, stone: true, color: '#7C7568', line: '#676055', roofColor: '#6E2430', roofLight: '#8A3440', door: 21, windows: [4, 38] }),
+  (() => { const c = new Cv(18, 30); c.rect(8, 12, 2, 17, 'B').rect(1, 13, 16, 2, 'B').ellipse(9, 6, 3, 3, 'C').rect(5, 11, 8, 11, 'C').rect(5, 16, 8, 1, 'h'); return c.outline('k'); })(), 1));
+add(VIL + 'House_Archer.png', beside(house({ w: 54, wall: 34, roof: 30, color: '#7A5630', line: '#624423', roofColor: '#8A5A2B', roofLight: '#A8713A', door: 21, windows: [4, 38] }),
+  (() => { const c = new Cv(20, 30); c.line(5, 28, 9, 14, 'B', 2).line(15, 28, 11, 14, 'B', 2).ellipse(10, 11, 8, 8, 'C').ring(10, 11, 6, 6, 2, 'M').ellipse(10, 11, 1, 1, 'M').line(10, 11, 16, 5, 'h'); return c.outline('k'); })(), 1));
+add(VIL + 'House_Mage.png', house({ w: 40, wall: 48, roof: 34, gable: true, stone: true, color: '#5F6470', line: '#4C515C', roofColor: '#3B4FA0', roofLight: '#5A70C8', door: 13, windows: [3, 25], glass: '#7FB0F0', extra: (c, x, y) => c.rect(x + 16, y - 14, 8, 8, '#22283A').rect(x + 17, y - 13, 6, 6, '#BFE0FF').rect(x + 20, y - 33, 1, 3, 'y') }));
+add(VIL + 'House_Priest.png', house({ w: 72, wall: 40, roof: 36, gable: true, stone: true, color: '#A39A88', line: '#8A8172', roofColor: '#4A2E2A', roofLight: '#6B4640', door: 29, doorColor: '#6B4226', windows: [7, 53], glass: '#D88A3A', extra: (c, x, y) => c.ellipse(x + 36, y - 9, 6, 6, '#33261A').ellipse(x + 36, y - 9, 5, 5, '#D88A3A').rect(x + 36, y - 14, 1, 11, '#6E2430').rect(x + 31, y - 9, 11, 1, '#6E2430') }));
+add(VIL + 'House_Runesmith.png', house({ w: 64, wall: 34, roof: 30, stone: true, color: '#5F5952', line: '#4B4640', roofColor: '#33373F', roofLight: '#4A505B', door: 8, windows: [], extra: (c, x, y) => { c.rect(x + 32, y + 12, 26, 19, '#1A120E').rect(x + 34, y + 24, 22, 7, '#6E2A14').rect(x + 37, y + 21, 15, 8, '#E07A24').rect(x + 41, y + 19, 7, 8, '#F8C84A').rect(x + 31, y + 10, 28, 2, '#8A8378'); c.rect(x + 45, 0, 10, 12, '#4B4640').rect(x + 45, 0, 10, 2, '#6B655C'); } }));
+add(VIL + 'House_Disenchanter.png', house({ w: 62, wall: 34, roof: 30, color: '#3A4F50', line: '#2C3E3F', roofColor: '#1F3F42', roofLight: '#2F5A5C', door: 24, doorColor: '#2A2233', windows: [6, 44], glass: '#6FD0C8' }));
+// Překupník bydlí ve voze s plachtou.
+add(VIL + 'House_Fence.png', (() => { const c = new Cv(74, 60); c.ellipse(37, 24, 31, 21, '#4A3C52').rect(5, 24, 65, 18, '#4A3C52'); for (const x of [16, 27, 48, 59]) c.rect(x, 7, 1, 35, '#362B3C'); c.ellipse(37, 26, 11, 13, '#15101A').rect(26, 26, 23, 16, '#15101A').rect(33, 33, 8, 8, 'h').rect(33, 33, 8, 3, 't').rect(36, 35, 2, 2, 'y'); c.rect(3, 41, 69, 8, '#5A3A22').rect(3, 41, 69, 1, '#7A5230').rect(3, 45, 69, 1, '#3E2816'); for (const x of [16, 58]) c.ellipse(x, 50, 8, 8, '#2A1C10').ring(x, 50, 8, 8, 2, '#7A5230').rect(x - 7, 50, 15, 1, '#7A5230').rect(x, 43, 1, 15, '#7A5230').ellipse(x, 50, 1, 1, 'y'); return c.outline('k'); })());
+// Obyčejné domy, které vyplňují ulice (hospoda, pekárna a měšťanské domky). Komín je vždy vlevo na 9. pixelu stěny.
+const TOWNHOUSES = [
+  { w: 62, wall: 52, roof: 26, color: '#CDBF9C', line: '#BCAE8B', timber: '#4A3220', roofColor: '#7A3A2A', roofLight: '#96503C', door: 25, upper: [7, 26, 45], lower: [6, 44], chimney: 9 },
+  { w: 58, wall: 36, roof: 28, color: '#B8A27E', line: '#A8926F', timber: '#54361F', roofColor: '#4A5236', roofLight: '#606A48', door: 6, lower: [24, 41], chimney: 9 },
+  { w: 58, wall: 52, roof: 34, gable: true, color: '#C9B48A', line: '#B6A178', timber: '#3E2A1A', roofColor: '#5A3A2E', roofLight: '#7A5242', door: 38, upper: [10, 36], lower: [6, 21], chimney: 19 },
+  { w: 60, wall: 50, roof: 26, stone: true, color: '#8F8778', line: '#7B7466', roofColor: '#3E4656', roofLight: '#56607A', door: 24, upper: [6, 25, 44], lower: [6, 43], chimney: 9 },
+  // pekárna: pruhovaná stříška a preclík na štítu
+  { w: 62, wall: 40, roof: 28, color: '#D8C49A', line: '#C6B186', timber: '#6B4226', roofColor: '#8A4A2A', roofLight: '#A8623C', door: 6, chimney: 9, extra: (c, x, y) => { c.rect(x + 24, y + 18, 32, 14, '#33261A').rect(x + 25, y + 19, 30, 12, '#E8C23A'); for (const b of [27, 35, 43, 50]) c.ellipse(x + b + 1, y + 28, 2, 1, '#B07A42'); for (let i = 0; i < 6; i++) c.rect(x + 23 + i * 6, y + 13, 6, 5, i % 2 ? '#E8DDB0' : '#B8462E').rect(x + 23 + i * 6, y + 17, 6, 1, i % 2 ? '#C9B27A' : '#8A3220'); c.ring(x + 40, y + 6, 4, 3, 1, '#D8A05A'); } },
+  // hospoda: široká, vývěsní štít s korbelem
+  { w: 78, wall: 54, roof: 28, color: '#BFA878', line: '#AD9768', timber: '#3E2716', roofColor: '#5E2E2A', roofLight: '#7C443C', door: 32, doorColor: '#6E3A1C', upper: [7, 25, 43, 61], lower: [8, 58], chimney: 9, extra: (c, x, y) => c.rect(x + 49, y + 27, 9, 10, '#8A5A2B').rect(x + 50, y + 28, 7, 8, '#E8DDB0').rect(x + 51, y + 30, 4, 5, '#D89A2A').rect(x + 51, y + 29, 4, 1, '#FFFFFF').rect(x + 55, y + 31, 1, 3, '#D89A2A') },
+];
+TOWNHOUSES.forEach((o, i) => add(VIL + 'Town_House' + i + '.png', house(o)));
+
+// Věci na ulici. Pořadí drží ArtTools (GameArt.townProps).
+const prop = (n, w, h, draw) => add(VIL + 'Town_' + n + '.png', (() => { const c = new Cv(w, h); draw(c); return c.outline('k'); })());
+prop('Fountain', 60, 48, c => { c.ellipse(29, 33, 27, 12, '#6B655C').ellipse(29, 30, 27, 12, '#9A9184').ellipse(29, 30, 23, 9, '#5E574C').ellipse(29, 31, 22, 8, '#3A6A8C'); for (const [x, y] of [[14, 30], [20, 35], [40, 34], [44, 29], [33, 37]]) c.rect(x, y, 4, 1, '#7FB0D0'); c.rect(26, 12, 7, 20, '#8A8174').rect(26, 12, 2, 20, '#A79E90').ellipse(29, 14, 11, 4, '#9A9184').ellipse(29, 13, 9, 2, '#4A7A9C').rect(27, 4, 5, 9, '#8A8174').ellipse(29, 4, 3, 3, '#A79E90').line(19, 16, 18, 27, '#A8D0E8').line(39, 16, 40, 27, '#A8D0E8').line(24, 17, 23, 30, '#A8D0E8').line(35, 17, 36, 30, '#A8D0E8'); });
+const market = (a, b, goods) => c => { c.rect(4, 12, 2, 24, 'b').rect(36, 12, 2, 24, 'b').rect(3, 24, 36, 5, '#8A5A2B').rect(3, 24, 36, 1, '#B07A42').rect(3, 29, 36, 8, '#6B4320'); for (let x = 9; x < 38; x += 6) c.rect(x, 30, 1, 7, '#54341A'); goods.forEach((g, i) => c.ellipse(8 + i * 5, 23, 2, 2, g).px(7 + i * 5, 22, '#FFFFFF', 255)); for (let i = 0; i < 7; i++) c.rect(i * 6, 3, 6, 9, i % 2 ? a : b).rect(1 + i * 6, 12, 4, 2, i % 2 ? a : b); };
+prop('MarketRed', 42, 38, market('#E8DDB0', '#A03A30', ['#C04030', '#C04030', '#D89A2A', '#D89A2A', '#7A9A3A', '#7A9A3A']));
+prop('MarketBlue', 42, 38, market('#E8DDB0', '#3A5A8A', ['#8FA8B8', '#8FA8B8', '#B8C8D0', '#C86A5A', '#8FA8B8', '#B8C8D0']));
+prop('Barrel', 15, 18, c => c.rect(2, 2, 11, 14, '#8A5A2B').rect(1, 5, 13, 8, '#8A5A2B').rect(1, 5, 13, 1, '#5E574C').rect(1, 12, 13, 1, '#5E574C').rect(5, 2, 1, 14, '#6B4320').rect(9, 2, 1, 14, '#6B4320').rect(3, 2, 9, 2, '#A8713A'));
+prop('Crates', 26, 26, c => c.rect(1, 12, 13, 13, '#8A6A42').rect(2, 13, 11, 11, '#7A5C38').line(2, 13, 12, 23, '#8A6A42', 2).rect(14, 14, 11, 11, '#9A7A4E').rect(15, 15, 9, 9, '#8A6A42').rect(5, 2, 12, 10, '#9A7A4E').rect(6, 3, 10, 8, '#7A5C38').line(6, 10, 15, 3, '#9A7A4E', 1));
+prop('HayCart', 46, 32, c => { c.ellipse(22, 11, 18, 9, '#C9A24A').rect(4, 11, 36, 7, '#B8923A'); for (let k = 0; k < 40; k++) c.px(5 + (k * 13) % 34, 5 + (k * 7) % 12, k % 2 ? '#E0BE6A' : '#9A7828'); c.rect(2, 17, 40, 5, '#7A5230').rect(2, 17, 40, 1, '#9A7046').line(40, 19, 45, 25, '#7A5230', 2).ring(13, 24, 6, 6, 2, '#5A3A1C').ring(32, 24, 6, 6, 2, '#5A3A1C').rect(8, 24, 11, 1, '#5A3A1C').rect(27, 24, 11, 1, '#5A3A1C'); });
+prop('Bench', 30, 14, c => c.rect(1, 1, 28, 3, '#9A7046').rect(1, 6, 28, 3, '#8A6038').rect(3, 4, 2, 9, '#4A3822').rect(25, 4, 2, 9, '#4A3822'));
+prop('Lamp', 13, 42, c => c.rect(5, 11, 3, 29, '#2A2018').rect(3, 38, 7, 3, '#3A2E20').rect(2, 2, 9, 9, '#2A2018').rect(3, 3, 7, 7, '#E8C23A').rect(5, 4, 3, 4, '#FFF0A8').rect(4, 0, 5, 2, '#2A2018'));
+prop('Laundry', 58, 28, c => { c.rect(1, 1, 2, 26, 'b').rect(55, 1, 2, 26, 'b').line(2, 4, 29, 7, '#C8C0B0').line(29, 7, 56, 4, '#C8C0B0'); [['#E0D8C4', 8, 10], ['#6E8AA8', 7, 13], ['#B85A4A', 8, 9], ['#E0D8C4', 6, 12], ['#8A9A5A', 7, 10]].forEach(([k, w, h], i) => c.rect(6 + i * 10, 6, w, h, k)); });
+prop('Notice', 24, 28, c => c.rect(3, 8, 2, 19, 'b').rect(19, 8, 2, 19, 'b').rect(1, 4, 22, 14, '#8A5A2B').rect(0, 1, 24, 3, '#5A3A2E').rect(4, 7, 6, 7, '#E8DDB0').rect(12, 6, 7, 5, '#D8CDA0').rect(13, 12, 5, 4, '#E8DDB0').rect(5, 9, 4, 1, '#6B5A3A').rect(13, 8, 5, 1, '#6B5A3A'));
+prop('Tree', 40, 50, c => { c.rect(17, 30, 6, 17, '#5A4228').rect(17, 30, 2, 17, '#6E5434').ellipse(20, 20, 17, 17, '#2A3D25').ellipse(18, 17, 14, 13, '#3A5230').ellipse(14, 12, 6, 5, '#4E6B3E').ellipse(26, 20, 5, 4, '#466038').ellipse(20, 47, 9, 1, '#5E574C'); });
+prop('Flowers', 26, 13, c => { c.rect(1, 6, 24, 6, '#8A8170').rect(2, 7, 22, 4, '#5A4630'); ['#C86A5A', '#D9B84A', '#CFC8E0', '#C86A5A', '#D9B84A'].forEach((k, i) => c.rect(3 + i * 4, 4, 2, 4, '#56683A').rect(2 + i * 4, 2, 4, 3, k)); });
+prop('Smoke', 9, 9, c => c.ellipse(4, 4, 3, 3, '#B8B0A8')); add(VIL + 'Town_Smoke.png', (() => { const c = new Cv(9, 9); c.ellipse(4, 4, 4, 4, '#B8B0A8', 90).ellipse(4, 4, 2, 2, '#CFC8C0', 140); return c; })());
+prop('Bubble', 17, 12, c => { c.rect(1, 1, 14, 7, '#F2EAD0').rect(4, 8, 3, 2, '#F2EAD0'); for (const x of [4, 7, 10]) c.rect(x, 4, 2, 2, '#4A4438'); });
+
+// Obyvatelé, kteří jen tak chodí po městě.
+const skirt = (c, k, d) => { c.rect(5, 17, 13, 8, k).rect(5, 23, 13, 2, d); };
+add(VIL + 'Folk_0.png', villager('#8A4A5A', '#6E3646', '#6B4226', c => { skirt(c, '#8A4A5A', '#6E3646'); c.rect(8, 15, 7, 9, '#E0D8C4').rect(6, 4, 1, 7, '#6B4226').rect(16, 4, 1, 7, '#6B4226'); }));
+add(VIL + 'Folk_1.png', villager('#6B7A8A', '#526070', '#3A2A1C', c => { c.rect(5, 2, 13, 2, '#7A5C38').rect(8, 0, 7, 2, '#7A5C38').rect(9, 12, 1, 7, '#4A3A28').rect(13, 12, 1, 7, '#4A3A28'); }));
+add(VIL + 'Folk_2.png', villager('#D8CDB4', '#B8AC90', '#8A5A2B', c => { c.rect(7, 0, 9, 4, '#F2EAD8').rect(8, 14, 7, 9, '#F2EAD8').rect(9, 10, 5, 1, '#8A5A2B'); }));
+add(VIL + 'Folk_3.png', villager('#5A7A5A', '#466046', '#B8B0A4', c => { skirt(c, '#5A7A5A', '#466046'); c.rect(6, 2, 11, 3, '#B85A4A').rect(6, 5, 1, 6, '#B85A4A').rect(16, 5, 1, 6, '#B85A4A').rect(2, 18, 5, 4, '#9A7046').rect(3, 17, 3, 1, '#C04030'); }));
+add(VIL + 'Folk_4.png', villager('#7A6248', '#5E4A36', '#CFC8BE', c => { c.rect(8, 10, 7, 4, '#CFC8BE').line(20, 12, 20, 27, 't').rect(18, 12, 3, 1, 't'); }));
+add(VIL + 'Folk_5.png', villager('#A8763A', '#8A5E2C', '#1F1A18', c => { c.rect(6, 11, 11, 2, '#3A5A8A').rect(7, 1, 9, 3, '#3A5A8A'); }));
+const child = (cloth, hair, dress) => { const c = new Cv(15, 20); c.rect(5, 15, 2, 4, 'B').rect(8, 15, 2, 4, 'B').rect(4, 9, 7, 7, cloth).rect(3, 10, 1, 4, 's').rect(11, 10, 1, 4, 's').rect(4, 3, 7, 6, 's').rect(4, 2, 7, 2, hair).px(5, 5, 'k').px(9, 5, 'k').rect(6, 7, 3, 1, 'S'); if (dress) c.rect(3, 13, 9, 4, cloth).rect(3, 3, 1, 5, hair).rect(11, 3, 1, 5, hair); return c.outline('k'); };
+add(VIL + 'Folk_6.png', child('#B85A4A', '#D8A84A', true));
+add(VIL + 'Folk_7.png', child('#4A7A9C', '#6B4226', false));
+add(VIL + 'Folk_8.png', (() => { const c = new Cv(22, 15); c.rect(4, 5, 11, 5, '#8A6A42').rect(4, 8, 11, 2, '#A8885A').rect(14, 2, 5, 5, '#8A6A42').rect(18, 5, 2, 2, '#5A4228').rect(14, 1, 2, 3, '#5A4228').px(17, 3, 'k').rect(5, 10, 2, 4, '#6B4F30').rect(12, 10, 2, 4, '#6B4F30').line(3, 5, 1, 2, '#8A6A42'); return c.outline('k'); })()); // pes
+add(VIL + 'Folk_9.png', (() => { const c = new Cv(13, 12); c.ellipse(5, 6, 3, 2, '#E8E0D0').rect(8, 2, 2, 4, '#E8E0D0').rect(8, 1, 2, 1, '#C04030').rect(10, 3, 1, 1, '#D89A2A').px(9, 3, 'k').rect(1, 3, 2, 3, '#CFC6B4').rect(5, 9, 1, 2, '#D89A2A').rect(7, 9, 1, 2, '#D89A2A'); return c.outline('k'); })()); // slepice
+add(VIL + 'StallBack.png', (() => { const t = new Cv(240, 135); stallBack(t); return new Cv(56, 28).blit(t, -168, -50); })());
+// Cedule se jménem: vlevo políčko na obrázek řemesla, vpravo místo na text.
+add(VIL + 'NameBoard.png', (() => { const c = new Cv(70, 17); c.rect(1, 1, 68, 15, '#8A5A2B').rect(1, 1, 68, 1, '#B07A42').rect(1, 14, 68, 2, '#6B4320').rect(2, 2, 13, 12, '#E8DDB0').rect(17, 8, 51, 1, '#7F5226'); return c.outline('k'); })());
+
+// Vnitřek baráku (jedna obrazovka, kolem je tma) a zařízení: rozbité a opravené.
+const ROOM = { x: 45, y: 22, w: 150, h: 91, wall: 26 };
+add(VIL + 'HomeInterior.png', (() => {
+  setSeed(645); const c = new Cv(240, 135); c.rect(0, 0, 240, 135, '#0B0908'); const { x, y, w, h, wall } = ROOM;
+  c.rect(x - 5, y - 5, w + 10, h + 10, '#2B2018').rect(x - 5, y - 5, w + 10, 1, '#4A3A2A');
+  c.rect(x, y, w, wall, '#5B4A32'); for (let i = 0; i < w; i += 9) c.rect(x + i, y, 1, wall, '#483A26'); c.rect(x, y, w, 3, '#3A2D1D').rect(x, y + wall - 3, w, 3, '#3E3020');
+  c.rect(x, y + wall, w, h - wall, '#6E5433'); for (let r = 0; r * 8 < h - wall; r++) { c.rect(x, y + wall + r * 8, w, 1, '#573F24'); for (let i = (r * 23) % 40; i < w; i += 40) c.rect(x + i, y + wall + r * 8, 1, Math.min(8, h - wall - r * 8), '#573F24'); }
+  for (let i = 0; i < 260; i++) c.px(x + Math.floor(rnd() * w), y + wall + Math.floor(rnd() * (h - wall)), rnd() < 0.5 ? '#644B2C' : '#7A5F3C');
+  c.rect(x, y + wall, w, 3, '#4A3720');
+  for (const a of [40, 98]) c.rect(x + a, y + 6, 14, 13, '#2A2018').rect(x + a + 1, y + 7, 12, 11, '#33405E').rect(x + a + 6, y + 7, 1, 11, '#2A2018').rect(x + a + 1, y + 12, 12, 1, '#2A2018').px(x + a + 3, y + 9, '#CFC8E0');
+  c.line(x + 148, y + 3, x + 138, y + 3, '#8A8378').line(x + 149, y + 12, x + 138, y + 3, '#8A8378').line(x + 149, y + 7, x + 143, y + 3, '#6B655C'); // pavučina
+  c.rect(x + 67, y + h, 16, 5, '#33402A').rect(x + 66, y + h, 1, 5, '#8A6A42').rect(x + 83, y + h, 1, 5, '#8A6A42'); // dveře ven
+  c.rect(x + 65, y + h - 9, 20, 8, '#6E2430').rect(x + 66, y + h - 8, 18, 1, '#8A3440').rect(x + 66, y + h - 3, 18, 1, '#8A3440');
+  return c;
+})());
+add(VIL + 'Home_Storage0.png', (() => { const c = new Cv(26, 22); c.rect(2, 9, 22, 11, '#5A4228').rect(2, 9, 22, 2, '#3E2C18').rect(6, 11, 3, 6, '#1A120A').line(3, 8, 21, 2, '#6B4F30', 2).rect(16, 14, 5, 2, '#3E2C18'); return c.outline('k'); })());
+add(VIL + 'Home_Storage1.png', (() => { const c = new Cv(26, 22); c.rect(2, 4, 22, 16, '#8A5A2B').rect(2, 4, 22, 6, '#A06A34').rect(2, 4, 22, 1, '#C08848').rect(2, 10, 22, 1, '#4A2E14').rect(5, 4, 2, 16, '#7C8590').rect(19, 4, 2, 16, '#7C8590').rect(11, 8, 4, 5, 'y').rect(12, 10, 2, 2, 'k'); return c.outline('k'); })());
+add(VIL + 'Home_Bed0.png', (() => { const c = new Cv(24, 34); c.rect(2, 2, 20, 5, '#5A4228').rect(2, 7, 2, 24, '#5A4228').rect(20, 7, 2, 20, '#5A4228').rect(4, 10, 16, 2, '#4A3620').rect(4, 17, 16, 2, '#4A3620').line(5, 23, 18, 29, '#4A3620', 2).rect(6, 8, 7, 3, '#8A8064').px(9, 14, '#8A8064').px(14, 21, '#8A8064'); return c.outline('k'); })());
+add(VIL + 'Home_Bed1.png', (() => { const c = new Cv(24, 34); c.rect(2, 2, 20, 5, '#8A5A2B').rect(2, 2, 20, 1, '#B07A42').rect(2, 7, 20, 24, '#D8D0B8').rect(5, 8, 14, 6, '#F2EAD0').rect(5, 13, 14, 1, '#B8AE94').rect(2, 16, 20, 15, '#7A2C38').rect(2, 16, 20, 2, '#9A4450').rect(2, 24, 20, 1, '#5E2030').rect(2, 30, 20, 2, '#6B4320'); return c.outline('k'); })());
+add(VIL + 'Home_Workshop0.png', (() => { const c = new Cv(38, 24); c.line(3, 9, 34, 13, '#6B4F30', 3).rect(5, 12, 3, 10, '#5A4228').line(30, 14, 34, 21, '#5A4228', 2).rect(12, 19, 6, 2, '#4A3620').rect(20, 17, 3, 3, '#5E574C'); return c.outline('k'); })());
+add(VIL + 'Home_Workshop1.png', (() => { const c = new Cv(38, 24); c.rect(2, 9, 34, 4, '#A06A34').rect(2, 9, 34, 1, '#C08848').rect(4, 13, 3, 9, '#6B4320').rect(31, 13, 3, 9, '#6B4320').rect(7, 17, 24, 2, '#5A3A1C').rect(5, 5, 8, 4, '#7C8590').rect(4, 5, 10, 1, '#A7B0BA').line(18, 8, 24, 3, 'h').rect(23, 1, 5, 3, 'W').rect(29, 6, 5, 3, '#6E2430'); return c.outline('k'); })());
 
 // ---------- The Elven Crypts: výbava ----------
 // Přilba, zbroj a holenice sedí na siluety v Hrac_INV.png stejně jako výbava ze sklepa (7x5, 11x8, 7x8).
@@ -730,9 +1025,9 @@ add(ENEMY + 'Urn_Broken.png', (() => {
 // ---------- The Elven Crypts: místnosti ----------
 // Podlaha a okraje jsou Tobiasovy dlaždice, jen v tónu bílého kamene: každý odstín šedé se převede podle téhle stupnice.
 const CRYPT_TONE = [[0, 0, 0, 0], [20, 34, 39, 35], [26, 48, 55, 48], [36, 76, 83, 74], [41, 87, 94, 84], [70, 122, 131, 117], [255, 235, 240, 228]];
-function cryptTone(v) {
-  for (let i = 1; i < CRYPT_TONE.length; i++) {
-    const [v0, ...a] = CRYPT_TONE[i - 1], [v1, ...b] = CRYPT_TONE[i];
+function toned(v, table) {
+  for (let i = 1; i < table.length; i++) {
+    const [v0, ...a] = table[i - 1], [v1, ...b] = table[i];
     if (v <= v1) return a.map((p, k) => Math.round(p + (b[k] - p) * (v - v0) / (v1 - v0)));
   }
 }
@@ -744,16 +1039,17 @@ function tileRects() {
   return rects;
 }
 // List 10x4 dlaždic po 15 px, pořadí = TileIdx (0-37), poslední dvě pole jsou prázdná.
-add(DNG + 'CryptTiles.png', (() => {
+function themedTiles(table) {
   const src = readPng(path.join(ROOT, TILESET)), c = new Cv(150, 60);
   tileRects().forEach(([x, y, w, h], i) => {
     for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
       const v = src.get(x + px, src.h - y - h + py); if (v[3] === 0) continue;
-      c.d.set([...cryptTone(v[0]), v[3]], ((Math.floor(i / 10) * 15 + py) * 150 + (i % 10) * 15 + px) * 4);
+      c.d.set([...toned(v[0], table), v[3]], ((Math.floor(i / 10) * 15 + py) * 150 + (i % 10) * 15 + px) * 4);
     }
   });
   return c;
-})());
+}
+add(DNG + 'CryptTiles.png', themedTiles(CRYPT_TONE));
 // Sloup krypt: stejné rozložení listu jako StoneBlock.png, bílý kámen obrostlý kořeny.
 add(DNG + 'CryptPillar.png', (() => {
   const c = new Cv(60, 60);
@@ -774,6 +1070,243 @@ add(DNG + 'CryptPillar.png', (() => {
     }
     c.blit(b, k * 15, r * 15);
   }
+  return c;
+})());
+// ---------- The Shadow Chapel (předběžné) ----------
+add(ENEMY + 'Shadow.png', (() => { // zahalená postava, dole se rozplývá
+  const c = new Cv(17, 26);
+  c.ellipse(8, 7, 4, 5, '#2B2140').rect(4, 9, 9, 10, '#2B2140').rect(3, 12, 11, 6, '#221A33').rect(9, 5, 3, 13, '#1A1428');
+  [[3, 21], [4, 23], [5, 20], [6, 24], [7, 21], [8, 23], [9, 20], [10, 24], [11, 21], [12, 22], [13, 19]].forEach(([x, y]) => c.rect(x, 17, 1, y - 17, x % 2 ? '#2B2140' : '#1A1428'));
+  c.rect(1, 13, 3, 1, '#3A2C57').px(0, 14, '#5A4785').px(1, 15, '#5A4785').px(0, 12, '#5A4785'); // spár
+  c.rect(5, 7, 2, 1, '#C08BFF').rect(9, 7, 2, 1, '#C08BFF').px(5, 8, '#7C4FC0').px(9, 8, '#7C4FC0');
+  return c.outline('#0D0A14');
+})());
+add(ENEMY + 'Cultist.png', (() => {
+  const c = new Cv(17, 26);
+  c.ellipse(8, 6, 4, 5, 'm').rect(4, 9, 9, 14, 'm').rect(3, 14, 11, 9, 'm').rect(11, 6, 2, 17, '#571623').rect(6, 14, 1, 9, '#571623');
+  c.rect(5, 5, 5, 4, 'k').px(6, 6, 'y').px(8, 6, 'y'); // tvář v kápi
+  c.rect(4, 12, 9, 1, 'Y').rect(7, 13, 2, 3, 'Y').px(7, 16, 'y'); // zlatý pás a znak
+  c.rect(1, 12, 3, 2, 'm').rect(0, 10, 2, 2, 's').rect(0, 6, 2, 4, 'c').px(0, 5, 'y').px(1, 4, 'o'); // svíce v ruce
+  c.rect(5, 23, 2, 1, 'k').rect(9, 23, 2, 1, 'k');
+  return c.outline('k');
+})());
+add(ENEMY + 'Imp.png', (() => {
+  const c = new Cv(17, 18);
+  c.poly([[11, 6], [16, 2], [16, 9], [13, 11]], '#7E1F1A').line(11, 7, 15, 3, '#A83226'); // křídlo
+  c.ellipse(7, 6, 4, 3, '#C2402C').rect(5, 9, 6, 5, '#C2402C').rect(9, 9, 2, 5, '#8E2A1E');
+  c.px(4, 2, 'c').px(3, 1, 'c').px(10, 2, 'c').px(11, 1, 'c'); // rohy
+  c.rect(4, 6, 2, 1, 'y').rect(8, 6, 2, 1, 'y').rect(5, 8, 4, 1, 'k').px(6, 8, 'W');
+  c.rect(5, 14, 2, 2, '#8E2A1E').rect(9, 14, 2, 2, '#8E2A1E').line(11, 13, 14, 15, '#8E2A1E').px(15, 14, 'y').rect(2, 10, 3, 1, '#C2402C');
+  return c.outline('k');
+})());
+add(ENEMY + 'StoneGolem.png', (() => {
+  const c = new Cv(27, 29);
+  c.rect(7, 9, 14, 11, '#7C7884').rect(8, 9, 12, 2, '#9A95A3').rect(17, 11, 4, 9, '#5D5966'); // trup
+  c.rect(9, 2, 9, 7, '#7C7884').rect(9, 2, 9, 1, '#9A95A3').rect(15, 3, 3, 6, '#5D5966').rect(10, 5, 2, 1, '#FF9A3C').rect(14, 5, 2, 1, '#FF9A3C'); // hlava
+  c.rect(1, 9, 5, 12, '#7C7884').rect(1, 9, 5, 1, '#9A95A3').rect(1, 19, 6, 5, '#5D5966').rect(21, 9, 5, 12, '#5D5966').rect(20, 19, 6, 5, '#4A4752'); // paže
+  c.rect(8, 20, 5, 7, '#5D5966').rect(15, 20, 5, 7, '#4A4752');
+  c.line(10, 12, 13, 15, '#FF9A3C').line(13, 15, 11, 18, '#C25A1E').line(18, 13, 16, 16, '#3A3742'); // žhnoucí prasklina
+  return c.outline('k');
+})());
+add(ENEMY + 'Worm.png', (() => {
+  const c = new Cv(21, 27);
+  c.ellipse(10, 23, 9, 3, 'A').ellipse(10, 22, 7, 2, 'a'); // rozrytá zem
+  c.rect(6, 6, 9, 16, '#B98A86').rect(12, 6, 3, 16, '#8C605F');
+  for (let y = 9; y < 22; y += 3) c.rect(6, y, 9, 1, '#7A4E50');
+  c.ellipse(10, 5, 5, 4, '#B98A86').ellipse(9, 5, 3, 3, '#4A1420').ellipse(9, 5, 1, 1, 'k'); // tlama
+  for (const [x, y] of [[6, 4], [7, 2], [9, 1], [11, 2], [12, 4], [12, 6], [10, 8], [8, 8], [6, 6]]) c.px(x, y, 'c');
+  return c.outline('k');
+})());
+// Učitelé: větší než vesničani, hledí doleva
+function teacher(cloth, shade, light, extra) {
+  const c = new Cv(29, 37);
+  c.rect(10, 31, 4, 4, 'B').rect(16, 31, 4, 4, 'B').poly([[8, 15], [21, 15], [23, 32], [6, 32]], cloth).poly([[16, 15], [21, 15], [23, 32], [18, 32]], shade).rect(8, 15, 13, 2, light);
+  c.rect(5, 16, 3, 10, cloth).rect(21, 16, 3, 10, shade).rect(5, 26, 3, 2, 's').rect(21, 26, 3, 2, 's').rect(7, 24, 15, 1, 'Y').rect(14, 24, 2, 2, 'y');
+  c.rect(10, 6, 9, 9, 's').rect(17, 6, 2, 9, 'S').rect(11, 9, 2, 1, 'k').rect(15, 9, 2, 1, 'k').rect(12, 13, 4, 1, 'S');
+  extra(c);
+  return c.outline('k');
+}
+add(ENEMY + 'Archmage.png', teacher('#4A2F7A', '#331F57', '#D9B84A', c => {
+  c.poly([[8, 7], [15, 0], [21, 7]], '#4A2F7A').rect(7, 6, 15, 1, 'Y').rect(10, 12, 7, 8, 'W').rect(11, 20, 5, 2, 'W').rect(11, 9, 2, 1, '#8FC0FF').rect(15, 9, 2, 1, '#8FC0FF');
+  c.rect(2, 5, 2, 29, 'h').ellipse(2, 4, 2, 3, '#6FA8F0').px(2, 3, 'c');
+}));
+add(ENEMY + 'Commander.png', teacher('#6B7480', '#4A525C', '#A7B0BA', c => {
+  c.rect(12, 17, 5, 14, '#7E1F2A').rect(13, 19, 3, 3, 'Y').ellipse(6, 17, 3, 3, '#A7B0BA').ellipse(22, 17, 3, 3, '#7C8590').rect(9, 4, 11, 4, '#7C8590').rect(9, 4, 11, 1, '#A7B0BA').rect(18, 8, 2, 6, '#7C8590').rect(13, 0, 4, 4, '#7E1F2A');
+  c.rect(10, 12, 7, 2, 'g').rect(2, 7, 2, 19, 'W').rect(0, 25, 6, 1, 'Y').rect(2, 26, 2, 4, 'b');
+}));
+add(ENEMY + 'Huntmaster.png', teacher('#3F4F2C', '#2C391F', '#5C6B3A', c => {
+  c.poly([[8, 9], [9, 3], [15, 1], [20, 4], [21, 12], [18, 6], [11, 6]], '#2C391F').rect(10, 12, 7, 3, '#5A3A22').line(9, 17, 20, 30, '#4A3A22');
+  c.line(4, 8, 1, 14, 'h').line(1, 14, 1, 24, 'h').line(1, 24, 4, 30, 'h').line(4, 9, 4, 29, 'W').rect(20, 9, 1, 7, 'h').rect(22, 8, 1, 8, 'h').px(20, 8, 'c').px(22, 7, 'c');
+}));
+add(ENEMY + 'Guildmaster.png', teacher('#26222E', '#19161F', '#3E3749', c => {
+  c.poly([[8, 12], [8, 5], [14, 2], [20, 5], [21, 13], [18, 7], [11, 7]], '#26222E').rect(10, 11, 7, 4, '#6E2430').rect(11, 9, 2, 1, 'y').rect(15, 9, 2, 1, 'y').poly([[21, 15], [27, 33], [20, 32]], '#19161F');
+  c.line(4, 28, 1, 34, 'W').line(5, 28, 2, 34, 'w').line(24, 28, 27, 34, 'W').rect(16, 18, 2, 1, 'Y');
+}));
+add(ENEMY + 'HuntingDog.png', (() => {
+  const c = new Cv(27, 18);
+  c.rect(6, 6, 15, 6, '#4A3A2C').rect(6, 6, 15, 1, '#6B563F').ellipse(4, 6, 3, 3, '#4A3A2C').rect(0, 6, 3, 2, '#3A2C20').px(0, 6, 'k').px(4, 5, 'r').poly([[5, 3], [7, 0], [8, 4]], '#3A2C20');
+  c.rect(7, 12, 2, 5, '#3A2C20').rect(10, 12, 2, 4, '#4A3A2C').rect(17, 12, 2, 5, '#3A2C20').rect(20, 11, 2, 5, '#4A3A2C').line(21, 6, 26, 2, '#4A3A2C').rect(7, 5, 2, 6, '#7E1F2A').px(7, 8, 'y');
+  return c.outline('k');
+})());
+add(ENEMY + 'CommanderShield.png', (() => { const c = new Cv(13, 19); c.poly([[1, 1], [11, 1], [11, 12], [6, 17], [1, 12]], '#7C8590').rect(2, 2, 3, 10, '#A7B0BA').rect(5, 2, 2, 13, '#7E1F2A').rect(2, 7, 9, 2, '#7E1F2A').ellipse(6, 8, 1, 1, 'y'); return c.outline('k'); })());
+add(ENEMY + 'Crystal.png', (() => { const c = new Cv(15, 23); c.poly([[7, 1], [11, 8], [10, 19], [4, 19], [3, 8]], '#6FA8F0').poly([[7, 1], [7, 19], [4, 19], [3, 8]], '#B8D8FF').line(7, 2, 7, 18, '#EAF4FF').rect(2, 19, 11, 3, '#4A4752').rect(2, 19, 11, 1, '#7C7884'); return c.outline('k'); })());
+add(ENEMY + 'Crystal_Broken.png', (() => { const c = new Cv(15, 23); c.poly([[4, 19], [4, 15], [6, 17], [8, 13], [10, 19]], '#4E74A8').rect(2, 19, 11, 3, '#4A4752').rect(2, 19, 11, 1, '#7C7884').px(1, 18, '#6FA8F0').px(13, 18, '#6FA8F0'); return c.outline('k'); })());
+add(ENEMY + 'ThrowingKnife.png', (() => { const c = new Cv(13, 5); c.rect(4, 2, 8, 1, 'W').rect(5, 1, 5, 1, 'w').rect(1, 1, 3, 3, 'b').rect(4, 0, 1, 5, 'Y'); return c.outline('k'); })());
+add(MVP + 'Smoke.png', (() => { const c = new Cv(48, 48); for (const [x, y, r, k] of [[24, 24, 17, '#4A4652'], [12, 18, 10, '#5A5563'], [35, 17, 11, '#524D5A'], [16, 34, 11, '#524D5A'], [33, 34, 11, '#5A5563'], [24, 12, 9, '#625D6B'], [22, 26, 9, '#6B6675']]) c.ellipse(x, y, r, r, k); return c; })());
+// ---------- The Bone Throne (předběžné) ----------
+add(ENEMY + 'DarkLord.png', (() => { // kostěná koruna, dlouhý plášť, hůl s lebkou
+  const c = new Cv(37, 47);
+  c.poly([[10, 17], [27, 17], [33, 44], [26, 41], [21, 45], [16, 41], [11, 45], [5, 43]], '#241433').poly([[21, 17], [27, 17], [33, 44], [26, 41]], '#170C22');
+  c.poly([[16, 18], [21, 18], [22, 40], [15, 40]], '#4B1E5E').rect(18, 18, 1, 22, '#6E2F88');
+  c.ellipse(9, 20, 4, 4, '#3A2452').ellipse(28, 20, 4, 4, '#2B1A3F').rect(6, 18, 6, 1, '#D9D2BC').rect(25, 18, 6, 1, '#D9D2BC').px(6, 16, '#D9D2BC').px(9, 15, '#D9D2BC').px(28, 15, '#D9D2BC').px(31, 16, '#D9D2BC');
+  c.rect(13, 7, 11, 9, '#D9D2BC').rect(14, 16, 9, 2, '#B8AF95').rect(22, 7, 2, 9, '#B8AF95').rect(14, 10, 3, 3, 'k').rect(19, 10, 3, 3, 'k').px(15, 11, '#7CFF8A').px(20, 11, '#7CFF8A').rect(17, 14, 2, 1, 'k');
+  for (let x = 15; x < 22; x += 2) c.px(x, 16, 'k');
+  c.rect(12, 5, 13, 2, '#C9BFA0').poly([[12, 5], [12, 0], [14, 4]], '#C9BFA0').poly([[17, 5], [18, 0], [20, 5]], '#C9BFA0').poly([[23, 4], [24, 0], [24, 5]], '#C9BFA0').px(18, 5, '#7CFF8A');
+  c.rect(6, 23, 3, 7, '#3A2452').rect(5, 30, 4, 2, '#D9D2BC').rect(28, 23, 3, 7, '#2B1A3F').rect(28, 30, 4, 2, '#D9D2BC');
+  c.rect(3, 8, 2, 37, '#5A4A3A').ellipse(3, 5, 3, 3, '#D9D2BC').px(2, 5, '#7CFF8A').px(4, 5, '#7CFF8A');
+  return c.outline('k');
+})());
+add(ENEMY + 'SkullBolt.png', (() => { const c = new Cv(13, 9); c.ellipse(8, 4, 3, 3, '#D9D2BC').px(9, 3, 'k').px(9, 5, 'k').rect(1, 3, 4, 1, '#7CFF8A').rect(0, 5, 5, 1, '#4FBF63').rect(3, 4, 2, 1, '#B6FFBE'); return c.outline('k'); })());
+add(DNG + 'Throne.png', (() => {
+  const c = new Cv(37, 41);
+  c.rect(9, 6, 19, 30, '#B8AF95').rect(12, 9, 13, 20, '#3A1530').rect(12, 9, 13, 2, '#260C20').rect(9, 6, 2, 30, '#D9D2BC').rect(26, 6, 2, 30, '#8F866E');
+  c.rect(5, 24, 6, 12, '#D9D2BC').rect(26, 24, 6, 12, '#8F866E').rect(9, 29, 19, 4, '#5A2348').rect(7, 36, 23, 4, '#8F866E').rect(7, 36, 23, 1, '#D9D2BC');
+  for (const x of [9, 14, 18, 22, 27]) c.poly([[x - 1, 7], [x, 0], [x + 1, 7]], '#D9D2BC');
+  for (const [x, y] of [[7, 26], [29, 26], [18, 10]]) c.ellipse(x, y, 2, 2, '#EFE9D6').px(x - 1, y, 'k').px(x + 1, y, 'k');
+  return c.outline('k');
+})());
+add(DNG + 'Chasm.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, '#050308').px(4, 6, '#0E0A16').px(10, 11, '#0E0A16'); return c; })());
+add(DNG + 'ChasmEdge.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, '#050308').rect(0, 0, 15, 4, '#3B3348').rect(0, 4, 15, 3, '#241E2E').rect(0, 7, 15, 2, '#130F1A'); for (const x of [2, 6, 11]) c.rect(x, 1, 1, 7, '#130F1A'); return c; })());
+add(DNG + 'CrackedCell.png', (() => { const c = new Cv(15, 15); c.line(1, 2, 6, 6, '#0A0710').line(6, 6, 4, 13, '#0A0710').line(6, 6, 13, 4, '#0A0710').line(9, 5, 12, 12, '#0A0710').line(5, 10, 9, 14, '#0A0710').px(7, 7, '#0A0710').px(2, 3, '#C24A3A').px(8, 6, '#C24A3A').px(5, 11, '#C24A3A'); return c; })());
+add(DNG + 'BoneSpikes.png', (() => { const c = new Cv(21, 21); for (const [x, h] of [[3, 9], [7, 15], [11, 19], [15, 14], [18, 8]]) c.poly([[x - 2, 20], [x, 20 - h], [x + 2, 20]], '#D9D2BC').line(x + 1, 19, x, 21 - h, '#8F866E'); return c.outline('k'); })());
+add(DNG + 'RisenRock.png', (() => { const c = new Cv(17, 23); c.poly([[1, 21], [2, 8], [6, 2], [12, 3], [15, 10], [15, 21]], '#5B5468').poly([[10, 3], [12, 3], [15, 10], [15, 21], [10, 21]], '#3F394B').line(3, 8, 7, 3, '#8A8299').line(5, 12, 9, 17, '#2B2634').rect(1, 21, 15, 1, '#2B2634'); return c.outline('k'); })());
+const THRONE_TONE = [[0, 0, 0, 0], [20, 38, 30, 34], [26, 52, 42, 46], [36, 78, 66, 68], [41, 90, 77, 78], [70, 128, 114, 110], [255, 236, 226, 214]];
+add(DNG + 'ThroneTiles.png', themedTiles(THRONE_TONE));
+add(DNG + 'ThronePillar.png', (() => {
+  const c = new Cv(60, 60);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) {
+    const b = stoneBlock(k, r);
+    for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
+      const v = b.get(x, y); if (v[3] !== 255 || v[0] + v[1] + v[2] === 0) continue;
+      const g = (v[0] + v[1] + v[2]) / 3; b.d.set([Math.min(255, Math.round(g * 1.18 + 18)), Math.min(255, Math.round(g * 1.1 + 14)), Math.round(g * 0.92 + 6), 255], (y * 15 + x) * 4);
+    }
+    c.blit(b, k * 15, r * 15);
+  }
+  return c;
+})());
+add(DNG + 'ThroneDecor.png', (() => {
+  const c = new Cv(60, 15);
+  for (const [x, y] of [[4, 10], [9, 8], [11, 12]]) c.ellipse(x, y, 2, 2, '#C9BFA0').px(x - 1, y, 'k').px(x + 1, y, 'k'); // lebky
+  c.line(17, 11, 26, 5, '#B8AF95').line(18, 5, 25, 12, '#B8AF95').px(16, 11, '#D9D2BC').px(27, 5, '#D9D2BC'); // kosti
+  c.ring(37, 7, 6, 6, 1, '#4FBF63').ring(37, 7, 4, 4, 1, '#2F7A3E').line(37, 2, 37, 12, '#2F7A3E').line(32, 7, 42, 7, '#2F7A3E'); // znak nekromanta
+  c.line(47, 3, 51, 7, '#1C151A').line(51, 7, 49, 13, '#1C151A').line(51, 7, 56, 9, '#1C151A');
+  return c;
+})());
+// ---------- Příběh: deník a komiks 160x90 (předběžné) ----------
+const STORY = 'Assets/Textury/Story/';
+add(DNG + 'Diary.png', (() => { const c = new Cv(13, 13); c.rect(2, 2, 9, 9, '#7A3B22').rect(2, 2, 2, 9, '#54240F').rect(5, 4, 5, 1, '#D9B84A').rect(5, 6, 4, 1, '#D9B84A').rect(3, 11, 8, 1, '#E8DDB0').px(10, 6, '#D9B84A'); return c.outline('k'); })());
+/** Plátno komiksu: poloprůhledné barvy se na rozdíl od spritů míchají s tím, co je pod nimi (záře). */
+class Scene extends Cv {
+  px(x, y, c, a) {
+    x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return this;
+    const v = rgba(c, a), k = v[3] / 255, i = (y * this.w + x) * 4;
+    for (let j = 0; j < 3; j++) this.d[i + j] = Math.round(this.d[i + j] * (1 - k) + v[j] * k);
+    this.d[i + 3] = 255; return this;
+  }
+}
+const comic = (sky, draw) => { const c = new Scene(160, 90); c.rect(0, 0, 160, 90, sky); draw(c); return c; };
+/** Obrázek vložený k-krát zvětšený, šedý = nemrtvý nebo ve tmě. */
+const big = (c, o, x, y, k, dim) => { for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const v = o.get(i, j); if (v[3] > 0) for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) { const px = x + i * k + a, py = y + j * k + b; if (px >= 0 && py >= 0 && px < c.w && py < c.h) c.d.set([v[0] * (dim || 1), v[1] * (dim || 1), v[2] * (dim || 1), 255], (py * c.w + px) * 4); } } };
+const heroArt = { Thief: 'Assets/Textury/zlodej/SR.png', Knight: 'Assets/Textury/rytir/KR.png', Mage: 'Assets/Textury/mag/R.png', Archer: 'Assets/Textury/lukostrelec/R.png' };
+const heroCache = {};
+/** Zloděj je uložený zvětšený (370x), proto se zmenší zpátky na 10 px šířky. */
+const heroPic = n => heroCache[n] || (heroCache[n] = (() => {
+  const o = out[heroArt[n]] || readPng(path.join(ROOT, heroArt[n])), k = Math.max(1, Math.round(o.w / 10)); if (k === 1) return o;
+  const c = new Cv(Math.floor(o.w / k), Math.floor(o.h / k)); for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.d.set(o.get(Math.floor((x + 0.5) * k), Math.floor((y + 0.5) * k)), (y * c.w + x) * 4); return c;
+})());
+const brickWall = (c, y0, y1, a, b) => { c.rect(0, y0, 160, y1 - y0, a); for (let y = y0, r = 0; y < y1; y += 7, r++) { c.rect(0, y, 160, 1, b); for (let x = (r % 2) * 9; x < 160; x += 18) c.rect(x, y, 1, 7, b); } };
+const mapPic = (c, x, y) => { c.rect(x, y, 13, 9, '#E8DDB0').rect(x, y, 13, 1, '#C9B27A').line(x + 2, y + 6, x + 6, y + 3, '#A03A20').line(x + 6, y + 3, x + 9, y + 5, '#A03A20').px(x + 10, y + 5, '#A03A20').px(x + 11, y + 6, '#A03A20').px(x + 11, y + 4, '#A03A20'); };
+for (const [n, t, wall, dark, glow] of [['Thief', 'Guildmaster', '#2A211C', '#1C1512', '#C2742A'], ['Knight', 'Commander', '#3A3E46', '#2A2D33', '#B8925A'], ['Mage', 'Archmage', '#2C2244', '#1E1730', '#6FA8F0'], ['Archer', 'Huntmaster', '#26321E', '#1A2314', '#D9B84A']])
+  add(STORY + 'Teacher_' + n + '.png', comic(wall, c => {
+    brickWall(c, 0, 66, wall, dark); c.rect(0, 66, 160, 24, dark).rect(0, 66, 160, 1, 'k');
+    c.ellipse(80, 26, 13, 15, glow, 70).ellipse(80, 26, 8, 10, glow, 120).rect(78, 26, 4, 8, '#E8DDB0').poly([[78, 26], [80, 18], [83, 26]], '#FFD27A');
+    big(c, out[ENEMY + t + '.png'], 14, 8, 2); const h = heroPic(n), k = 2; big(c, h, 122 - Math.round(h.w * k / 2), 82 - h.h * k, k); mapPic(c, 74, 48); c.rect(70, 52, 5, 3, 's');
+  }));
+add(STORY + 'House.png', comic('#1B2440', c => {
+  setSeed(9); for (let i = 0; i < 40; i++) c.px(Math.floor(rnd() * 160), Math.floor(rnd() * 45), '#8A94B8'); c.ellipse(134, 16, 8, 8, '#E8E2C8').ellipse(131, 14, 7, 7, '#1B2440');
+  c.poly([[0, 62], [40, 54], [110, 58], [160, 52], [160, 90], [0, 90]], '#16201A');
+  c.poly([[40, 34], [66, 12], [100, 34]], '#3A2418').line(40, 34, 66, 12, '#5A3A22').rect(46, 34, 48, 36, '#4A3A2C').rect(46, 34, 48, 2, '#2B2018'); for (let x = 52; x < 94; x += 7) c.rect(x, 36, 1, 34, '#3A2D22');
+  c.rect(64, 48, 13, 22, 'k').rect(64, 48, 13, 1, '#6B4A2B').line(75, 49, 80, 68, '#6B4A2B', 2).rect(51, 42, 8, 8, '#0E0B0A').line(51, 42, 58, 49, '#6B4A2B').rect(83, 42, 7, 8, '#0E0B0A').poly([[70, 18], [78, 25], [72, 27]], '#120D0A');
+  big(c, out[VIL + 'VillageWell.png'] || well('#8A8A8A', '#5A5A5A', '#24466A'), 112, 50, 1); c.poly([[70, 70], [78, 70], [96, 90], [50, 90]], '#2A3226');
+}));
+add(STORY + 'Ring.png', comic('#0B090D', c => {
+  for (let i = 0; i < 6; i++) { const y = 26 + i * 11, w = 60 + i * 20; c.rect(80 - w / 2, y, w, 11, ['#4A4450', '#3E3944', '#322E38', '#27232C', '#1C1921', '#131016'][5 - i]).rect(80 - w / 2, y, w, 2, ['#6E6678', '#5C5566', '#4A4452', '#3A3541', '#2B2731', '#1E1B23'][5 - i]); }
+  c.ellipse(80, 72, 24, 12, '#D9B84A', 40).ellipse(80, 72, 15, 8, '#D9B84A', 80).ring(80, 71, 8, 5, 2, '#D9B84A').ring(80, 70, 8, 5, 1, '#FFF0B0').px(74, 68, 'W').rect(78, 64, 4, 3, '#6FA8F0').px(79, 64, 'W');
+}));
+for (const who of Object.keys(heroArt)) add(STORY + 'Dark_' + who + '.png', comic('#08060A', c => {
+  c.poly([[50, 0], [110, 0], [150, 90], [10, 90]], '#15111A').poly([[62, 0], [98, 0], [124, 90], [36, 90]], '#1E1826');
+  for (const [x, y, r, col] of [[24, 30, 2, '#FF3A2A'], [140, 42, 2, '#FF3A2A'], [18, 62, 1, '#FFD24A'], [148, 20, 1, '#FFD24A'], [66, 14, 1, '#7CFF8A'], [92, 22, 1, '#7CFF8A']]) c.ellipse(x, y, r, r, col).ellipse(x + 6 + r, y, r, r, col);
+  c.ellipse(80, 66, 26, 20, '#C2742A', 45).ellipse(80, 66, 15, 13, '#E8A24A', 60); big(c, heroPic(who), 72, 48, 2, 0.35);
+}));
+add(STORY + 'End_Fall.png', comic('#1A1016', c => {
+  brickWall(c, 0, 60, '#2C2026', '#1E151A'); c.rect(0, 60, 160, 30, '#3A2F34'); big(c, out[DNG + 'Throne.png'], 104, -2, 2); big(c, out[ENEMY + 'DarkLord.png'].copy(), 34, 12, 1, 0.8);
+  c.ellipse(52, 40, 30, 26, '#7CFF8A', 45).line(52, 0, 46, 60, '#B6FFBE').line(46, 24, 26, 44, '#7CFF8A').line(48, 30, 78, 52, '#7CFF8A').line(20, 90, 40, 62, 'k').line(40, 62, 62, 90, 'k').line(62, 62, 96, 88, 'k');
+  for (const [x, y] of [[14, 20], [84, 14], [96, 44], [20, 70], [78, 74]]) c.poly([[x, y], [x + 5, y - 3], [x + 8, y + 3], [x + 3, y + 6]], '#6E6066');
+}));
+add(STORY + 'End_Rest.png', comic('#121018', c => {
+  brickWall(c, 0, 48, '#1E1A26', '#15121B'); c.rect(0, 48, 160, 42, '#262130'); c.poly([[70, 0], [92, 0], [128, 90], [34, 90]], '#FFF0C0', 26);
+  for (const [x, y, k] of [[8, 58, 1], [46, 66, 2], [98, 56, 1], [122, 72, 1], [76, 54, 1]]) big(c, out[ENEMY + 'Bones.png'], x, y, k, 0.85); mapPic(c, 88, 76); c.rect(30, 40, 2, 30, '#8A5A2B').rect(26, 46, 10, 2, '#8A5A2B');
+}));
+for (const who of Object.keys(heroArt)) add(STORY + 'End_Morning_' + who + '.png', comic('#F0B070', c => {
+  c.rect(0, 0, 160, 22, '#7FA0C8').rect(0, 22, 160, 14, '#C8A8A0').rect(0, 36, 160, 14, '#F0B070').ellipse(80, 50, 20, 20, '#FFE9A8').ellipse(80, 50, 30, 28, '#FFE9A8', 60).poly([[0, 56], [50, 50], [120, 54], [160, 48], [160, 90], [0, 90]], '#4A6A34');
+  c.rect(0, 0, 30, 90, '#120D0A').rect(130, 0, 30, 90, '#120D0A').rect(0, 0, 160, 9, '#120D0A').rect(30, 9, 3, 81, '#3A2418').rect(127, 9, 3, 81, '#3A2418').poly([[34, 90], [60, 72], [100, 72], [126, 90]], '#2B2430').rect(60, 72, 40, 2, '#5C5566'); big(c, heroPic(who), 72, 42, 2, 0.45);
+}));
+add(STORY + 'End_Village.png', comic('#8FB8D8', c => {
+  c.poly([[0, 52], [60, 44], [160, 50], [160, 90], [0, 90]], '#5C8A2E').poly([[4, 30], [26, 12], [50, 30]], '#7A3B22').rect(9, 30, 36, 26, '#C9B27A').rect(22, 40, 9, 16, '#54240F').poly([[112, 28], [134, 8], [158, 28]], '#4A4F66').rect(117, 28, 36, 28, '#B8AF95').rect(130, 40, 9, 16, '#3A2418');
+  ['Tracker', 'Fence', 'OldKnight', 'Bowman', 'Mage', 'Guard', 'Disenchanter'].forEach((n, i) => { const o = out[VIL + n + '.png']; if (o) big(c, o, 2 + i * 21 + (i > 3 ? 6 : 0), 44 + (i % 2) * 5, 1); }); const pr = out[VIL + 'Priest.png']; big(c, pr, 70, 40, 2); c.rect(98, 62, 9, 24, '#E8DDB0'); for (let y = 64; y < 85; y += 3) c.rect(99, y, 7, 1, '#6B4A2B');
+}));
+add(STORY + 'End_Well.png', comic('#2E3A5C', c => {
+  c.rect(0, 40, 160, 50, '#2A3A26').ellipse(80, 66, 46, 22, '#5A5E66').ellipse(80, 60, 46, 20, '#8A8F98').ellipse(80, 60, 36, 14, '#0C0F18').ellipse(80, 63, 26, 8, '#1C2E4A').rect(56, 62, 14, 1, '#4A6A9A').rect(84, 66, 12, 1, '#4A6A9A');
+  mapPic(c, 74, 34); c.line(70, 26, 72, 32, '#8A94B8').line(90, 24, 88, 31, '#8A94B8').line(80, 22, 80, 29, '#8A94B8'); setSeed(4); for (let i = 0; i < 30; i++) c.px(Math.floor(rnd() * 160), Math.floor(rnd() * 34), '#B8C2E0');
+}));
+add(ENEMY + 'WormTrail.png', (() => { const c = new Cv(19, 11); c.ellipse(9, 6, 8, 3, 'A').ellipse(8, 5, 6, 2, 'a').px(4, 4, 't').px(10, 3, 't').px(13, 6, 't').line(3, 7, 14, 7, 'V').px(7, 5, 'V'); return c.outline('V'); })());
+add(ENEMY + 'ImpMark.png', (() => { const c = new Cv(17, 17); c.ring(8, 8, 7, 7, 1, '#FF7A2E').line(8, 2, 4, 13, '#FFC05A').line(4, 13, 14, 6, '#FFC05A').line(14, 6, 2, 6, '#FFC05A').line(2, 6, 12, 13, '#FFC05A').line(12, 13, 8, 2, '#FFC05A'); return c; })());
+add(MVP + 'Zone.png', (() => { const c = new Cv(64, 64); c.ellipse(31.5, 31.5, 31, 31, '#FFFFFF'); return c; })());
+add(DNG + 'TorchOut.png', (() => { const c = new Cv(9, 20); c.rect(4, 8, 1, 9, 'U').rect(2, 17, 5, 1, 'u').rect(1, 18, 7, 1, 'U').rect(2, 6, 5, 2, 'u').rect(3, 5, 3, 1, 'V'); return c.outline('k'); })());
+add(DNG + 'TorchLit.png', (() => { const c = new Cv(9, 20); c.rect(4, 8, 1, 9, 'U').rect(2, 17, 5, 1, 'u').rect(1, 18, 7, 1, 'U').rect(2, 6, 5, 2, 'u'); c.rect(2, 3, 5, 3, 'o').rect(3, 1, 3, 4, '#FF9A3C').rect(4, 0, 1, 4, 'y').px(4, 4, 'c'); return c.outline('k'); })());
+add(UI + 'Status_Curse.png', (() => { const c = new Cv(9, 9); c.rect(2, 0, 5, 5, '#C08BFF').rect(3, 5, 3, 2, '#C08BFF').px(3, 2, 'k').px(5, 2, 'k').px(4, 4, 'k').line(0, 8, 8, 8, '#7C4FC0').px(4, 7, '#7C4FC0'); return c; })());
+add(ITEMS + 'ShadowBlade.png', item(1, [
+  '........w......', '.......wU......', '......wUU......', '......UUK......', '.....wUUK......', '.....UUK.......', '.....UK........', '.....UK........', '....PPPPP......', '......K........', '......K........', '......p........',
+]));
+add(ITEMS + 'ShadowBow.png', bow('U', 'K', 'p'));
+add(ITEMS + 'ShadowStaff.png', staff('U', 'P', 'p'));
+add(ITEMS + 'CultHood.png', item(5, ['......mmm......', '.....mmmmm.....', '....mmMMMmm....', '....mm...mm....', '....m.....m....']));
+add(ITEMS + 'CultMail.png', item(3, ['....mm...mm....', '...mmUmmmUmm...', '...mUUwYwUUm...', '....mUUYUUm....', '....mUwUwUm....', '....mUUwUUm....', '....mUwUwUm....', '....YYYYYYY....']));
+add(ITEMS + 'CultGreaves.png', item(4, ['....YYYYYYY....', '....mUUwUUm....', '....mUU.UUm....', '....wUw.wUw....', '....mUY.YUm....', '....mUU.UUm....', '....wUw.wUw....', '....UUU.UUU....']));
+add(ITEMS + 'DarkVial.png', item(2, ['......BBB......', '......uUu......', '......uUu......', '.....uPPPu.....', '....uPPpPPu....', '....uPpPPPu....', '....uPPPPPu....', '.....uuuuu.....']));
+add(ITEMS + 'BlackBread.png', item(5, ['.....ttttt.....', '....tTtTtTt....', '...tTTtTtTTt...', '...TTTTTTTTT...', '....VVVVVVV....']));
+add(ITEMS + 'Lantern.png', item(1, ['......uuu......', '.....u...u.....', '......uuu......', '.....uUUUu.....', '....uyyyyyu....', '....uyccoyu....', '....uyccoyu....', '....uyoooyu....', '.....uUUUu.....', '....uuuuuuu....']));
+// Podlaha kaple: Tobiasovy dlaždice ve studeném fialovém tónu. Tmu dělá světlo ve hře, tak nesmí být černá sama o sobě.
+const CHAPEL_TONE = [[0, 0, 0, 0], [20, 40, 34, 48], [26, 54, 46, 64], [36, 80, 69, 94], [41, 92, 80, 107], [70, 128, 114, 146], [255, 232, 224, 242]];
+add(DNG + 'ChapelTiles.png', themedTiles(CHAPEL_TONE));
+add(DNG + 'ChapelPillar.png', (() => {
+  const c = new Cv(60, 60);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) {
+    const b = stoneBlock(k, r);
+    for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
+      const v = b.get(x, y); if (v[3] !== 255 || v[0] + v[1] + v[2] === 0) continue;
+      const g = (v[0] + v[1] + v[2]) / 3; b.d.set([Math.round(g * 0.95 + 8), Math.round(g * 0.82 + 4), Math.min(255, Math.round(g * 1.12 + 14)), 255], (y * 15 + x) * 4);
+    }
+    c.blit(b, k * 15, r * 15);
+  }
+  return c;
+})());
+add(DNG + 'ChapelDecor.png', (() => {
+  const c = new Cv(60, 15);
+  for (const [x, h] of [[3, 4], [6, 6], [10, 3], [12, 5]]) c.rect(x, 13 - h, 1, h, 'c').px(x, 12 - h, 'y').px(x, 13, 'C'); // svíčky
+  c.ellipse(22, 8, 5, 3, '#3B3343').ellipse(21, 8, 3, 2, '#2A2430').px(26, 4, '#3B3343').px(18, 12, '#3B3343'); // popel
+  c.ring(37, 7, 6, 6, 1, '#8E3BC0').line(37, 1, 33, 12, '#6C2A94').line(33, 12, 43, 5, '#6C2A94').line(43, 5, 31, 5, '#6C2A94').line(31, 5, 41, 12, '#6C2A94').line(41, 12, 37, 1, '#6C2A94'); // kruh kultu
+  c.line(47, 2, 50, 6, '#241D2E').line(50, 6, 49, 9, '#241D2E').line(49, 9, 54, 13, '#241D2E').line(50, 6, 55, 5, '#241D2E');
   return c;
 })());
 // Ozdoby na podlahu (průhledné pozadí): kořeny, tráva ve spárách, náhrobní deska, prasklina.
@@ -798,7 +1331,7 @@ function main() {
   }
   fs.writeFileSync(MANIFEST, JSON.stringify(written.sort(), null, 2) + '\n');
   // kontaktní listy x6 po skupinách
-  const groups = { enemies: ENEMY, items_ui: [ITEMS, UI], dungeon_village: [DNG, VIL], player_fx: [MVP, KNIGHT] };
+  const groups = { enemies: ENEMY, items_ui: [ITEMS, UI], dungeon_village: [DNG, VIL], player_fx: [MVP, KNIGHT, 'Assets/Textury/mag/', 'Assets/Textury/lukostrelec/'] };
   fs.mkdirSync(path.join(__dirname, 'preview'), { recursive: true });
   for (const [name, prefixes] of Object.entries(groups)) {
     const list = Object.entries(out).filter(([rel]) => [].concat(prefixes).some(p => rel.startsWith(p)) && (rel.includes('Background') ? false : true));
@@ -808,12 +1341,6 @@ function main() {
     for (const [cv, px, py] of placed) for (let yy = 0; yy < cv.h; yy++) for (let xx = 0; xx < cv.w; xx++) { const v = cv.get(xx, yy); if (v[3] > 0) for (let sy = 0; sy < scale; sy++) for (let sx = 0; sx < scale; sx++) sheet.d.set([v[0], v[1], v[2], 255], ((py + yy * scale + sy) * sheet.w + px + xx * scale + sx) * 4); }
     fs.writeFileSync(path.join(__dirname, 'preview', name + '.png'), sheet.png());
   }
-  // náhled vesnice tak, jak se skládá ve hře: pozadí, Martin, přední část stánku
-  const bg = out[VIL + 'VillageBackground.png'].copy().blit(out[VIL + 'Martin.png'], 187, 57); const front = out[VIL + 'StallFront.png'];
-  for (let y = 0; y < front.h; y++) for (let x = 0; x < front.w; x++) { const v = front.get(x, y), a = v[3] / 255; if (a > 0) { const b = bg.get(STALL.x + x, STALL.y + y); bg.d.set([0, 1, 2].map(i => Math.round(v[i] * a + b[i] * (1 - a))).concat(255), ((STALL.y + y) * bg.w + STALL.x + x) * 4); } }
-  const bs = new Cv(960, 540);
-  for (let yy = 0; yy < 135; yy++) for (let xx = 0; xx < 240; xx++) { const v = bg.get(xx, yy); for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) bs.d.set(v, ((yy * 4 + sy) * 960 + xx * 4 + sx) * 4); }
-  fs.writeFileSync(path.join(__dirname, 'preview', 'village_bg.png'), bs.png());
   console.log('zapsáno ' + written.length + ', přeskočeno (existující, nepřepsáno) ' + skipped.length);
   if (skipped.length) console.log(skipped.join('\n'));
 }

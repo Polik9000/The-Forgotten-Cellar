@@ -16,6 +16,16 @@ namespace TFC.Core
         Phaser,     // duch: prochází zdmi
         Reviver,    // hrobník: oživuje kostlivce
         Mimic,      // mimik: dělá, že je truhla
-        BoneKnight  // Kostěný rytíř, boss krypt
+        BoneKnight, // Kostěný rytíř, boss krypt
+        Lurker,     // stín: ve tmě neviditelný
+        Curser,     // kultista: kletba, kterou jde přerušit
+        Blinker,    // imp: teleportuje se ke značce a střílí
+        Crusher,    // kamenný golem: pomalý, odolný, úder do země
+        Burrower,   // červ: vynoří se pod hráčem
+        Archmage,   // učitel mága
+        Commander,  // učitel rytíře
+        Huntmaster, // učitel lukostřelce
+        Guildmaster,// učitel zloděje
+        DarkLord    // pán zla, poslední boss
     }
 }

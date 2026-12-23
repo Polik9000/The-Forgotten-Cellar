@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51545208a78c4e199dbf4688b4adfe23, type: 3}
+  m_Name: Floor10
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.FloorConfig
+  floor: 10
+  layer: {fileID: 11400000, guid: 00dd4af0ae1d36241b3ae63c3f408bf2, type: 2}
+  isBossFloor: 0
+  enemyPool:
+  - {fileID: 11400000, guid: 3dbd42bd699b1b845b76d2a175730265, type: 2}
+  - {fileID: 11400000, guid: 84a7331170dbe1e45858258870f8dc96, type: 2}
+  - {fileID: 11400000, guid: 240cbc7da4dfcd2418a44647116cfc4d, type: 2}
+  - {fileID: 11400000, guid: 33059c15b9c296f41a239111d9a2806a, type: 2}
+  minEnemies: 6
+  maxEnemies: 10
+  hungerMultiplier: 2.3
+  hasWell: 1
+  chestCount: 3
+  trapCount: 5
+  trapKinds: 010000000000000002000000

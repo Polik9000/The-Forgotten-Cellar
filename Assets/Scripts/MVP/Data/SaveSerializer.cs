@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TFC.Core;
 using UnityEngine;
 
@@ -31,10 +32,43 @@ namespace TFC.Game
                 walkingXp = s.Skills.Walking.XpIntoLevel,
                 lootingLevel = s.Skills.Looting.Level,
                 lootingXp = s.Skills.Looting.XpIntoLevel,
+                rangedLevel = s.Skills.Ranged.Level,
+                rangedXp = s.Skills.Ranged.XpIntoLevel,
+                magicLevel = s.Skills.Magic.Level,
+                magicXp = s.Skills.Magic.XpIntoLevel,
+                limitsRaised = Array.ConvertAll(SkillSet.All, id => s.Skills[id].LimitsRaised),
+                abilities = s.Abilities.Known.Select(a => a.ToString()).ToArray(),
+                abilitySlots = new[] { s.Abilities.Slot(0)?.ToString() ?? "", s.Abilities.Slot(1)?.ToString() ?? "" },
+                difficulty = s.Difficulty.ToString(),
+                repairs = Array.ConvertAll((Repair[])Enum.GetValues(typeof(Repair)), r => s.Village.Level(r)),
+                material = s.Village.Material,
+                storage = s.Village.Storage.Select(Id).ToArray(),
+                suspicion = s.Village.Suspicion,
+                plainClothes = s.Village.PlainClothes,
+                ambushed = s.Village.Ambushed,
+                caughtThisVisit = s.Village.CaughtThisVisit,
+                stolenThisVisit = s.Village.StolenThisVisit,
+                soldThisVisit = s.Village.SoldThisVisit,
+                giftThisVisit = s.Village.GiftThisVisit,
+                diaries = s.Story.Diaries.ToArray(),
+                heard = s.Story.Heard.ToArray(),
+                deepestFloor = s.Story.DeepestFloor,
+                finished = s.Story.Finished,
+                endingPending = s.Story.EndingPending,
                 introSeen = s.IntroSeen,
                 character = s.CharacterId ?? "",
                 inRun = s.IsOnRun,
             };
+            if (s.IsOnRun && s.Suspended != null)
+            {
+                d.suspended = true;
+                d.runSeed = s.Run.Seed;
+                d.runFloor = s.Run.Floor;
+                d.runHp = s.Suspended.Hp;
+                d.runHunger = s.Suspended.Hunger;
+                d.wellUsed = s.WellUsedThisRun;
+                d.gearFound = new List<string>(s.Run.GearFound).ToArray();
+            }
             for (int i = 0; i < d.backpack.Length; i++) d.backpack[i] = Id(s.Inventory.Get(SlotRef.Backpack(i)));
             for (int i = 0; i < d.gear.Length; i++) d.gear[i] = Id(s.Inventory.Get(new SlotRef(SlotArea.Gear, i)));
             for (int i = 0; i < d.hotbar.Length; i++) d.hotbar[i] = Id(s.Inventory.Get(SlotRef.Hotbar(i)));
@@ -54,7 +88,8 @@ namespace TFC.Game
             FromJson(json, catalog, skills, out loadedFromSave, out _);
 
         /// <summary>Jako výše; <paramref name="lost"/> jsou věci ztracené odchodem ze hry během výpravy (null, když hráč na výpravě nebyl).</summary>
-        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
+        /// <param name="plan">Patra kobky. Bez nich se odložená výprava nedá obnovit a počítá se jako odchod.</param>
+        public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost, DungeonPlan plan = null)
         {
             loadedFromSave = false;
             lost = null;
@@ -67,6 +102,11 @@ namespace TFC.Game
                 var s = NewGame(skills);
                 s.Coins = Math.Max(0, d.coins);
                 s.IntroSeen = d.introSeen;
+                foreach (var id in d.diaries ?? new string[0]) s.Story.Find(id);
+                foreach (var line in d.heard ?? new string[0]) s.Story.Hear(line);
+                s.Story.Reach(d.deepestFloor);
+                s.Story.Finished = d.finished;
+                s.Story.EndingPending = d.endingPending;
                 s.CharacterId = string.IsNullOrEmpty(d.character) ? null : d.character;
                 s.WellItem = Item(d.wellItem, catalog);
                 Fill(s.Inventory, SlotArea.Backpack, d.backpack, catalog);
@@ -76,12 +116,35 @@ namespace TFC.Game
                 var oldWeapon = d.gear != null && d.gear.Length > Inventory.GearSize ? Item(d.gear[Inventory.GearSize], catalog) : null;
                 if (oldWeapon != null) s.Inventory.TryTake(oldWeapon);
                 s.Inventory.SelectHotbar(d.selectedHotbar);
-                s.Skills.Melee.Restore(d.meleeLevel, d.meleeXp);
-                s.Skills.Defense.Restore(d.defenseLevel, d.defenseXp);
-                s.Skills.Walking.Restore(d.walkingLevel, d.walkingXp);
-                s.Skills.Looting.Restore(d.lootingLevel, d.lootingXp);
+                int Raised(SkillId id) => d.limitsRaised != null && (int)id < d.limitsRaised.Length ? d.limitsRaised[(int)id] : 0;
+                s.Skills.Melee.Restore(d.meleeLevel, d.meleeXp, Raised(SkillId.Melee));
+                s.Skills.Defense.Restore(d.defenseLevel, d.defenseXp, Raised(SkillId.Defense));
+                s.Skills.Walking.Restore(d.walkingLevel, d.walkingXp, Raised(SkillId.Walking));
+                s.Skills.Looting.Restore(d.lootingLevel, d.lootingXp, Raised(SkillId.Looting));
+                s.Skills.Ranged.Restore(d.rangedLevel, d.rangedXp, Raised(SkillId.Ranged));
+                s.Skills.Magic.Restore(d.magicLevel, d.magicXp, Raised(SkillId.Magic));
+                s.Abilities.Restore((d.abilities ?? new string[0]).Select(skills.Ability).Where(a => a != null),
+                    SlotAbility(d, 0, skills), SlotAbility(d, 1, skills));
 
-                if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
+                if (Enum.TryParse(d.difficulty, out Difficulty level)) s.Difficulty = level;
+                foreach (Repair r in Enum.GetValues(typeof(Repair))) if (d.repairs != null && (int)r < d.repairs.Length) s.Village.SetLevel(r, d.repairs[(int)r]);
+                s.Village.Material = Math.Max(0, d.material);
+                s.Village.Storage.AddRange((d.storage ?? new string[0]).Select(id => Item(id, catalog)).Where(i => i != null));
+                s.Village.AddSuspicion(d.suspicion);
+                s.Village.PlainClothes = d.plainClothes;
+                s.Village.Ambushed = d.ambushed;
+                s.Village.CaughtThisVisit = d.caughtThisVisit;
+                s.Village.StolenThisVisit = d.stolenThisVisit;
+                s.Village.SoldThisVisit = d.soldThisVisit;
+                s.Village.GiftThisVisit = d.giftThisVisit;
+
+                if (d.inRun && d.suspended && plan != null && d.runFloor >= 1 && d.runFloor <= plan.LastFloor && d.runHp > 0)
+                {
+                    s.Run = RunState.Resume(d.runSeed, plan, d.runFloor, d.gearFound);
+                    s.WellUsedThisRun = d.wellUsed;
+                    s.Suspended = new SuspendedRun(d.runHp, d.runHunger);
+                }
+                else if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
                 loadedFromSave = true;
                 return s;
             }
@@ -92,6 +155,9 @@ namespace TFC.Game
                 return NewGame(skills);
             }
         }
+
+        private static IAbility SlotAbility(SaveData d, int slot, SkillConfig skills) =>
+            d.abilitySlots != null && slot < d.abilitySlots.Length ? skills.Ability(d.abilitySlots[slot]) : null;
 
         private static void Fill(Inventory inv, SlotArea area, string[] ids, ItemCatalog catalog)
         {
@@ -135,9 +201,10 @@ namespace TFC.Game
         /// <paramref name="lost"/>: věci ztracené odchodem ze hry během výpravy, null, když hráč na výpravě nebyl.
         /// Když soubor drží jiný program, vyhodí výjimku: volající nesmí začít novou hru, přepsala by dobrý save.
         /// </summary>
-        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost)
+        public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost, DungeonPlan plan = null)
         {
-            var state = SaveSerializer.FromJson(Read(Path), catalog, skills, out loadedFromSave, out lost);
+            var state = SaveSerializer.FromJson(Read(Path), catalog, skills, out loadedFromSave, out lost, plan);
+            // záloha je starší: odložená výprava z ní by se dala rozehrát podruhé
             return loadedFromSave ? state : SaveSerializer.FromJson(Read(BackupPath), catalog, skills, out loadedFromSave, out lost);
         }
 

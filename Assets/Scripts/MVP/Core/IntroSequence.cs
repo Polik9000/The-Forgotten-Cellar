@@ -3,7 +3,7 @@ using System;
 namespace TFC.Core
 {
     /// <summary>
-    /// Krátké textové intro (TODO 14, A9): 3–5 obrazovek, další klávesou nebo kliknutím, Skip přeskočí vše.
+    /// Komiksové intro a závěr (A9): 3–5 obrázků s textem, další klávesou nebo kliknutím, Skip přeskočí vše.
     /// Jen stav stránek, vykreslení dělá IntroController v Unity.
     /// </summary>
     public class IntroSequence

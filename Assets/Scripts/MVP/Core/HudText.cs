@@ -20,11 +20,11 @@ namespace TFC.Core
 
         /// <summary>XP v aktuálním levelu z potřebných, např. „XP 4.0/12.1“; na maximu „MAX“.</summary>
         public static string SkillXp(SkillProgress p) =>
-            p.IsMaxLevel ? Loc.T("MAX") : "XP " + p.XpIntoLevel.ToString("0.0", Inv) + "/" + p.Curve.XpToNext(p.Level).ToString("0.0", Inv);
+            p.IsMaxLevel ? Loc.T("MAX") : p.IsAtLimit ? Loc.T("LIMIT") : "XP " + p.XpIntoLevel.ToString("0.0", Inv) + "/" + p.Curve.XpToNext(p.Level).ToString("0.0", Inv);
 
         /// <summary>Podíl XP do dalšího levelu (0–1); na maximu plný pruh.</summary>
         public static float SkillFill(SkillProgress p) =>
-            p.IsMaxLevel ? 1f : (float)Math.Max(0, Math.Min(1, p.XpIntoLevel / p.Curve.XpToNext(p.Level)));
+            p.IsMaxLevel || p.IsAtLimit ? 1f : (float)Math.Max(0, Math.Min(1, p.XpIntoLevel / p.Curve.XpToNext(p.Level)));
 
         /// <summary>
         /// Popis předmětu na jeden řádek nad truhlou, např. „Dagger: Weapon, Damage 3, Village“.
@@ -48,7 +48,7 @@ namespace TFC.Core
             if (item == null) return "";
             var parts = new List<string> { TypeName(item) };
             AddNumbers(parts, item);
-            if (item.Type == ItemType.Weapon) parts.Add(Loc.T("Hold it to hit"));
+            if (item.Type == ItemType.Weapon) parts.Add(item.WeaponKind == WeaponKind.Melee ? Loc.T("Hold it to hit") : Loc.T("Aim with the mouse"));
             else if (item.Type == ItemType.Food) parts.Add(Loc.T("Hold it to eat"));
             else if (item.Type == ItemType.Consumable) parts.Add(Loc.T("Hold it to drink"));
             parts.Add(item.Origin == ItemOrigin.Dungeon ? Loc.T("Lost if you die") : Loc.T("Kept if you die"));
@@ -62,6 +62,7 @@ namespace TFC.Core
             if (item.Nutrition > 0) parts.Add(Loc.F("Hunger +{0}", item.Nutrition));
             if (item.PoisonChance > 0) parts.Add(Loc.T("May poison you"));
             if (item.HealAmount > 0) parts.Add(Loc.F("Heals {0}", Num(item.HealAmount)));
+            if (item.LightRadius > 0) parts.Add(Loc.T("Lights your way while you carry it"));
             if (item.Rarity == Rarity.Rare) parts.Add(Loc.T("Rare"));
             foreach (var r in item.Runes) parts.Add(RuneName(r));
             int free = item.RuneSlots - item.Runes.Count;
@@ -95,6 +96,7 @@ namespace TFC.Core
             if (item.Defense > 0) return Loc.F("Defense {0} ({1})", Num(item.Defense), Loc.T(item.GearSlot.ToString()));
             if (item.Nutrition > 0) return Loc.F("Hunger +{0}", item.Nutrition);
             if (item.HealAmount > 0) return Loc.F("Heals {0}", Num(item.HealAmount));
+            if (item.LightRadius > 0) return Loc.T("Shines in the dark");
             return "";
         }
 
@@ -110,7 +112,7 @@ namespace TFC.Core
         private static string TypeName(IItem item) => item.Type == ItemType.Gear && item.GearSlot != GearSlot.None
             ? Loc.F("Gear ({0})", Loc.T(item.GearSlot.ToString())) : Loc.T(item.Type.ToString());
 
-        private static string Num(float v) => v.ToString("0.##", Inv);
+        public static string Num(float v) => v.ToString("0.##", Inv);
 
         public static string LevelUp(SkillId skill, int level) => Loc.F("{0} is now level {1}!", Loc.T(skill.ToString()), level);
     }

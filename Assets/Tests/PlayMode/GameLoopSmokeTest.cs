@@ -98,7 +98,7 @@ namespace TFC.Tests.PlayMode
                 Assert.IsNotNull(bread, "Martin neprodává chléb");
                 // Martin stojí uvnitř stánku: pult se kreslí přes něj, hráč u pultu zase přes pult
                 Assert.Less(village.MartinTalk.GetComponent<SpriteRenderer>().sortingOrder, village.StallFront.sortingOrder, "Martin se kreslí přes pult");
-                village.Player.GetComponent<Rigidbody2D>().position = new Vector2(village.MartinTalk.transform.position.x, 2.8f);
+                village.Player.GetComponent<Rigidbody2D>().position = (Vector2)village.MartinTalk.transform.position + new Vector2(0, -1.5f);
                 yield return new WaitForFixedUpdate(); yield return null; yield return null;
                 Assert.Greater(village.Player.Renderer.sortingOrder, village.StallFront.sortingOrder, "Hráč u pultu je za pultem");
                 int coins = GameSession.State.Coins;
@@ -311,7 +311,7 @@ namespace TFC.Tests.PlayMode
         /// Rozbitá urna ho za rozpadu dorazí hned.
         /// </summary>
         [UnityTest, Timeout(300000)]
-        public IEnumerator BoneKnight_RisesOnce_ThenTheWayUpLeadsHome([Values(false, true)] bool breakTheUrn)
+        public IEnumerator BoneKnight_RisesOnce_ThenTheWayLeadsToTheChapel([Values(false, true)] bool breakTheUrn)
         {
             GameSession.Saves = null;
             GameSession.NextRunSeed = 31;
@@ -326,8 +326,8 @@ namespace TFC.Tests.PlayMode
                 DungeonBootstrap dg = null;
                 yield return WaitForFloor(8, d => dg = d);
                 Assert.IsTrue(dg.IsBossArena);
-                Assert.IsNull(dg.StairsDown, "pod posledním bossem už nic není");
-                Assert.IsFalse(dg.WayUp.enabledForUse);
+                Assert.IsNull(dg.WayUp, "z arény krypt se jde dál do kaple");
+                Assert.IsFalse(dg.StairsDown.enabledForUse);
                 dg.Player.Invulnerable = true;
                 dg.Player.GetComponent<Rigidbody2D>().position = (Vector2)dg.Enemies[0].transform.position + new Vector2(0, -3f);
 
@@ -338,7 +338,7 @@ namespace TFC.Tests.PlayMode
                 yield return null;
                 Assert.AreEqual(BoneRevivalPhase.Collapsed, ai.Phase, "s celou urnou se má jen rozpadnout");
                 Assert.IsFalse(knight.CanBeHit, "kosti nejde bít");
-                Assert.IsFalse(dg.WayUp.enabledForUse);
+                Assert.IsFalse(dg.StairsDown.enabledForUse);
 
                 if (breakTheUrn) ai.Urn.TakeDamage(10000f, Vector2.zero);
                 else
@@ -350,11 +350,13 @@ namespace TFC.Tests.PlayMode
                 }
                 yield return null; yield return null;
                 Assert.IsTrue(knight == null, "rytíř pořád stojí");
-                Assert.IsTrue(dg.WayUp.enabledForUse, "cesta nahoru se neotevřela");
-                StringAssert.Contains("The way up is open.", GameSession.LastMessage);
-                dg.WayUp.onUse();
-                yield return WaitForScene(SceneNames.Village);
-                Assert.IsNull(GameSession.State.Run);
+                Assert.IsTrue(dg.StairsDown.enabledForUse, "cesta dolů se neotevřela");
+                StringAssert.Contains("The way down is open.", GameSession.LastMessage);
+                dg.StairsDown.onUse();
+                yield return WaitForFloor(9, d => dg = d);
+                Assert.AreEqual("chapel", dg.FloorCfg.Layer.Id);
+                Assert.IsTrue(Lights.Dark, "v kapli je tma");
+                Assert.IsTrue(Lights.IsLit(dg.Player.transform.position), "hráč ve tmě na sebe a kousek kolem vidí");
             }
             finally { GameSession.NextRunSeed = 0; }
         }

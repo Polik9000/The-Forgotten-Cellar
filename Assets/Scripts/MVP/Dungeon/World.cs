@@ -46,15 +46,31 @@ namespace TFC.Game
             return cam;
         }
 
+        /// <summary>Materiál, který nepotřebuje světlo (varování a kouzla musí být vidět i ve tmě). Nastaví ho kobka z GameArt.</summary>
+        public static Material Unlit { get; set; }
+        public static void Glow(SpriteRenderer sr) { if (Unlit != null) sr.sharedMaterial = Unlit; }
+
         /// <summary>2D renderer kreslí sprity bez globálního světla černě, proto jedno bílé globální světlo.</summary>
-        public static void EnsureGlobalLight()
+        public static void EnsureGlobalLight() => GlobalLight();
+
+        /// <summary>Jas všude, kam nesvítí jiné světlo (1 = plný). Vrací předchozí hodnotu.</summary>
+        public static float SetAmbient(float intensity)
+        {
+            var light = GlobalLight();
+            float before = light.intensity;
+            light.intensity = intensity;
+            return before;
+        }
+
+        private static Light2D GlobalLight()
         {
             foreach (var l in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
-                if (l.lightType == Light2D.LightType.Global) return;
+                if (l.lightType == Light2D.LightType.Global) return l;
             var go = new GameObject("Global Light 2D");
             var light = go.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Global;
             light.intensity = 1f;
+            return light;
         }
 
         public static Vector2 RoomOrigin(TFC.Core.GridPos p) => new Vector2(p.X * PitchX, p.Y * PitchY);

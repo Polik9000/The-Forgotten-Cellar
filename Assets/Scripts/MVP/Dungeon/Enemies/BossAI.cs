@@ -60,7 +60,7 @@ namespace TFC.Game
             {
                 // úder přišel po nápřahu: zasáhne, jen když je hráč pořád na dosah
                 Body.Renderer.color = Color.white;
-                if (Body.InReach) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                if (Body.InReach) Body.HurtPlayer();
             }
             else ShowWindup(attack);
 

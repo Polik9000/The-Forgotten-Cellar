@@ -37,6 +37,7 @@ namespace TFC.Game
             m.target = target; m.visible = visible; m.cam = cam; m.up = up; m.guide = guide; m.lift = lift;
             m.sr = go.GetComponent<SpriteRenderer>();
             m.sr.color = color;
+            World.Glow(m.sr);
             m.sr.enabled = false;
             return m;
         }

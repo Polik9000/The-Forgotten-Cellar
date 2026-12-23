@@ -1,0 +1,301 @@
+using System.Collections.Generic;
+using TFC.Core;
+using UnityEngine;
+
+namespace TFC.Game
+{
+    /// <summary>
+    /// Schopnosti hráče v boji (A8): co má na pravém tlačítku a na druhé klávese, jejich přebití, mana a pasivní bonusy, které se
+    /// projeví při útoku a zásahu. Čísla jsou v AbilityDefinition assetech; pasivní bonusy mimo boj čte GameSession.Power.
+    /// </summary>
+    public class PlayerAbilities : MonoBehaviour
+    {
+        /// <summary>Odkud letí střela: kousek před tělem, ve výšce rukou.</summary>
+        private const float MuzzleForward = 0.35f, ArrowSpeed = 13f, SpellSpeed = 9f;
+        private const float CastPause = 0.25f;
+
+        private PlayerController player;
+        private GameConfig config;
+        private readonly Dictionary<AbilityId, float> readyAt = new Dictionary<AbilityId, float>();
+        private readonly List<PlayerTrap> traps = new List<PlayerTrap>();
+        private float clock, busy, heavyIn = -1f, stillFor, sinceSpell = 100f, counterFor, shield, shieldFor, lightFor, regen;
+        private bool lastStandUsed;
+
+        public bool Blocking { get; private set; }
+        public bool Sprinting { get; private set; }
+        /// <summary>Kouzlo Světlo svítí (poloměr v dlaždicích, 0 = nesvítí).</summary>
+        public float LightRadius => lightFor > 0 ? Def(AbilityId.Light).Range : 0f;
+        /// <summary>Kolik ještě magický štít pohltí.</summary>
+        public float Shield => shieldFor > 0 ? shield : 0f;
+        /// <summary>Kryje se, napřahuje nebo právě kouzlil: zbraní teď neudeří.</summary>
+        public bool HandsBusy => Blocking || heavyIn > 0 || busy > 0;
+        public float SpeedMultiplier => Blocking ? Def(AbilityId.Block).Range : heavyIn > 0 ? 0.4f : Sprinting ? 1f + Def(AbilityId.Sprint).Power : 1f;
+
+        private SpriteRenderer crosshair;
+
+        public void Init(PlayerController p, GameConfig cfg)
+        {
+            player = p; config = cfg;
+            crosshair = World.MakeSprite("Crosshair", cfg.art.crosshair, p.transform.position, 6000).GetComponent<SpriteRenderer>();
+            crosshair.enabled = false;
+        }
+
+        private void OnDestroy() { if (crosshair != null) Destroy(crosshair.gameObject); }
+
+        /// <summary>Zaměřovač je vidět jen tomu, kdo má čím mířit: s lukem, holí, nebo se schopností, která má směr.</summary>
+        private void LateUpdate()
+        {
+            crosshair.enabled = player.AimPoint.HasValue && !GameSession.UiOpen && !player.IsDead && Time.timeScale > 0f && (player.HoldsRanged || Aimed(0) || Aimed(1));
+            if (crosshair.enabled) crosshair.transform.position = player.AimPoint.Value;
+        }
+
+        private static bool Aimed(int slot)
+        {
+            switch (GameSession.State.Abilities.Slot(slot))
+            {
+                case AbilityId.Block: case AbilityId.ShieldBash: case AbilityId.PiercingShot: case AbilityId.Backstep: case AbilityId.Fireball: case AbilityId.ChainLightning: return true;
+                default: return false;
+            }
+        }
+
+        private AbilityDefinition Def(AbilityId id) => config.skills.Ability(id);
+        private static bool Has(AbilityId id) => GameSession.Knows(id);
+        private static float Power(AbilityId id) => GameSession.Power(id);
+        private Vector2 Pos => transform.position;
+
+        /// <summary>Kolik zbývá do přebití (0–1, 0 = připravená).</summary>
+        public float CooldownLeft(AbilityId id)
+        {
+            var d = Def(id);
+            return d == null || d.Cooldown <= 0 || !readyAt.TryGetValue(id, out float at) ? 0f : Mathf.Clamp01((at - clock) / d.Cooldown);
+        }
+
+        public void Tick(float dt, PlayerCommands cmd)
+        {
+            clock += dt;
+            busy -= dt; sinceSpell += dt; counterFor -= dt; shieldFor -= dt; lightFor -= dt;
+            stillFor = player.IsMoving ? 0f : stillFor + dt;
+            GameSession.TickMana(dt);
+            if (Has(AbilityId.Regeneration) && !player.IsCursed && GameSession.State.IsOnRun)
+            {
+                regen += dt;
+                if (regen >= Def(AbilityId.Regeneration).Duration) { regen = 0; PlayerController.Heal(Power(AbilityId.Regeneration)); }
+            }
+            if (heavyIn > 0 && (heavyIn -= dt) <= 0) player.Strike(Power(AbilityId.HeavyStrike), false, Def(AbilityId.HeavyStrike).Range);
+
+            var book = GameSession.State.Abilities;
+            Blocking = Sprinting = false;
+            Use(book.Slot(0), cmd.ability, cmd.abilityHeld);
+            Use(book.Slot(1), cmd.spell, cmd.spellHeld);
+        }
+
+        private void Use(AbilityId? id, bool pressed, bool held)
+        {
+            if (id == null) return;
+            var a = Def(id.Value);
+            if (a.Kind == AbilityKind.Hold)
+            {
+                Blocking |= held && a.Id == AbilityId.Block && heavyIn <= 0;
+                Sprinting |= held && a.Id == AbilityId.Sprint && player.IsMoving;
+                return;
+            }
+            if (!pressed || busy > 0 || heavyIn > 0 || CooldownLeft(a.Id) > 0) return;
+            if (GameSession.Mana.Value < a.ManaCost) { GameSession.Say(Loc.T("Not enough mana.")); return; }
+            if (!Cast(a)) return;
+            readyAt[a.Id] = clock + a.Cooldown;
+            if (a.ManaCost > 0) GameSession.SpendMana(a.ManaCost);
+            if (a.Skill == SkillId.Magic) { sinceSpell = 0; busy = CastPause; }
+            GameEvents.RaiseAbilityUsed(a.Key);
+        }
+
+        /// <summary>Provede schopnost. Vrací false, když to teď nejde (nic se nespotřebuje).</summary>
+        private bool Cast(AbilityDefinition a)
+        {
+            switch (a.Id)
+            {
+                case AbilityId.Dodge:
+                    player.Dash(player.IsMoving ? player.MoveDir : player.AimDir, a.Range / a.Duration, a.Duration, a.Duration + a.Power);
+                    return true;
+                case AbilityId.Backstep:
+                    player.Dash(-player.AimDir, a.Range / a.Duration, a.Duration, a.Duration + a.Power);
+                    return true;
+                case AbilityId.HeavyStrike:
+                    heavyIn = a.Duration;
+                    return true;
+                case AbilityId.Spin:
+                    player.Strike(a.Power, true, a.Range);
+                    return true;
+                case AbilityId.ShieldBash: return Bash(a);
+                case AbilityId.PiercingShot:
+                    if (GameSession.Stats.WeaponKind != WeaponKind.Bow) { GameSession.Say(Loc.T("You need a bow in your hand.")); return false; }
+                    Shoot(player.AimDir, GameSession.Stats.HitDamage * a.Power, true);
+                    return true;
+                case AbilityId.LayTrap:
+                    traps.RemoveAll(t => t == null);
+                    if (traps.Count >= Mathf.RoundToInt(a.Range)) { Destroy(traps[0].gameObject); traps.RemoveAt(0); }
+                    traps.Add(MakeTrap(config.art.snare, GameSession.Stats.HitDamage * a.Power, a.Duration, 0.8f, SkillId.Ranged, default));
+                    return true;
+                case AbilityId.IceTrap:
+                    MakeTrap(config.art.iceTrap, GameSession.Stats.SpellPower * a.Power * Charge(), 0f, a.Range, SkillId.Magic, default(RuneEffects).And(slow: a.Duration));
+                    return true;
+                case AbilityId.Fireball:
+                    var ball = Launch(config.art.fireball, SpellSpeed, a.Range, GameSession.Stats.SpellPower * a.Power * Charge(), SkillId.Magic, player.AimDir);
+                    ball.blast = 1.4f;
+                    ball.runes = ball.runes.And(burn: a.Duration * GameSession.Stats.SpellPower);
+                    return true;
+                case AbilityId.ChainLightning: return Lightning(a);
+                case AbilityId.Heal:
+                    if (player.IsCursed) { GameSession.Say(Loc.T("The curse keeps you from healing.")); return false; }
+                    if (GameSession.PlayerHp >= GameSession.Stats.MaxHp) { GameSession.Say(Loc.T("You are already at full health.")); return false; }
+                    PlayerController.Heal(a.Power * GameSession.State.Skills.DamageMultiplier(WeaponKind.Staff) * Charge());
+                    return true;
+                case AbilityId.Light:
+                    lightFor = a.Duration;
+                    return true;
+                case AbilityId.MagicShield:
+                    shield = a.Power * GameSession.State.Skills.DamageMultiplier(WeaponKind.Staff) * Charge();
+                    shieldFor = a.Duration;
+                    return true;
+                default: return false;
+            }
+        }
+
+        // ---------------- střelba ----------------
+
+        /// <summary>Výstřel zbraní v ruce: šíp, nebo slabý výboj z hole (manu nestojí).</summary>
+        public void ShootWeapon()
+        {
+            float dmg = GameSession.Stats.HitDamage;
+            if (GameSession.Stats.WeaponKind == WeaponKind.Staff)
+            {
+                var held = GameSession.State.Inventory.HeldWeapon;
+                Launch(config.art.magicBolt, SpellSpeed, held.Range, dmg * CritRoll(), SkillId.Magic, player.AimDir);
+                return;
+            }
+            if (Has(AbilityId.Aiming) && stillFor >= Def(AbilityId.Aiming).Duration) dmg *= 1f + Power(AbilityId.Aiming);
+            Shoot(player.AimDir, dmg, false);
+            if (Has(AbilityId.DoubleShot) && GameSession.Rng.NextDouble() < Power(AbilityId.DoubleShot))
+                Shoot(Quaternion.Euler(0, 0, 7f) * player.AimDir, dmg, false);
+        }
+
+        private void Shoot(Vector2 dir, float damage, bool pierce)
+        {
+            float range = GameSession.State.Inventory.HeldWeapon.Range * GameSession.State.Skills.RangeMultiplier;
+            var shot = Launch(config.art.arrow, ArrowSpeed, range, damage * CritRoll(), SkillId.Ranged, dir);
+            shot.pierce = pierce;
+            if (Has(AbilityId.PoisonArrows) && GameSession.Rng.NextDouble() < Power(AbilityId.PoisonArrows))
+                shot.runes = shot.runes.And(poison: Def(AbilityId.PoisonArrows).Range * GameSession.Stats.HitDamage);
+        }
+
+        private PlayerProjectile Launch(Sprite sprite, float speed, float range, float damage, SkillId by, Vector2 dir)
+        {
+            var go = World.MakeSprite("Shot", sprite, transform.position + (Vector3)(dir * MuzzleForward), 1600);
+            go.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            var p = go.AddComponent<PlayerProjectile>();
+            p.velocity = dir * speed; p.range = range; p.damage = damage; p.by = by; p.runes = GameSession.Stats.Runes;
+            p.cage = player.ShotCage?.Invoke();
+            p.Landed = hurt => { if (hurt) GameSession.HealByHit(); };
+            return p;
+        }
+
+        private PlayerTrap MakeTrap(Sprite sprite, float damage, float stun, float radius, SkillId by, RuneEffects effects)
+        {
+            var t = World.MakeSprite("PlayerTrap", sprite, transform.position, -20).AddComponent<PlayerTrap>();
+            t.damage = damage; t.stun = stun; t.radius = radius; t.by = by; t.runes = effects;
+            return t;
+        }
+
+        private bool Lightning(AbilityDefinition a)
+        {
+            Vector2 from = Pos + Vector2.up * 0.5f, look = player.AimDir;
+            float dmg = GameSession.Stats.SpellPower * a.Power * Charge();
+            var hit = new HashSet<IHittable>();
+            // první cíl je ten, na který hráč míří, pak blesk skáče na nejbližší další
+            var next = Hittables.Nearest(Pos, a.Range, h => Vector2.Dot(((Vector2)h.Position - Pos).normalized, look) > 0.6f && !LineOfSight.Blocked(Pos, h.Position));
+            if (next == null) { GameSession.Say(Loc.T("Nobody there to strike.")); return false; }
+            for (int jumps = Mathf.RoundToInt(a.Duration); next != null && jumps > 0; jumps--)
+            {
+                Vector2 at = next.Position;
+                Beam(from, at);
+                hit.Add(next);
+                next.TakeDamage(dmg, from, SkillId.Magic);
+                from = at;
+                next = Hittables.Nearest(at, a.Range * 0.6f, h => !hit.Contains(h) && !LineOfSight.Blocked(at, h.Position));
+            }
+            return true;
+        }
+
+        private void Beam(Vector2 from, Vector2 to)
+        {
+            var d = to - from;
+            var g = World.MakeSprite("Lightning", config.art.lightning, (from + to) * 0.5f, 1700, null, false);
+            g.transform.localScale = new Vector3(d.magnitude / 0.15f, World.SpriteScale, 1);
+            g.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            g.AddComponent<TimedVisual>().life = 0.25f;
+        }
+
+        private bool Bash(AbilityDefinition a)
+        {
+            foreach (var h in Hittables.Copy())
+            {
+                Vector2 to = h.Position - transform.position;
+                if (!h.CanBeHit || to.magnitude > a.Range + h.ExtraReach || Vector2.Dot(to.normalized, player.AimDir) < 0.3f) continue;
+                h.TakeDamage(GameSession.Stats.HitDamage * a.Power, transform.position, SkillId.Melee);
+                if (h is EnemyController e) e.Stun(a.Duration);
+            }
+            var fx = World.MakeSprite("Bash", config.art.slash, transform.position + (Vector3)(player.AimDir * 0.9f) + Vector3.up * 0.5f, 2000);
+            fx.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(player.AimDir.y, player.AimDir.x) * Mathf.Rad2Deg - 90f);
+            fx.AddComponent<TimedVisual>().life = 0.2f;
+            return true;
+        }
+
+        /// <summary>Nabité kouzlo: kdo si dal mezi kouzly pauzu, má další silnější.</summary>
+        private float Charge() => Has(AbilityId.ChargedSpell) && sinceSpell >= Def(AbilityId.ChargedSpell).Duration ? 1f + Power(AbilityId.ChargedSpell) : 1f;
+
+        // ---------------- pasivní bonusy v boji ----------------
+
+        private static float CritRoll() => Crit.Roll(GameSession.Rng, Power(AbilityId.CritChance), Power(AbilityId.CritBonus));
+
+        /// <summary>Násobič úderu zblízka: kritický zásah a protiútok po ráně.</summary>
+        public float MeleeBonus()
+        {
+            float bonus = CritRoll();
+            if (counterFor > 0) { bonus *= 1f + Power(AbilityId.Counterattack); counterFor = 0; }
+            return bonus;
+        }
+
+        /// <summary>Krvácení: část úderů zblízka nechá ránu, která dál ubírá.</summary>
+        public RuneEffects MeleeEffects(RuneEffects runes) =>
+            Has(AbilityId.Bleeding) && GameSession.Rng.NextDouble() < Power(AbilityId.Bleeding)
+                ? runes.And(poison: Def(AbilityId.Bleeding).Range * GameSession.Stats.HitDamage) : runes;
+
+        /// <summary>Zastaví kryt ránu z tohohle místa? Kryje půlkruh ve směru, kam hráč míří.</summary>
+        public bool Blocks(Vector2 from) => Blocking && Vector2.Dot((from - Pos).normalized, player.AimDir) > 0f;
+
+        /// <summary>Magický štít pohltí, co unese, a vrátí zbytek.</summary>
+        public float Absorb(float damage)
+        {
+            if (shieldFor <= 0) return damage;
+            float taken = Mathf.Min(shield, damage);
+            shield -= taken;
+            if (shield <= 0) shieldFor = 0;
+            return damage - taken;
+        }
+
+        /// <summary>Hráč dostal ránu nebo ji zastavil: otevře se protiútok a trny ji vrátí.</summary>
+        public void OnStruck(EnemyController by)
+        {
+            if (Has(AbilityId.Counterattack)) counterFor = Def(AbilityId.Counterattack).Duration;
+            if (by != null && Has(AbilityId.Thorns)) by.TakeDamage(Power(AbilityId.Thorns) + GameSession.Stats.Defense * 0.5f, transform.position, SkillId.Melee);
+        }
+
+        /// <summary>Poslední vzdor: jednou za patro rána, která by zabila, nechá hráči poslední život.</summary>
+        public bool LastStand()
+        {
+            if (lastStandUsed || !Has(AbilityId.LastStand)) return false;
+            lastStandUsed = true;
+            GameSession.Say(Loc.T("Last stand! You refuse to fall."));
+            return true;
+        }
+    }
+}

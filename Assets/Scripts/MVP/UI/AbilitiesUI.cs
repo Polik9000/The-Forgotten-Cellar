@@ -1,0 +1,202 @@
+using System.Linq;
+using TFC.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TFC.Game
+{
+    /// <summary>
+    /// Okno schopností. Klávesa K ukáže, co hráč umí, a dá schopnost na pravé tlačítko nebo na Q. U specialisty ukáže, co učí, za kolik
+    /// a jaký level k tomu hráč potřebuje.
+    /// </summary>
+    public class AbilitiesUI : MonoBehaviour
+    {
+        /// <summary>Po koupi se seznam posune, druhá půlka dvojkliku nesmí koupit další věc (s).</summary>
+        private const float ClickPause = 0.3f;
+        private const float RowHeight = 50f, ListWidth = 820f;
+        private static readonly Color Accent = new Color(0.76f, 0.35f, 0.12f), Calm = new Color(0.3f, 0.34f, 0.42f), Locked = new Color(0.22f, 0.2f, 0.19f), Muted = new Color(0.65f, 0.65f, 0.65f);
+
+        private GameConfig config;
+        private GameObject panel;
+        private RectTransform list;
+        private TextMeshProUGUI titleText, coinsText, messageText;
+        private GameObject giftButton;
+        private UnityEngine.UI.Button talkButton;
+        /// <summary>Okno rozhovoru (jen ve vesnici).</summary>
+        public StoryUI Story { get; set; }
+        private SpecialistId? teacher;
+        private float nextClick;
+        private int openedFrame;
+
+        public bool IsOpen => panel != null && panel.activeSelf;
+        public SpecialistId? Teacher => teacher;
+
+        public static AbilitiesUI Create(GameConfig cfg, Camera cam)
+        {
+            var ui = new GameObject("AbilitiesUI").AddComponent<AbilitiesUI>();
+            ui.Build(cfg, cam);
+            return ui;
+        }
+
+        private void Build(GameConfig cfg, Camera cam)
+        {
+            config = cfg;
+            var canvas = UiKit.MakeCanvas("AbilitiesCanvas", cam, 5020);
+            canvas.transform.SetParent(transform, false);
+            var f = cfg.font;
+            Vector2 c = new Vector2(0.5f, 0.5f), tl = new Vector2(0, 1), tr = new Vector2(1, 1);
+            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(860, 500));
+            panel = rt.gameObject;
+            panel.AddComponent<Image>().color = new Color(0.1f, 0.09f, 0.08f);
+            UiKit.Image("Border", rt, new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(860, 4), Accent, null, new Vector2(0.5f, 1));
+            titleText = UiKit.Text("Title", rt, f, "", 24, Color.white, tl, new Vector2(20, -16), new Vector2(560, 30));
+            coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, -18), new Vector2(250, 24), TextAlignmentOptions.TopRight, tr);
+            list = UiKit.ScrollList("Abilities", rt, new Vector2(20, -58), new Vector2(ListWidth, 382), RowHeight);
+            messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), Vector2.zero, new Vector2(20, 16), new Vector2(430, 20), TextAlignmentOptions.BottomLeft, Vector2.zero);
+            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 14), new Vector2(150, 30), Accent, Close);
+            var gift = UiKit.Button("Gift", rt, f, Loc.Key("Gift to the temple"), 12, new Vector2(1, 0), new Vector2(-180, 14), new Vector2(230, 30), Calm, Gift);
+            giftButton = gift.gameObject;
+            talkButton = UiKit.Button("Talk", rt, f, Loc.Key("Ask about the house"), 12, tr, new Vector2(-250, -14), new Vector2(230, 30), Calm, Talk);
+            panel.SetActive(false);
+        }
+
+        /// <summary>Zeptá se specialisty na dům a mapy (A9), pak se okno učení vrátí.</summary>
+        public void Talk()
+        {
+            if (!teacher.HasValue || Story == null) return;
+            var who = teacher.Value;
+            Close();
+            Story.OpenTalk((TalkerId)(int)who, TeacherName(who), config.art.specialists[(int)who], () => OpenTeacher(who));
+        }
+
+        /// <summary>Dar chrámu sníží podezření, jednou za návštěvu.</summary>
+        public void Gift()
+        {
+            messageText.text = ServiceUI.Describe(GameSession.Gift(), Loc.T("The priest will speak well of you."));
+            Refresh();
+        }
+
+        public static string TeacherName(SpecialistId id)
+        {
+            switch (id)
+            {
+                case SpecialistId.Tracker: return Loc.T("Tracker");
+                case SpecialistId.Fence: return Loc.T("Fence");
+                case SpecialistId.Knight: return Loc.T("Old knight");
+                case SpecialistId.Archer: return Loc.T("Bowman");
+                case SpecialistId.Mage: return Loc.T("Village mage");
+                default: return Loc.T("Priest");
+            }
+        }
+
+        /// <summary>Přehled toho, co hráč umí.</summary>
+        public void Open() => Show(null, Loc.T("Click where you want the ability."));
+
+        /// <summary>Učení u specialisty.</summary>
+        public void OpenTeacher(SpecialistId id) => Show(id, id == SpecialistId.Priest ? Loc.T("A gift to the temple lowers suspicion.") : Loc.T("Skills grow by use. At level 10 and 20 they need a teacher."));
+
+        private void Show(SpecialistId? who, string message)
+        {
+            if (GameSession.UiOpen) return;
+            teacher = who;
+            openedFrame = Time.frameCount;
+            panel.SetActive(true);
+            GameSession.UiOpen = true;
+            messageText.text = message;
+            Refresh();
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            panel.SetActive(false);
+            GameSession.UiOpen = false;
+        }
+
+        private void Update()
+        {
+            if (!IsOpen) { if (Input.GetKeyDown(KeyCode.K) && !GameSession.UiBlocksInput) Open(); return; }
+            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.K))) Close();
+        }
+
+        public LearnResult Learn(AbilityDefinition a)
+        {
+            var res = GameSession.Learn(a);
+            switch (res)
+            {
+                case LearnResult.Ok: messageText.text = a.RaisesCap ? Loc.F("Learned {0}. {1} can grow further.", a.DisplayName, Loc.T(a.Skill.ToString())) : Loc.F("Learned {0}.", a.DisplayName); break;
+                case LearnResult.NotEnoughCoins: messageText.text = Loc.T("Not enough coins."); break;
+                case LearnResult.LevelTooLow: messageText.text = Loc.F("You need {0} level {1}.", Loc.T(a.Skill.ToString()), a.RequiredLevel); break;
+                default: messageText.text = Loc.T("You already know that."); break;
+            }
+            Refresh();
+            return res;
+        }
+
+        public void Equip(int slot, AbilityDefinition a)
+        {
+            GameSession.State.Abilities.Equip(slot, a);
+            Refresh();
+        }
+
+        // ---------------- seznam ----------------
+
+        private void Refresh()
+        {
+            giftButton.SetActive(teacher == SpecialistId.Priest);
+            talkButton.gameObject.SetActive(teacher.HasValue && Story != null);
+            // co hráč ještě neslyšel, svítí
+            if (teacher.HasValue) talkButton.targetGraphic.color = config.story.HasNews((TalkerId)(int)teacher.Value, GameSession.State.Story) ? Accent : Calm;
+            titleText.text = teacher.HasValue ? TeacherName(teacher.Value) : Loc.T("Your abilities");
+            coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
+            foreach (Transform t in list) Destroy(t.gameObject);
+            var book = GameSession.State.Abilities;
+            float y = 0;
+            // nejdřív to, co se dá dát na tlačítko
+            var shown = teacher.HasValue ? config.skills.Abilities.Where(a => a.Teacher == teacher.Value).OrderBy(a => a.Skill).ThenBy(a => a.RequiredLevel)
+                : config.skills.Abilities.Where(a => book.Has(a.Id)).OrderBy(a => a.Kind == AbilityKind.Passive);
+            foreach (var ability in shown)
+            {
+                var a = ability;
+                Row(y, a);
+                if (teacher.HasValue) TeachButton(y, a);
+                else if (a.Kind == AbilityKind.Passive) UiKit.Text("Passive", list, config.font, Loc.T("Always on"), 11, Muted, new Vector2(1, 1), new Vector2(-6, y - 16), new Vector2(140, 16), TextAlignmentOptions.TopRight, new Vector2(1, 1));
+                else
+                {
+                    if (book.CanEquip(1, a)) Button(y, 0, 50, "Q", book.Slot(1) == a.Id ? Accent : Calm, () => Equip(1, a));
+                    Button(y, 56, 130, Loc.T("Right button"), book.Slot(0) == a.Id ? Accent : Calm, () => Equip(0, a));
+                }
+                y -= RowHeight;
+            }
+            UiKit.FitRows(list, -y);
+            if (y == 0) UiKit.Text("None", list, config.font, Loc.T("You know no abilities yet. The specialists in the village teach them."), 12, Muted, new Vector2(0, 1), Vector2.zero, new Vector2(ListWidth, 20));
+        }
+
+        private void TeachButton(float y, AbilityDefinition a)
+        {
+            var check = Training.Check(GameSession.State, a, a.Price);
+            if (check == LearnResult.AlreadyKnown) Button(y, 0, 170, Loc.T("Known"), Locked, () => { });
+            else if (check == LearnResult.LevelTooLow) Button(y, 0, 170, Loc.F("{0} level {1}", Loc.T(a.Skill.ToString()), a.RequiredLevel), Locked, () => Learn(a));
+            else Button(y, 0, 170, Loc.F("Learn for {0}", a.Price), check == LearnResult.Ok ? Accent : Calm, () => Learn(a));
+        }
+
+        private void Row(float y, AbilityDefinition a)
+        {
+            var tl = new Vector2(0, 1);
+            var cell = UiKit.Image("Icon", list, tl, new Vector2(0, y), new Vector2(45, 45), Color.black);
+            PixelUi.SetIcon(PixelUi.IconIn(cell.rectTransform), a.Icon);
+            UiKit.Text("Name", list, config.font, a.RaisesCap && teacher.HasValue ? Loc.F("{0} (raises {1} to {2})", a.DisplayName, Loc.T(a.Skill.ToString()), a.RequiredLevel < 20 ? 20 : 30) : a.DisplayName,
+                13, Color.white, tl, new Vector2(54, y - 5), new Vector2(570, 18));
+            UiKit.Text("Info", list, config.font, a.Description + (a.ManaCost > 0 ? " " + Loc.F("Mana {0}.", a.ManaCost) : ""), 11, Muted, tl, new Vector2(54, y - 25), new Vector2(570, 16));
+        }
+
+        private void Button(float y, float fromRight, float width, string label, Color color, System.Action onClick) =>
+            UiKit.Button("Action", list, config.font, label, 11, new Vector2(1, 1), new Vector2(-fromRight, y - 9), new Vector2(width, 28), color, () =>
+            {
+                if (Time.unscaledTime < nextClick) return;
+                nextClick = Time.unscaledTime + ClickPause;
+                onClick();
+            });
+    }
+}

@@ -32,7 +32,7 @@ namespace TFC.Game
         public bool HasRisen => revival.HasRisen;
         public UrnObject Urn => urn;
         /// <summary>Jde poznat z dálky, že teď udeří (bot, testy).</summary>
-        public bool IsWindingUp => sweep.Phase == BossAttackPhase.Windup;
+        public override bool IsWindingUp => sweep.Phase == BossAttackPhase.Windup;
         public override bool CanBeHit => revival == null || revival.Phase == BoneRevivalPhase.Fighting;
         public override bool OwnsColor => sweep != null && (IsWindingUp || charger.Phase != ChargerPhase.Idle);
         protected override string DefeatText => Loc.T("The Bone Knight will not rise again.");
@@ -50,6 +50,7 @@ namespace TFC.Game
         public override void Setup(DungeonBootstrap arena)
         {
             base.Setup(arena);
+            if (Summoned) { revival.BreakUrn(); return; } // slabší verze: urnu nemá a podruhé nevstane
             var spots = arena.Floor.Rooms[0].AnchorPositions(RoomAnchorKind.Urn);
             if (spots.Count == 0) { Debug.LogError("[BoneKnightAI] Aréna nemá kotvu Urn."); return; }
             urn = UrnObject.Create(Body.Config, spots[Body.Rng.Next(spots.Count)], Body.Definition.UrnHp, OnUrnBroken);
@@ -72,7 +73,7 @@ namespace TFC.Game
             if (sweep.Tick(dt, Body.InReach))
             {
                 Body.Renderer.color = Color.white;
-                if (Body.InReach) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                if (Body.InReach) Body.HurtPlayer();
             }
             else ShowWindup(sweep);
         }
@@ -97,7 +98,7 @@ namespace TFC.Game
                 case ChargerPhase.Charge:
                     mark.Hide();
                     if (Body.Move(dirLock * def.ChargeSpeed * dt)) charger.NotifyWallHit();
-                    if (Body.InReach && charger.RegisterPlayerHit()) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                    if (Body.InReach && charger.RegisterPlayerHit()) Body.HurtPlayer();
                     return true;
                 case ChargerPhase.Stunned:
                     mark.Hide();

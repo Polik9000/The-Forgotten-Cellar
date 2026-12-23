@@ -48,7 +48,7 @@ namespace TFC.Game
             }
         }
 
-        public bool TakeDamage(float dmg, Vector2 from, bool magic = false, RuneEffects runes = default)
+        public bool TakeDamage(float dmg, Vector2 from, SkillId by = SkillId.Melee, RuneEffects runes = default)
         {
             if (egg == null || !egg.Break()) return false;
             var fx = World.MakeSprite("EggBurst", sr.sprite, transform.position, 1500);

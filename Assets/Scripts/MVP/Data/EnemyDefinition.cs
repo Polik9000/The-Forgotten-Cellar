@@ -118,6 +118,49 @@ namespace TFC.Game
         [Tooltip("Životy urny na kraji arény (Kostěný rytíř).")]
         [SerializeField] private float urnHp;
 
+        [Header("Stín: na silném světle")]
+        [Tooltip("Násobič ran, které dostane na světle pochodně, lucerny nebo kouzla, a jeho rychlosti v něm.")]
+        [SerializeField] private float brightDamage = 1.5f;
+        [SerializeField] private float brightSpeed = 0.6f;
+
+        [Header("Kultista: kletba")]
+        [Tooltip("Jak dlouho hráče po kletbě nic nevyléčí (s). Kouzlí ji po dobu nápřahu, pauzu má z rychlosti střelby.")]
+        [SerializeField] private float curseTime;
+
+        [Header("Kamenný golem: kůže")]
+        [Tooltip("Kolik ubere z každé rány (roste s patrem) a jaký díl projde vždycky.")]
+        [SerializeField] private float armor;
+        [SerializeField, Range(0f, 1f)] private float leastDamage = 0.35f;
+        [Tooltip("Násobič ran do zmrzlého (runa Led, ledová past).")]
+        [SerializeField] private float chilledDamage = 1.3f;
+
+        [Header("Učitelé: zvláštní útoky")]
+        [Tooltip("Pauza mezi zvláštními útoky (s); ve druhé fázi kratší.")]
+        [SerializeField] private float moveRest = 2.5f;
+        [Tooltip("Jak dlouho trvá ten, který chvíli drží (štítová hradba, úkryt, neviditelnost).")]
+        [SerializeField] private float moveTime = 3f;
+        [Tooltip("Označené místo dopadu: poloměr, za jak dlouho rána přijde a kolik jich je.")]
+        [SerializeField] private float zoneRadius = 1.3f;
+        [SerializeField] private float zoneDelay = 1f;
+        [SerializeField] private int zoneCount = 3;
+        [Tooltip("Síla zvláštního útoku vůči obyčejné ráně.")]
+        [SerializeField] private float zoneDamage = 1f;
+        [Tooltip("Kdo mu pomáhá (lovecký pes, kopie) a kolik jich smí být naráz.")]
+        [SerializeField] private EnemyDefinition helper;
+        [SerializeField] private int maxHelpers;
+        [Tooltip("Kolik pastí nebo krystalů po aréně rozmístí.")]
+        [SerializeField] private int props;
+
+        public float MoveRest => moveRest;
+        public float MoveTime => moveTime;
+        public float ZoneRadius => zoneRadius;
+        public float ZoneDelay => zoneDelay;
+        public int ZoneCount => zoneCount;
+        public float ZoneDamage => zoneDamage;
+        public EnemyDefinition Helper => helper;
+        public int MaxHelpers => maxHelpers;
+        public int Props => props;
+
         public string Id => id;
         public string DisplayName => Loc.T(displayName);
         public float MaxHp => maxHp;
@@ -140,7 +183,9 @@ namespace TFC.Game
         public float BodyRadius => bodyRadius;
         public bool ScalesWithFloor => scalesWithFloor;
         /// <summary>Boss vrstvy: má vlastní arénu a pruh životů.</summary>
-        public bool IsBoss => behavior == EnemyBehavior.Boss || behavior == EnemyBehavior.BoneKnight;
+        public bool IsBoss => behavior == EnemyBehavior.Boss || behavior == EnemyBehavior.BoneKnight || behavior == EnemyBehavior.DarkLord || IsTeacher;
+        /// <summary>Učitel některé z tříd (A6): čeká v kapli na svého žáka.</summary>
+        public bool IsTeacher => behavior == EnemyBehavior.Archmage || behavior == EnemyBehavior.Commander || behavior == EnemyBehavior.Huntmaster || behavior == EnemyBehavior.Guildmaster;
         public int MaxPerFloor => maxPerFloor;
         public IReadOnlyList<EnemyDefinition> Companions => companions;
         public bool LeavesBones => leavesBones;
@@ -193,6 +238,12 @@ namespace TFC.Game
         public float ReviveCooldown => reviveCooldown;
         public float ReviveHpFraction => reviveHpFraction;
         public float UrnHp => urnHp;
+        public float BrightDamage => brightDamage;
+        public float BrightSpeed => brightSpeed;
+        public float CurseTime => curseTime;
+        public float LeastDamage => leastDamage;
+        public float ChilledDamage => chilledDamage;
+        public float ArmorOnFloor(int floor) => scalesWithFloor ? EnemyScaling.Scale(armor, floor) : armor;
         public BossParams Boss => new BossParams(webInterval, eggInterval, eggHatchTime, maxEggs);
         public TongueAttack CreateTongue() => new TongueAttack(tongueRange, tongueWindup, tongueCooldown);
         public KiteBehavior CreateKite() => new KiteBehavior(keepDistanceMin, keepDistanceMax, shotCooldown);

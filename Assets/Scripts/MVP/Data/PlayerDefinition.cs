@@ -19,6 +19,14 @@ namespace TFC.Game
         [SerializeField] private float moveSpeed = 5f;
         [Tooltip("Obrana, kterou má i bez výbavy.")]
         [SerializeField] private float baseDefense;
+        [SerializeField] private float baseMana = 10f;
+        [Tooltip("Zbraně, které mu padají z truhel a které mu nabídne Martin.")]
+        [SerializeField] private WeaponKind weapon;
+        [Tooltip("Co umí od začátku. První použitelná je na pravém tlačítku.")]
+        [SerializeField] private List<AbilityDefinition> startingAbilities = new List<AbilityDefinition>();
+        [Tooltip("Pasivka třídy: násobič zranění z pastí a o kolik větší šanci má při krádeži.")]
+        [SerializeField] private float trapDamage = 1f;
+        [SerializeField] private float stealBonus;
         [SerializeField] private Sprite spriteRight;
         [SerializeField] private Sprite spriteLeft;
         [Tooltip("Co má na začátku nové hry. Zbraň jde do ruky, výbava na sebe.")]
@@ -26,6 +34,10 @@ namespace TFC.Game
         [Tooltip("První stránka intra (kdo ho učil), anglicky. Prázdné = výchozí text.")]
         [SerializeField, TextArea] private string introFirstPage;
 
+        [Tooltip("Kdo postavu učil: čeká na ni na konci kaple.")]
+        [SerializeField] private EnemyDefinition teacher;
+
+        public EnemyDefinition Teacher => teacher;
         public string Id => id;
         public string DisplayName => displayName;
         public string ClassName => Loc.T(className);
@@ -36,6 +48,11 @@ namespace TFC.Game
         /// <summary>Rychlost chůze (dlaždice/s).</summary>
         public float MoveSpeed => moveSpeed;
         public float BaseDefense => baseDefense;
+        public float BaseMana => baseMana;
+        public WeaponKind Weapon => weapon;
+        public IReadOnlyList<AbilityDefinition> StartingAbilities => startingAbilities;
+        public float TrapDamage => trapDamage;
+        public float StealBonus => stealBonus;
         public Sprite SpriteRight => spriteRight;
         public Sprite SpriteLeft => spriteLeft != null ? spriteLeft : spriteRight;
         public IReadOnlyList<ItemDefinition> StartingItems => startingItems;

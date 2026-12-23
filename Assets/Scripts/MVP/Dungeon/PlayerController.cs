@@ -46,7 +46,8 @@ namespace TFC.Game
         /// <summary>O kolik je tělo při chůzi zrovna nadhozené (dlaždice).</summary>
         public float WalkBob { get; private set; }
         /// <summary>Sekundy od posledního úderu.</summary>
-        public float SinceAttack => AttackCooldown - attackCd;
+        public float SinceAttack => lastCooldown - attackCd;
+        private float lastCooldown = AttackCooldown;
 
         public static PlayerController Create(GameConfig config, Vector2 pos, IPlayerInput input)
         {
@@ -68,6 +69,8 @@ namespace TFC.Game
             var ys = go.AddComponent<YSort>();
             ys.anchor = go.transform;
             HeldItemView.Create(pc);
+            pc.Abilities = go.AddComponent<PlayerAbilities>();
+            pc.Abilities.Init(pc, config);
             return pc;
         }
 
@@ -102,20 +105,86 @@ namespace TFC.Game
             if (rb == null) rb = GetComponent<Rigidbody2D>();
         }
 
-        public void Pull(Vector2 target) { pullTarget = target; pullTimer = 0.25f; }
+        public void Pull(Vector2 target)
+        {
+            if (evade > 0) return; // uprostřed úskoku ho jazyk mine
+            pullTarget = target; pullTimer = 0.25f * (1f - GameSession.Power(AbilityId.FirmStance));
+        }
 
         private readonly StunStatus stun = new StunStatus();
         public bool IsStunned => stun.IsActive;
-        public void Stun(float seconds) => stun.Apply(seconds);
+        /// <summary>Pevný postoj omráčení zkrátí.</summary>
+        public void Stun(float seconds) => stun.Apply(seconds * (1f - GameSession.Power(AbilityId.FirmStance)));
+
+        public PlayerAbilities Abilities { get; private set; }
+        /// <summary>Kam teď hráč míří (jednotkový směr).</summary>
+        public Vector2 AimDir { get; private set; } = Vector2.down;
+        /// <summary>Kam míří myš ve světě, null = míří se samo na nejbližšího.</summary>
+        public Vector2? AimPoint { get; private set; }
+        /// <summary>Kudy smí letět jeho střely (startovní místnost patra), null = kamkoli.</summary>
+        public Func<Rect?> ShotCage { get; set; }
+        public bool HoldsRanged => GameSession.Stats.WeaponKind != WeaponKind.Melee;
+        public bool IsMoving => MoveDir != Vector2.zero;
+        /// <summary>Kam právě jde (jednotkový směr), nula = stojí.</summary>
+        public Vector2 MoveDir { get; private set; }
+
+        private Vector2 dash;
+        private float dashTimer, evade;
+        public bool IsDashing => dashTimer > 0;
+
+        /// <summary>Rychlý přesun (úskok, odskok): po tu dobu hráče nic nezasáhne a pohyb neovládá.</summary>
+        public void Dash(Vector2 dir, float speed, float seconds, float safeSeconds)
+        {
+            dash = dir.normalized * speed;
+            dashTimer = seconds;
+            evade = Mathf.Max(evade, safeSeconds);
+        }
+
+        /// <summary>Propadl se: rána bez ohledu na obranu a návrat na pevnou zem.</summary>
+        public void FallAndReturn(float damage, Vector2 to, float dazed)
+        {
+            HurtTrue(damage, "chasm");
+            if (IsDead) return;
+            rb.linearVelocity = Vector2.zero;
+            rb.position = to;
+            transform.position = to;
+            pullTimer = dashTimer = 0f;
+            Stun(dazed);
+            invuln = Mathf.Max(invuln, HurtInvulnerability);
+        }
+
+        /// <summary>Přesune hráče jinam (dveře, cesta mezi dvorkem a vesnicí).</summary>
+        public void Place(Vector2 to)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.position = to;
+            transform.position = to;
+        }
+
+        /// <summary>Obnoví životy nejvýš do plných a vrátí, kolik jich přibylo.</summary>
+        public static float Heal(float hp) => GameSession.Heal(hp);
 
         /// <summary>Kdo hráči naposledy ubral HP (Id nepřítele, "hunger", "poison"); příčina smrti pro playtest log.</summary>
         public string LastDamageSource { get; private set; } = "unknown";
 
         /// <summary>Zásah od nepřítele. Vrací true, když hráč poškození skutečně utržil (ne při nesmrtelnosti po zásahu).</summary>
-        public bool Hurt(float raw, string source = "unknown")
+        /// <param name="from">Odkud rána přišla: kryt zastaví jen rány zepředu.</param>
+        /// <param name="by">Kdo udeřil zblízka (trny mu část vrátí).</param>
+        public bool Hurt(float raw, string source = "unknown", Vector2? from = null, EnemyController by = null)
         {
-            if (IsDead || Invulnerable || invuln > 0) return false;
-            float dmg = Mathf.Max(1f, raw - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
+            if (IsDead || Invulnerable || invuln > 0 || evade > 0) return false;
+            bool blocked = from.HasValue && Abilities.Blocks(from.Value);
+            float dmg = Mathf.Max(blocked ? 0f : 1f, raw * (blocked ? 1f - GameSession.Power(AbilityId.Block) : 1f) - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
+            dmg = Abilities.Absorb(dmg);
+            Abilities.OnStruck(by);
+            if (dmg <= 0)
+            {
+                // rána skončila na štítu: cvičí obranu stejně jako zásah, ale nic neubere
+                GameSession.AwardHit();
+                invuln = HurtInvulnerability * 0.5f;
+                return false;
+            }
+            if (GameSession.PlayerHp - dmg <= 0 && Abilities.LastStand()) dmg = Mathf.Max(0f, GameSession.PlayerHp - 1f);
             GameSession.PlayerHp -= dmg;
             LastDamageSource = source;
             GameEvents.RaisePlayerHurt(dmg, source);
@@ -153,6 +222,8 @@ namespace TFC.Game
             if (IsDead) return;
             attackCd -= Time.deltaTime;
             invuln -= Time.deltaTime;
+            evade -= Time.deltaTime;
+            dashTimer -= Time.deltaTime;
             flash -= Time.deltaTime;
             sr.color = flash > 0 ? new Color(1f, 0.4f, 0.4f) : Color.white;
             if (invuln > 0 && flash <= 0) sr.color = new Color(1, 1, 1, (Mathf.FloorToInt(Time.time * 20) % 2 == 0) ? 0.5f : 1f);
@@ -168,8 +239,11 @@ namespace TFC.Game
             NearestInteractable = Interactable.Nearest(transform.position);
 
             Vector2 mv = Vector2.ClampMagnitude(cmd.move, 1f);
+            MoveDir = mv.sqrMagnitude > 0.01f ? mv.normalized : Vector2.zero;
+            TakeAim(cmd);
+            Abilities.Tick(Time.deltaTime, cmd);
             if (mv.sqrMagnitude > 0.01f && SinceAttack >= SwingTime) Facing = mv.normalized;
-            float speed = character.MoveSpeed * GameSession.State.Skills.SpeedMultiplier * (1f + GameSession.Stats.Runes.Speed) * GameSession.Slow.SpeedMultiplier;
+            float speed = character.MoveSpeed * GameSession.State.Skills.SpeedMultiplier * (1f + GameSession.Stats.Runes.Speed) * Mathf.Lerp(GameSession.Slow.SpeedMultiplier, 1f, GameSession.Power(AbilityId.LightFoot)) * Abilities.SpeedMultiplier;
             // skutečně ujitá dráha: kdo jde proti zdi nebo ho táhne ropucha, nic se nenaučí
             Vector2 here = transform.position;
             if (pullTimer <= 0 && mv.sqrMagnitude > 0.01f) GameSession.AwardWalk(Mathf.Min(Vector2.Distance(here, lastPosition), speed * Time.deltaTime));
@@ -181,6 +255,7 @@ namespace TFC.Game
                 if (pull.magnitude < 0.25f) pullTimer = 0; // je u ropuchy, dál by kolem cíle jen cukal
                 rb.linearVelocity = pull.normalized * 14f;
             }
+            else if (dashTimer > 0) rb.linearVelocity = dash;
             else rb.linearVelocity = mv * speed;
 
             // Tobiasova kresba nemá snímky chůze: při pohybu se tělo jen lehce houpe, otáčí se mezi SR a SL.
@@ -205,17 +280,64 @@ namespace TFC.Game
         private void UseHeld()
         {
             var held = GameSession.State.Inventory.SelectedHotbarItem;
-            if (held != null && (held.Type == ItemType.Food || held.Type == ItemType.Consumable)) GameSession.UseSelected();
-            else if (attackCd <= 0) Attack();
+            if (held != null && (held.Type == ItemType.Food || held.Type == ItemType.Consumable))
+            {
+                if (held.HealAmount > 0 && IsCursed) { GameSession.Say(Loc.T("The curse keeps you from healing.")); return; }
+                GameSession.UseSelected();
+            }
+            else if (attackCd <= 0 && !Abilities.HandsBusy) Attack();
+        }
+
+        /// <summary>Kletba kultisty: dokud trvá, nic hráče nevyléčí.</summary>
+        public bool IsCursed => GameSession.IsCursed;
+
+        /// <summary>Kam míří: na myš, bez ní na nejbližšího nepřítele v dostřelu, jinak kam jde.</summary>
+        private void TakeAim(PlayerCommands cmd)
+        {
+            AimPoint = cmd.hasAim ? cmd.aimPoint : (Vector2?)null;
+            Vector2 here = transform.position, to = Facing;
+            if (AimPoint.HasValue) to = AimPoint.Value - here;
+            else
+            {
+                var near = Hittables.Nearest(here, AutoAimRange, h => !LineOfSight.Blocked(here, h.Position));
+                if (near != null) to = (Vector2)near.Position - here;
+            }
+            if (to.sqrMagnitude > 0.01f) AimDir = to.normalized;
+        }
+        private const float AutoAimRange = 9f;
+
+        /// <summary>Pauza mezi útoky zbraní, kterou drží.</summary>
+        private float WeaponCooldown
+        {
+            get
+            {
+                var held = GameSession.State.Inventory.HeldWeapon;
+                float baseCd = held != null && held.AttackCooldown > 0 ? held.AttackCooldown : AttackCooldown;
+                return baseCd * GameSession.State.Skills.CooldownMultiplier(GameSession.Stats.WeaponKind);
+            }
         }
 
         public void Attack()
         {
-            attackCd = AttackCooldown;
+            attackCd = lastCooldown = WeaponCooldown;
             GameEvents.RaisePlayerAttacked();
+            if (HoldsRanged) { LookAt(AimDir); Abilities.ShootWeapon(); }
+            else Strike(1f, false);
+        }
+
+        private void LookAt(Vector2 dir)
+        {
+            Facing = dir;
+            if (Mathf.Abs(Facing.x) > 0.1f) sr.sprite = Facing.x < 0 ? spriteLeft : spriteRight;
+        }
+
+        /// <summary>Úder zblízka: všichni před hráčem (nebo při otočce kolem něj).</summary>
+        /// <param name="power">Násobič poškození (těžký úder).</param>
+        public void Strike(float power, bool allAround, float extraReach = 0f)
+        {
             // Zaměřit nejbližšího nepřítele v dosahu (auto-aim), jinak směr chůze.
             IHittable target = null;
-            float best = AttackReach;
+            float best = AttackReach + extraReach;
             foreach (var e in Hittables.All)
             {
                 if (!e.CanBeHit) continue;
@@ -224,22 +346,26 @@ namespace TFC.Game
             }
             if (target != null)
             {
-                Facing = ((Vector2)(target.Position - transform.position)).normalized;
-                if (Mathf.Abs(Facing.x) > 0.1f) sr.sprite = Facing.x < 0 ? spriteLeft : spriteRight;
+                LookAt(((Vector2)(target.Position - transform.position)).normalized);
             }
-            float dmg = GameSession.Stats.HitDamage;
-            var runes = GameSession.Stats.Runes;
+            // i s lukem nebo holí v ruce se dá praštit, ale jen pěstí
+            float dmg = (HoldsRanged ? PlayerStats.UnarmedDamage : GameSession.Stats.HitDamage) * power * Abilities.MeleeBonus();
+            var runes = Abilities.MeleeEffects(GameSession.Stats.Runes);
             bool hurtSomebody = false;
             foreach (var e in Hittables.Copy())
             {
                 if (!e.CanBeHit) continue;
                 Vector2 to = e.Position - transform.position;
-                if (to.magnitude <= AttackReach + e.ExtraReach && Vector2.Dot(to.normalized, Facing) > -0.2f) hurtSomebody |= e.TakeDamage(dmg, transform.position, false, runes);
+                if (to.magnitude <= AttackReach + extraReach + e.ExtraReach && (allAround || Vector2.Dot(to.normalized, Facing) > -0.2f)) hurtSomebody |= e.TakeDamage(dmg, transform.position, SkillId.Melee, runes);
             }
             if (hurtSomebody) GameSession.HealByHit();
-            var fx = World.MakeSprite("Slash", art.slash, transform.position + (Vector3)(Facing * 0.9f) + Vector3.up * 0.5f, 2000, null);
-            fx.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(Facing.y, Facing.x) * Mathf.Rad2Deg - 90f);
-            fx.AddComponent<TimedVisual>().life = SwingTime;
+            for (int i = allAround ? 1 : 4; i <= 4; i++)
+            {
+                var around = (Vector2)(Quaternion.Euler(0, 0, 90f * i) * Facing);
+                var ring = World.MakeSprite("Slash", art.slash, transform.position + (Vector3)(around * 0.9f) + Vector3.up * 0.5f, 2000, null);
+                ring.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(around.y, around.x) * Mathf.Rad2Deg - 90f);
+                ring.AddComponent<TimedVisual>().life = SwingTime;
+            }
         }
     }
 

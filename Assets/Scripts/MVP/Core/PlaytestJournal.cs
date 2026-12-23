@@ -108,6 +108,14 @@ namespace TFC.Core
             return Add(t, "run_start seed=" + I(seed) + Optional("character", character));
         }
 
+        /// <summary>Odložená výprava pokračuje; délka se počítá od pokračování.</summary>
+        public IReadOnlyList<string> RunResume(float t, int floor)
+        {
+            runStart = t;
+            floorStart = null;
+            return Add(t, "run_resume floor=" + I(floor));
+        }
+
         public IReadOnlyList<string> FloorEnter(float t, int floor, bool bossArena, string layer = null)
         {
             floorStart = t;
@@ -165,6 +173,9 @@ namespace TFC.Core
 
         public IReadOnlyList<string> RuneInserted(float t, string item, string rune)
             => Add(t, "rune_insert item=" + Word(item) + " rune=" + Word(rune));
+
+        public IReadOnlyList<string> AbilityLearned(float t, string ability)
+            => Add(t, "ability_learn ability=" + Word(ability));
 
         /// <summary>Hrobník oživil kostlivce.</summary>
         public IReadOnlyList<string> EnemyRevived(float t, string enemy)

@@ -12,12 +12,17 @@ namespace TFC.Core
         Sold,
         WellCollected,
         RunesChanged,
+        Learned,
+        VillageChanged,
+        StoryChanged,
         ReturnedToVillage,
         Died,
         RunStarted,
         FloorChanged,
         WellSent,
         Quit,
+        Suspended,
+        Resumed,
     }
 
     /// <summary>
@@ -74,6 +79,21 @@ namespace TFC.Core
             return r;
         }
 
+        /// <summary>Práce ve vesnici (opravy, odčarování, úplatek, krádež). Uloží se i chycená krádež, aby nešla zkusit znovu načtením.</summary>
+        public VillageResult Village(GameState state, Func<VillageResult> work)
+        {
+            var r = work();
+            if (r == VillageResult.Ok || r == VillageResult.Caught) Save(state, SaveReason.VillageChanged);
+            return r;
+        }
+
+        public LearnResult Learn(GameState state, IAbility ability, int price)
+        {
+            var r = Training.TryLearn(state, ability, price);
+            if (r == LearnResult.Ok) Save(state, SaveReason.Learned);
+            return r;
+        }
+
         public RunState StartRun(GameState state, int seed, DungeonPlan plan = null)
         {
             var run = RunFlow.StartRun(state, seed, plan);
@@ -89,23 +109,25 @@ namespace TFC.Core
             return true;
         }
 
-        public WellSendResult SendToWell(GameState state, SlotRef slot)
+        public WellSendResult SendToWell(GameState state, SlotRef slot, float capacity = float.PositiveInfinity)
         {
-            var r = WellSend.TrySend(state, slot);
+            var r = WellSend.TrySend(state, slot, capacity);
             if (r == WellSendResult.Ok) Save(state, SaveReason.WellSent);
             return r;
         }
 
-        public void ReturnToVillage(GameState state, HungerMeter hunger = null)
+        public void ReturnToVillage(GameState state, HungerMeter hunger = null, Action arrive = null)
         {
             RunFlow.ReturnToVillage(state, hunger);
+            arrive?.Invoke();
             Save(state, SaveReason.ReturnedToVillage);
         }
 
         /// <summary>Smrt: nejdřív pravidla A3 (<see cref="RunFlow.ApplyDeath"/>), pak uložení už bez věcí z kobky.</summary>
-        public List<IItem> Die(GameState state, HungerMeter hunger = null)
+        public List<IItem> Die(GameState state, HungerMeter hunger = null, Action arrive = null)
         {
             var lost = RunFlow.ApplyDeath(state, hunger);
+            arrive?.Invoke();
             Save(state, SaveReason.Died);
             return lost;
         }

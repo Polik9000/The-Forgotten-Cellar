@@ -15,6 +15,7 @@ namespace TFC.Tests.EditMode
     /// </summary>
     [TestFixture("cellar")]
     [TestFixture("crypts")]
+    [TestFixture("chapel")]
     public class RoomTemplateTests
     {
         private static readonly Doors[] Dirs = { Doors.North, Doors.East, Doors.South, Doors.West };
@@ -86,7 +87,7 @@ namespace TFC.Tests.EditMode
         [Test]
         public void Layer_HasItsOwnFloorAndPillars()
         {
-            var tiles = new[] { "cellar", "crypts" }.Select(id => LoadLayer(id).Rooms.tiles[TileIdx.Floor]).ToList();
+            var tiles = new[] { "cellar", "crypts", "chapel" }.Select(id => LoadLayer(id).Rooms.tiles[TileIdx.Floor]).ToList();
             CollectionAssert.AllItemsAreUnique(tiles);
         }
 
@@ -265,7 +266,7 @@ namespace TFC.Tests.EditMode
                 for (int x = 0; x < t.size.x; x++)
                     foreach (var dt in doorTiles) Assert.AreNotSame(set.tiles[dt], t.floor.GetTile(new Vector3Int(x, y, 0)));
 
-            if (layer == "crypts")
+            if (layer != "cellar")
             {
                 // urna Kostěného rytíře stojí na kraji arény (A6)
                 foreach (var u in t.Anchors(RoomAnchorKind.Urn))

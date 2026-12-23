@@ -21,10 +21,45 @@ namespace TFC.Game
         public double walkingXp;
         public int lootingLevel = 1;
         public double lootingXp;
+        public int rangedLevel = 1;
+        public double rangedXp;
+        public int magicLevel = 1;
+        public double magicXp;
+        /// <summary>Kolik stropů má který skill zvednutých (pořadí SkillId). Starší save je nemá, stropy tehdy nebyly.</summary>
+        public int[] limitsRaised = new int[0];
+        /// <summary>Jména naučených schopností (AbilityId) a co je na pravém tlačítku a na druhé klávese.</summary>
+        public string[] abilities = new string[0];
+        public string[] abilitySlots = new string[0];
+        /// <summary>Jméno obtížnosti; starší save ji nemá, platí Medium.</summary>
+        public string difficulty = "";
+        /// <summary>Vesnice: stupně oprav (pořadí Repair), materiál, úložiště, podezření.</summary>
+        public int[] repairs = new int[0];
+        public int material;
+        public string[] storage = new string[0];
+        public float suspicion;
+        public bool plainClothes;
+        public bool ambushed;
+        public bool caughtThisVisit;
+        public int stolenThisVisit, soldThisVisit;
+        public bool giftThisVisit;
+        /// <summary>Příběh: nalezené deníky, vyslechnuté věty, nejhlubší patro, konec.</summary>
+        public string[] diaries = new string[0];
+        public string[] heard = new string[0];
+        public int deepestFloor;
+        public bool finished;
+        public bool endingPending;
         public bool introSeen;
         /// <summary>Id postavy. Starší save ho nemá (""), tehdy byl jen zloděj.</summary>
         public string character = "";
         /// <summary>Hra se uložila během výpravy (po dalším spuštění se vyhodnotí jako smrt).</summary>
         public bool inRun;
+        /// <summary>Výprava odložená na začátku patra: po načtení pokračuje, místo aby se počítala jako smrt.</summary>
+        public bool suspended;
+        public int runSeed;
+        public int runFloor;
+        public float runHp;
+        public float runHunger;
+        public bool wellUsed;
+        public string[] gearFound = new string[0];
     }
 }

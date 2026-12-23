@@ -45,7 +45,7 @@ namespace TFC.Tests
             {
                 var text = HudText.StatsColumn(new PlayerStats(20, s.Inventory, s.Skills), s.Skills);
                 Assert.AreEqual("Max HP 22\nDefense 0\nDamage 2.18\n\nMelee Lv 4\nXP 0.0/13.3\n\nDefense Lv 3\nXP 0.0/12.1"
-                    + "\n\nWalking Lv 1\nXP 0.0/10.0\n\nLooting Lv 1\nXP 0.0/10.0", text);
+                    + "\n\nWalking Lv 1\nXP 0.0/10.0\n\nLooting Lv 1\nXP 0.0/10.0\n\nRanged Lv 1\nXP 0.0/10.0\n\nMagic Lv 1\nXP 0.0/10.0", text);
             }
             finally { Thread.CurrentThread.CurrentCulture = before; }
         }

@@ -12,6 +12,8 @@ namespace TFC.Game
         public static GameState State { get; private set; }
         public static Shop Shop { get; private set; }
         public static Runesmith Runesmith { get; private set; }
+        public static Village Village { get; private set; }
+        public static DifficultyRules Difficulty { get; private set; }
         public static RuneRules RuneRules { get; private set; }
         public static HungerMeter Hunger { get; private set; }
         public static PlayerStats Stats { get; private set; }
@@ -40,6 +42,11 @@ namespace TFC.Game
         public static event Action<string> Message;
         public static string LastMessage { get; private set; } = "";
         public static float LastMessageTime { get; private set; } = -100f;
+
+        /// <summary>Co říká postava (učitel, pán zla): zobrazí se dole v rámečku a déle než obyčejná hláška.</summary>
+        public static string LastSpeech { get; private set; } = "";
+        public static float LastSpeechTime { get; private set; } = -100f;
+        public static void Speak(string text) { LastSpeech = text; LastSpeechTime = Time.unscaledTime; }
 
         public static void Say(string text)
         {
@@ -105,13 +112,16 @@ namespace TFC.Game
         /// New Game v menu: nový stav (počáteční mince a výbava postavy) a hned se uloží, intro ještě neviděno.
         /// Bez vybrané postavy (testy, scéna spuštěná přímo v editoru) platí výchozí.
         /// </summary>
-        public static void NewGame(GameConfig config, PlayerDefinition character = null)
+        public static void NewGame(GameConfig config, PlayerDefinition character = null, Difficulty difficulty = Core.Difficulty.Medium)
         {
             if (character == null) character = config.characters[0];
             var state = GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, character.StartingItems.ToArray<IItem>());
             state.CharacterId = character.Id;
+            state.Difficulty = difficulty;
+            foreach (var a in character.StartingAbilities) state.Abilities.Learn(a);
             SetState(config, state);
             AutoSave.Save(State, SaveReason.NewGame);
+            ArrivesHome = false;
         }
 
         /// <summary>
@@ -123,7 +133,7 @@ namespace TFC.Game
             bool loaded = false;
             GameState state = null;
             System.Collections.Generic.List<IItem> lost = null;
-            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded, out lost);
+            if (HasSave) state = Saves.Load(config.catalog, config.skills, out loaded, out lost, config.Plan());
             if (!loaded)
             {
                 if (HasSave) Saves.KeepUnreadable();
@@ -131,6 +141,8 @@ namespace TFC.Game
                 return false;
             }
             SetState(config, state);
+            ArrivesHome = true;
+            if (State.Suspended != null) Resume();
             // bez vysvětlení by to vypadalo, že hra věci z kobky prostě ztratila
             if (lost != null) Say(lost.Count > 0
                 ? Loc.F("You quit during a run, so the cellar kept {0} item(s).", lost.Count)
@@ -138,20 +150,50 @@ namespace TFC.Game
             return true;
         }
 
+        /// <summary>
+        /// „Uložit a odejít“ na začátku patra. Stav zůstane odložený, i když se pak zapisuje znovu při vypnutí hry.
+        /// </summary>
+        public static void SuspendRun()
+        {
+            State.Suspended = new SuspendedRun(PlayerHp, Hunger.Value);
+            AutoSave.Save(State, SaveReason.Suspended);
+            UiOpen = false;
+        }
+
+        /// <summary>Pokračování odložené výpravy. Save se hned přepíše na běžnou výpravu: další odchod už se počítá jako smrt.</summary>
+        private static void Resume()
+        {
+            PlayerHp = Mathf.Min(Stats.MaxHp + Village.Effect(State, Repair.Bed), State.Suspended.Hp);
+            Hunger.Restore(State.Suspended.Hunger);
+            State.Suspended = null;
+            AutoSave.Save(State, SaveReason.Resumed);
+            Say(Loc.F("You are back on floor {0}.", State.Run.Floor));
+            GameEvents.RaiseRunResumed(State.Run.Floor);
+        }
+
         private static void SetState(GameConfig config, GameState state)
         {
             Config = config;
             State = state;
-            Shop = config.shop.CreateShop();
+            Difficulty = config.difficulty.Rules(state.Difficulty);
+            config.difficulty.ApplyScaling();
+            Village = config.village.Create();
+            Village.Sensitivity = Difficulty.Suspicion;
+            Shop = config.shop.CreateShop(Village);
             RuneRules = config.runes.CreateRules();
             Runesmith = new Runesmith(config.runes.InsertPrice, config.runes.ExtractPrice, config.catalog.Find);
             Hunger = config.hunger.Create();
             Poison = config.status.CreatePoison();
             Slow = config.status.CreateWebSlow();
+            curse = 0f;
             Character = config.CharacterFor(State.CharacterId);
             Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
+            Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
             Rng = new System.Random(NextRunSeed != 0 ? NextRunSeed : Environment.TickCount);
             PlayerHp = Stats.MaxHp;
+            // uložená hra z doby před schopnostmi: co třída umí od začátku, se doplní
+            foreach (var a in Character.StartingAbilities) State.Abilities.Learn(a);
+            Mana = new ManaPool(MaxMana);
             UiOpen = false;
             if (!quitHooked)
             {
@@ -162,13 +204,23 @@ namespace TFC.Game
         }
         private static bool quitHooked;
 
+        /// <summary>Kde hráč ve vesnici stojí na začátku: po nové hře přichází po cestě, jinak (návrat, smrt, Continue) je doma.</summary>
+        public static bool ArrivesHome { get; private set; }
+
         public static void StartRun()
         {
+            ArrivesHome = true;
             int seed = NextRunSeed != 0 ? NextRunSeed : Rng.Next(1, int.MaxValue);
             AutoSave.StartRun(State, seed, Config.Plan());
+            State.Story.Reach(1);
             Hunger.Refill();
+            Mana.Refill();
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
+            // vyspaný hráč má na začátku o něco víc životů, než kolik se dá doléčit
+            PlayerHp = Stats.MaxHp + Village.Effect(State, Repair.Bed);
+            if (State.Village.Ambushed) PlayerHp *= 1f - Village.Rules.AttackDamage;
+            State.Village.Ambushed = false;
             GameEvents.RaiseRunStarted(seed);
         }
 
@@ -176,7 +228,7 @@ namespace TFC.Game
         {
             int floor = State.IsOnRun ? State.Run.Floor : 0; // Run se při návratu zahodí
             bool wasOnRun = State.IsOnRun;
-            AutoSave.ReturnToVillage(State, Hunger);
+            AutoSave.ReturnToVillage(State, Hunger, Arrive);
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
             if (wasOnRun) GameEvents.RaiseReturnedToVillage(floor);
@@ -185,21 +237,93 @@ namespace TFC.Game
         /// <summary>Doma jed ani pavučina nepůsobí (vesnice je netiká), proto se po návratu a smrti zruší.</summary>
         private static void ClearStatuses()
         {
+            StolenItem = null;
+            curse = 0f;
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
         }
 
         /// <summary>Smrt podle A3 (věci z kobky zmizí) a uložení. Přenos do vesnice dělá volající.</summary>
+        /// <summary>Věc, kterou hráči sebral šéf cechu. Vrátí se zásahem, smrtí zloděje i hráče.</summary>
+        public static IItem StolenItem { get; private set; }
+        private static bool returning;
+
+        /// <summary>Sebere náhodnou věc z batohu nebo hotbaru, zbraň v ruce ne. Null = není co.</summary>
+        public static IItem Steal(System.Random rng)
+        {
+            if (StolenItem != null) return null;
+            var inv = State.Inventory;
+            var slots = new System.Collections.Generic.List<SlotRef>();
+            for (int i = 0; i < Inventory.BackpackSize; i++) if (inv.Get(SlotRef.Backpack(i)) != null) slots.Add(SlotRef.Backpack(i));
+            for (int i = 0; i < Inventory.HotbarSize; i++)
+            {
+                var it = inv.Get(SlotRef.Hotbar(i));
+                if (it != null && it != inv.HeldWeapon) slots.Add(SlotRef.Hotbar(i));
+            }
+            if (slots.Count == 0) return null;
+            returning = false;
+            return StolenItem = inv.Remove(slots[rng.Next(slots.Count)]);
+        }
+
+        /// <summary>Vrátí ukradenou věc. Když pro ni není místo, zkouší to dál, dokud se neuvolní.</summary>
+        public static void ReturnStolen()
+        {
+            if (StolenItem == null) return;
+            returning = true;
+            RetryReturn();
+            if (StolenItem != null) Say(Loc.T("Make room in your backpack to get your item back."));
+        }
+
+        public static void RetryReturn()
+        {
+            if (!returning || StolenItem == null || !State.Inventory.TryTake(StolenItem)) return;
+            Say(Loc.F("You got back: {0}", Name(StolenItem)));
+            StolenItem = null;
+        }
+
         public static System.Collections.Generic.List<IItem> Die()
         {
-            var lost = AutoSave.Die(State, Hunger);
+            ReturnStolen(); // dřív, než se rozhodne, co po smrti zůstane
+            var lost = AutoSave.Die(State, Hunger, () => Village.OnDeath(State));
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
             return lost;
         }
 
         /// <summary>Schody dolů (uloží). Vrací false na posledním patře a u živého bosse.</summary>
-        public static bool Descend() => AutoSave.Descend(State);
+        public static bool Descend()
+        {
+            if (!AutoSave.Descend(State)) return false;
+            State.Story.Reach(State.Run.Floor);
+            return true;
+        }
+
+        // ---------------- příběh ----------------
+
+        /// <summary>Hráč našel deník. Zůstane mu i po smrti.</summary>
+        public static void FindDiary(string id)
+        {
+            if (!State.Story.Find(id)) return;
+            AutoSave.Save(State, SaveReason.StoryChanged);
+            GameEvents.RaiseDiaryFound(id);
+        }
+
+        /// <summary>Co teď člověk ve vesnici řekne, a zapamatuje si, že to hráč slyšel.</summary>
+        public static string TalkTo(TalkerId who)
+        {
+            string text = Config.story.Says(who, State.Story, out var key);
+            if (text == null || State.Story.HasHeard(key)) return text;
+            State.Story.Hear(key);
+            AutoSave.Save(State, SaveReason.StoryChanged);
+            return text;
+        }
+
+        /// <summary>Pán zla padl: závěr se ukáže, až hráč vyjde ven (nebo ho prsten vynese).</summary>
+        public static void FinishStory()
+        {
+            State.Story.Finished = State.Story.EndingPending = true;
+            AutoSave.Save(State, SaveReason.StoryChanged);
+        }
 
         public static TradeResult Buy(IItem item) => AutoSave.Buy(Shop, State, item);
         public static TradeResult Sell(SlotRef slot) => AutoSave.Sell(Shop, State, slot);
@@ -223,10 +347,42 @@ namespace TFC.Game
             return res;
         }
 
+        // ---------------- vesnice ----------------
+
+        private static void Arrive()
+        {
+            var what = Village.OnArrival(State, Rng, out int fine);
+            switch (what)
+            {
+                case VillageEvent.Search: Say(fine > 0 ? Loc.F("The guards searched you and kept {0} coins.", fine) : Loc.T("The guards searched you and found nothing.")); break;
+                case VillageEvent.WellRobbed: Say(Loc.T("Someone emptied the well before you came. A lock would help.")); break;
+                case VillageEvent.Attack: Say(Loc.T("The villagers attacked you! You start the next run hurt.")); break;
+                default: Say(Loc.T("You climb back up.")); break;
+            }
+        }
+
+        public static VillageResult DoRepair(Repair r)
+        {
+            var res = AutoSave.Village(State, () => Village.TryRepair(State, r));
+            Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
+            return res;
+        }
+        public static VillageResult BuyMaterial() => AutoSave.Village(State, () => Village.TryBuyMaterial(State));
+        public static VillageResult BuyPlainClothes() => AutoSave.Village(State, () => Village.TryBuyPlainClothes(State));
+        public static VillageResult Disenchant(SlotRef slot) => AutoSave.Village(State, () => Village.TryDisenchant(State, slot));
+        public static VillageResult Bribe() => AutoSave.Village(State, () => Village.TryBribe(State));
+        public static VillageResult Gift() => AutoSave.Village(State, () => Village.TryGift(State));
+
+        private static float StealBonus => Character.StealBonus + Power(AbilityId.Pickpocket);
+        public static float StealChance(IItem item) => Village.StealChance(State, item, StealBonus);
+        public static VillageResult Steal(IItem item) => AutoSave.Village(State, () => Village.TrySteal(State, item, StealBonus, Rng));
+        /// <summary>Hráč si doma něco uložil nebo vzal.</summary>
+        public static void StorageChanged() => AutoSave.Save(State, SaveReason.VillageChanged);
+
         public static WellSendResult SendToWell(SlotRef slot)
         {
             var item = State.Inventory.Get(slot);
-            var res = AutoSave.SendToWell(State, slot);
+            var res = AutoSave.SendToWell(State, slot, Village.WellCapacity(State));
             if (res == WellSendResult.Ok && item != null) GameEvents.RaiseWellSent(item.Id, State.IsOnRun ? State.Run.Floor : 0);
             return res;
         }
@@ -239,10 +395,55 @@ namespace TFC.Game
             GameEvents.RaiseSkillLevelUp(skill.ToString().ToLowerInvariant(), level);
         }
 
-        /// <summary>Hráč zabil nepřítele: XP do Boje na blízko (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
-        public static void AwardKill(float enemyXp, int floor)
+        /// <summary>Hráč zabil nepřítele: XP do skillu, kterým útočil (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
+        public static void AwardKill(float enemyXp, int floor, SkillId by = SkillId.Melee)
         {
-            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0) AnnounceLevel(SkillId.Melee);
+            if (State.Skills.OnEnemyKilled(enemyXp, floor, by) > 0) AnnounceLevel(by);
+            if (by == SkillId.Magic) Mana.SetMax(MaxMana);
+        }
+
+        // ---------------- schopnosti a mana ----------------
+
+        public static ManaPool Mana { get; private set; }
+        private static float MaxMana => Character.BaseMana + State.Skills.ManaBonus;
+
+        public static bool Knows(AbilityId id) => State != null && State.Abilities.Has(id);
+        /// <summary>Síla naučené schopnosti z assetu, 0 = hráč ji neumí.</summary>
+        public static float Power(AbilityId id) => Knows(id) ? Config.skills.Ability(id).Power : 0f;
+
+        public static void TickMana(float dt) => Mana.Tick(dt, Config.skills.ManaRegen * (Mana.Max / Character.BaseMana));
+
+        public static void SpendMana(float cost)
+        {
+            Mana.TrySpend(cost);
+            // ve vesnici by šlo kouzlit donekonečna bez hladu
+            if (!State.IsOnRun || State.Skills.OnManaSpent(cost) <= 0) return;
+            Mana.SetMax(MaxMana);
+            AnnounceLevel(SkillId.Magic);
+        }
+
+        /// <summary>Specialista naučí schopnost (a u stropu zvedne skill). Uloží se.</summary>
+        public static LearnResult Learn(AbilityDefinition ability)
+        {
+            var res = AutoSave.Learn(State, ability, ability.Price);
+            if (res == LearnResult.Ok) GameEvents.RaiseAbilityLearned(ability.Key);
+            return res;
+        }
+
+        /// <summary>Hodí se tahle zbraň postavě? Truhly i Martin dávají každé třídě jen její zbraně; ostatní věci se hodí vždycky.</summary>
+        public static bool Suits(IItem item) => item.Type != ItemType.Weapon || item.WeaponKind == Character.Weapon;
+
+        /// <summary>Co Martin nabízí téhle postavě.</summary>
+        public static System.Collections.Generic.IEnumerable<ItemDefinition> Stock => Config.shop.Stock.Where(Suits);
+
+        /// <summary>Vaření: syrové maso v ruce se před jídlem upeče, když na to je mana.</summary>
+        private static IItem Cook(IItem food)
+        {
+            if (food.Id != Config.rawMeat.Id || !Knows(AbilityId.Cooking) || !FoodRules.IsHungry(Hunger)) return food;
+            float cost = Config.skills.Ability(AbilityId.Cooking).ManaCost;
+            if (Mana.Value < cost) return food;
+            SpendMana(cost);
+            return Config.cookedMeat;
         }
 
         /// <summary>Hráč ušel kus kobky po svých: XP do Chůze. Ve vesnici ne, tam by šlo chodit donekonečna bez hladu.</summary>
@@ -270,7 +471,34 @@ namespace TFC.Game
         }
 
         /// <summary>Zásah zbraní s runou Krve hráče vyléčí.</summary>
-        public static void HealByHit() => PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + Stats.Runes.HealPerHit);
+        public static void HealByHit() => Heal(Stats.Runes.HealPerHit);
+
+        private static float curse;
+        /// <summary>Kletba kultisty: dokud trvá, nic hráče nevyléčí.</summary>
+        public static bool IsCursed => curse > 0;
+        public static float CurseLeft => Mathf.Max(0f, curse);
+        public static void Curse(float seconds) => curse = Mathf.Max(curse, seconds);
+        public static void TickCurse(float dt) => curse -= dt;
+
+        /// <summary>Jediná cesta, jak hráči vrátit životy: nejvýš do plných a pod kletbou nic. Vrací, kolik jich přibylo.</summary>
+        public static float Heal(float hp)
+        {
+            if (IsCursed) return 0f;
+            float before = PlayerHp;
+            PlayerHp = Mathf.Max(before, Mathf.Min(Stats.MaxHp, before + hp));
+            return PlayerHp - before;
+        }
+
+        /// <summary>Jak daleko svítí nejlepší lucerna, kterou má u sebe (dlaždice, 0 = žádnou nemá).</summary>
+        public static float CarriedLight
+        {
+            get
+            {
+                float best = 0f;
+                foreach (var it in State.Inventory.AllItems()) best = Mathf.Max(best, it.LightRadius);
+                return best;
+            }
+        }
 
         /// <summary>
         /// Odchod z pauzy do hlavního menu: uloží se stejně jako při vypnutí hry, takže odchod uprostřed výpravy se při Continue
@@ -286,6 +514,7 @@ namespace TFC.Game
         public static void FinishIntro()
         {
             MenuFlow.FinishIntro(State);
+            State.Story.EndingPending = false;
             AutoSave.Save(State, SaveReason.IntroSeen);
         }
 
@@ -299,6 +528,7 @@ namespace TFC.Game
             if (item.Type == ItemType.Food)
             {
                 // s plným hladem (vždy ve vesnici) se nejí, jídlo zůstane na výpravu
+                item = Cook(item);
                 var res = FoodRules.TryEat(Hunger, item, Rng);
                 if (res == FoodResult.NotHungry) { Say(Loc.T("You are not hungry.")); return false; }
                 inv.Remove(slot);
@@ -310,9 +540,10 @@ namespace TFC.Game
             if (item.Type == ItemType.Consumable && item.HealAmount > 0)
             {
                 if (PlayerHp >= Stats.MaxHp) { Say(Loc.T("You are already at full health.")); return false; }
+                if (IsCursed) { Say(Loc.T("The curse keeps you from healing.")); return false; }
                 inv.Remove(slot);
                 float before = PlayerHp;
-                PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + item.HealAmount);
+                Heal(item.HealAmount);
                 Say(Loc.F("Healed {0}", item.HealAmount));
                 GameEvents.RaisePotionUsed(item.Id, PlayerHp - before);
                 return true;

@@ -42,7 +42,7 @@ namespace TFC.Game
             // stará pauza/inventář mohly nechat zastavený čas; přechod nesmí zamrznout
             Time.timeScale = 1f;
             yield return new WaitForSecondsRealtime(delay);
-            SceneManager.LoadScene(SceneNames.Village);
+            SceneManager.LoadScene(MenuFlow.SceneAfterRun(GameSession.State));
         }
     }
 }

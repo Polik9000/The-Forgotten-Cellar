@@ -19,7 +19,9 @@ namespace TFC.Tests
             Assert.AreEqual(3, stock.First(i => i.Id == "bread").BuyPrice);
             Assert.AreEqual(10, stock.First(i => i.Id == "healing_potion").BuyPrice);
             var gear = stock.Where(i => i.Type == ItemType.Gear || i.Type == ItemType.Weapon).ToList();
-            Assert.That(gear.Count, Is.InRange(3, 4));
+            // každá třída vidí jen svoji zbraň, takže pro ni to jsou 3 až 4 kusy
+            foreach (WeaponKind kind in System.Enum.GetValues(typeof(WeaponKind)))
+                Assert.That(gear.Count(g => g.Type != ItemType.Weapon || g.WeaponKind == kind), Is.InRange(3, 4), kind.ToString());
             foreach (var g in gear)
             {
                 Assert.That(g.BuyPrice, Is.InRange(15, 40), g.Id);

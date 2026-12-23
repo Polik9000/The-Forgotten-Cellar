@@ -28,15 +28,18 @@ namespace TFC.EditorTools
     {
         private const string ManifestPath = "tools/art/manifest.json";
         public const string StoneBlockPng = "Assets/Textury/Dungeon/StoneBlock.png";
-        public const string CryptTilesPng = "Assets/Textury/Dungeon/CryptTiles.png", CryptPillarPng = "Assets/Textury/Dungeon/CryptPillar.png", CryptDecorPng = "Assets/Textury/Dungeon/CryptDecor.png";
+        /// <summary>Listy vrstvy: CryptTiles.png, ChapelPillar.png a podobně.</summary>
+        public static string LayerSheet(string layer, string part) => "Assets/Textury/Dungeon/" + layer + part + ".png";
+        private static readonly string[] ThemedLayers = { "Crypt", "Chapel", "Throne" }, SheetParts = { "Tiles", "Pillar", "Decor" };
         private const string CursorPng = "Assets/Textury/UI/CursorGame.png";
         /// <summary>Listy dlaždic: cesta a hrana dlaždice v px. Importují se rozřezané, ostatní PNG z manifestu jsou jeden sprite.</summary>
-        private static readonly Dictionary<string, int> Sheets = new Dictionary<string, int> { { StoneBlockPng, 15 }, { CryptTilesPng, 15 }, { CryptPillarPng, 15 }, { CryptDecorPng, 15 } };
+        private static readonly Dictionary<string, int> Sheets =
+            ThemedLayers.SelectMany(l => SheetParts, LayerSheet).Append(StoneBlockPng).ToDictionary(p => p, _ => 15);
         /// <summary>
         /// Stojící postavy nepřátel: pivot mají kousek nad nohama jako hráč, aby se s ním správně řadily a měřila se vzdálenost od nohou.
         /// Ostatní nepřátelé jsou kreslení shora a mají ho uprostřed.
         /// </summary>
-        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight" };
+        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight", "Shadow", "Cultist", "Imp", "StoneGolem", "Worm", "Archmage", "Commander", "Huntmaster", "Guildmaster", "DarkLord", "TorchLit", "TorchOut" };
         private const float PivotAboveFeetPx = 5f;
 
         public static bool IsManifestPath(string assetPath)
@@ -187,14 +190,21 @@ namespace TFC.EditorTools
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(path);
             if (cfg == null) { cfg = ScriptableObject.CreateInstance<GameConfig>(); AssetDatabase.CreateAsset(cfg, path); }
             T L<T>(string p) where T : Object => AssetDatabase.LoadAssetAtPath<T>(p);
-            cfg.characters = new[] { L<PlayerDefinition>("Assets/Data/Player.asset"), L<PlayerDefinition>("Assets/Data/Characters/Knight.asset") };
+            cfg.characters = new[] { L<PlayerDefinition>("Assets/Data/Player.asset"), L<PlayerDefinition>("Assets/Data/Characters/Knight.asset"),
+                L<PlayerDefinition>("Assets/Data/Characters/Mage.asset"), L<PlayerDefinition>("Assets/Data/Characters/Archer.asset") };
             cfg.hunger = L<HungerConfig>("Assets/Data/HungerConfig.asset");
             cfg.skills = L<SkillConfig>("Assets/Data/SkillConfig.asset");
             cfg.status = L<StatusEffectConfig>("Assets/Data/StatusEffects.asset");
             cfg.shop = L<ShopConfig>("Assets/Data/ShopConfig.asset");
             cfg.catalog = L<ItemCatalog>("Assets/Data/ItemCatalog.asset");
             cfg.runes = L<RuneConfig>("Assets/Data/RuneConfig.asset");
+            cfg.village = L<VillageConfig>("Assets/Data/VillageConfig.asset");
+            cfg.difficulty = L<DifficultyConfig>("Assets/Data/DifficultyConfig.asset");
+            cfg.traps = L<TrapConfig>("Assets/Data/TrapConfig.asset");
+            cfg.throne = L<ThroneConfig>("Assets/Data/ThroneConfig.asset");
+            cfg.story = L<StoryConfig>("Assets/Data/StoryConfig.asset");
             cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
+            cfg.cookedMeat = L<ItemDefinition>("Assets/Data/Items/CookedMeat.asset");
             cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
             cfg.floors = AssetDatabase.FindAssets("t:FloorConfig", new[] { "Assets/Data/Floors" }).Select(AssetDatabase.GUIDToAssetPath).Select(L<FloorConfig>).OrderBy(f => f.Floor).ToArray();
             const string t = "Assets/Textury/";
@@ -203,6 +213,18 @@ namespace TFC.EditorTools
                 slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"), exitArrow = S(t + "MVP/ExitArrow.png"),
                 rubble = S(t + "Dungeon/Rubble.png"),
                 dungeonWell = S(t + "Dungeon/DungeonWell.png"),
+                spikesDown = S(t + "Dungeon/SpikesDown.png"), spikesUp = S(t + "Dungeon/SpikesUp.png"), pit = S(t + "Dungeon/Pit.png"), dartHole = S(t + "Dungeon/DartHole.png"),
+                chasm = S(t + "Dungeon/Chasm.png"), chasmEdge = S(t + "Dungeon/ChasmEdge.png"), crackedCell = S(t + "Dungeon/CrackedCell.png"), boneSpikes = S(t + "Dungeon/BoneSpikes.png"),
+                risenRock = S(t + "Dungeon/RisenRock.png"), throne = S(t + "Dungeon/Throne.png"), skullBolt = S(t + "Nepřátelé/SkullBolt.png"),
+                diary = S(t + "Dungeon/Diary.png"),
+                introTeachers = new[] { "Thief", "Knight", "Mage", "Archer" }.Select(n => S(t + "Story/Teacher_" + n + ".png")).ToArray(),
+                introDark = new[] { "Thief", "Knight", "Mage", "Archer" }.Select(n => S(t + "Story/Dark_" + n + ".png")).ToArray(),
+                endingMorning = new[] { "Thief", "Knight", "Mage", "Archer" }.Select(n => S(t + "Story/End_Morning_" + n + ".png")).ToArray(),
+                introPanels = new[] { "Teacher_Thief", "House", "Ring", "Dark_Thief" }.Select(n => S(t + "Story/" + n + ".png")).ToArray(),
+                endingPanels = new[] { "End_Fall", "End_Rest", "End_Morning_Thief", "End_Village", "End_Well" }.Select(n => S(t + "Story/" + n + ".png")).ToArray(),
+                zone = S(t + "MVP/Zone.png"), smoke = S(t + "MVP/Smoke.png"), throwingKnife = S(t + "Nepřátelé/ThrowingKnife.png"), commanderShield = S(t + "Nepřátelé/CommanderShield.png"),
+                crystal = S(t + "Nepřátelé/Crystal.png"), crystalBroken = S(t + "Nepřátelé/Crystal_Broken.png"), torchLit = S(t + "Dungeon/TorchLit.png"), torchOut = S(t + "Dungeon/TorchOut.png"),
+                impMark = S(t + "Nepřátelé/ImpMark.png"), wormTrail = S(t + "Nepřátelé/WormTrail.png"), curse = S(t + "UI/Status_Curse.png"), unlit = UnlitMaterial(),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
@@ -217,14 +239,67 @@ namespace TFC.EditorTools
                 statusPoison = S(t + "UI/Status_Poison.png"), statusSlow = S(t + "UI/Status_Slow.png"), hotbar = S(t + "UI/Hotbar.png"),
                 inventoryFrame = S(t + "UI/Hrac_INV.png"), chestFrame = S(t + "UI/Chest_INV.png"),
                 mouseLeft = S(t + "UI/MouseLeft.png"), mouseWheel = S(t + "UI/MouseWheel.png"), ring = S(t + "UI/Ring.png"),
+                skillRanged = S(t + "UI/Skill_Ranged.png"), skillMagic = S(t + "UI/Skill_Magic.png"), mouseRight = S(t + "UI/MouseRight.png"),
+                magicBolt = S(t + "MVP/MagicBolt.png"), fireball = S(t + "MVP/Fireball.png"), lightning = S(t + "MVP/Lightning.png"),
+                snare = S(t + "MVP/Snare.png"), iceTrap = S(t + "MVP/IceTrap.png"), crosshair = S(t + "MVP/Crosshair.png"),
+                disenchanter = S(t + "Village/Disenchanter.png"), guard = S(t + "Village/Guard.png"),
+                repairs = System.Enum.GetNames(typeof(TFC.Core.Repair)).Select(n => S(t + "UI/Repair_" + n + ".png")).ToArray(),
+                material = S(t + "Items/Material.png"), plainClothes = S(t + "Items/PlainClothes.png"),
+                yardBackground = S(t + "Village/YardBackground.png"), homeInterior = S(t + "Village/HomeInterior.png"), homeHouse = S(t + "Village/HomeHouse.png"),
+                stallBack = S(t + "Village/StallBack.png"), nameBoard = S(t + "Village/NameBoard.png"),
+                townHouses = Enumerable.Range(0, 6).Select(n => S(t + "Village/Town_House" + n + ".png")).ToArray(),
+                townProps = System.Enum.GetNames(typeof(TownProp)).Select(n => S(t + "Village/Town_" + n + ".png")).ToArray(),
+                townsfolk = Enumerable.Range(0, 10).Select(n => S(t + "Village/Folk_" + n + ".png")).ToArray(),
+                chimneySmoke = S(t + "Village/Town_Smoke.png"), chatBubble = S(t + "Village/Town_Bubble.png"),
+                houses = new[] { "Tracker", "Fence", "Knight", "Archer", "Mage", "Priest", "Runesmith", "Disenchanter" }.Select(n => S(t + "Village/House_" + n + ".png")).ToArray(),
+                homeBroken = new[] { "Storage", "Bed", "Workshop" }.Select(n => S(t + "Village/Home_" + n + "0.png")).ToArray(),
+                homeRepaired = new[] { "Storage", "Bed", "Workshop" }.Select(n => S(t + "Village/Home_" + n + "1.png")).ToArray(),
+                specialists = new[] { "Tracker", "Fence", "OldKnight", "Bowman", "Mage", "Priest" }.Select(n => S(t + "Village/" + n + ".png")).ToArray(),
                 cursor = L<Texture2D>(CursorPng),
             };
+            FillEmptySounds(cfg.audio);
             cfg.dungeonTiles = LoadTileset();
             EditorUtility.SetDirty(cfg);
             AssetDatabase.SaveAssets();
             var missing = cfg.MissingReferences();
             if (missing.Count > 0) Debug.LogWarning("[ArtTools] GameConfig má nevyplněno: " + string.Join(", ", missing));
             return cfg;
+        }
+
+        /// <summary>Jen prázdné sloty: zvuk, který tam někdo dal ručně, zůstane.</summary>
+        private static void FillEmptySounds(AudioSlots a)
+        {
+            AudioClip C(AudioClip now, string file) => now != null ? now : AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Zvuky/" + file + ".wav");
+            a.attack = C(a.attack, "Attack"); a.playerHurt = C(a.playerHurt, "PlayerHurt"); a.enemyHit = C(a.enemyHit, "EnemyHit"); a.enemyDeath = C(a.enemyDeath, "EnemyDeath");
+            a.playerDeath = C(a.playerDeath, "PlayerDeath"); a.chestOpen = C(a.chestOpen, "ChestOpen"); a.wellUse = C(a.wellUse, "Well"); a.bossEngaged = C(a.bossEngaged, "BossStart");
+            a.bossDefeated = C(a.bossDefeated, "BossDead"); a.levelUp = C(a.levelUp, "LevelUp"); a.ability = C(a.ability, "Ability"); a.eat = C(a.eat, "Eat"); a.drink = C(a.drink, "Drink");
+            AudioClip Music(AudioClip now, string file)
+            {
+                if (now != null) return now;
+                string at = "Assets/Hudba/" + file + ".wav";
+                if (!(AssetImporter.GetAtPath(at) is AudioImporter imp)) return null;
+                var set = imp.defaultSampleSettings;
+                set.loadType = AudioClipLoadType.CompressedInMemory;
+                set.compressionFormat = AudioCompressionFormat.Vorbis;
+                set.quality = 0.7f;
+                set.preloadAudioData = true;
+                imp.defaultSampleSettings = set;
+                imp.SaveAndReimport();
+                return AssetDatabase.LoadAssetAtPath<AudioClip>(at);
+            }
+            a.music = Music(a.music, "Zaklad"); a.musicMelody = Music(a.musicMelody, "Melodie");
+            a.stairs = C(a.stairs, "Stairs"); a.learn = C(a.learn, "Learn"); a.shatter = C(a.shatter, "Break"); a.diary = C(a.diary, "Diary");
+        }
+
+        /// <summary>Uložený materiál, ne Shader.Find za běhu: do buildu se shader dostane, jen když na něj něco odkazuje.</summary>
+        private static Material UnlitMaterial()
+        {
+            const string path = "Assets/Data/SpriteUnlit.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default"));
+            AssetDatabase.CreateAsset(m, path);
+            return m;
         }
 
         /// <summary>Dlaždice z Tobiasovy tilemapy seřazené podle čísla na konci názvu (netilemap_cesta-rozborena 1_N).</summary>

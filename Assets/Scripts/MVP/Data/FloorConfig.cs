@@ -18,6 +18,9 @@ namespace TFC.Game
         [SerializeField] private float hungerMultiplier = 1f;
         [SerializeField] private bool hasWell;
         [SerializeField] private int chestCount = 2;
+        [Tooltip("Kolik pastí na patře je a které druhy se střídají.")]
+        [SerializeField] private int trapCount;
+        [SerializeField] private List<TrapKind> trapKinds = new List<TrapKind>();
 
         public int Floor => floor;
         public LayerConfig Layer => layer;
@@ -29,6 +32,8 @@ namespace TFC.Game
         public float HungerMultiplier => hungerMultiplier;
         public bool HasWell => hasWell;
         public int ChestCount => chestCount;
+        public int TrapCount => trapCount;
+        public IReadOnlyList<TrapKind> TrapKinds => trapKinds;
 
         public FloorSpec ToSpec()
         {

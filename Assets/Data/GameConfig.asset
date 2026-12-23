@@ -15,12 +15,19 @@ MonoBehaviour:
   characters:
   - {fileID: 11400000, guid: 46b166e224c34817a42bd24372db67bc, type: 2}
   - {fileID: 11400000, guid: 4b44f99a40b0e5549b0641e37855c3a2, type: 2}
+  - {fileID: 11400000, guid: 8fe4504fcb5e64a499fb45f7ec7cc3a4, type: 2}
+  - {fileID: 11400000, guid: 1849fb84a449fa243b59a8cf6b2e7a3c, type: 2}
   hunger: {fileID: 11400000, guid: f8cf2758eceb47f4b72b61dd54f718ca, type: 2}
   skills: {fileID: 11400000, guid: 91c45bb3fc7645b9aa48baa38f46539b, type: 2}
   status: {fileID: 11400000, guid: c46296ec642647dab3ac9f3a8296c5b4, type: 2}
   shop: {fileID: 11400000, guid: 88ebde1d5587487f9aa1fa829667b65a, type: 2}
   catalog: {fileID: 11400000, guid: adda7332f6e74265b8d399401a2eb424, type: 2}
   runes: {fileID: 11400000, guid: 00e72e7fb4093194ca011b25140bf3a2, type: 2}
+  village: {fileID: 11400000, guid: 9da88a71131f09d45b9015cb4f90bedb, type: 2}
+  difficulty: {fileID: 11400000, guid: 082a5240532911f4e9825ee17d42d322, type: 2}
+  traps: {fileID: 11400000, guid: 4cb61d14732fd1945ba7b88b027e1195, type: 2}
+  throne: {fileID: 11400000, guid: 937d27fda70dbf544b296e9cc2d3b0e5, type: 2}
+  story: {fileID: 11400000, guid: 2aadcb03e6357c54eb7708e71f9e9d7c, type: 2}
   floors:
   - {fileID: 11400000, guid: ae994387cb2345e19841479c50b974aa, type: 2}
   - {fileID: 11400000, guid: 244bdd5b87304a3c944c2e655e28bd64, type: 2}
@@ -30,22 +37,78 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c85d5da810ef2fd41b28defcd06d8cc0, type: 2}
   - {fileID: 11400000, guid: cb55dc8c70246234d82df17b3457d4b7, type: 2}
   - {fileID: 11400000, guid: 388106e94c7303a4fb0ab99b845befdd, type: 2}
+  - {fileID: 11400000, guid: 7cfeca7a12398c14a87b7429cc4910da, type: 2}
+  - {fileID: 11400000, guid: 6e25ba1aeec998f4ba735dd5c0eb4e47, type: 2}
+  - {fileID: 11400000, guid: b6f143cb85e8e474296a3fab64740eff, type: 2}
+  - {fileID: 11400000, guid: e3761a68dd059e04498ad5b1fd22a86e, type: 2}
+  - {fileID: 11400000, guid: cbf35b8573ab96d41af3921443cf1efd, type: 2}
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
+  cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
   startingCoins: 10
+  deathToVillageSeconds: 2.5
+  newGameConfirmSeconds: 3
+  introMinSecondsPerPage: 0.3
   alertMemory: 2.5
   patrolSpeed: 1.2
   patrolPauseMin: 0.6
   patrolPauseMax: 2.2
-  deathToVillageSeconds: 2.5
-  newGameConfirmSeconds: 3
-  introMinSecondsPerPage: 0.3
   art:
     slash: {fileID: 21300000, guid: c9bb06567f85f6c43a290f4981cc4648, type: 3}
     pixel: {fileID: 21300000, guid: 1aac034658fafd045bec40a87e213335, type: 3}
     exitArrow: {fileID: 21300000, guid: e0968c98e50c3444f9c6163f08476b56, type: 3}
     rubble: {fileID: 21300000, guid: 78347e63ea119494eb2f67f1947963e6, type: 3}
     dungeonWell: {fileID: 21300000, guid: 3799187ca3961314b9cb5d0b58ba2721, type: 3}
+    spikesDown: {fileID: 21300000, guid: 8518eb7528cd11643a636dde78a1234d, type: 3}
+    spikesUp: {fileID: 21300000, guid: 8d8c5cc0ec788d545aa2f23d6231bb55, type: 3}
+    pit: {fileID: 21300000, guid: 9413e7e106956ad46aa2d3e856337d29, type: 3}
+    dartHole: {fileID: 21300000, guid: 4ecc41145a2203042908c5083e881c39, type: 3}
+    zone: {fileID: 21300000, guid: b56419a8ae9a11c439423f6f4b202478, type: 3}
+    chasm: {fileID: 21300000, guid: b2bdf84e134dd81469e7aa924a266c7f, type: 3}
+    chasmEdge: {fileID: 21300000, guid: 4b5d901010896ad4789bdfeab397b83d, type: 3}
+    crackedCell: {fileID: 21300000, guid: 312993a43a87d07408fb9362178b011e, type: 3}
+    boneSpikes: {fileID: 21300000, guid: 6bf12020ebdd76d44a504b0273c045f0, type: 3}
+    risenRock: {fileID: 21300000, guid: f229ba070880e9a41a3ebe9460c6baa6, type: 3}
+    throne: {fileID: 21300000, guid: 49a041f50882bac47bb79e6b8b141187, type: 3}
+    skullBolt: {fileID: 21300000, guid: 27659bf311a4091468eb0b31b850cce7, type: 3}
+    diary: {fileID: 21300000, guid: a28960fc2ca50ef4b9b8b5b5937b9986, type: 3}
+    introTeachers:
+    - {fileID: 21300000, guid: 129cc2a70aedb574cb49bb0d11399b73, type: 3}
+    - {fileID: 21300000, guid: 080c9cfb4a7e21946b7757bee1c13064, type: 3}
+    - {fileID: 21300000, guid: c4f88ccdbabff0e4a84bea80568bcb32, type: 3}
+    - {fileID: 21300000, guid: 13ab23768e79d034ea3ad50f8460227c, type: 3}
+    introDark:
+    - {fileID: 21300000, guid: cb3a0ce7dfc8d2948a0f3d42c4a7b59d, type: 3}
+    - {fileID: 21300000, guid: 5cf3134a6d9925040bf82272331fefb1, type: 3}
+    - {fileID: 21300000, guid: 2cc1db7f8b53363498d70d26630b94aa, type: 3}
+    - {fileID: 21300000, guid: 5971ea27e6e094148a49fc8d924bb8c0, type: 3}
+    endingMorning:
+    - {fileID: 21300000, guid: e34bc54973af7db4188caa4e16b33903, type: 3}
+    - {fileID: 21300000, guid: 078ebc45c9ef2ff4fb1629e72fb1aa60, type: 3}
+    - {fileID: 21300000, guid: cb5f88c43dbeb824cbb327eadf8912af, type: 3}
+    - {fileID: 21300000, guid: 4a7b4092c18c67e42af8cad93fdd6037, type: 3}
+    introPanels:
+    - {fileID: 21300000, guid: 129cc2a70aedb574cb49bb0d11399b73, type: 3}
+    - {fileID: 21300000, guid: 75b27066dd232994c98eda537e2a4b9c, type: 3}
+    - {fileID: 21300000, guid: 963652109a19aea40a95d59a4a098f38, type: 3}
+    - {fileID: 21300000, guid: cb3a0ce7dfc8d2948a0f3d42c4a7b59d, type: 3}
+    endingPanels:
+    - {fileID: 21300000, guid: c767668786267494f974c6b9f2ecb8e5, type: 3}
+    - {fileID: 21300000, guid: e12bf9564f602a8439b60d1849874589, type: 3}
+    - {fileID: 21300000, guid: e34bc54973af7db4188caa4e16b33903, type: 3}
+    - {fileID: 21300000, guid: 4c12911aa76ec054e8276710fc2553fe, type: 3}
+    - {fileID: 21300000, guid: 00f677245de583b45a00ff9e7f370fd7, type: 3}
+    crystal: {fileID: 21300000, guid: 9b55ffa14e2308c45bbc3fd30f6c4193, type: 3}
+    crystalBroken: {fileID: 21300000, guid: a8dffd772cb888644bd64fb321c56dc0, type: 3}
+    commanderShield: {fileID: 21300000, guid: 443959c32193c3c4fbffcc56ab58ca29, type: 3}
+    smoke: {fileID: 21300000, guid: c861f1215441a604b9ee5cf784e34f26, type: 3}
+    throwingKnife: {fileID: 21300000, guid: 0a089d14668b30d43a8e0ceaabc521f5, type: 3}
+    torchLit: {fileID: 21300000, guid: 257e624f95d23874881dca2cedc4ecf6, type: 3}
+    torchOut: {fileID: 21300000, guid: c742e078877f86f4ca76cebcbb7dd533, type: 3}
+    impMark: {fileID: 21300000, guid: 41fd8ca2df1787e4e80024dc114a637d, type: 3}
+    wormTrail: {fileID: 21300000, guid: 47c478caae2af5a4db023ca2634c0c9f, type: 3}
+    curse: {fileID: 21300000, guid: 51dd3188dc2d64c47ad44c63c620a082, type: 3}
+    unlit: {fileID: 2100000, guid: d50bcee50d0734e439fc6c055bf84501, type: 2}
     chestClosed: {fileID: 8901121445482423661, guid: edfac48d6c394b1499426d90a4f02709, type: 3}
     chestOpen: {fileID: 6233541171952373190, guid: 53013064c6003664689b8a1a2d6e0ebf, type: 3}
     coin: {fileID: 21300000, guid: f7beb88b5e7823046aa0ba9eef98fd11, type: 3}
@@ -55,21 +118,102 @@ MonoBehaviour:
     tongue: {fileID: 21300000, guid: 048a793b6f6aca344a1832dcca75d245, type: 3}
     skeletonShield: {fileID: 21300000, guid: 1f21c3cb55ac05140bc12d87402f85fd, type: 3}
     arrow: {fileID: 21300000, guid: 5891d634bfb5975429ec204fb4b43bbe, type: 3}
+    magicBolt: {fileID: 21300000, guid: 483559e92b15c3248b546c7cb2bb741f, type: 3}
+    fireball: {fileID: 21300000, guid: c8588badc53ae2a4f9045a59d3719db4, type: 3}
+    lightning: {fileID: 21300000, guid: 99e652ac0accd9f4d8bd03d582d0b39e, type: 3}
+    snare: {fileID: 21300000, guid: 2d7b6952f8126d145ba77b14528cb057, type: 3}
+    iceTrap: {fileID: 21300000, guid: 86c73000a8bf57b4f9484a1fdb1819c8, type: 3}
+    crosshair: {fileID: 21300000, guid: 212c85d0c37c80345a4b11ff482978ba, type: 3}
     bones: {fileID: 21300000, guid: 68d68cc0e46f3e14db26886833deacd1, type: 3}
     urn: {fileID: 21300000, guid: a8f86004e7e402f40bf604191926e09b, type: 3}
     urnBroken: {fileID: 21300000, guid: 872b654c4808b05409856682edb4c1c2, type: 3}
+    yardBackground: {fileID: 21300000, guid: 0aa256d730ab27545bd3181c38795b49, type: 3}
     villageBackground: {fileID: 21300000, guid: 0ccaac1d380aef14e98cb69b74b7e0b9, type: 3}
+    homeInterior: {fileID: 21300000, guid: 48bd3406111000843b2c7fdaf4172139, type: 3}
+    homeHouse: {fileID: 21300000, guid: e3c754215b22ebb4084bdbcdea80bab3, type: 3}
+    houses:
+    - {fileID: 21300000, guid: 774dd6e6c9f650f40a2e838174cb3cd3, type: 3}
+    - {fileID: 21300000, guid: f183f38fe99fc9344be5c992a264223b, type: 3}
+    - {fileID: 21300000, guid: a334846d6bda1d641b735d47702195fa, type: 3}
+    - {fileID: 21300000, guid: bea7f894309b3f447a9f96297e32a4de, type: 3}
+    - {fileID: 21300000, guid: 8ec7c423b85d94048969965842cc0a00, type: 3}
+    - {fileID: 21300000, guid: e9a50a38695ea0748b996a4777db5bbe, type: 3}
+    - {fileID: 21300000, guid: 4132447117a1be24faee458ace5683ca, type: 3}
+    - {fileID: 21300000, guid: 4060d76440768c1448fb93fc73d1ff2b, type: 3}
+    townHouses:
+    - {fileID: 21300000, guid: 294ea09c2c3fb2a45b14415e73c689e4, type: 3}
+    - {fileID: 21300000, guid: 27f0395cd6cd4664ea05428f8bf3218d, type: 3}
+    - {fileID: 21300000, guid: 4d93c90b9fc016744964a3713a366d84, type: 3}
+    - {fileID: 21300000, guid: fe833453a71ec584baaf92be9ea6d450, type: 3}
+    - {fileID: 21300000, guid: fff3d17ea2ed81a4f825a52c436b7255, type: 3}
+    - {fileID: 21300000, guid: 0b24b7bc83ce837458ae0ad6415460f0, type: 3}
+    townProps:
+    - {fileID: 21300000, guid: b1a7a94a06fd4d54b81c09229591449f, type: 3}
+    - {fileID: 21300000, guid: 911a5f3568c94524f82e66335ec0f567, type: 3}
+    - {fileID: 21300000, guid: ca6e3a4bb28837c4d9156eb75a5daed1, type: 3}
+    - {fileID: 21300000, guid: ba428880cf046a341a4e0b8ef197869d, type: 3}
+    - {fileID: 21300000, guid: 240f93972e08bdc46934957a6e0bfbc6, type: 3}
+    - {fileID: 21300000, guid: 278afd309c1fa8c4fb298845d45d13b1, type: 3}
+    - {fileID: 21300000, guid: 49df19eee92bd60489e75dd892611512, type: 3}
+    - {fileID: 21300000, guid: 5a482fdaa89e2b3488cea7d1fc912870, type: 3}
+    - {fileID: 21300000, guid: fb70cd2657de21d4da6e262720c91672, type: 3}
+    - {fileID: 21300000, guid: 0f401472f512c8646a014bfeac66a747, type: 3}
+    - {fileID: 21300000, guid: d865e28d207b2db4ab8fcdb977a91f01, type: 3}
+    - {fileID: 21300000, guid: cc89418e16fc07f419521942c1977742, type: 3}
+    townsfolk:
+    - {fileID: 21300000, guid: 82a1dc43116189147ae93b3b4ff20c72, type: 3}
+    - {fileID: 21300000, guid: 61353e301b3780548a43113d7ef8c39f, type: 3}
+    - {fileID: 21300000, guid: 0e28376f43a6a4e498b455b6d816e3d9, type: 3}
+    - {fileID: 21300000, guid: 0c615ed7683bf5647922bba8af057c1b, type: 3}
+    - {fileID: 21300000, guid: 41ad56a6dd8dd16438c63d71e46481b6, type: 3}
+    - {fileID: 21300000, guid: b768aaf03c7c7aa448db0b9d4374f00e, type: 3}
+    - {fileID: 21300000, guid: af876d21fe105d84580cd69477217c10, type: 3}
+    - {fileID: 21300000, guid: 90396f877816f574c832adbb2786d8f1, type: 3}
+    - {fileID: 21300000, guid: 86fe9d2d241d53a4e997781102648388, type: 3}
+    - {fileID: 21300000, guid: 993adadfcb4b9404e95a1ff6c4c02679, type: 3}
+    chimneySmoke: {fileID: 21300000, guid: 7be9532dcad03314088dc86074b1a8ad, type: 3}
+    chatBubble: {fileID: 21300000, guid: 73de653e61f91cc44b85bc38099abff3, type: 3}
+    stallBack: {fileID: 21300000, guid: deb3151d71ae97b47af76a49ed07773f, type: 3}
+    nameBoard: {fileID: 21300000, guid: d2e5b1be489c3fa4d9d5a3db43f62e09, type: 3}
+    homeBroken:
+    - {fileID: 21300000, guid: 535d9bb10ebdc5d429414619b17c158c, type: 3}
+    - {fileID: 21300000, guid: 6aba99e35807a5b4fb7eba2198404e12, type: 3}
+    - {fileID: 21300000, guid: 1e3ab37ad5ed89548a6342b91598d22e, type: 3}
+    homeRepaired:
+    - {fileID: 21300000, guid: 9bb8ef64293df874b9593495770786eb, type: 3}
+    - {fileID: 21300000, guid: e0e65a8d601a6c94981997d46bfafc22, type: 3}
+    - {fileID: 21300000, guid: b68d44d8dd3d4dd4c8113ebdbe563834, type: 3}
     villageWell: {fileID: 21300000, guid: 6bc7bbbcc4fb8764ca901375fbe58c91, type: 3}
     cellarEntrance: {fileID: 21300000, guid: 352105b0b99dcd74a988e228a5d7546b, type: 3}
     martin: {fileID: 21300000, guid: f6ada644c83b9a142ba0bf2cdc918e84, type: 3}
     runesmith: {fileID: 21300000, guid: 61cbf20d3466f1d43a65de2030b778b7, type: 3}
     stallFront: {fileID: 21300000, guid: a790680068a2c0c4c9b252a148a99aad, type: 3}
+    disenchanter: {fileID: 21300000, guid: c3500231cdaa9d843923c42611bf2ca6, type: 3}
+    guard: {fileID: 21300000, guid: 9aef0a84d6250bb439befae9a49263c8, type: 3}
+    repairs:
+    - {fileID: 21300000, guid: ec9ce00d519e9bd4c973b3ddbe98ce4f, type: 3}
+    - {fileID: 21300000, guid: 7e36e6f3331a1fe47b625155059a1d60, type: 3}
+    - {fileID: 21300000, guid: 06068ab4235472547af001e78208c0b2, type: 3}
+    - {fileID: 21300000, guid: 4a9d72b87164b0548baeca6477aa1ab5, type: 3}
+    - {fileID: 21300000, guid: 689f4c72298ffb1448088f246c63908c, type: 3}
+    material: {fileID: 21300000, guid: 763d4f8929a486f48b75d67ebd20e31f, type: 3}
+    plainClothes: {fileID: 21300000, guid: 85fc5bd614d2f5d43b2552928c1bc344, type: 3}
     shopPanel: {fileID: 21300000, guid: 32fc5e5fa230b0b428cd3bdd88583b63, type: 3}
     hungerIcon: {fileID: 21300000, guid: d82622ccf1c052c46873a1d01959c4c7, type: 3}
     skillMelee: {fileID: 21300000, guid: 3612b161465b6ee41ba9aec1cb8a06bd, type: 3}
     skillDefense: {fileID: 21300000, guid: db9fd6034a0c0de40b8508c7a7ac2b4c, type: 3}
     skillWalking: {fileID: 21300000, guid: e65c6ff345ff16848a3386a71a6133e6, type: 3}
     skillLooting: {fileID: 21300000, guid: 9e6d51d4d94588d47b1cf72bce2e7648, type: 3}
+    mouseRight: {fileID: 21300000, guid: fca016927e41a824895133bac659ca5d, type: 3}
+    specialists:
+    - {fileID: 21300000, guid: cef0633ec4aed624eaf2f0f88ba7a393, type: 3}
+    - {fileID: 21300000, guid: bb3f8b1775ba63d4cab24f3038cbcabd, type: 3}
+    - {fileID: 21300000, guid: 34bad8b527b065341933ab21d67721c8, type: 3}
+    - {fileID: 21300000, guid: cf99da627d21aad41b10a2b3726e0806, type: 3}
+    - {fileID: 21300000, guid: 654b823a6152ad34ca5d57497f6094a7, type: 3}
+    - {fileID: 21300000, guid: 7d8a4f3f38208e449bdf2ad4deaf828b, type: 3}
+    skillRanged: {fileID: 21300000, guid: 22e2f2f75dd358f4fa4a25396fbe3db4, type: 3}
+    skillMagic: {fileID: 21300000, guid: 8638e5fb84212dd4ebce3f60b5c77383, type: 3}
     statusPoison: {fileID: 21300000, guid: b20dcb5d391907e4fa9a38b44fa09782, type: 3}
     statusSlow: {fileID: 21300000, guid: 91b2946463557f64782c11a4cad62080, type: 3}
     hotbar: {fileID: 3547523828866080421, guid: bdfd1960c1e90a248a4a4c95732c9be8, type: 3}
@@ -80,17 +224,31 @@ MonoBehaviour:
     ring: {fileID: 21300000, guid: 67e5e09980c2e3549bb854ceac832555, type: 3}
     cursor: {fileID: 2800000, guid: dc3bfc0b8258b794b9f5fcebaab78c62, type: 3}
   audio:
-    attack: {fileID: 0}
-    playerHurt: {fileID: 0}
-    enemyHit: {fileID: 0}
-    enemyDeath: {fileID: 0}
-    playerDeath: {fileID: 0}
-    chestOpen: {fileID: 0}
-    wellUse: {fileID: 0}
-    bossEngaged: {fileID: 0}
-    bossDefeated: {fileID: 0}
-    levelUp: {fileID: 0}
-    music: {fileID: 0}
+    attack: {fileID: 8300000, guid: 894d5f41bf50d56408db4c5247477998, type: 3}
+    playerHurt: {fileID: 8300000, guid: 819d7acf62cc9d843a6e8972d902bd08, type: 3}
+    enemyHit: {fileID: 8300000, guid: 38e18faebf1a6e14b96957f8f1cb3444, type: 3}
+    enemyDeath: {fileID: 8300000, guid: b63516ec7387bf04abdb865c48c50028, type: 3}
+    playerDeath: {fileID: 8300000, guid: 4b672e0a1cea51a4a9aa1c9c47a18328, type: 3}
+    chestOpen: {fileID: 8300000, guid: 6e8ad4593a09ce54eb5e149536abb1e1, type: 3}
+    wellUse: {fileID: 8300000, guid: 0cc6c4dd7fb3c9e4a9fce943a629fb96, type: 3}
+    bossEngaged: {fileID: 8300000, guid: b6481abe7a6c04649a708ac01b5901e6, type: 3}
+    bossDefeated: {fileID: 8300000, guid: 08937c0dca0ef724da47143a7b57d262, type: 3}
+    levelUp: {fileID: 8300000, guid: e4582016446a1864eb06d5133de60b70, type: 3}
+    ability: {fileID: 8300000, guid: 924a545bb1c3413468b7698760550f76, type: 3}
+    eat: {fileID: 8300000, guid: a2c86fe27169a92439eed4b19382ef60, type: 3}
+    drink: {fileID: 8300000, guid: c21bd8fe333f20d40aa38a078b49a972, type: 3}
+    stairs: {fileID: 8300000, guid: 936295459b03e5c4e8e80fab88b8c42c, type: 3}
+    learn: {fileID: 8300000, guid: 1114816c2057e824b9ecf28cb58cf599, type: 3}
+    shatter: {fileID: 8300000, guid: 3da4ebca51a3b6a4b8c3db48077c3ce3, type: 3}
+    diary: {fileID: 8300000, guid: 170a74c10fc78c84ca6ffda05b87b012, type: 3}
+    music: {fileID: 8300000, guid: 6c83e853bf01dfb43a8ee23f7c01cb86, type: 3}
+    musicMelody: {fileID: 8300000, guid: 908ccb04ca71d1a49bdd08fa1da4d9bc, type: 3}
+    menuMix: {x: 1, y: 0}
+    storyMix: {x: 0.8, y: 1}
+    villageMix: {x: 0.35, y: 1}
+    dungeonMix: {x: 0.6, y: 0}
+    bossMix: {x: 1, y: 1}
+    musicFade: 2.5
     sfxVolume: 0.8
     musicVolume: 0.5
   playtestLog: 1

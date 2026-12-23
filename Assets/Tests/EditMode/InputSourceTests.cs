@@ -38,13 +38,14 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void MvpScripts_DoNotUseTheRightMouseButton()
+        public void RightMouseButton_IsReadOnlyByThePlayerInput()
         {
             var root = Path.Combine(ProjectRoot(), "Assets", "Scripts", "MVP");
             int files = 0;
             foreach (var file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
             {
                 files++;
+                if (Path.GetFileName(file) == "PlayerInput.cs") continue; // schopnost třídy (A4)
                 var src = File.ReadAllText(file).Replace(" ", "");
                 StringAssert.DoesNotContain("GetMouseButton(1)", src, file);
                 StringAssert.DoesNotContain("GetMouseButtonDown(1)", src, file);

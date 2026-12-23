@@ -31,35 +31,49 @@ namespace TFC.Core
         /// <summary>XP nasbírané v aktuálním levelu (0 na maximálním levelu).</summary>
         public double XpIntoLevel { get; private set; }
 
-        public bool IsMaxLevel => Level >= Curve.MaxLevel;
-        public double XpToNextLevel => IsMaxLevel ? 0 : Curve.XpToNext(Level) - XpIntoLevel;
+        private readonly int[] limits;
 
-        public SkillProgress(SkillCurve curve)
+        /// <summary>Kolik stropů (level 10 a 20) už specialista zvedl.</summary>
+        public int LimitsRaised { get; private set; }
+        /// <summary>Kam až teď skill může vyrůst.</summary>
+        public int Limit => LimitsRaised < limits.Length ? limits[LimitsRaised] : Curve.MaxLevel;
+        /// <summary>Stojí na stropu, který umí zvednout specialista.</summary>
+        public bool IsAtLimit => Level >= Limit && !IsMaxLevel;
+        public bool IsMaxLevel => Level >= Curve.MaxLevel;
+        private bool IsStuck => Level >= Limit;
+        public double XpToNextLevel => IsStuck ? 0 : Curve.XpToNext(Level) - XpIntoLevel;
+
+        /// <param name="limits">Levely, na kterých se skill zastaví, vzestupně. Null = žádné.</param>
+        public SkillProgress(SkillCurve curve, int[] limits = null)
         {
             Curve = curve;
+            this.limits = limits ?? Array.Empty<int>();
         }
 
+        public void RaiseLimit() => LimitsRaised = Math.Min(limits.Length, LimitsRaised + 1);
+
         /// <summary>Obnoví uložený stav (ukládání). Level se ořízne do rozsahu, XP do hranice levelu.</summary>
-        public void Restore(int level, double xpIntoLevel)
+        public void Restore(int level, double xpIntoLevel, int limitsRaised = 0)
         {
-            Level = Math.Max(1, Math.Min(Curve.MaxLevel, level));
-            XpIntoLevel = IsMaxLevel ? 0 : Math.Max(0, Math.Min(xpIntoLevel, Curve.XpToNext(Level) - 1e-9));
+            LimitsRaised = Math.Max(0, Math.Min(limits.Length, limitsRaised));
+            Level = Math.Max(1, Math.Min(Limit, level));
+            XpIntoLevel = IsStuck ? 0 : Math.Max(0, Math.Min(xpIntoLevel, Curve.XpToNext(Level) - 1e-9));
         }
 
         /// <summary>Přidá XP, případně postoupí o více levelů. Vrací počet nových levelů.</summary>
         public int AddXp(double xp)
         {
             if (xp < 0) throw new ArgumentOutOfRangeException(nameof(xp));
-            if (IsMaxLevel) return 0;
+            if (IsStuck) return 0;
             int gained = 0;
             XpIntoLevel += xp;
-            while (!IsMaxLevel && XpIntoLevel >= Curve.XpToNext(Level) - 1e-9)
+            while (!IsStuck && XpIntoLevel >= Curve.XpToNext(Level) - 1e-9)
             {
                 XpIntoLevel -= Curve.XpToNext(Level);
                 Level++;
                 gained++;
             }
-            if (IsMaxLevel) XpIntoLevel = 0;
+            if (IsStuck) XpIntoLevel = 0;
             return gained;
         }
     }

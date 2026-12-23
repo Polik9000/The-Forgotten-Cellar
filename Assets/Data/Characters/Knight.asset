@@ -15,10 +15,16 @@ MonoBehaviour:
   id: knight
   displayName: 
   className: Knight
-  description: Lasts longer in a fight, but walks slower. Starts with an old sword.
+  description: Tough, but walks slower. Starts with an old sword and Block.
   maxHp: 24
   moveSpeed: 4.25
   baseDefense: 1
+  baseMana: 8
+  weapon: 0
+  startingAbilities:
+  - {fileID: 11400000, guid: 97aef6779d1b3b343b50930167a6c145, type: 2}
+  trapDamage: 1
+  stealBonus: 0
   spriteRight: {fileID: 21300000, guid: c38c664bd6f797a4798b02e29698e2e2, type: 3}
   spriteLeft: {fileID: 21300000, guid: c869913dd25bbe3488ec2d8a610c2813, type: 3}
   startingItems:
@@ -29,3 +35,4 @@ MonoBehaviour:
 
     On your last day, he pressed
     an old map into your hand.'
+  teacher: {fileID: 11400000, guid: 72b8b93bb7b28624fbe1fa6c96cc2226, type: 2}

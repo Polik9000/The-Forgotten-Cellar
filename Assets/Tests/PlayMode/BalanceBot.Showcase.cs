@@ -163,29 +163,37 @@ namespace TFC.Tests.PlayMode
         }
 
         /// <summary>Všichni nepřátelé krypt vedle sebe v první místnosti (aktivní, takže voják kryje a lučištník míří).</summary>
-        private IEnumerator CryptLineup()
+        private IEnumerator Lineup(int floor, string shot)
         {
             var room = dg.Floor.Rooms[dg.Layout.Start.Id];
             var made = new List<EnemyController>();
             var center = World.RoomCenter(dg.Layout.Start.Pos);
             dg.Player.transform.position = center + new Vector2(-4.3f, -3f);
             int i = 0;
-            foreach (var def in config.FloorFor(7).EnemyPool)
+            foreach (var def in config.FloorFor(floor).EnemyPool)
             {
-                var e = EnemyController.Create(config, def, 5, room.Id, room.Area, center + new Vector2(-2f + 2.1f * (i % 3), 2.2f - 2.4f * (i / 3)), dg.Player, 7 + i++);
+                var e = EnemyController.Create(config, def, floor, room.Id, room.Area, center + new Vector2(-2f + 2.1f * (i % 3), 2.2f - 2.4f * (i / 3)), dg.Player, 7 + i++);
                 e.Dungeon = dg;
                 e.Active = true;
                 dg.Enemies.Add(e);
                 made.Add(e);
             }
-            yield return Shot("ui-22-crypt-enemies", 0.1f);
-            yield return Shot("ui-22b-crypt-enemies-fighting", 1.0f);
+            yield return Shot(shot, 0.1f);
+            yield return Shot(shot + "-fighting", 1.0f);
             foreach (var e in made) if (e != null) Object.Destroy(e.gameObject);
         }
 
         // ---------------- vesnice a menu ----------------
 
         /// <summary>Chůze ve vesnici rovnou čarou (vesnice je jedna volná obrazovka bez patra a A*).</summary>
+        /// <summary>Přenese hráče do vesnice a vrátí místo před Martinovým pultem.</summary>
+        private static Vector2 ToStall(VillageBootstrap v)
+        {
+            if (v.Area != VillageArea.Village) v.GoToVillage();
+            v.Player.Place((Vector2)v.MartinTalk.transform.position + new Vector2(-1.5f, -2.6f));
+            return (Vector2)v.MartinTalk.transform.position + new Vector2(0, -1.7f);
+        }
+
         private IEnumerator VillageWalk(PlayerController p, Vector2 target, float tol, float timeout)
         {
             float t = 0;
@@ -291,7 +299,7 @@ namespace TFC.Tests.PlayMode
                 GameSession.NextRunSeed = ShowcaseSeed;
                 yield return Idle(1.0f);
                 ShowcaseShotOnce("03-village");
-                yield return VillageWalk(village.Player, new Vector2(13.1f, 2.6f), 0.3f, 10f);
+                yield return VillageWalk(village.Player, ToStall(village), 0.3f, 10f);
                 yield return Idle(0.3f);
                 input.Interact();
                 yield return Idle(1.0f);
@@ -307,7 +315,8 @@ namespace TFC.Tests.PlayMode
                 AutoEquipAndStock();
                 L("bought bread, coins=" + GameSession.State.Coins);
                 yield return Idle(0.4f);
-                yield return VillageWalk(village.Player, new Vector2(8f, 4.4f), 0.3f, 10f);
+                village.EnterHouse();
+                yield return VillageWalk(village.Player, (Vector2)village.CellarEntrance.transform.position + Vector2.left, 0.3f, 10f);
                 yield return Idle(0.3f);
                 input.Interact();
                 yield return Tick();
@@ -432,7 +441,25 @@ namespace TFC.Tests.PlayMode
                 yield return Shot("ui-01a-characters");
                 yield return SceneManager.LoadSceneAsync(SceneNames.Intro);
                 yield return null;
-                yield return Shot("ui-01b-intro");
+                for (int i = 0; i < 4; i++)
+                {
+                    yield return Shot("ui-50-intro-" + i, 1.2f);
+                    if (i < 3) FindIn<IntroController>().Next();
+                }
+                foreach (var who in new[] { "knight", "mage", "archer" })
+                {
+                    GameSession.NewGame(config, config.CharacterFor(who));
+                    yield return SceneManager.LoadSceneAsync(SceneNames.Intro);
+                    yield return Shot("ui-51-teacher-" + who, 1.2f);
+                }
+                GameSession.State.IntroSeen = true;
+                GameSession.FinishStory();
+                yield return SceneManager.LoadSceneAsync(SceneNames.Intro);
+                for (int i = 0; i < 5; i++)
+                {
+                    yield return Shot("ui-52-ending-" + i, 1.2f);
+                    if (i < 4) FindIn<IntroController>().Next();
+                }
 
                 // ---------- Vesnice, obchod, inventář ----------
                 NewGame(config, ShowcaseSeed, 3);
@@ -440,9 +467,12 @@ namespace TFC.Tests.PlayMode
                 yield return SceneManager.LoadSceneAsync(SceneNames.Village);
                 VillageBootstrap village = null;
                 yield return WaitVillage(v => village = v);
-                yield return VillageWalk(village.Player, new Vector2(10.9f, 3.4f), 0.2f, 10f);
-                yield return Shot("ui-02-stall-side");
-                yield return VillageWalk(village.Player, new Vector2(12f, 2.6f), 0.2f, 10f);
+                yield return Shot("ui-02a-yard", 1f);
+                village.EnterHouse();
+                yield return Shot("ui-02b-house-broken", 1f);
+                village.GoToVillage();
+                yield return Shot("ui-02-arrival", 1f);
+                yield return VillageWalk(village.Player, ToStall(village), 0.2f, 10f);
                 yield return Shot("ui-03-stall-front");
                 FillInventory();
                 village.Shop.Open();
@@ -452,7 +482,7 @@ namespace TFC.Tests.PlayMode
                 // runotepec: elfí výbava s runami, tři stejné ke spojení
                 Give(SlotRef.Backpack(8), RunedItem.With(Item("elven_mail"), new[] { new Rune(RuneKind.Stone), new Rune(RuneKind.Wind, 2) }));
                 Give(SlotRef.Backpack(9), Item("rune_stone1")); Give(SlotRef.Backpack(10), Item("rune_stone1")); Give(SlotRef.Backpack(11), Item("rune_stone1"));
-                yield return VillageWalk(village.Player, new Vector2(6.2f, 2.9f), 0.2f, 10f);
+                yield return VillageWalk(village.Player, (Vector2)village.RunesmithTalk.transform.position + new Vector2(1.6f, -1.6f), 0.2f, 20f);
                 yield return Shot("ui-04e-runesmith-spot");
                 village.RunePanel.Open();
                 village.RunePanel.Select(SlotRef.Backpack(8));
@@ -460,10 +490,64 @@ namespace TFC.Tests.PlayMode
                 village.RunePanel.Close();
                 for (int b = 8; b < Inventory.BackpackSize; b++) GameSession.State.Inventory.Remove(SlotRef.Backpack(b));
                 yield return Idle(3.2f); // hláška z obchodu zmizí
-                yield return VillageWalk(village.Player, new Vector2(9.5f, 2.2f), 0.2f, 10f);
+                foreach (var t in new[] { 0, 1, 2, 4, 5 })
+                {
+                    village.Player.Place((Vector2)village.Teachers[t].transform.position + new Vector2(0, -2f));
+                    yield return Shot("ui-04g-street-" + t, 1.2f);
+                }
+                foreach (var sk in SkillSet.All) GameSession.State.Skills[sk].Restore(9, 0);
+                village.Abilities.OpenTeacher(SpecialistId.Knight);
+                yield return Shot("ui-04h-teacher");
+                foreach (var d in config.story.diaries) if (d.floor < 9) GameSession.State.Story.Find(d.id);
+                village.Abilities.Talk();
+                yield return Shot("ui-53-talk");
+                village.Story.Close();
+                village.Abilities.Close();
+                yield return null;
+                village.Services.OpenDisenchanter();
+                yield return Shot("ui-54-disenchanter");
+                village.Services.Close();
+                yield return null;
+                GameSession.State.Story.Find("vera_3");
+                village.Story.OpenDiaries(null);
+                for (int i = 0; i < 9; i++) village.Story.Next();
+                yield return Shot("ui-55-diaries");
+                village.Story.Close();
+                yield return null;
+                GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.Fireball));
+                GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.SecondSpell));
+                GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.Heal));
+                village.Abilities.Open();
+                yield return Shot("ui-04i-abilities");
+                village.Abilities.Close();
+                yield return null;
+                GameSession.State.Village.Material = 3;
+                GameSession.State.Village.AddSuspicion(35);
+                GameSession.State.Coins += 200; GameSession.State.Village.Material += 20;
+                foreach (var r in new[] { Repair.Storage, Repair.Bed, Repair.Workshop }) GameSession.DoRepair(r);
+                village.EnterHouse();
+                yield return Shot("ui-04j-home", 1f);
+                village.Services.OpenHome(Repair.Storage);
+                yield return Shot("ui-04k-home-repairs");
+                village.Services.Close();
+                yield return null;
+                village.Services.OpenGuard();
+                yield return Shot("ui-04l-guard");
+                village.Services.Close();
+                yield return null;
+                village.Storage.OpenStorage(GameSession.State.Village.Storage, 5);
+                yield return Shot("ui-04m-storage");
+                village.Storage.Close();
+                yield return null;
+                village.GoToVillage();
+                yield return Shot("ui-04n-guard-street", 1f);
+                village.Abilities.OpenTeacher(SpecialistId.Priest);
+                yield return Shot("ui-04o-priest");
+                village.Abilities.Close();
+                yield return VillageWalk(village.Player, (Vector2)village.Player.transform.position + Vector2.left, 0.2f, 20f);
                 yield return Shot("ui-04b-dagger-left");
                 input.SelectHotbar(2);
-                yield return VillageWalk(village.Player, new Vector2(10.5f, 2.2f), 0.2f, 10f);
+                yield return VillageWalk(village.Player, (Vector2)village.Player.transform.position + Vector2.right, 0.2f, 10f);
                 yield return Shot("ui-04c-bread-in-hand");
                 input.SelectHotbar(3);
                 yield return Shot("ui-04d-potion-in-hand");
@@ -481,6 +565,10 @@ namespace TFC.Tests.PlayMode
                 GameSession.Descend(); // patro 2 má studnu
                 yield return LoadDungeon();
                 dg.Player.Invulnerable = true;
+                dg.Pause.Open();
+                yield return Shot("ui-07e-pause-floor-start");
+                dg.Pause.Window.Close();
+                yield return Tick();
                 var seen = new HashSet<int>();
                 foreach (var room in dg.Layout.Rooms)
                 {
@@ -504,6 +592,14 @@ namespace TFC.Tests.PlayMode
                 {
                     dg.Player.transform.position = dg.Well.transform.position + new Vector3(0, -1.6f, 0);
                     yield return Shot("ui-10-well-prompt", 1.2f);
+                foreach (var kind in new[] { typeof(SpikeTrap), typeof(PitTrap), typeof(DartTrap) })
+                {
+                    var trap = dg.Traps.Find(t => t.GetType() == kind);
+                    if (trap == null) continue;
+                    dg.Player.transform.position = trap.transform.position + new Vector3(trap.transform.position.x > World.RoomCenter(World.GridOf(trap.transform.position)).x ? -1.6f : 1.6f, 0.2f, 0);
+                    yield return Shot("ui-10b-" + kind.Name, 0.9f);
+                }
+                if (dg.LockedChest != null) { dg.Player.transform.position = dg.LockedChest.transform.position + new Vector3(0, -1.2f, 0); yield return Shot("ui-10c-locked", 0.6f); }
                     dg.WellPanel.Open();
                     dg.WellPanel.Click(SlotRef.Backpack(1));
                     yield return Shot("ui-11-well");
@@ -527,7 +623,7 @@ namespace TFC.Tests.PlayMode
                 dg.Player.Invulnerable = true;
                 yield return Shot("ui-20-crypts-start", 1.2f);
                 yield return RoomSheet("ui-21-all-crypt-rooms");
-                yield return CryptLineup();
+                yield return Lineup(7, "ui-22-crypt-enemies");
                 while (GameSession.State.Run.Floor < 8) GameSession.Descend();
                 yield return LoadDungeon();
                 dg.Player.Invulnerable = true;
@@ -539,6 +635,67 @@ namespace TFC.Tests.PlayMode
                 yield return Shot("ui-25-bone-knight-collapsed", 0.6f);
                 dg.Player.transform.position = ((BoneKnightAI)knight.Brain).Urn.transform.position + new Vector3(0, -1.4f, 0);
                 yield return Shot("ui-26-urn", 1.0f);
+
+                // ---------- Kaple: tma, pochodně, nepřátelé, učitel ----------
+                DescendTo(9);
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                yield return Shot("ui-30-chapel-start", 1.2f);
+                foreach (var room in dg.Layout.Rooms)
+                {
+                    if (room.IsStart) continue;
+                    dg.Player.transform.position = World.RoomCenter(room.Pos);
+                    yield return Shot("ui-31-chapel-dark", 1.2f);
+                    break;
+                }
+                Assert.IsTrue(GameSession.State.Inventory.TryTake(config.catalog.Find("lantern")));
+                yield return Shot("ui-31b-chapel-lantern", 0.3f);
+                float night = World.SetAmbient(1f);
+                yield return RoomSheet("ui-32-all-chapel-rooms");
+                yield return Lineup(11, "ui-33-chapel-enemies");
+                World.SetAmbient(night);
+                DescendTo(12);
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                var arena = dg.Floor.Rooms[0];
+                var first = FindBoss();
+                dg.Player.transform.position = first.transform.position + new Vector3(-2.5f, -3f, 0);
+                yield return Shot("ui-34-teacher", 0.8f);
+                Object.Destroy(first.gameObject);
+                yield return Tick();
+                foreach (var def in dg.FloorCfg.EnemyPool)
+                {
+                    var t = EnemyController.Create(config, def, 12, 0, arena.Area, (Vector2)dg.Player.transform.position + new Vector2(3f, 2.5f), dg.Player, 5);
+                    t.Dungeon = dg; t.Active = true;
+                    ((BossBrain)t.Brain).Setup(dg);
+                    yield return Shot("ui-35-" + def.Id + "-a", 7.2f);
+                    yield return Shot("ui-35-" + def.Id + "-b", 4.3f);
+                    yield return Shot("ui-35-" + def.Id + "-c", 4.3f);
+                    if (t != null) { ((MoveSetBoss)t.Brain).Dismiss(); Object.Destroy(t.gameObject); }
+                    yield return Tick();
+                }
+
+                // ---------- Kostěný trůn: každá fáze ----------
+                DescendTo(13);
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                var lordBody = FindBoss();
+                var lord = (DarkLordAI)lordBody.Brain;
+                dg.Player.transform.position = lordBody.transform.position + new Vector3(-2.5f, -3.5f, 0);
+                yield return Shot("ui-40-throne", 0.8f);
+                for (int i = 0; i < 4; i++) yield return Shot("ui-41-lord-" + i, 3.4f);
+                for (int h = 0; h < 3; h++)
+                {
+                    lordBody.TakeDamage(10000f, Vector2.zero);
+                    yield return Shot("ui-42-summon-" + h, 0.9f);
+                    yield return Shot("ui-43-helper-" + h, 3.5f);
+                    if (lord.Helper != null) lord.Helper.Kill();
+                    yield return Tick();
+                }
+                for (int i = 0; i < 3; i++) yield return Shot("ui-44-islands-" + i, 3.3f);
+                lordBody.TakeDamage(10000f, Vector2.zero);
+                yield return Shot("ui-45-lord-dead", 0.6f);
+                GameSession.State.Story.EndingPending = false; // galerie pak ještě ukazuje smrt a návrat do vesnice
                 GameSession.ReturnToVillage();
 
                 // ---------- Aréna: pruh bosse spolu s hláškou, smrt ----------

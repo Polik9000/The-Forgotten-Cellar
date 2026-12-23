@@ -46,10 +46,11 @@ namespace TFC.Game
             Use(100, "healing_potion", Loc.Key("drink"));
             Keys(90, 11, "F");
             Say(90, Loc.Key("Chest, well, stairs, Martin"));
-            Keys(103, 20, "E", "Tab");
-            Say(103, Loc.Key("Inventory, put armor on"));
-            Keys(116, 11, "M");
-            Say(116, Loc.Key("Map of the floor"));
+            Keys(103, 11, "E", "K", "M");
+            Say(103, Loc.Key("Inventory, abilities, map"));
+            Picture(art.mouseRight, KeyX, 115, 11, 13);
+            Key(KeyX + 14, 116, 11, "Q");
+            Say(116, Loc.Key("Right button, Q: ability"));
             Keys(129, 20, "Esc");
             Say(129, Loc.Key("Close a window, pause"));
 

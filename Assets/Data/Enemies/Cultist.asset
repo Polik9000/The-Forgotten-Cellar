@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76d3e04d5fa849ea8bbf7c082065b79e, type: 3}
+  m_Name: Cultist
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
+  id: cultist
+  displayName: Cultist
+  maxHp: 6
+  dmg: 2.6
+  xp: 7
+  speed: 2.1
+  attackSpeed: 1.5
+  attackRange: 0.3
+  chaseRange: 9
+  sprite: {fileID: 21300000, guid: 494262d5f8e2c9d47b9394abe092622a, type: 3}
+  behavior: 15
+  prefab: {fileID: 7792071433117581010, guid: b8b78990c26617843aaa15a76eb39c71, type: 3}
+  packMin: 1
+  packMax: 1
+  meatDropChance: 0
+  bodyRadius: 0.55
+  scalesWithFloor: 1
+  maxPerFloor: 3
+  companions: []
+  leavesBones: 0
+  flightMin: 0
+  flightMax: 0
+  pauseMin: 0
+  pauseMax: 0
+  zigZagInterval: 0
+  telegraphTime: 0
+  chargeDuration: 0
+  stunTime: 0
+  idleTime: 0
+  chargeSpeed: 0
+  aimLockTime: 0.35
+  chargeDistance: 2.5
+  keepDistanceMin: 3
+  keepDistanceMax: 6
+  shotCooldown: 4
+  shotSpeed: 6
+  tongueRange: 0
+  tongueMinRange: 1.5
+  tongueWindup: 0
+  tongueCooldown: 0
+  webInterval: 0
+  eggInterval: 0
+  eggHatchTime: 0
+  maxEggs: 0
+  attackWindup: 2.2
+  maxWebZones: 0
+  webZoneRadius: 0
+  spiderling: {fileID: 0}
+  eggSprite: {fileID: 0}
+  eggCrackingSprite: {fileID: 0}
+  eggCrackTime: 2
+  shieldHp: 0
+  shieldArc: 140
+  turnSpeed: 90
+  splitInto: {fileID: 0}
+  splitCount: 2
+  etherealDamage: 0.5
+  solidTime: 1
+  ambushRange: 1.2
+  reviveRange: 2.5
+  reviveTime: 2
+  reviveCooldown: 4
+  reviveHpFraction: 0.5
+  urnHp: 0
+  brightDamage: 1.5
+  brightSpeed: 0.6
+  curseTime: 8
+  armor: 0
+  leastDamage: 0.35
+  chilledDamage: 1.3
+  moveRest: 2.5
+  moveTime: 3
+  zoneRadius: 1.3
+  zoneDelay: 1
+  zoneCount: 3
+  zoneDamage: 1
+  helper: {fileID: 0}
+  maxHelpers: 0
+  props: 0

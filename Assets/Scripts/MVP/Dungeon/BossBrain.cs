@@ -12,9 +12,13 @@ namespace TFC.Game
         private float fightTime;
 
         protected DungeonBootstrap Arena { get; private set; }
+        /// <summary>Vyvolal ho pán zla: jeho smrtí boj nekončí, jen se o ní dozví ten, kdo ho vyvolal.</summary>
+        public bool Summoned { get; set; }
         /// <summary>Boj začal (hráč bosse viděl).</summary>
         public bool HasEngaged { get; private set; }
         public bool IsDefeated { get; private set; }
+        /// <summary>Teď ho nic nezraní, dokud hráč neudělá něco jiného (rozbije krystaly, obejde štít).</summary>
+        public virtual bool Immune => false;
         /// <summary>Boss ostatním neuhýbá.</summary>
         public override bool Committed => true;
         public override bool Patrols => false;
@@ -31,7 +35,7 @@ namespace TFC.Game
             {
                 if (Body.Dist > Body.Definition.ChaseRange || LineOfSight.Blocked(transform.position, Body.Player.transform.position)) return;
                 HasEngaged = true;
-                GameEvents.RaiseBossEngaged(); // první snímek, kdy je boss aktivní a hráč ho vidí
+                if (!Summoned) GameEvents.RaiseBossEngaged(); // první snímek, kdy je boss aktivní a hráč ho vidí
             }
             fightTime += dt;
             Fight(dt);
@@ -45,6 +49,9 @@ namespace TFC.Game
         /// <summary>Věta o smrti bosse; kudy se jde dál, doplní aréna.</summary>
         protected abstract string DefeatText { get; }
 
+        /// <summary>Mluví sám (učitel): jeho poslední slova patří do rámečku s řečí, ne do hlášky.</summary>
+        protected virtual bool Speaks => false;
+
         /// <summary>Barva při nápřahu: od bílé do červené.</summary>
         protected void ShowWindup(BossAttack attack)
         {
@@ -56,8 +63,14 @@ namespace TFC.Game
             if (IsDefeated) return;
             IsDefeated = true;
             CleanUp();
+            if (Summoned) return;
             string way = Arena != null ? " " + Arena.OnBossDefeated() : "";
-            GameSession.Say(DefeatText + way);
+            if (Speaks)
+            {
+                GameSession.Speak(DefeatText);
+                if (way != "") GameSession.Say(way.Trim());
+            }
+            else GameSession.Say(DefeatText + way);
             GameEvents.RaiseBossDefeated(fightTime); // délka boje v sekundách
         }
     }

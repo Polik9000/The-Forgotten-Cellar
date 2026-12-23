@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64a4b8e4db52d7e4fbe773a96e5ec992, type: 3}
+  m_Name: VillageConfig
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.VillageConfig
+  storage:
+  - coins: 10
+    material: 2
+    effect: 5
+  - coins: 25
+    material: 4
+    effect: 10
+  bed:
+  - coins: 15
+    material: 2
+    effect: 3
+  - coins: 35
+    material: 4
+    effect: 6
+  workshop:
+  - coins: 40
+    material: 4
+    effect: 0.1
+  well:
+  - coins: 15
+    material: 2
+    effect: 4
+  - coins: 30
+    material: 4
+    effect: 8
+  wellLock:
+  - coins: 15
+    material: 1
+    effect: 1
+  wellBaseCapacity: 2
+  materialPrice: 4
+  disenchantCommon: 40
+  disenchantRare: 90
+  freeSales: 4
+  perSale: 4
+  perWornPiece: 3
+  richCoins: 100
+  rich: 8
+  caught: 30
+  stolen: 4
+  decayPerRun: 10
+  plainClothesPrice: 25
+  plainClothesDecay: 5
+  bribePrice: 15
+  bribeRelief: 30
+  giftPrice: 5
+  giftRelief: 12
+  pricesFrom: 30
+  priceRise: 0.25
+  searchFrom: 50
+  searchFine: 0.25
+  wellTheftFrom: 65
+  attackFrom: 85
+  attackDamage: 0.4
+  eventChance: 0.6
+  eventRelief: 15
+  stealBase: 0.3
+  stealPerLootingLevel: 0.01
+  stealPerCoin: 0.01
+  stealRepeat: 0.25
+  stealMax: 0.9

@@ -133,6 +133,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(config, "Chybí " + ConfigPath);
             input = new ScriptedInput();
             nav = new BotNav(input);
+            careful = true; noticed.Clear(); seenLast.Clear();
             frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0; lastUseFrame = -1; potionsUsed = 0;
             GameSession.Saves = null; // bot nesmí číst ani přepsat hráčův save
         }
@@ -150,7 +151,8 @@ namespace TFC.Tests.PlayMode
             GameSession.NextRunSeed = seed;
             GameSession.Init(cfg, true);
             // za koho bot hraje: proměnná TFC_CHARACTER (např. knight), jinak první postava, tedy zloděj
-            GameSession.NewGame(cfg, cfg.CharacterFor(System.Environment.GetEnvironmentVariable("TFC_CHARACTER")));
+            System.Enum.TryParse(System.Environment.GetEnvironmentVariable("TFC_DIFFICULTY") ?? "Medium", out Difficulty difficulty);
+            GameSession.NewGame(cfg, cfg.CharacterFor(System.Environment.GetEnvironmentVariable("TFC_CHARACTER")), difficulty);
             GameSession.State.Skills.Melee.Restore(level, 0);
             GameSession.State.Skills.Defense.Restore(level, 0);
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
@@ -297,7 +299,8 @@ namespace TFC.Tests.PlayMode
                 if (it.Type == ItemType.Weapon)
                 {
                     int held = WeaponSlot(inv);
-                    if (held >= 0 && it.Damage > inv.Get(SlotRef.Hotbar(held)).Damage) inv.Move(SlotRef.Backpack(i), SlotRef.Hotbar(held));
+                    // po smrti zbyla v batohu stará dýka z domova: do ruky s ní
+                    if (held < 0 || it.Damage > inv.Get(SlotRef.Hotbar(held)).Damage) inv.Move(SlotRef.Backpack(i), SlotRef.Hotbar(Mathf.Max(0, held)));
                     continue;
                 }
                 if (it.GearSlot == GearSlot.None) continue;
@@ -343,7 +346,7 @@ namespace TFC.Tests.PlayMode
         private static bool AnyInReach(Vector2 pos)
         {
             foreach (var h in Hittables.All)
-                if (h.CanBeHit && Vector2.Distance(pos, h.Position) - h.ExtraReach <= PlayerController.AttackReach - 0.2f) return true;
+                if (h.CanBeHit && Vector2.Distance(pos, h.Position) - h.ExtraReach <= Reach && (!Ranged || !LineOfSight.Blocked(pos, h.Position))) return true;
             return false;
         }
 
@@ -354,8 +357,9 @@ namespace TFC.Tests.PlayMode
             while (t < timeout && !Stop && P != null)
             {
                 Vector2 pos = P.transform.position;
-                if (nav.Step(dg.Floor.Passable, pos, target, tol, Dt)) break;
+                if (!Evade(pos, false) && nav.Step(Walkable, pos, target, tol, Dt)) break;
                 if (AnyInReach(pos)) input.Attack();
+                UseAbility(pos);
                 yield return Tick();
                 t += Dt;
             }
@@ -377,9 +381,11 @@ namespace TFC.Tests.PlayMode
                     if (d < best) { best = d; target = e; }
                 }
                 if (target == null) break;
-                if (best > 1.3f) nav.Step(dg.Floor.Passable, pos, target.transform.position, 1.2f, Dt);
+                if (Evade(pos, true)) { }
+                else if (best > Standoff(target) + 0.1f || (Ranged && LineOfSight.Blocked(pos, target.transform.position))) nav.Step(Walkable, pos, target.transform.position, Standoff(target), Dt);
                 else { input.Move = Vector2.zero; nav.Reset(); }
                 if (AnyInReach(pos)) input.Attack();
+                UseAbility(pos);
                 yield return Tick();
                 t += Dt;
             }
@@ -420,7 +426,7 @@ namespace TFC.Tests.PlayMode
             var away = pos - from;
             if (away.sqrMagnitude < 0.01f) away = Vector2.down;
             away.Normalize();
-            var pass = dg.Floor.Passable;
+            var pass = SafeCells;
             foreach (float o in new float[] { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 })
             {
                 var d = Rotate(away, o);
@@ -433,7 +439,7 @@ namespace TFC.Tests.PlayMode
         private Vector2 SideStep(Vector2 pos, Vector2 from)
         {
             var side = Rotate((pos - from).normalized, 90f);
-            int Free(Vector2 d) { int n = 0; while (n < 6 && dg.Floor.Passable.Contains(BotNav.CellOf(pos + d * (0.7f * (n + 1))))) n++; return n; }
+            int Free(Vector2 d) { int n = 0; while (n < 6 && SafeCells.Contains(BotNav.CellOf(pos + d * (0.7f * (n + 1))))) n++; return n; }
             return Free(side) >= Free(-side) ? side : -side;
         }
 
@@ -457,6 +463,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(ai, "Boss nemá BossBrain");
             var spiderlingDef = boss.Definition.Spiderling;
             var seen = new HashSet<int>();
+            careful = tactic == BossTactic.Dodge; // kdo jen stojí a bije, ten se ani nekryje
             int startFrame = frame, engagedFrame = -1, hitsAtStart = hitsTaken;
             // žádné statické události bosse (v hlavní větvi nahrazeny GameEvents): stav se čte přímo z BossAI
             {
@@ -472,24 +479,31 @@ namespace TFC.Tests.PlayMode
                         if (e != null && e.Definition == spiderlingDef) seen.Add(e.GetInstanceID());
 
                     Vector2 pos = P.transform.position;
-                    Vector2 bpos = boss.transform.position;
+                    // pán zla je krytý, dokud žije pomocník: bojuje se s ním
+                    var foe = ai is DarkLordAI lord && lord.Helper != null ? lord.Helper : boss;
+                    var foeAi = (BossBrain)foe.Brain;
+                    Vector2 bpos = foe.transform.position;
                     float dBoss = Vector2.Distance(pos, bpos);
-                    float bossReach = boss.Radius + boss.Definition.AttackRange + 0.35f;
+                    float bossReach = foe.Radius + foe.Definition.AttackRange + 0.35f;
 
                     // cíl: nejbližší zasažitelná věc (boss, vajíčko, malý pavouk)
                     Vector2 tpos = bpos; float best = float.MaxValue; bool haveTarget = false;
                     foreach (var h in Hittables.All)
                     {
                         if (!h.CanBeHit) continue;
+                        // Trade bije do všeho, co stojí nejblíž; Dodge ví, že do bariéry a štítu nemá smysl
+                        if (tactic == BossTactic.Dodge && h is EnemyController hit && hit.Brain is BossBrain b && b.Immune) continue;
                         float d = Vector2.Distance(pos, h.Position) - h.ExtraReach;
                         if (d < best) { best = d; tpos = h.Position; haveTarget = true; }
                     }
 
-                    var knight = ai as BoneKnightAI;
+                    var knight = foeAi as BoneKnightAI;
                     bool inPieces = knight != null && knight.Phase == BoneRevivalPhase.Collapsed;
-                    if (tactic == BossTactic.Dodge && inPieces && knight.Urn.CanBeHit)
+                    // pod pánem zla se nejdřív uhýbá zemi, pak teprve rytíři
+                    if (tactic == BossTactic.Dodge && ai is DarkLordAI && (LeaveCracks(pos) || LeaveZone(pos))) { }
+                    else if (tactic == BossTactic.Dodge && inPieces && knight.Urn != null && knight.Urn.CanBeHit)
                     {
-                        if (Vector2.Distance(pos, knight.Urn.Position) > 1.3f) nav.Step(dg.Floor.Passable, pos, knight.Urn.Position, 1.2f, Dt);
+                        if (Vector2.Distance(pos, knight.Urn.Position) > 1.3f) nav.Step(Walkable, pos, knight.Urn.Position, 1.2f, Dt);
                         else { input.Move = Vector2.zero; nav.Reset(); }
                     }
                     else if (tactic == BossTactic.Dodge && knight != null && (knight.ChargePhase == ChargerPhase.Telegraph || knight.ChargePhase == ChargerPhase.Charge))
@@ -497,15 +511,23 @@ namespace TFC.Tests.PlayMode
                         input.Move = SideStep(pos, bpos);
                         nav.Reset();
                     }
-                    else if (tactic == BossTactic.Dodge && (knight != null ? knight.IsWindingUp : ai.OwnsColor) && dBoss < bossReach + 0.4f)
+                    else if (tactic == BossTactic.Dodge && (ai is MoveSetBoss || foeAi is MoveSetBoss) && Evade(pos, false)) { }
+                    else if (tactic == BossTactic.Dodge && foeAi is CommanderAI wall && wall.Immune && dBoss < bossReach + 0.8f)
                     {
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();
                     }
-                    else if (haveTarget && best > 1.3f) nav.Step(dg.Floor.Passable, pos, tpos, 1.2f, Dt);
+                    else if (tactic == BossTactic.Dodge && !(foeAi is MoveSetBoss) && (knight != null ? knight.IsWindingUp : foeAi.OwnsColor) && dBoss < bossReach + 0.4f)
+                    {
+                        input.Move = FleeDir(pos, bpos);
+                        nav.Reset();
+                    }
+                    else if (haveTarget && (best > (Ranged ? 4.5f : 1.3f) || (Ranged && LineOfSight.Blocked(pos, tpos)))) nav.Step(tactic == BossTactic.Dodge ? SafeCells : Walkable, pos, tpos, Ranged ? 1.5f : 1.2f, Dt);
+                    else if (Ranged && tactic == BossTactic.Dodge && best < 3f) { input.Move = FleeDir(pos, tpos); nav.Reset(); }
                     else { input.Move = Vector2.zero; nav.Reset(); }
 
                     if (AnyInReach(pos)) input.Attack();
+                UseAbility(pos);
                     yield return Tick();
                 }
             }
@@ -592,19 +614,44 @@ namespace TFC.Tests.PlayMode
 
         /// <summary>
         /// Krypty od patra 5 až po Kostěného rytíře (všechny místnosti a truhly), s plnými životy a danou výbavou. Měří, jestli je druhá vrstva
-        /// těžší než sklep, ale s lepší výbavou se do ní dá pustit. Běžným nepřátelům bot neuhýbá, takže čísla jsou pesimistická.
+        /// těžší než sklep, ale s lepší výbavou se do ní dá pustit.
         /// </summary>
         [UnityTest, Timeout(600000)]
         public IEnumerator CryptRun([ValueSource(nameof(Seeds))] int seed, [ValueSource(nameof(Kits))] CryptKit kit)
         {
             NewGame(config, seed, KitItems[kit].level);
             GiveKit(kit);
+            yield return LayerRun(seed, kit.ToString(), 5);
+        }
+
+        /// <summary>Výbava z předchozí vrstvy, jak ji v kampaních mívá ten, kdo k ní dojde; zbraň podle třídy.</summary>
+        private void GiveGear(string material, int level)
+        {
+            foreach (var id in SkillSet.All) GameSession.State.Skills[id].Restore(level, 0);
+            string weapon = Ranged ? (GameSession.Character.Weapon == WeaponKind.Bow ? "bow" : "staff") : "blade";
+            string[] gear = material == "elven" ? new[] { "elven_helm", "elven_mail", "elven_greaves" } : new[] { "cult_hood", "cult_mail", "cult_greaves" };
+            foreach (var id in gear.Append(material + "_" + weapon).Append("healing_potion").Append("healing_potion").Append("bread"))
+                Assert.IsTrue(GameSession.State.Inventory.TryTake(config.catalog.Find(id)), id);
+            AutoEquipAndStock();
+            GameSession.PlayerHp = GameSession.Stats.MaxHp;
+        }
+
+        /// <summary>The Shadow Chapel od patra 9 s elfí výbavou a skilly 10.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ChapelRun([ValueSource(nameof(Seeds))] int seed)
+        {
+            NewGame(config, seed, 10);
+            GiveGear("elven", 10);
+            yield return LayerRun(seed, GameSession.Character.Id, 9);
+        }
+
+        private IEnumerator LayerRun(int seed, string kit, int floor)
+        {
             GameSession.StartRun();
-            DescendTo(5);
+            DescendTo(floor);
             yield return LoadDungeon();
             capFrame = frame + Mathf.RoundToInt(RunTimeoutS * Fps);
             string result = null;
-            int floor = 5;
             for (; result == null; floor++)
             {
                 int from = frame;
@@ -623,6 +670,7 @@ namespace TFC.Tests.PlayMode
                 if (dead) { result = "death"; break; }
                 if (frame >= capFrame) { result = "timeout"; break; }
                 if (result != null) break;
+                if (GameSession.State.Run.IsLastFloor) { result = "finished"; break; }
                 bool left = false;
                 yield return UseExit(dg.StairsDown, ok => left = ok);
                 if (!left) { result = dead ? "death" : "stuck"; break; }
@@ -649,6 +697,41 @@ namespace TFC.Tests.PlayMode
             Emit("bone_knight tactic=" + tactic + " seed=" + seed + " result=" + res.Result + " fight_s=" + F1(res.FightS) + " hp_left=" + HpText(res) + " hits_taken=" + res.HitsTaken,
                 "Bone Knight (elven gear, skills 6)", "tactic|seed|result|fight_s|hp_left|hits_taken",
                 tactic + "|" + seed + "|" + res.Result + "|" + F1(res.FightS) + "|" + HpText(res) + "|" + res.HitsTaken);
+        }
+
+        /// <summary>Učitel třídy, za kterou se hraje, s výbavou z kaple a skilly 11 (jen se začátečními schopnostmi).</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TeacherFight([ValueSource(nameof(Tactics))] BossTactic tactic, [ValueSource(nameof(Seeds))] int seed)
+        {
+            NewGame(config, seed, 11);
+            GiveGear("shadow", 11);
+            GameSession.StartRun();
+            DescendTo(12);
+            yield return LoadDungeon();
+            var res = new BossResult();
+            yield return BossFightRoutine(tactic, res);
+            Emit("teacher who=" + GameSession.Character.Id + " tactic=" + tactic + " seed=" + seed + " result=" + res.Result + " fight_s=" + F1(res.FightS) + " hp_left=" + HpText(res) + " hits_taken=" + res.HitsTaken + " potions_used=" + potionsUsed,
+                "Teachers (chapel gear, skills 11)", "who|tactic|seed|result|fight_s|hp_left|hits_taken",
+                GameSession.Character.Id + "|" + tactic + "|" + seed + "|" + res.Result + "|" + F1(res.FightS) + "|" + HpText(res) + "|" + res.HitsTaken);
+        }
+
+        /// <summary>Pán zla s výbavou z kaple a skilly 12, čtyři lektvary (jen se začátečními schopnostmi).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator DarkLordFight([ValueSource(nameof(Tactics))] BossTactic tactic, [ValueSource(nameof(Seeds))] int seed)
+        {
+            NewGame(config, seed, 12);
+            GiveGear("shadow", 12);
+            for (int i = 0; i < 2; i++) GameSession.State.Inventory.TryTake(config.catalog.Find("healing_potion"));
+            GameSession.StartRun();
+            DescendTo(13);
+            yield return LoadDungeon();
+            var lord = (DarkLordAI)FindBoss().Brain;
+            var res = new BossResult();
+            yield return BossFightRoutine(tactic, res);
+            int helpers = lord.HelpersSummoned;
+            Emit("lord who=" + GameSession.Character.Id + " tactic=" + tactic + " seed=" + seed + " result=" + res.Result + " fight_s=" + F1(res.FightS) + " hp_left=" + HpText(res) + " hits_taken=" + res.HitsTaken + " potions_used=" + potionsUsed + " helpers=" + helpers + " last=" + lord.IsLastPhase + " killer=" + (dead ? P.LastDamageSource : "none"),
+                "The Dark Lord (chapel gear, skills 12)", "who|tactic|seed|result|fight_s|hp_left|hits_taken",
+                GameSession.Character.Id + "|" + tactic + "|" + seed + "|" + res.Result + "|" + F1(res.FightS) + "|" + HpText(res) + "|" + res.HitsTaken);
         }
 
         // ---------------- b) FullRun ----------------
@@ -728,6 +811,7 @@ namespace TFC.Tests.PlayMode
         /// <summary>Dojde ke schodům a použije je (na tři pokusy). Hlásí true, když se scéna opravdu změnila.</summary>
         private IEnumerator UseExit(Interactable stairs, System.Action<bool> done)
         {
+            Assert.IsNotNull(stairs, "Chybí schody: patro " + GameSession.State.Run?.Floor + ", aréna " + dg.IsBossArena + ", mrtvý " + dead + ", snímek " + frame);
             var old = dg;
             bool left = false;
             yield return Goto(stairs.transform.position, stairs.radius * 0.6f, 40f);
@@ -759,6 +843,7 @@ namespace TFC.Tests.PlayMode
             [ValueSource(nameof(Modes))] ExploreMode mode,
             [ValueSource(nameof(Tactics))] BossTactic tactic)
         {
+            careful = tactic == BossTactic.Dodge;
             // ---- vesnice ----
             yield return SceneManager.LoadSceneAsync("Village");
             VillageBootstrap village = null;

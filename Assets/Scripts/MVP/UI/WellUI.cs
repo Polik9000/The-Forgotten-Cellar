@@ -123,7 +123,9 @@ namespace TFC.Game
             var item = selected.HasValue ? inv.Get(selected.Value) : null;
             PixelUi.SetIcon(previewIcon, GameSession.Icon(item));
             title.text = item != null
-                ? Loc.F("Send {0} up? Click it again to confirm.  Esc: cancel", GameSession.Name(item))
+                ? item.Weight > GameSession.Village.WellCapacity(GameSession.State)
+                    ? Loc.F("{0} weighs {1}, the well lifts only {2}. Repair it in the village.", GameSession.Name(item), HudText.Num(item.Weight), HudText.Num(GameSession.Village.WellCapacity(GameSession.State)))
+                    : Loc.F("Send {0} up? Click it again to confirm.  Esc: cancel", GameSession.Name(item))
                 : Loc.T("Pick ONE item to send up to the village. Once per run!  Esc: close");
         }
     }
