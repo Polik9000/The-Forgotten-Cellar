@@ -73,7 +73,7 @@ namespace TFC.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator DogCharge_IsDodgedByWalkingAside([Values(2.5f, 4f, 6f)] float distance)
+        public IEnumerator DogCharge_IsDodgedByWalkingAside([Values(0.9f, 2.5f, 4f, 6f)] float distance)
         {
             var dog = SpawnDog(distance);
             yield return UntilLocked(dog);
