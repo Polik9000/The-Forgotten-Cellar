@@ -8,7 +8,7 @@ namespace TFC.Game
     /// Velitel (Commander), učitel rytíře: výpad přes celou arénu, po kterém chvíli popadá dech, štítová hradba (zepředu ho nic nezraní,
     /// zezadu ano), válečný pokřik a drtivý úder do země, který ve druhé fázi rozpraská podlahu do kříže.
     /// </summary>
-    public class CommanderAI : TeacherBrain
+    public class CommanderAI : MoveSetBoss
     {
         private const float ShieldDistance = 0.8f, RageTime = 6f, RagePace = 1.35f, LungeHalfWidth = 0.8f, CryRadius = 3f, CryStun = 0.5f;
 

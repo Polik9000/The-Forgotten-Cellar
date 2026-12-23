@@ -8,7 +8,7 @@ namespace TFC.Game
     /// Mistr lovec (Huntmaster), učitel lukostřelce: klade po aréně pasti, drží odstup a střílí. Umí zmizet ve stínu a vystřelit odjinud
     /// a má loveckého psa. Ve druhé fázi střílí po třech šípech.
     /// </summary>
-    public class HuntmasterAI : TeacherBrain
+    public class HuntmasterAI : MoveSetBoss
     {
         private const float HiddenAlpha = 0.14f, HideSpeed = 1.8f, SnareDamage = 0.5f;
         private bool prepared;

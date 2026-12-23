@@ -20,6 +20,14 @@ namespace TFC.Game
         public Sprite dartHole;
         /// <summary>The Shadow Chapel: kruh dopadu, pochodně, značka impa, hlína nad červem, znak kletby.</summary>
         public Sprite zone;
+        /// <summary>The Bone Throne: propast, prasklá dlaždice, hroty, balvan, trůn a střela pána zla.</summary>
+        public Sprite chasm;
+        public Sprite chasmEdge;
+        public Sprite crackedCell;
+        public Sprite boneSpikes;
+        public Sprite risenRock;
+        public Sprite throne;
+        public Sprite skullBolt;
         public Sprite crystal;
         public Sprite crystalBroken;
         public Sprite commanderShield;
@@ -120,6 +128,7 @@ namespace TFC.Game
         public VillageConfig village;
         public DifficultyConfig difficulty;
         public TrapConfig traps;
+        public ThroneConfig throne;
         [Tooltip("Všechna patra kobky za sebou. Vrstvu (místnosti, truhly) má každé patro ve svém assetu.")]
         public FloorConfig[] floors;
         public ItemDefinition rawMeat;

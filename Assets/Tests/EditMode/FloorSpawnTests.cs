@@ -172,8 +172,8 @@ namespace TFC.Tests
         {
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
             var plan = cfg.Plan();
-            Assert.AreEqual(12, plan.LastFloor);
-            CollectionAssert.AreEqual(new[] { 4, 8, 12 }, Enumerable.Range(1, 12).Where(plan.IsBossFloor));
+            Assert.AreEqual(13, plan.LastFloor);
+            CollectionAssert.AreEqual(new[] { 4, 8, 12, 13 }, Enumerable.Range(1, 13).Where(plan.IsBossFloor));
             for (int f = 1; f <= plan.LastFloor; f++)
             {
                 Assert.IsNotNull(cfg.FloorFor(f), "chybí patro " + f);

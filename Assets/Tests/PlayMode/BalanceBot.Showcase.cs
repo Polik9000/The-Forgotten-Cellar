@@ -621,9 +621,30 @@ namespace TFC.Tests.PlayMode
                     yield return Shot("ui-35-" + def.Id + "-a", 7.2f);
                     yield return Shot("ui-35-" + def.Id + "-b", 4.3f);
                     yield return Shot("ui-35-" + def.Id + "-c", 4.3f);
-                    if (t != null) { ((TeacherBrain)t.Brain).Dismiss(); Object.Destroy(t.gameObject); }
+                    if (t != null) { ((MoveSetBoss)t.Brain).Dismiss(); Object.Destroy(t.gameObject); }
                     yield return Tick();
                 }
+
+                // ---------- Kostěný trůn: každá fáze ----------
+                DescendTo(13);
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                var lordBody = FindBoss();
+                var lord = (DarkLordAI)lordBody.Brain;
+                dg.Player.transform.position = lordBody.transform.position + new Vector3(-2.5f, -3.5f, 0);
+                yield return Shot("ui-40-throne", 0.8f);
+                for (int i = 0; i < 4; i++) yield return Shot("ui-41-lord-" + i, 3.4f);
+                for (int h = 0; h < 3; h++)
+                {
+                    lordBody.TakeDamage(10000f, Vector2.zero);
+                    yield return Shot("ui-42-summon-" + h, 0.9f);
+                    yield return Shot("ui-43-helper-" + h, 3.5f);
+                    if (lord.Helper != null) lord.Helper.Kill();
+                    yield return Tick();
+                }
+                for (int i = 0; i < 3; i++) yield return Shot("ui-44-islands-" + i, 3.3f);
+                lordBody.TakeDamage(10000f, Vector2.zero);
+                yield return Shot("ui-45-lord-dead", 0.6f);
                 GameSession.ReturnToVillage();
 
                 // ---------- Aréna: pruh bosse spolu s hláškou, smrt ----------

@@ -183,7 +183,7 @@ namespace TFC.Game
         public float BodyRadius => bodyRadius;
         public bool ScalesWithFloor => scalesWithFloor;
         /// <summary>Boss vrstvy: má vlastní arénu a pruh životů.</summary>
-        public bool IsBoss => behavior == EnemyBehavior.Boss || behavior == EnemyBehavior.BoneKnight || IsTeacher;
+        public bool IsBoss => behavior == EnemyBehavior.Boss || behavior == EnemyBehavior.BoneKnight || behavior == EnemyBehavior.DarkLord || IsTeacher;
         /// <summary>Učitel některé z tříd (A6): čeká v kapli na svého žáka.</summary>
         public bool IsTeacher => behavior == EnemyBehavior.Archmage || behavior == EnemyBehavior.Commander || behavior == EnemyBehavior.Huntmaster || behavior == EnemyBehavior.Guildmaster;
         public int MaxPerFloor => maxPerFloor;

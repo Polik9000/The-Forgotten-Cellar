@@ -26,6 +26,7 @@ MonoBehaviour:
   village: {fileID: 11400000, guid: 9da88a71131f09d45b9015cb4f90bedb, type: 2}
   difficulty: {fileID: 11400000, guid: 082a5240532911f4e9825ee17d42d322, type: 2}
   traps: {fileID: 11400000, guid: 4cb61d14732fd1945ba7b88b027e1195, type: 2}
+  throne: {fileID: 11400000, guid: 937d27fda70dbf544b296e9cc2d3b0e5, type: 2}
   floors:
   - {fileID: 11400000, guid: ae994387cb2345e19841479c50b974aa, type: 2}
   - {fileID: 11400000, guid: 244bdd5b87304a3c944c2e655e28bd64, type: 2}
@@ -39,6 +40,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6e25ba1aeec998f4ba735dd5c0eb4e47, type: 2}
   - {fileID: 11400000, guid: b6f143cb85e8e474296a3fab64740eff, type: 2}
   - {fileID: 11400000, guid: e3761a68dd059e04498ad5b1fd22a86e, type: 2}
+  - {fileID: 11400000, guid: cbf35b8573ab96d41af3921443cf1efd, type: 2}
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
@@ -61,6 +63,13 @@ MonoBehaviour:
     pit: {fileID: 21300000, guid: 9413e7e106956ad46aa2d3e856337d29, type: 3}
     dartHole: {fileID: 21300000, guid: 4ecc41145a2203042908c5083e881c39, type: 3}
     zone: {fileID: 21300000, guid: b56419a8ae9a11c439423f6f4b202478, type: 3}
+    chasm: {fileID: 21300000, guid: b2bdf84e134dd81469e7aa924a266c7f, type: 3}
+    chasmEdge: {fileID: 21300000, guid: 4b5d901010896ad4789bdfeab397b83d, type: 3}
+    crackedCell: {fileID: 21300000, guid: 312993a43a87d07408fb9362178b011e, type: 3}
+    boneSpikes: {fileID: 21300000, guid: 6bf12020ebdd76d44a504b0273c045f0, type: 3}
+    risenRock: {fileID: 21300000, guid: f229ba070880e9a41a3ebe9460c6baa6, type: 3}
+    throne: {fileID: 21300000, guid: 49a041f50882bac47bb79e6b8b141187, type: 3}
+    skullBolt: {fileID: 21300000, guid: 27659bf311a4091468eb0b31b850cce7, type: 3}
     crystal: {fileID: 21300000, guid: 9b55ffa14e2308c45bbc3fd30f6c4193, type: 3}
     crystalBroken: {fileID: 21300000, guid: a8dffd772cb888644bd64fb321c56dc0, type: 3}
     commanderShield: {fileID: 21300000, guid: 443959c32193c3c4fbffcc56ab58ca29, type: 3}

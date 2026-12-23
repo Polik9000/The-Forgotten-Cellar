@@ -120,6 +120,12 @@ namespace TFC.Game
             var pp = Player.transform.position;
             Cam.transform.position = new Vector3(pp.x, pp.y, -10);
             Built = true;
+            if (FloorCfg.Layer.HealsOnEntry)
+            {
+                GameSession.PlayerHp = Mathf.Max(GameSession.PlayerHp, GameSession.Stats.MaxHp);
+                GameSession.Mana.Refill();
+                GameSession.Say(Loc.T("The ring grows warm. Your wounds close."));
+            }
             GameEvents.RaiseFloorEntered(run.Floor, IsBossArena);
         }
 

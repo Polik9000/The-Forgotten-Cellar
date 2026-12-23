@@ -8,7 +8,7 @@ namespace TFC.Game
     /// Arcimág (Archmage), učitel mága: meteory, přitažení do středu arény a bariéra, kterou drží krystaly v rozích. Ve druhé fázi
     /// kouzlí tím, co umí jeho žák.
     /// </summary>
-    public class ArchmageAI : TeacherBrain
+    public class ArchmageAI : MoveSetBoss
     {
         /// <summary>Při jakém podílu životů zvedne bariéru.</summary>
         private static readonly float[] BarrierAt = { 0.75f, 0.35f };
@@ -40,7 +40,7 @@ namespace TFC.Game
 
         protected override void Always(float dt)
         {
-            if (raised < BarrierAt.Length && !Immune && Body.Hp <= Body.MaxHp * BarrierAt[raised]) RaiseBarrier();
+            if (!Summoned && raised < BarrierAt.Length && !Immune && Body.Hp <= Body.MaxHp * BarrierAt[raised]) RaiseBarrier();
             barrier.enabled = Immune;
         }
 

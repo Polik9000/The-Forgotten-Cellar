@@ -19,16 +19,18 @@ namespace TFC.Game
         private Canvas canvas;
         private Image fill;
 
-        public static BossHealthBar Create(GameConfig config, Camera cam, EnemyController boss)
+        public static BossHealthBar Create(GameConfig config, Camera cam, EnemyController boss, bool second = false)
         {
             var canvas = UiKit.MakeCanvas("BossBarCanvas", cam, 3900);
             var bar = canvas.gameObject.AddComponent<BossHealthBar>();
             bar.canvas = canvas; bar.boss = boss; bar.ai = boss.Brain as BossBrain;
 
+            // pomocník pána zla má svůj pruh pod ním
+            float down = second ? -44f : 0f;
             var top = new Vector2(0.5f, 1f);
-            UiKit.Text("BossName", canvas.transform, config.font, boss.Definition.DisplayName, 18, Color.white, top, new Vector2(0, NameTop), new Vector2(BarWidth, 24), TextAlignmentOptions.Center, new Vector2(0.5f, 1f));
-            UiKit.Image("BossBarBack", canvas.transform, top, new Vector2(0, BarTop), new Vector2(BarWidth, BarHeight), Back, null, new Vector2(0.5f, 1f));
-            bar.fill = UiKit.Image("BossBarFill", canvas.transform, top, new Vector2(-BarWidth / 2f + Border, BarTop - Border), new Vector2(BarWidth - 2 * Border, BarHeight - 2 * Border), Fill, null, new Vector2(0f, 1f));
+            UiKit.Text("BossName", canvas.transform, config.font, boss.Definition.DisplayName, 18, Color.white, top, new Vector2(0, NameTop + down), new Vector2(BarWidth, 24), TextAlignmentOptions.Center, new Vector2(0.5f, 1f));
+            UiKit.Image("BossBarBack", canvas.transform, top, new Vector2(0, BarTop + down), new Vector2(BarWidth, BarHeight), Back, null, new Vector2(0.5f, 1f));
+            bar.fill = UiKit.Image("BossBarFill", canvas.transform, top, new Vector2(-BarWidth / 2f + Border, BarTop + down - Border), new Vector2(BarWidth - 2 * Border, BarHeight - 2 * Border), Fill, null, new Vector2(0f, 1f));
             canvas.enabled = false;
             return bar;
         }

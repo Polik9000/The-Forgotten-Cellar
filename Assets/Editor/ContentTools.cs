@@ -29,9 +29,11 @@ namespace TFC.EditorTools
             BuildChapelLoot();
             BuildChapelEnemies();
             BuildTeachers();
+            BuildDarkLord();
             EnemyPrefabTools.BuildEnemyPrefabs();
             RoomTools.BuildCryptRooms();
             RoomTools.BuildChapelRooms();
+            RoomTools.BuildThroneRoom();
             BuildLayers();
             RefreshCatalog();
             ArtTools.BuildGameConfig();
@@ -298,6 +300,23 @@ namespace TFC.EditorTools
                 ("attackWindup", 0.5f), ("telegraphTime", 0.75f), ("chargeSpeed", 14), ("stunTime", 1.4f), ("moveTime", 2.2f), ("zoneRadius", 1.4f), ("zoneDamage", 1.3f), ("helper", copy), ("maxHelpers", 2));
         }
 
+        // ---------------- The Bone Throne (A6) ----------------
+
+        private static void BuildDarkLord()
+        {
+            CryptEnemy("DarkLord", "dark_lord", "The Dark Lord", EnemyBehavior.DarkLord, ("maxHp", 400), ("dmg", 14), ("xp", 200), ("scalesWithFloor", false), ("speed", 2), ("chaseRange", 30), ("bodyRadius", 0.7f),
+                ("attackWindup", 0.6f), ("shotCooldown", 1.4f), ("shotSpeed", 8), ("keepDistanceMin", 1.2f), ("keepDistanceMax", 6), ("moveRest", 2.5f), ("stunTime", 2.6f),
+                ("zoneRadius", 1.25f), ("zoneDelay", 0.95f), ("zoneDamage", 1));
+            SummonDefinition Summon(string file, EnemyDefinition boss, float at, float hp, float dmg, string line) =>
+                AssetKit.Ensure<SummonDefinition>("Assets/Data/Summons/" + file + ".asset", ("boss", boss), ("atHpShare", at), ("maxHp", hp), ("damage", dmg), ("line", line));
+            AssetKit.Ensure<ThroneConfig>("Assets/Data/ThroneConfig.asset", ("summons", new[]
+            {
+                Summon("UndeadMother", Enemy("MotherOfSpiders"), 0.75f, 70, 11, "Dark lord: You killed my pet. Look, she forgives nothing."),
+                Summon("UndeadKnight", Enemy("BoneKnight"), 0.5f, 85, 11, "Dark lord: Rise, knight. You have not served your time."),
+                Summon("UndeadTeacher", null, 0.25f, 100, 11, "Dark lord: You left your teacher lying in the chapel. I did not."),
+            }));
+        }
+
         private static void Teacher(string file, string id, string name, EnemyBehavior behavior, string pupil, params (string field, object value)[] numbers)
         {
             var t = CryptEnemy(file, id, name, behavior, new (string, object)[] { ("xp", 120), ("scalesWithFloor", false), ("chaseRange", 30), ("bodyRadius", 0.6f), ("moveRest", 2.5f) }.Concat(numbers).ToArray());
@@ -353,12 +372,16 @@ namespace TFC.EditorTools
             AssetKit.Ensure<FloorConfig>(Floors + "FloorTeacher.asset", ("floor", 12), ("isBossFloor", true),
                 ("enemyPool", new[] { Enemy("Guildmaster"), Enemy("Commander"), Enemy("Archmage"), Enemy("Huntmaster") }),
                 ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.5f), ("hasWell", false), ("chestCount", 0));
+            AssetKit.Ensure<FloorConfig>(Floors + "FloorDarkLord.asset", ("floor", 13), ("isBossFloor", true), ("enemyPool", new[] { Enemy("DarkLord") }),
+                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.6f), ("hasWell", false), ("chestCount", 0));
             Traps("Floor9", 5, TrapKind.Spikes, TrapKind.Darts, TrapKind.Pit);
             Traps("Floor10", 5, TrapKind.Darts, TrapKind.Spikes, TrapKind.Pit);
             Traps("Floor11", 6, TrapKind.Spikes, TrapKind.Darts);
             var chapel = AssetKit.Ensure<LayerConfig>(Layers + "Chapel.asset", ("id", "chapel"), ("displayName", "The Shadow Chapel"),
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.ChapelSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")),
                 ("dark", true), ("ambient", 0.09f), ("arenaAmbient", 0.7f));
+            SetLayer("FloorDarkLord", AssetKit.Ensure<LayerConfig>(Layers + "Throne.asset", ("id", "throne"), ("displayName", "The Bone Throne"),
+                ("rooms", AssetKit.Load<RoomSet>(RoomTools.ThroneSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")), ("arenaAmbient", 0.75f), ("healsOnEntry", true)));
             foreach (var f in new[] { "Floor9", "Floor10", "Floor11", "FloorTeacher" }) SetLayer(f, chapel);
             foreach (var f in new[] { "Floor1", "Floor2", "Floor3", "FloorBoss" }) SetLayer(f, cellar);
             foreach (var f in new[] { "Floor5", "Floor6", "Floor7", "FloorBoneKnight" }) SetLayer(f, crypts);

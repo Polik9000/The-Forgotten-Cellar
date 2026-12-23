@@ -514,7 +514,7 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 - [x] Tma a světlo, stín, kultista, imp, golem, červ, čtyři učitelé. *(hotovo 23. 12. 2026; pocit ze soubojů a tmy vyzkouší uživatel)*
 
 ## 30. The Bone Throne `[A6, A9]`
-- [ ] Pán zla, všech pět fází.
+- [x] Pán zla, všech pět fází. *(hotovo 23. 12. 2026; pocit ze souboje vyzkouší uživatel)*
 
 ## 31. Příběh `[A9]`
 - [ ] Komiksové intro, deníky, rozhovory se specialisty, konec.

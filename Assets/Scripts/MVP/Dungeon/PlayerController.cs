@@ -140,6 +140,19 @@ namespace TFC.Game
             evade = Mathf.Max(evade, safeSeconds);
         }
 
+        /// <summary>Propadl se: rána bez ohledu na obranu a návrat na pevnou zem.</summary>
+        public void FallAndReturn(float damage, Vector2 to, float dazed)
+        {
+            HurtTrue(damage, "chasm");
+            if (IsDead) return;
+            rb.linearVelocity = Vector2.zero;
+            rb.position = to;
+            transform.position = to;
+            pullTimer = dashTimer = 0f;
+            Stun(dazed);
+            invuln = Mathf.Max(invuln, HurtInvulnerability);
+        }
+
         /// <summary>Obnoví životy nejvýš do plných a vrátí, kolik jich přibylo.</summary>
         public static float Heal(float hp) => GameSession.Heal(hp);
 

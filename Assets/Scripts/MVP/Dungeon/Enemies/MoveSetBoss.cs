@@ -5,13 +5,13 @@ using UnityEngine;
 namespace TFC.Game
 {
     /// <summary>
-    /// Společný základ čtyř učitelů (A6). Než začne, promluví; mezi obyčejnými ranami střídá zvláštní útoky (Core MoveDeck) a pod
+    /// Společný základ čtyř učitelů a pána zla (A6). Než začne, promluví; mezi obyčejnými ranami střídá zvláštní útoky (Core MoveDeck) a pod
     /// polovinou životů přejde do druhé fáze: další útok navíc a kratší pauzy. Každý zvláštní útok je krok po kroku zapsaný
     /// v <see cref="Move"/>: co vrátí, to jsou vteřiny do dalšího kroku (0 = hned v dalším snímku).
     /// </summary>
-    public abstract class TeacherBrain : BossBrain
+    public abstract class MoveSetBoss : BossBrain
     {
-        private const float FirstAttackDelay = 0.8f, TalkTime = 3f, SecondPhaseAt = 0.5f, SecondPhasePace = 1.4f;
+        private const float FirstAttackDelay = 0.8f, TalkTime = 3f, SecondPhasePace = 1.4f;
         protected static readonly Color Dazed = new Color(0.7f, 0.9f, 1f), Casting = new Color(0.8f, 0.7f, 1f), Raging = new Color(1f, 0.6f, 0.45f);
 
         protected BossAttack strike;
@@ -39,6 +39,8 @@ namespace TFC.Game
         protected override bool Speaks => true;
         protected abstract string Greeting { get; }
         protected abstract string SecondPhaseText { get; }
+        /// <summary>Při jakém podílu životů začne druhá fáze (0 = nemá ji).</summary>
+        protected virtual float SecondPhaseAt => 0.5f;
         /// <summary>Kolik zvláštních útoků teď umí.</summary>
         protected abstract int Moves { get; }
         protected abstract IEnumerator<float> Move(int index);
@@ -60,10 +62,12 @@ namespace TFC.Game
         protected override void Fight(float dt)
         {
             Dt = dt;
+            // vyvolaný nemrtvý učitel už nemluví a jde rovnou do boje
+            if (Summoned) { greeted = true; talk = 0; }
             if (!greeted) { greeted = true; GameSession.Speak(Greeting); }
             // nechá hráče dočíst, ledaže ho praští dřív
             if (talk > 0 && Body.Hp >= Body.MaxHp) { talk -= dt; return; }
-            if (!SecondPhase && Body.Hp <= Body.MaxHp * SecondPhaseAt)
+            if (!Summoned && !SecondPhase && Body.Hp <= Body.MaxHp * SecondPhaseAt)
             {
                 SecondPhase = true;
                 GameSession.Speak(SecondPhaseText);
@@ -85,7 +89,8 @@ namespace TFC.Game
             Stance(dt);
         }
 
-        private void EndMove()
+        /// <summary>Přestane s tím, co právě dělá.</summary>
+        protected void EndMove()
         {
             move = null;
             rest = Def.MoveRest;

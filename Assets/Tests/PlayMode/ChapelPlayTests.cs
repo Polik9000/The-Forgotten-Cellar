@@ -104,7 +104,7 @@ namespace TFC.Tests.PlayMode
             Time.captureFramerate = 30;
             player.Invulnerable = true;
             var e = Spawn(who, 9.5f, 6.5f, 17, 11);
-            var ai = (TeacherBrain)e.Brain;
+            var ai = (MoveSetBoss)e.Brain;
             bool moved = false;
             for (int i = 0; i < 30 * 20; i++) { moved |= ai.InMove; yield return null; }
             Assert.IsTrue(moved, "neudělal žádný zvláštní útok");

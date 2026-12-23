@@ -50,7 +50,7 @@ namespace TFC.Tests.PlayMode
                 Escape();
                 return Move(SideStep(pos, shot.transform.position));
             }
-            if (LeaveZone(pos)) return true;
+            if (LeaveCracks(pos) || LeaveZone(pos)) return true;
             EnemyController close = null; float closest = float.MaxValue;
             foreach (var e in EnemyController.All)
             {
@@ -101,13 +101,43 @@ namespace TFC.Tests.PlayMode
             }
         }
 
-        /// <summary>Totéž v aréně, kde mistr lovec průběžně klade pasti.</summary>
-        private HashSet<Vector2Int> AvoidSnares()
+        /// <summary>Totéž v aréně, která se mění: bez pastí mistra lovce, propadlé podlahy a balvanů.</summary>
+        private HashSet<Vector2Int> SafeCells
         {
-            if (HunterSnare.All.Count == 0) return Walkable;
-            var free = new HashSet<Vector2Int>(Walkable);
-            foreach (var s in HunterSnare.All) free.Remove(BuiltFloor.CellOf(s.transform.position));
-            return free;
+            get
+            {
+                if (HunterSnare.All.Count == 0 && ArenaGround.Current == null) return Walkable;
+                if (safeFrame == frame) return safe;
+                safeFrame = frame;
+                safe.Clear();
+                foreach (var c in Walkable)
+                {
+                    var middle = new Vector2(c.x + 0.5f, c.y + 0.5f);
+                    if (ArenaGround.Current != null && !ArenaGround.Current.IsSafe(middle)) continue;
+                    if (!RisenRock.Covers(middle)) safe.Add(c);
+                }
+                foreach (var s in HunterSnare.All) safe.Remove(BuiltFloor.CellOf(s.transform.position));
+                return safe;
+            }
+        }
+        private readonly HashSet<Vector2Int> safe = new HashSet<Vector2Int>();
+        private int safeFrame = -1;
+
+        /// <summary>Podlaha pod ním praská: jde na nejbližší pevné místo.</summary>
+        private bool LeaveCracks(Vector2 pos)
+        {
+            var ground = ArenaGround.Current;
+            if (ground == null || ground.IsSafe(pos) || !Noticed(ground)) return false;
+            var here = BuiltFloor.CellOf(pos);
+            Vector2 best = pos; float dist = float.MaxValue;
+            foreach (var c in SafeCells)
+            {
+                var middle = new Vector2(c.x + 0.5f, c.y + 0.5f);
+                float d = Vector2.Distance(middle, pos);
+                if (d < dist) { dist = d; best = middle; }
+            }
+            leavingZone = frame;
+            return Move((best - pos).normalized);
         }
 
         private bool Move(Vector2 dir)

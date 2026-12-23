@@ -25,6 +25,7 @@ namespace TFC.Core
         Archmage,   // učitel mága
         Commander,  // učitel rytíře
         Huntmaster, // učitel lukostřelce
-        Guildmaster // učitel zloděje
+        Guildmaster,// učitel zloděje
+        DarkLord    // pán zla, poslední boss
     }
 }

@@ -90,6 +90,7 @@ namespace TFC.Game
                 case EnemyBehavior.Commander: return typeof(CommanderAI);
                 case EnemyBehavior.Huntmaster: return typeof(HuntmasterAI);
                 case EnemyBehavior.Guildmaster: return typeof(GuildmasterAI);
+                case EnemyBehavior.DarkLord: return typeof(DarkLordAI);
                 default: return null;
             }
         }

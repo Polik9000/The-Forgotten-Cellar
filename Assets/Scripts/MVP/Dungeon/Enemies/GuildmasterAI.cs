@@ -8,7 +8,7 @@ namespace TFC.Game
     /// Šéf cechu (Guildmaster), učitel zloděje: zmizí a udeří odjinud, hází kouřové bomby, postaví vedle sebe kopie, které zmizí po první
     /// ráně, a ukradne hráči věc. Zpátky ji dá první zásah.
     /// </summary>
-    public class GuildmasterAI : TeacherBrain
+    public class GuildmasterAI : MoveSetBoss
     {
         private const float AmbushDelay = 0.7f, StealReach = 5f, SmokeTime = 5f;
 

@@ -12,6 +12,8 @@ namespace TFC.Game
         private float fightTime;
 
         protected DungeonBootstrap Arena { get; private set; }
+        /// <summary>Vyvolal ho pán zla: jeho smrtí boj nekončí, jen se o ní dozví ten, kdo ho vyvolal.</summary>
+        public bool Summoned { get; set; }
         /// <summary>Boj začal (hráč bosse viděl).</summary>
         public bool HasEngaged { get; private set; }
         public bool IsDefeated { get; private set; }
@@ -33,7 +35,7 @@ namespace TFC.Game
             {
                 if (Body.Dist > Body.Definition.ChaseRange || LineOfSight.Blocked(transform.position, Body.Player.transform.position)) return;
                 HasEngaged = true;
-                GameEvents.RaiseBossEngaged(); // první snímek, kdy je boss aktivní a hráč ho vidí
+                if (!Summoned) GameEvents.RaiseBossEngaged(); // první snímek, kdy je boss aktivní a hráč ho vidí
             }
             fightTime += dt;
             Fight(dt);
@@ -61,6 +63,7 @@ namespace TFC.Game
             if (IsDefeated) return;
             IsDefeated = true;
             CleanUp();
+            if (Summoned) return;
             string way = Arena != null ? " " + Arena.OnBossDefeated() : "";
             if (Speaks)
             {

@@ -30,7 +30,7 @@ namespace TFC.EditorTools
         public const string StoneBlockPng = "Assets/Textury/Dungeon/StoneBlock.png";
         /// <summary>Listy vrstvy: CryptTiles.png, ChapelPillar.png a podobně.</summary>
         public static string LayerSheet(string layer, string part) => "Assets/Textury/Dungeon/" + layer + part + ".png";
-        private static readonly string[] ThemedLayers = { "Crypt", "Chapel" }, SheetParts = { "Tiles", "Pillar", "Decor" };
+        private static readonly string[] ThemedLayers = { "Crypt", "Chapel", "Throne" }, SheetParts = { "Tiles", "Pillar", "Decor" };
         private const string CursorPng = "Assets/Textury/UI/CursorGame.png";
         /// <summary>Listy dlaždic: cesta a hrana dlaždice v px. Importují se rozřezané, ostatní PNG z manifestu jsou jeden sprite.</summary>
         private static readonly Dictionary<string, int> Sheets =
@@ -39,7 +39,7 @@ namespace TFC.EditorTools
         /// Stojící postavy nepřátel: pivot mají kousek nad nohama jako hráč, aby se s ním správně řadily a měřila se vzdálenost od nohou.
         /// Ostatní nepřátelé jsou kreslení shora a mají ho uprostřed.
         /// </summary>
-        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight", "Shadow", "Cultist", "Imp", "StoneGolem", "Worm", "Archmage", "Commander", "Huntmaster", "Guildmaster", "TorchLit", "TorchOut" };
+        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight", "Shadow", "Cultist", "Imp", "StoneGolem", "Worm", "Archmage", "Commander", "Huntmaster", "Guildmaster", "DarkLord", "TorchLit", "TorchOut" };
         private const float PivotAboveFeetPx = 5f;
 
         public static bool IsManifestPath(string assetPath)
@@ -201,6 +201,7 @@ namespace TFC.EditorTools
             cfg.village = L<VillageConfig>("Assets/Data/VillageConfig.asset");
             cfg.difficulty = L<DifficultyConfig>("Assets/Data/DifficultyConfig.asset");
             cfg.traps = L<TrapConfig>("Assets/Data/TrapConfig.asset");
+            cfg.throne = L<ThroneConfig>("Assets/Data/ThroneConfig.asset");
             cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
             cfg.cookedMeat = L<ItemDefinition>("Assets/Data/Items/CookedMeat.asset");
             cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
@@ -212,6 +213,8 @@ namespace TFC.EditorTools
                 rubble = S(t + "Dungeon/Rubble.png"),
                 dungeonWell = S(t + "Dungeon/DungeonWell.png"),
                 spikesDown = S(t + "Dungeon/SpikesDown.png"), spikesUp = S(t + "Dungeon/SpikesUp.png"), pit = S(t + "Dungeon/Pit.png"), dartHole = S(t + "Dungeon/DartHole.png"),
+                chasm = S(t + "Dungeon/Chasm.png"), chasmEdge = S(t + "Dungeon/ChasmEdge.png"), crackedCell = S(t + "Dungeon/CrackedCell.png"), boneSpikes = S(t + "Dungeon/BoneSpikes.png"),
+                risenRock = S(t + "Dungeon/RisenRock.png"), throne = S(t + "Dungeon/Throne.png"), skullBolt = S(t + "Nepřátelé/SkullBolt.png"),
                 zone = S(t + "MVP/Zone.png"), smoke = S(t + "MVP/Smoke.png"), throwingKnife = S(t + "Nepřátelé/ThrowingKnife.png"), commanderShield = S(t + "Nepřátelé/CommanderShield.png"),
                 crystal = S(t + "Nepřátelé/Crystal.png"), crystalBroken = S(t + "Nepřátelé/Crystal_Broken.png"), torchLit = S(t + "Dungeon/TorchLit.png"), torchOut = S(t + "Dungeon/TorchOut.png"),
                 impMark = S(t + "Nepřátelé/ImpMark.png"), wormTrail = S(t + "Nepřátelé/WormTrail.png"), curse = S(t + "UI/Status_Curse.png"), unlit = UnlitMaterial(),

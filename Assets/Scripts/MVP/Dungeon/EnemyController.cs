@@ -37,9 +37,12 @@ namespace TFC.Game
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public float Hp { get; private set; }
-        public float MaxHp => Definition.MaxHpOnFloor(Floor) * GameSession.Difficulty.EnemyHp;
+        public float MaxHp => (ownHp ?? Definition.MaxHpOnFloor(Floor)) * GameSession.Difficulty.EnemyHp;
+        private float? ownHp, ownDamage;
+        /// <summary>Jiná síla, než má v assetu (boss vyvolaný pánem zla). Životy se doplní do plných.</summary>
+        public void SetStrength(float maxHp, float damage) { ownHp = maxHp; ownDamage = damage; Hp = MaxHp; }
         /// <summary>Síla jeho rány podle hloubky a obtížnosti.</summary>
-        public float Damage => Definition.DmgOnFloor(Floor) * GameSession.Difficulty.EnemyDamage;
+        public float Damage => (ownDamage ?? Definition.DmgOnFloor(Floor)) * GameSession.Difficulty.EnemyDamage;
         /// <summary>Oživil ho hrobník: podruhé už za něj XP ani maso nejsou, jinak by šlo donekonečna sbírat.</summary>
         public bool Revived { get; private set; }
         /// <summary>Patro, do kterého patří (null v testech bez scény).</summary>

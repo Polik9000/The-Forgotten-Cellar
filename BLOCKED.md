@@ -23,6 +23,10 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Slabiny nepřátel kaple jsou bonus, ne podmínka:** golema zraní každá rána aspoň z 35 %, těžký úder a led víc. Stín jde trefit všude, kam hráč vidí, na silném světle dostává 1,5×.
 - **Učitelé:** 330–430 HP, dvě fáze, mezi obyčejnými ranami střídají zvláštní útoky. Arcimág ve druhé fázi kouzlí jen to, co hráč umí (jinak ohnivou kouli). Ukradená věc se vrátí zásahem, smrtí šéfa cechu i smrtí hráče.
 - **Měření botem (výbava z kaple, skilly 11, jen začáteční schopnosti, Medium):** kdo jen stojí a bije, s žádným učitelem nevyhraje (0 z 26), kdo uhýbá, vyhraje skoro vždycky (25 z 26).
+- **Kostěný trůn (patro 13):** jen aréna s pánem zla, 400 HP. Prsten při příchodu zahojí rány a doplní manu, protože se tam jde rovnou od učitele (koncept to neuvádí).
+- **Vyvolaní bossové** mají 70, 85 a 100 HP a vlastní sílu (`Assets/Data/Summons`). Matka pavouků umí všechno, Kostěný rytíř nemá urnu a podruhé nevstane, učitel nemá druhou fázi. Pán zla se přes každého doléčí nejvýš o 10 % svých životů.
+- **Propast** stojí 4 životy bez ohledu na obranu a prsten vrátí hráče na nejbližší pevné místo, rovnou nezabíjí. Úskokem se dá přeskočit. Mosty mezi ostrůvky se přesouvají po 9 s a vždycky se dá dojít všude.
+- **Měření botem (výbava z kaple, skilly 12, čtyři lektvary, Medium):** kdo stojí a bije, nevyhraje (0 z 24), kdo uhýbá, vyhraje 23 z 24. Nejtěžší to má zloděj.
 
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)
 Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu jsem zvolil výchozí řešení a jde změnit.

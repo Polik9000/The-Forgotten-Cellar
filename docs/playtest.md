@@ -35,6 +35,7 @@ Pravé tlačítko myši nic nedělá (úskok ani blok v této verzi nejsou).
 6. **Elfí krypty (patra 5–7).** Jsou těžší než sklep, počítej s tím, že tam napoprvé umřeš. Čekají tam kostlivci, slizy, duch a hrobník a každý chce jiný postup. Zkus na ně přijít sám a zapiš si, co ti dalo zabrat.
 7. **Kostěný rytíř (patro 8).** Po smrti se složí zpátky, pokud mu v tom nezabráníš. Rozhlédni se po aréně.
    **Vesnice:** u baráku vlevo opravíš úložiště, postel a dílnu, u studny silnější lano a zámek. Vedle obchodu stojí odčarovač a stráž. Pod mincemi vidíš podezření, zkus i něco ukrást.
+   **Kaple (patra 9–12) a trůn (patro 13):** ve tmě zapaluj pochodně klávesou F, u Martina je lucerna. Napiš, jestli je u pána zla poznat, kam nešlapat a že se má nejdřív porazit pomocník.
    **Pasti:** hroty, šipky ze zdi a prasklá podlaha, která tě shodí o patro níž. Napiš, jestli jsou dost vidět.
 8. **Runy** bývají v truhlách krypt. Ve vesnici je runotepec vloží do zbraně nebo brnění (stojí to mince). Tři stejné runy spojí v silnější.
 9. **Skilly** jsou čtyři základní (Boj, Obrana, Chůze, Lootění) a dva pro střelce a mágy (Střelba, Magie). Rostou samy. Na úrovni 10 a 20 se zastaví, dokud ti strop za mince nezvedne specialista.

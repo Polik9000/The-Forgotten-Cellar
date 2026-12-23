@@ -1025,6 +1025,55 @@ add(ENEMY + 'Crystal.png', (() => { const c = new Cv(15, 23); c.poly([[7, 1], [1
 add(ENEMY + 'Crystal_Broken.png', (() => { const c = new Cv(15, 23); c.poly([[4, 19], [4, 15], [6, 17], [8, 13], [10, 19]], '#4E74A8').rect(2, 19, 11, 3, '#4A4752').rect(2, 19, 11, 1, '#7C7884').px(1, 18, '#6FA8F0').px(13, 18, '#6FA8F0'); return c.outline('k'); })());
 add(ENEMY + 'ThrowingKnife.png', (() => { const c = new Cv(13, 5); c.rect(4, 2, 8, 1, 'W').rect(5, 1, 5, 1, 'w').rect(1, 1, 3, 3, 'b').rect(4, 0, 1, 5, 'Y'); return c.outline('k'); })());
 add(MVP + 'Smoke.png', (() => { const c = new Cv(48, 48); for (const [x, y, r, k] of [[24, 24, 17, '#4A4652'], [12, 18, 10, '#5A5563'], [35, 17, 11, '#524D5A'], [16, 34, 11, '#524D5A'], [33, 34, 11, '#5A5563'], [24, 12, 9, '#625D6B'], [22, 26, 9, '#6B6675']]) c.ellipse(x, y, r, r, k); return c; })());
+// ---------- The Bone Throne (předběžné) ----------
+add(ENEMY + 'DarkLord.png', (() => { // kostěná koruna, dlouhý plášť, hůl s lebkou
+  const c = new Cv(37, 47);
+  c.poly([[10, 17], [27, 17], [33, 44], [26, 41], [21, 45], [16, 41], [11, 45], [5, 43]], '#241433').poly([[21, 17], [27, 17], [33, 44], [26, 41]], '#170C22');
+  c.poly([[16, 18], [21, 18], [22, 40], [15, 40]], '#4B1E5E').rect(18, 18, 1, 22, '#6E2F88');
+  c.ellipse(9, 20, 4, 4, '#3A2452').ellipse(28, 20, 4, 4, '#2B1A3F').rect(6, 18, 6, 1, '#D9D2BC').rect(25, 18, 6, 1, '#D9D2BC').px(6, 16, '#D9D2BC').px(9, 15, '#D9D2BC').px(28, 15, '#D9D2BC').px(31, 16, '#D9D2BC');
+  c.rect(13, 7, 11, 9, '#D9D2BC').rect(14, 16, 9, 2, '#B8AF95').rect(22, 7, 2, 9, '#B8AF95').rect(14, 10, 3, 3, 'k').rect(19, 10, 3, 3, 'k').px(15, 11, '#7CFF8A').px(20, 11, '#7CFF8A').rect(17, 14, 2, 1, 'k');
+  for (let x = 15; x < 22; x += 2) c.px(x, 16, 'k');
+  c.rect(12, 5, 13, 2, '#C9BFA0').poly([[12, 5], [12, 0], [14, 4]], '#C9BFA0').poly([[17, 5], [18, 0], [20, 5]], '#C9BFA0').poly([[23, 4], [24, 0], [24, 5]], '#C9BFA0').px(18, 5, '#7CFF8A');
+  c.rect(6, 23, 3, 7, '#3A2452').rect(5, 30, 4, 2, '#D9D2BC').rect(28, 23, 3, 7, '#2B1A3F').rect(28, 30, 4, 2, '#D9D2BC');
+  c.rect(3, 8, 2, 37, '#5A4A3A').ellipse(3, 5, 3, 3, '#D9D2BC').px(2, 5, '#7CFF8A').px(4, 5, '#7CFF8A');
+  return c.outline('k');
+})());
+add(ENEMY + 'SkullBolt.png', (() => { const c = new Cv(13, 9); c.ellipse(8, 4, 3, 3, '#D9D2BC').px(9, 3, 'k').px(9, 5, 'k').rect(1, 3, 4, 1, '#7CFF8A').rect(0, 5, 5, 1, '#4FBF63').rect(3, 4, 2, 1, '#B6FFBE'); return c.outline('k'); })());
+add(DNG + 'Throne.png', (() => {
+  const c = new Cv(37, 41);
+  c.rect(9, 6, 19, 30, '#B8AF95').rect(12, 9, 13, 20, '#3A1530').rect(12, 9, 13, 2, '#260C20').rect(9, 6, 2, 30, '#D9D2BC').rect(26, 6, 2, 30, '#8F866E');
+  c.rect(5, 24, 6, 12, '#D9D2BC').rect(26, 24, 6, 12, '#8F866E').rect(9, 29, 19, 4, '#5A2348').rect(7, 36, 23, 4, '#8F866E').rect(7, 36, 23, 1, '#D9D2BC');
+  for (const x of [9, 14, 18, 22, 27]) c.poly([[x - 1, 7], [x, 0], [x + 1, 7]], '#D9D2BC');
+  for (const [x, y] of [[7, 26], [29, 26], [18, 10]]) c.ellipse(x, y, 2, 2, '#EFE9D6').px(x - 1, y, 'k').px(x + 1, y, 'k');
+  return c.outline('k');
+})());
+add(DNG + 'Chasm.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, '#050308').px(4, 6, '#0E0A16').px(10, 11, '#0E0A16'); return c; })());
+add(DNG + 'ChasmEdge.png', (() => { const c = new Cv(15, 15); c.rect(0, 0, 15, 15, '#050308').rect(0, 0, 15, 4, '#3B3348').rect(0, 4, 15, 3, '#241E2E').rect(0, 7, 15, 2, '#130F1A'); for (const x of [2, 6, 11]) c.rect(x, 1, 1, 7, '#130F1A'); return c; })());
+add(DNG + 'CrackedCell.png', (() => { const c = new Cv(15, 15); c.line(1, 2, 6, 6, '#0A0710').line(6, 6, 4, 13, '#0A0710').line(6, 6, 13, 4, '#0A0710').line(9, 5, 12, 12, '#0A0710').line(5, 10, 9, 14, '#0A0710').px(7, 7, '#0A0710').px(2, 3, '#C24A3A').px(8, 6, '#C24A3A').px(5, 11, '#C24A3A'); return c; })());
+add(DNG + 'BoneSpikes.png', (() => { const c = new Cv(21, 21); for (const [x, h] of [[3, 9], [7, 15], [11, 19], [15, 14], [18, 8]]) c.poly([[x - 2, 20], [x, 20 - h], [x + 2, 20]], '#D9D2BC').line(x + 1, 19, x, 21 - h, '#8F866E'); return c.outline('k'); })());
+add(DNG + 'RisenRock.png', (() => { const c = new Cv(17, 23); c.poly([[1, 21], [2, 8], [6, 2], [12, 3], [15, 10], [15, 21]], '#5B5468').poly([[10, 3], [12, 3], [15, 10], [15, 21], [10, 21]], '#3F394B').line(3, 8, 7, 3, '#8A8299').line(5, 12, 9, 17, '#2B2634').rect(1, 21, 15, 1, '#2B2634'); return c.outline('k'); })());
+const THRONE_TONE = [[0, 0, 0, 0], [20, 38, 30, 34], [26, 52, 42, 46], [36, 78, 66, 68], [41, 90, 77, 78], [70, 128, 114, 110], [255, 236, 226, 214]];
+add(DNG + 'ThroneTiles.png', themedTiles(THRONE_TONE));
+add(DNG + 'ThronePillar.png', (() => {
+  const c = new Cv(60, 60);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) {
+    const b = stoneBlock(k, r);
+    for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
+      const v = b.get(x, y); if (v[3] !== 255 || v[0] + v[1] + v[2] === 0) continue;
+      const g = (v[0] + v[1] + v[2]) / 3; b.d.set([Math.min(255, Math.round(g * 1.18 + 18)), Math.min(255, Math.round(g * 1.1 + 14)), Math.round(g * 0.92 + 6), 255], (y * 15 + x) * 4);
+    }
+    c.blit(b, k * 15, r * 15);
+  }
+  return c;
+})());
+add(DNG + 'ThroneDecor.png', (() => {
+  const c = new Cv(60, 15);
+  for (const [x, y] of [[4, 10], [9, 8], [11, 12]]) c.ellipse(x, y, 2, 2, '#C9BFA0').px(x - 1, y, 'k').px(x + 1, y, 'k'); // lebky
+  c.line(17, 11, 26, 5, '#B8AF95').line(18, 5, 25, 12, '#B8AF95').px(16, 11, '#D9D2BC').px(27, 5, '#D9D2BC'); // kosti
+  c.ring(37, 7, 6, 6, 1, '#4FBF63').ring(37, 7, 4, 4, 1, '#2F7A3E').line(37, 2, 37, 12, '#2F7A3E').line(32, 7, 42, 7, '#2F7A3E'); // znak nekromanta
+  c.line(47, 3, 51, 7, '#1C151A').line(51, 7, 49, 13, '#1C151A').line(51, 7, 56, 9, '#1C151A');
+  return c;
+})());
 add(ENEMY + 'WormTrail.png', (() => { const c = new Cv(19, 11); c.ellipse(9, 6, 8, 3, 'A').ellipse(8, 5, 6, 2, 'a').px(4, 4, 't').px(10, 3, 't').px(13, 6, 't').line(3, 7, 14, 7, 'V').px(7, 5, 'V'); return c.outline('V'); })());
 add(ENEMY + 'ImpMark.png', (() => { const c = new Cv(17, 17); c.ring(8, 8, 7, 7, 1, '#FF7A2E').line(8, 2, 4, 13, '#FFC05A').line(4, 13, 14, 6, '#FFC05A').line(14, 6, 2, 6, '#FFC05A').line(2, 6, 12, 13, '#FFC05A').line(12, 13, 8, 2, '#FFC05A'); return c; })());
 add(MVP + 'Zone.png', (() => { const c = new Cv(64, 64); c.ellipse(31.5, 31.5, 31, 31, '#FFFFFF'); return c; })());

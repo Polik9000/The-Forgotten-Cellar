@@ -514,6 +514,16 @@ namespace TFC.Core
             { "Guild Master", "Šéf cechu" },
             { "Hunting Dog", "Lovecký pes" },
             { "Decoy", "Kopie" },
+            { "Dark lord: Another one with a map. They always come. And they always stay.", "Pán zla: Další s mapou. Vždycky přijdou. A vždycky zůstanou." },
+            { "Dark lord: The earth... will not... obey...", "Pán zla: Země mě... už... neposlouchá..." },
+            { "The bond is broken. Hit him!", "Pouto je přerušené. Do něj!" },
+            { "Dark lord: Enough! I made this place. I will unmake it!", "Pán zla: Dost! Tohle místo je moje dílo. A já ho zbořím!" },
+            { "The ring grows warm. Your wounds close.", "Prsten se zahřál. Rány se ti zavřely." },
+            { "The Dark Lord", "Pán zla" },
+            { "The Bone Throne", "Kostěný trůn" },
+            { "Dark lord: You killed my pet. Look, she forgives nothing.", "Pán zla: Moje pavoučice kvůli tobě umřela. Podívej, nic ti neodpustila." },
+            { "Dark lord: Rise, knight. You have not served your time.", "Pán zla: Vstaň, rytíři. Ještě sis neodsloužil svoje." },
+            { "Dark lord: You left your teacher lying in the chapel. I did not.", "Pán zla: Tvůj učitel zůstal ležet v kapli. U mě ne." },
             // >>> nove
         };
     }

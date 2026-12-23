@@ -50,6 +50,7 @@ namespace TFC.Game
         public override void Setup(DungeonBootstrap arena)
         {
             base.Setup(arena);
+            if (Summoned) { revival.BreakUrn(); return; } // slabší verze: urnu nemá a podruhé nevstane
             var spots = arena.Floor.Rooms[0].AnchorPositions(RoomAnchorKind.Urn);
             if (spots.Count == 0) { Debug.LogError("[BoneKnightAI] Aréna nemá kotvu Urn."); return; }
             urn = UrnObject.Create(Body.Config, spots[Body.Rng.Next(spots.Count)], Body.Definition.UrnHp, OnUrnBroken);

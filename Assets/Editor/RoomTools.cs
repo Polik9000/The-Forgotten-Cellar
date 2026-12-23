@@ -229,6 +229,28 @@ namespace TFC.EditorTools
             "U.......u.......U",
         };
 
+        private const string ThroneDataDir = DataDir + "/Throne";
+        public const string ThroneSetPath = ThroneDataDir + "/ThroneRoomSet.asset";
+
+        /// <summary>Trůnní síň. Sloupy stojí tak, aby nepřekážely mostům mezi ostrůvky (Core ThroneIslands).</summary>
+        private static readonly string[] ThroneRows =
+        {
+            "Ut......1......tU",
+            "........B........",
+            ".................",
+            "...X.........X...",
+            ".................",
+            "........3........",
+            ".................",
+            "...X.........X...",
+            ".................",
+            "........p........",
+            "Ut......u......tU",
+        };
+
+        [MenuItem("TFC/Dungeon/Build throne room")]
+        public static void BuildThroneRoom() => BuildLayer("Throne", ThroneDataDir, ThroneSetPath, new (string, string[])[0], ThroneRows, false);
+
         [MenuItem("TFC/Dungeon/Build room templates")]
         public static void BuildRoomTemplates() => BuildCellar(false);
 
