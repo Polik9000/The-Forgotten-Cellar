@@ -54,6 +54,8 @@ namespace TFC.Tests.PlayMode
                         if (floor == last) { result = "finished"; break; }
                     }
                     else yield return ExploreFloor(new FloorStats(), ExploreMode.All);
+                    if (floor >= 5) Debug.Log("[balance] cfloor who=" + who + " seed=" + seed + " run=" + run + " floor=" + floor + " hp_end=" + F1(dead ? 0 : GameSession.PlayerHp) + "/" + F1(GameSession.Stats.MaxHp) + " hurt=" + TakeHurt());
+                    else hurtBy.Clear();
                     if (Stop) { result = dead ? "death" : "timeout"; break; }
                     bool left = false;
                     yield return UseExit(dg.StairsDown, ok => left = ok);

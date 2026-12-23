@@ -11,7 +11,7 @@ namespace TFC.Game
     public class MiniMap : MonoBehaviour
     {
         private static readonly Color Here = new Color(1f, 0.8f, 0.2f), Seen = new Color32(214, 202, 176, 230),
-            Unseen = new Color32(90, 85, 82, 210), Link = new Color32(150, 140, 125, 220), WellColor = new Color(0.35f, 0.65f, 1f), ChestColor = new Color(0.72f, 0.42f, 0.12f);
+            Unseen = new Color32(90, 85, 82, 210), Link = new Color32(150, 140, 125, 220), WellColor = new Color(0.35f, 0.65f, 1f), ChestColor = new Color(0.72f, 0.42f, 0.12f), MimicColor = new Color(0.85f, 0.15f, 0.12f);
 
         private DungeonBootstrap dungeon;
         private MapMemory memory;
@@ -42,7 +42,7 @@ namespace TFC.Game
         {
             bool visible = !GameSession.UiOpen && !dungeon.Player.IsDead;
             if (root.gameObject.activeSelf != visible) root.gameObject.SetActive(visible);
-            if (visible && Input.GetKeyDown(KeyCode.M)) Toggle();
+            if (visible && UiInput.Map) Toggle();
             if (dungeon.CurrentRoomId == shownRoom) return;
             shownRoom = dungeon.CurrentRoomId;
             memory.Visit(shownRoom);
@@ -80,10 +80,15 @@ namespace TFC.Game
                 foreach (var c in dungeon.Chests)
                     if (c != null && c.enabledForUse && c.openContents?.Invoke() == null) { var at = layout.At(World.GridOf(c.transform.position)); if (at != null) chests.Add(at.Id); }
 
+            var mimics = new System.Collections.Generic.HashSet<int>();
+            if (GameSession.Knows(AbilityId.ThiefsEye))
+                foreach (var e in EnemyController.All)
+                    if (e != null && e.Brain is MimicAI mimic && mimic.IsHidden) { var at = layout.At(World.GridOf(e.transform.position)); if (at != null) mimics.Add(at.Id); }
+
             Vector2 At(RoomNode r) => new Vector2((r.Pos.X - minX) * pitch.x, (r.Pos.Y - minY) * pitch.y);
             foreach (var r in layout.Rooms)
             {
-                if (!Known(r) && !chests.Contains(r.Id)) continue;
+                if (!Known(r) && !chests.Contains(r.Id) && !mimics.Contains(r.Id)) continue;
                 // chodby stačí kreslit na sever a na východ, druhá strana je soused
                 var north = layout.Neighbor(r, Doors.North);
                 if (north != null && Known(north))
@@ -95,6 +100,7 @@ namespace TFC.Game
                 Box("Room", At(r), size, r.Id == shownRoom ? Here : memory.IsVisited(r.Id) ? Seen : Unseen);
                 var mark = Expanded ? new Vector2(10, 10) : new Vector2(4, 4);
                 if (chests.Contains(r.Id)) Box("Chest", At(r) + new Vector2(size.x - mark.x, 0), mark, ChestColor);
+                if (mimics.Contains(r.Id)) Box("Mimic", At(r) + new Vector2(0, 0), mark, MimicColor);
                 if (!memory.IsVisited(r.Id) && !(all && r.HasStairsDown)) continue;
                 var middle = At(r) + (size - mark) / 2;
                 if (r.IsStart) Box("WayUp", middle, mark, ExitMarker.UpColor);

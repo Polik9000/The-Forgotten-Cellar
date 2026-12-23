@@ -240,6 +240,7 @@ namespace TFC.EditorTools
                 inventoryFrame = S(t + "UI/Hrac_INV.png"), chestFrame = S(t + "UI/Chest_INV.png"),
                 mouseLeft = S(t + "UI/MouseLeft.png"), mouseWheel = S(t + "UI/MouseWheel.png"), ring = S(t + "UI/Ring.png"),
                 skillRanged = S(t + "UI/Skill_Ranged.png"), skillMagic = S(t + "UI/Skill_Magic.png"), mouseRight = S(t + "UI/MouseRight.png"),
+                touchUse = S(t + "UI/Touch_Use.png"), touchPause = S(t + "UI/Touch_Pause.png"), touchAbilities = S(t + "UI/Touch_Abilities.png"), touchMap = S(t + "UI/Touch_Map.png"), touchClose = S(t + "UI/Touch_Close.png"),
                 magicBolt = S(t + "MVP/MagicBolt.png"), fireball = S(t + "MVP/Fireball.png"), lightning = S(t + "MVP/Lightning.png"),
                 snare = S(t + "MVP/Snare.png"), iceTrap = S(t + "MVP/IceTrap.png"), crosshair = S(t + "MVP/Crosshair.png"),
                 disenchanter = S(t + "Village/Disenchanter.png"), guard = S(t + "Village/Guard.png"),

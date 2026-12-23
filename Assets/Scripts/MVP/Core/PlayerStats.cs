@@ -44,8 +44,8 @@ namespace TFC.Core
 
         public float MaxHp => BaseMaxHp + skills.MaxHpBonus;
 
-        /// <summary>Obrana třídy, nasazené výbavy a run Kamene dohromady.</summary>
-        public float Defense => BaseDefense + inventory.TotalDefense + Runes.Defense;
+        /// <summary>Obrana třídy, skillu, nasazené výbavy a run Kamene dohromady.</summary>
+        public float Defense => BaseDefense + skills.DefenseBonus + inventory.TotalDefense + Runes.Defense;
 
         /// <summary>Násobek poškození zbraně, o kterou se hráč stará v dílně (1 = dílna není).</summary>
         public float WeaponCare { get; set; } = 1f;

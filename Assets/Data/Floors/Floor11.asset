@@ -23,7 +23,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dc7ac69ae8535014da29d32ebfb7abf8, type: 2}
   minEnemies: 6
   maxEnemies: 10
-  hungerMultiplier: 2.4
+  hungerMultiplier: 2.25
   hasWell: 0
   chestCount: 3
   trapCount: 6

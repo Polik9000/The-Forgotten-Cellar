@@ -71,6 +71,8 @@ namespace TFC.Core
         public float MeleeDamagePerLevel { get; }
         /// <summary>Obrana: bonus k Max HP za level nad 1.</summary>
         public float DefenseHpPerLevel { get; }
+        /// <summary>Obrana: bonus k obraně za level nad 1.</summary>
+        public float DefensePerLevel { get; }
         /// <summary>Obrana: XP za jeden zásah, který hráč dostane.</summary>
         public float DefenseXpPerHit { get; }
         public WalkingRules Walking { get; }
@@ -84,7 +86,7 @@ namespace TFC.Core
 
         public SkillRules(SkillCurve curve, float meleeDamagePerLevel, float defenseHpPerLevel, float defenseXpPerHit,
             WalkingRules walking = default, LootingRules looting = default, RangedRules ranged = default, MagicRules magic = default,
-            float meleeSpeedPerLevel = 0f, int[] limits = null)
+            float meleeSpeedPerLevel = 0f, int[] limits = null, float defensePerLevel = 0f)
         {
             Ranged = ranged;
             Magic = magic;
@@ -93,6 +95,7 @@ namespace TFC.Core
             Curve = curve;
             MeleeDamagePerLevel = meleeDamagePerLevel;
             DefenseHpPerLevel = defenseHpPerLevel;
+            DefensePerLevel = defensePerLevel;
             DefenseXpPerHit = defenseXpPerHit;
             Walking = walking;
             Looting = looting;
@@ -160,6 +163,7 @@ namespace TFC.Core
         public float ManaBonus => Rules.Magic.ManaPerLevel * (Magic.Level - 1);
 
         /// <summary>Bonus k Max HP z Obrany (level 1 = +0).</summary>
+        public float DefenseBonus => Rules.DefensePerLevel * (Defense.Level - 1);
         public float MaxHpBonus => Rules.DefenseHpPerLevel * (Defense.Level - 1);
 
         /// <summary>Násobič rychlosti chůze (level 1 = ×1,0).</summary>

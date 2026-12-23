@@ -116,8 +116,8 @@ namespace TFC.Game
 
         private void Update()
         {
-            if (!IsOpen) { if (Input.GetKeyDown(KeyCode.K) && !GameSession.UiBlocksInput) Open(); return; }
-            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.K))) Close();
+            if (!IsOpen) { if (UiInput.Abilities && !GameSession.UiBlocksInput) Open(); return; }
+            if (Time.frameCount != openedFrame && (UiInput.Back || UiInput.Abilities)) Close();
         }
 
         public LearnResult Learn(AbilityDefinition a)

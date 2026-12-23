@@ -89,7 +89,7 @@ namespace TFC.EditorTools
             A(AbilityId.SilentStep, "Silent Step", "Monsters notice you from half the distance.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 5, 25, false, 0, 0, 0.45f, 0, 0);
             A(AbilityId.Endurance, "Endurance", "You get hungry a quarter slower.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 7, 30, false, 0, 0, 0.25f, 0, 0);
             A(AbilityId.LightFoot, "Light Foot", "Webs and frost slow you much less.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 8, 30, false, 0, 0, 0.65f, 0, 0);
-            A(AbilityId.ThiefsEye, "Thief's Eye", "Unopened chests show on the map.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 10, 30, true, 0, 0, 1, 0, 0);
+            A(AbilityId.ThiefsEye, "Thief's Eye", "Unopened chests show on the map. A red mark is a mimic.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 10, 30, true, 0, 0, 1, 0, 0);
             A(AbilityId.LuckyHand, "Lucky Hand", "Chests often hold one more item.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 20, 110, true, 0, 0, 0.6f, 0, 0);
             A(AbilityId.Butcher, "Butcher", "Animals drop meat almost twice as often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 3, 15, false, 0, 0, 0.8f, 0, 0);
             A(AbilityId.TrapDetector, "Trap Detector", "Traps glow, so you see them in time.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 5, 20, false, 0, 0, 1, 0, 0);
@@ -334,8 +334,8 @@ namespace TFC.EditorTools
                 ("chaseRange", 9), ("attackWindup", 2.2f), ("shotCooldown", 4), ("keepDistanceMin", 3), ("keepDistanceMax", 6), ("curseTime", 8), ("maxPerFloor", 3));
             CryptEnemy("Imp", "imp", "Imp", EnemyBehavior.Blinker, ("maxHp", 5), ("dmg", 3), ("xp", 6), ("speed", 1.5f), ("attackSpeed", 1), ("attackRange", 0.3f),
                 ("chaseRange", 10), ("idleTime", 1.2f), ("telegraphTime", 0.9f), ("attackWindup", 0.7f), ("shotSpeed", 7), ("keepDistanceMin", 2.5f), ("keepDistanceMax", 5));
-            CryptEnemy("StoneGolem", "stone_golem", "Stone Golem", EnemyBehavior.Crusher, ("maxHp", 11), ("dmg", 3.6f), ("xp", 10), ("speed", 1.3f), ("attackSpeed", 1.6f), ("attackRange", 1.3f),
-                ("chaseRange", 8), ("attackWindup", 1), ("bodyRadius", 0.8f), ("armor", 0.35f), ("maxPerFloor", 2));
+            CryptEnemy("StoneGolem", "stone_golem", "Stone Golem", EnemyBehavior.Crusher, ("maxHp", 14), ("dmg", 4.4f), ("xp", 10), ("speed", 1.3f), ("attackSpeed", 1.6f), ("attackRange", 1.3f),
+                ("chaseRange", 8), ("attackWindup", 1), ("bodyRadius", 0.8f), ("armor", 0.6f), ("maxPerFloor", 2));
             CryptEnemy("Worm", "worm", "Worm", EnemyBehavior.Burrower, ("maxHp", 8), ("dmg", 3.6f), ("xp", 8), ("speed", 3), ("attackSpeed", 1), ("attackRange", 1.1f),
                 ("chaseRange", 8), ("idleTime", 1.6f), ("telegraphTime", 0.9f), ("stunTime", 2.6f), ("bodyRadius", 0.7f), ("maxPerFloor", 3));
         }
@@ -367,14 +367,14 @@ namespace TFC.EditorTools
             Traps("Floor7", 5, TrapKind.Darts, TrapKind.Spikes);
             var early = new[] { Enemy("Shadow"), Enemy("Cultist"), Enemy("Imp") };
             var middle = early.Concat(new[] { Enemy("StoneGolem") }).ToArray();
-            Floor(9, early, 2.2f, false);
-            Floor(10, middle, 2.3f, true);
-            Floor(11, middle.Concat(new[] { Enemy("Worm") }).ToArray(), 2.4f, false);
+            Floor(9, early, 2.15f, false);
+            Floor(10, middle, 2.2f, true);
+            Floor(11, middle.Concat(new[] { Enemy("Worm") }).ToArray(), 2.25f, false);
             AssetKit.Ensure<FloorConfig>(Floors + "FloorTeacher.asset", ("floor", 12), ("isBossFloor", true),
                 ("enemyPool", new[] { Enemy("Guildmaster"), Enemy("Commander"), Enemy("Archmage"), Enemy("Huntmaster") }),
-                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.5f), ("hasWell", false), ("chestCount", 0));
+                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.3f), ("hasWell", false), ("chestCount", 0));
             AssetKit.Ensure<FloorConfig>(Floors + "FloorDarkLord.asset", ("floor", 13), ("isBossFloor", true), ("enemyPool", new[] { Enemy("DarkLord") }),
-                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.6f), ("hasWell", false), ("chestCount", 0));
+                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.35f), ("hasWell", false), ("chestCount", 0));
             Traps("Floor9", 5, TrapKind.Spikes, TrapKind.Darts, TrapKind.Pit);
             Traps("Floor10", 5, TrapKind.Darts, TrapKind.Spikes, TrapKind.Pit);
             Traps("Floor11", 6, TrapKind.Spikes, TrapKind.Darts);

@@ -98,6 +98,7 @@ namespace TFC.Game
             deathText = UiKit.Text("Death", canvas.transform, f, "", 56, new Color(0.9f, 0.1f, 0.1f), new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(700, 80), TextAlignmentOptions.Center).Localize("YOU DIED");
             deathText.gameObject.SetActive(false);
             BuildInventoryPanel(f);
+            if (UiInput.Touch) TouchControls.Create(cfg, cam, p, (RectTransform)hotbarRoot.transform, 16f * PixelUi.Scale).transform.SetParent(transform, false);
             player.InventoryToggled += ToggleInventory;
         }
 
@@ -192,7 +193,7 @@ namespace TFC.Game
             {
                 var id = GameSession.State.Abilities.Slot(i);
                 var s = abilitySlots[i];
-                s.root.SetActive(id.HasValue && !GameSession.UiOpen);
+                s.root.SetActive(id.HasValue && !GameSession.UiOpen && !UiInput.Touch); // na telefonu jsou schopnosti pod palcem
                 if (!id.HasValue) continue;
                 var a = config.skills.Ability(id.Value);
                 PixelUi.SetIcon(s.icon, a.Icon);
@@ -439,7 +440,7 @@ namespace TFC.Game
             if (!invOpen) return;
             invCoins.text = Loc.F("Coins {0}", GameSession.State.Coins);
             invStats.text = HudText.StatsColumn(st, sk);
-            if (Input.GetKeyDown(KeyCode.Escape)) CloseInventory();
+            if (UiInput.Back) CloseInventory();
         }
     }
 }

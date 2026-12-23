@@ -196,7 +196,7 @@ namespace TFC.Game
         private void Update()
         {
             if (!IsOpen) return;
-            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
+            if (Time.frameCount != openedFrame && (UiInput.Back || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
             EnsureSubscribed();
             if (!dirty) return;
             dirty = false;

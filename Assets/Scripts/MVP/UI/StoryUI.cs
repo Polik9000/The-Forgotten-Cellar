@@ -122,7 +122,7 @@ namespace TFC.Game
         private void Update()
         {
             if (!IsOpen || Time.frameCount == openedFrame) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (UiInput.Back) Close();
             else if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) { if (page < pages.Count - 1) Next(); else Close(); }
         }
     }

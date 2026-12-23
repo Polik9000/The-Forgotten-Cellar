@@ -79,9 +79,57 @@ namespace TFC.Tests.PlayMode
                 if (!z.Armed || !z.Contains(pos, 0.35f) || !Noticed(z)) continue;
                 leavingZone = frame;
                 Escape();
-                return Move(z.IsLine ? SideStep(pos, pos - z.Direction) : FleeDir(pos, z.Center));
+                return Move(WayOut(pos));
             }
             return false;
+        }
+
+        private static bool InZone(Vector2 p, float margin)
+        {
+            foreach (var z in DangerZone.All) if (z.Armed && z.Contains(p, margin)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Směr k nejbližšímu místu mimo dopad, na které se dá dojít (po buňkách, takže ne do zdi). Vybrané místo platí, dokud je bezpečné,
+        /// jinak by bot mezi dvěma stejně dobrými směry kmital.
+        /// </summary>
+        private Vector2 WayOut(Vector2 pos)
+        {
+            var here = BuiltFloor.CellOf(pos);
+            if (!outCell.HasValue || outFrame < frame - 2 || !SafeCells.Contains(outCell.Value) || InZone(Middle(outCell.Value), 0.3f))
+            {
+                outCell = null;
+                outFrom.Clear();
+                outFrom[here] = here;
+                var queue = new Queue<Vector2Int>();
+                queue.Enqueue(here);
+                while (queue.Count > 0 && outFrom.Count < 200)
+                {
+                    var c = queue.Dequeue();
+                    if (!InZone(Middle(c), 0.3f)) { outCell = c; break; }
+                    foreach (var step in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                        if (SafeCells.Contains(c + step) && !outFrom.ContainsKey(c + step)) { outFrom[c + step] = c; queue.Enqueue(c + step); }
+                }
+                if (outCell == null) return FleeDir(pos, pos + Vector2.up);
+            }
+            outFrame = frame;
+            // první krok cesty z buňky, ve které bot právě stojí
+            var at = BuiltFloor.CellOf(pos);
+            var next = outCell.Value;
+            while (outFrom.TryGetValue(next, out var before) && before != next && before != at) next = before;
+            var to = Middle(next) - pos;
+            return to.magnitude < 0.05f ? Vector2.zero : to.normalized;
+        }
+        private Vector2Int? outCell;
+        private int outFrame = -10;
+        private readonly Dictionary<Vector2Int, Vector2Int> outFrom = new Dictionary<Vector2Int, Vector2Int>();
+        private static Vector2 Middle(Vector2Int c) => new Vector2(c.x + 0.5f, c.y + 0.5f);
+
+        /// <summary>Do vyznačeného místa se nevchází, počká se, až rána dopadne.</summary>
+        private void WaitOutside(Vector2 pos)
+        {
+            if (careful && input.Move != Vector2.zero && !InZone(pos, 0.2f) && InZone(pos + input.Move * 0.4f, 0.2f)) { input.Move = Vector2.zero; nav.Reset(); }
         }
 
         private readonly HashSet<Vector2Int> walkable = new HashSet<Vector2Int>();

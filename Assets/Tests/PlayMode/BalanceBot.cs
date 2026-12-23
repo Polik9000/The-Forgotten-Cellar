@@ -136,12 +136,27 @@ namespace TFC.Tests.PlayMode
             careful = true; noticed.Clear(); seenLast.Clear();
             frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0; lastUseFrame = -1; potionsUsed = 0;
             GameSession.Saves = null; // bot nesmí číst ani přepsat hráčův save
+            hurtBy.Clear();
+            GameEvents.PlayerHurt += CountHurt;
+        }
+
+        /// <summary>Kolik životů komu na tomhle patře padlo za oběť. Vypisuje se po patrech.</summary>
+        private readonly Dictionary<string, float> hurtBy = new Dictionary<string, float>();
+        private void CountHurt(float dmg, string source) { hurtBy.TryGetValue(source, out float sum); hurtBy[source] = sum + dmg; }
+
+        private string TakeHurt()
+        {
+            var parts = new List<string>();
+            foreach (var h in System.Linq.Enumerable.OrderByDescending(hurtBy, x => x.Value)) parts.Add(h.Key + ":" + F1(h.Value));
+            hurtBy.Clear();
+            return parts.Count == 0 ? "-" : string.Join(",", parts);
         }
 
         [TearDown]
         public void TearDown()
         {
             WriteMarkdown();
+            GameEvents.PlayerHurt -= CountHurt;
             input.Move = Vector2.zero;
             Time.captureFramerate = 0;
         }
@@ -178,8 +193,8 @@ namespace TFC.Tests.PlayMode
                 if (!dead)
                 {
                     dead = true;
-                    lastCause = Classify(true);
-                    if (lastCause != "starvation" && lastCause != "poison") hitsTaken++;
+                    lastCause = p.LastDamageSource;
+                    if (lastCause != "hunger" && lastCause != "poison") hitsTaken++;
                 }
                 return;
             }
@@ -358,6 +373,7 @@ namespace TFC.Tests.PlayMode
             {
                 Vector2 pos = P.transform.position;
                 if (!Evade(pos, false) && nav.Step(Walkable, pos, target, tol, Dt)) break;
+                WaitOutside(pos);
                 if (AnyInReach(pos)) input.Attack();
                 UseAbility(pos);
                 yield return Tick();
@@ -384,6 +400,7 @@ namespace TFC.Tests.PlayMode
                 if (Evade(pos, true)) { }
                 else if (best > Standoff(target) + 0.1f || (Ranged && LineOfSight.Blocked(pos, target.transform.position))) nav.Step(Walkable, pos, target.transform.position, Standoff(target), Dt);
                 else { input.Move = Vector2.zero; nav.Reset(); }
+                WaitOutside(pos);
                 if (AnyInReach(pos)) input.Attack();
                 UseAbility(pos);
                 yield return Tick();
@@ -655,6 +672,7 @@ namespace TFC.Tests.PlayMode
             for (; result == null; floor++)
             {
                 int from = frame;
+                float hpIn = GameSession.PlayerHp; int potionsIn = potionsUsed;
                 var st = new FloorStats();
                 if (dg.IsBossArena)
                 {
@@ -664,7 +682,8 @@ namespace TFC.Tests.PlayMode
                 }
                 else yield return ExploreFloor(st, ExploreMode.All);
                 st.Kills = CountKills();
-                Emit("crypt seed=" + seed + " kit=" + kit + " floor=" + floor + " floor_s=" + F1((frame - from) * Dt) + " hp_end=" + F1(dead ? 0f : GameSession.PlayerHp) + " kills=" + st.Kills + " chests=" + st.Chests,
+                Emit("crypt seed=" + seed + " kit=" + kit + " floor=" + floor + " floor_s=" + F1((frame - from) * Dt) + " hp_end=" + F1(dead ? 0f : GameSession.PlayerHp) + " kills=" + st.Kills + " chests=" + st.Chests
+                    + " hp_in=" + F1(hpIn) + " max=" + F1(GameSession.Stats.MaxHp) + " potions=" + (potionsUsed - potionsIn) + " dmg=" + F1(lastDmg) + " def=" + F1(lastDef) + " hurt=" + TakeHurt(),
                     "Crypt floors", "seed|kit|floor|floor_s|hp_end|max_hp|kills|chests|damage|defense",
                     seed + "|" + kit + "|" + floor + "|" + F1((frame - from) * Dt) + "|" + F1(dead ? 0f : GameSession.PlayerHp) + "|" + F1(GameSession.Stats.MaxHp) + "|" + st.Kills + "|" + st.Chests + "|" + F1(lastDmg) + "|" + F1(lastDef));
                 if (dead) { result = "death"; break; }

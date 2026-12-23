@@ -74,7 +74,7 @@ namespace TFC.Game
             float t = pageTime += Time.deltaTime;
             shown.alpha = Mathf.Clamp01(t / FadeSeconds);
             picture.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(DriftX, -DriftX, t / DriftSeconds) * (Sequence.Index % 2 == 0 ? 1 : -1), 0);
-            if (Input.GetKeyDown(KeyCode.Escape)) { Skip(); return; }
+            if (UiInput.Back) { Skip(); return; }
             if (Time.unscaledTime - shownAt < config.introMinSecondsPerPage) return;
             if (!Input.anyKeyDown) return;
             // kliknutí na tlačítko Skip nemá zároveň otočit stránku

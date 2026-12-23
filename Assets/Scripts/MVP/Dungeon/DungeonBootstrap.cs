@@ -56,7 +56,7 @@ namespace TFC.Game
 
         private void Start()
         {
-            if (InputSource == null) InputSource = new KeyboardInput();
+            if (InputSource == null) InputSource = UiInput.ForPlayer();
             Build();
         }
 

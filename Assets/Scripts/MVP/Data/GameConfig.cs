@@ -105,6 +105,12 @@ namespace TFC.Game
         public Sprite skillWalking;
         public Sprite skillLooting;
         public Sprite mouseRight;
+        /// <summary>Tlačítka na displeji telefonu.</summary>
+        public Sprite touchUse;
+        public Sprite touchPause;
+        public Sprite touchAbilities;
+        public Sprite touchMap;
+        public Sprite touchClose;
         /// <summary>Specialisté v pořadí SpecialistId.</summary>
         public Sprite[] specialists;
         public Sprite skillRanged;

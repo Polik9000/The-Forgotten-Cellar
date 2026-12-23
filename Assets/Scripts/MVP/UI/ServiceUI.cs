@@ -87,7 +87,7 @@ namespace TFC.Game
 
         private void Update()
         {
-            if (IsOpen && Time.frameCount != openedFrame && Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (IsOpen && Time.frameCount != openedFrame && UiInput.Back) Close();
         }
 
         private void Refresh()

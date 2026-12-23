@@ -55,7 +55,7 @@ namespace TFC.Game
         /// <summary>Esc zavírá jen okno, které bylo otevřené už před tímhle snímkem, aby jedno stisknutí nezavřelo dvě okna za sebou.</summary>
         private void Update()
         {
-            if (Time.frameCount != openedFrame && Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (Time.frameCount != openedFrame && UiInput.Back) Close();
         }
     }
 }

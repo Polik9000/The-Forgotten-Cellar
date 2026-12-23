@@ -33,6 +33,26 @@ namespace TFC.Game
             PixelUi.Fill(frame, Split, 1, 1, 141, Color.black);
             PixelUi.Fill(frame, 1, 142, Width - 2, 1, Color.black);
 
+            if (UiInput.Touch) TouchPage(art);
+            else KeyPage(art);
+
+            Picture(art.hungerIcon, RuleX, 20, 15, 15);
+            Rule(20, 15, Loc.Key("Your hunger bar drops.\nAt zero you lose health, so eat."));
+            Arrow(RuleX - 1, 41, false);
+            Arrow(RuleX + 8, 41, true);
+            Rule(42, 15, Loc.Key("Orange arrow: deeper.\nGreen arrow: home with your loot."));
+            Picture(GameSession.Icon(config.catalog.Find("cap_of_stealth")), RuleX, 64, 15, 15);
+            Rule(64, 15, Loc.Key("Wear the gear you find,\nor sell it to Martin."));
+            Shrunk(art.dungeonWell, RuleX, 86, 15);
+            Rule(86, 15, Loc.Key("A well sends one item\nhome per run."));
+            Picture(art.ring, RuleX, 114, 15, 15);
+            Rule(108, 27, Loc.Key("If you die, the cellar keeps\nwhat you found there.\nCoins, village gear and skills stay."));
+
+            PixelUi.Button(frame, f, (Width - 60) / 2, 144, 60, 14, Loc.Key("Back"), TextSize, Close);
+        }
+
+        private void KeyPage(GameArt art)
+        {
             Keys(21, 11, "W", "A", "S", "D");
             Say(21, Loc.Key("Walk"));
             Keys(38, 11, "1", "2", "3", "4");
@@ -53,21 +73,31 @@ namespace TFC.Game
             Say(116, Loc.Key("Right button, Q: ability"));
             Keys(129, 20, "Esc");
             Say(129, Loc.Key("Close a window, pause"));
-
-            Picture(art.hungerIcon, RuleX, 20, 15, 15);
-            Rule(20, 15, Loc.Key("Your hunger bar drops.\nAt zero you lose health, so eat."));
-            Arrow(RuleX - 1, 41, false);
-            Arrow(RuleX + 8, 41, true);
-            Rule(42, 15, Loc.Key("Orange arrow: deeper.\nGreen arrow: home with your loot."));
-            Picture(GameSession.Icon(config.catalog.Find("cap_of_stealth")), RuleX, 64, 15, 15);
-            Rule(64, 15, Loc.Key("Wear the gear you find,\nor sell it to Martin."));
-            Shrunk(art.dungeonWell, RuleX, 86, 15);
-            Rule(86, 15, Loc.Key("A well sends one item\nhome per run."));
-            Picture(art.ring, RuleX, 114, 15, 15);
-            Rule(108, 27, Loc.Key("If you die, the cellar keeps\nwhat you found there.\nCoins, village gear and skills stay."));
-
-            PixelUi.Button(frame, f, (Width - 60) / 2, 144, 60, 14, Loc.Key("Back"), TextSize, Close);
         }
+
+        /// <summary>Totéž pro telefon: tlačítka vypadají jako na displeji (TouchControls).</summary>
+        private void TouchPage(GameArt art)
+        {
+            Wide(21, Loc.Key("Drag on the left side: walk"));
+            Wide(38, Loc.Key("Tap the bar below: take an item"));
+            Wide(55, Loc.Key("Big button: use what you hold"));
+            Use(8, "dagger", Loc.Key("hit"));
+            Use(54, "bread", Loc.Key("eat"));
+            Use(100, "healing_potion", Loc.Key("drink"));
+            Picture(art.touchUse, KeyX, 89, 15, 15);
+            Say(90, Loc.Key("Chest, well, stairs, Martin"));
+            Picture(art.chestClosed, KeyX, 102, 13, 13);
+            Picture(art.touchAbilities, KeyX + 16, 102, 13, 13);
+            Picture(art.touchMap, KeyX + 32, 102, 13, 13);
+            Say(103, Loc.Key("Inventory, abilities, map"));
+            Wide(116, Loc.Key("Smaller buttons on the right: abilities"));
+            Picture(art.touchClose, KeyX, 128, 13, 13);
+            Picture(art.touchPause, KeyX + 16, 128, 13, 13);
+            Say(129, Loc.Key("Close a window, pause"));
+        }
+
+        private void Wide(float y, string text) =>
+            PixelUi.Label(frame, config.font, KeyX, y, Split - KeyX - 1, 12, TextSize, TextAlignmentOptions.Left).Localize(text);
 
         private void Keys(float y, float w, params string[] labels)
         {

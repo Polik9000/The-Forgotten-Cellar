@@ -39,7 +39,7 @@ namespace TFC.Game
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape)) Open();
+            if (UiInput.Back) Open();
         }
 
         public void Open()

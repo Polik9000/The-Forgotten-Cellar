@@ -74,7 +74,7 @@ namespace TFC.Game
 
         private void Update()
         {
-            if (IsOpen && Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (IsOpen && UiInput.Back) Close();
         }
 
         // ---------------- práce ----------------

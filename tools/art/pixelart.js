@@ -832,6 +832,14 @@ prop('Flowers', 26, 13, c => { c.rect(1, 6, 24, 6, '#8A8170').rect(2, 7, 22, 4, 
 prop('Smoke', 9, 9, c => c.ellipse(4, 4, 3, 3, '#B8B0A8')); add(VIL + 'Town_Smoke.png', (() => { const c = new Cv(9, 9); c.ellipse(4, 4, 4, 4, '#B8B0A8', 90).ellipse(4, 4, 2, 2, '#CFC8C0', 140); return c; })());
 prop('Bubble', 17, 12, c => { c.rect(1, 1, 14, 7, '#F2EAD0').rect(4, 8, 3, 2, '#F2EAD0'); for (const x of [4, 7, 10]) c.rect(x, 4, 2, 2, '#4A4438'); });
 
+// Tlačítka na displeji telefonu
+const touch = (n, draw) => add(UI + 'Touch_' + n + '.png', (() => { const c = new Cv(15, 15); draw(c); return c.outline('k'); })());
+touch('Use', c => c.rect(4, 6, 8, 7, 's').rect(4, 2, 2, 5, 's').rect(6, 1, 2, 6, 's').rect(8, 2, 2, 5, 's').rect(10, 3, 2, 4, 's').rect(2, 7, 2, 4, 's').rect(4, 11, 8, 2, 'S'));
+touch('Pause', c => c.rect(3, 2, 3, 11, '#FFFFFF').rect(9, 2, 3, 11, '#FFFFFF'));
+touch('Close', c => c.line(3, 3, 11, 11, '#FFFFFF', 2).line(11, 3, 3, 11, '#FFFFFF', 2));
+touch('Map', c => c.rect(1, 3, 13, 9, '#E8DDB0').rect(5, 3, 1, 9, '#C9B27A').rect(9, 3, 1, 9, '#C9B27A').line(3, 9, 7, 6, '#A03A20').line(7, 6, 11, 8, '#A03A20'));
+touch('Abilities', c => c.poly([[7, 0], [9, 5], [14, 5], [10, 9], [12, 14], [7, 11], [2, 14], [4, 9], [0, 5], [5, 5]], '#E8C23A'));
+
 // Obyvatelé, kteří jen tak chodí po městě.
 const skirt = (c, k, d) => { c.rect(5, 17, 13, 8, k).rect(5, 23, 13, 2, d); };
 add(VIL + 'Folk_0.png', villager('#8A4A5A', '#6E3646', '#6B4226', c => { skirt(c, '#8A4A5A', '#6E3646'); c.rect(8, 15, 7, 9, '#E0D8C4').rect(6, 4, 1, 7, '#6B4226').rect(16, 4, 1, 7, '#6B4226'); }));

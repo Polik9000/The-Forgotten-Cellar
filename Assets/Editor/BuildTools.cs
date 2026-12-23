@@ -22,6 +22,34 @@ namespace TFC.EditorTools
         [MenuItem("TFC/Build/Windows release")]
         public static void BuildRelease() => Build(false);
 
+        public const string ApkPath = "Builds/Android/TheForgottenCellar2.apk";
+        private const string AndroidId = "com.mathe.theforgottencellar2";
+
+        /// <summary>
+        /// APK pro telefon (arm64) i emulátor (x86-64), podepsané ladicím klíčem, takže jde nainstalovat, ale ne nahrát do obchodu.
+        /// Přepnutí na Android přeimportuje celý projekt, proto je lepší ho spouštět v kopii projektu:
+        /// Unity.exe -batchmode -quit -buildTarget Android -projectPath kopie -executeMethod TFC.EditorTools.BuildTools.BuildAndroid
+        /// </summary>
+        [MenuItem("TFC/Build/Android APK")]
+        public static void BuildAndroid()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
+            var android = UnityEditor.Build.NamedBuildTarget.Android;
+            PlayerSettings.SetApplicationIdentifier(android, AndroidId);
+            PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            EditorUserBuildSettings.buildAppBundle = false;
+            var s = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = Scenes(), locationPathName = ApkPath, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android, options = BuildOptions.None,
+            }).summary;
+            Debug.Log("[Build] Android " + s.result + " errors=" + s.totalErrors + " size=" + s.totalSize + " time=" + s.totalTime + " -> " + ApkPath);
+            if (Application.isBatchMode && s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+
         /// <summary>Scény z Build Settings v pořadí (Uvodni_Obrazovka, Intro, Village, Dungeon).</summary>
         public static string[] Scenes()
         {

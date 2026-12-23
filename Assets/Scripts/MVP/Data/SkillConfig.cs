@@ -15,6 +15,7 @@ namespace TFC.Game
         [SerializeField] private float meleeDamagePerLevel = 0.03f;
         [SerializeField] private float meleeSpeedPerLevel = 0.01f;
         [SerializeField] private float defenseHpPerLevel = 1f;
+        [SerializeField] private float defensePerLevel = 0.1f;
         [SerializeField] private float defenseXpPerHit = 1f;
 
         [Header("Chůze: rychlost, menší spotřeba jídla")]
@@ -67,7 +68,7 @@ namespace TFC.Game
                 new WalkingRules(walkingSpeedPerLevel, walkingHungerPerLevel, walkingXpPerTile),
                 new LootingRules(lootingExtraItemPerLevel, lootingBetterItemPerLevel, lootingXpPerChest),
                 new RangedRules(rangedDamagePerLevel, rangedRangePerLevel, rangedReloadPerLevel),
-                new MagicRules(magicPowerPerLevel, magicManaPerLevel, magicXpPerMana), meleeSpeedPerLevel, limits);
+                new MagicRules(magicPowerPerLevel, magicManaPerLevel, magicXpPerMana), meleeSpeedPerLevel, limits, defensePerLevel);
 
         public SkillSet CreateSkillSet() => new SkillSet(ToRules());
     }

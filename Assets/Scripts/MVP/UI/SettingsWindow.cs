@@ -49,9 +49,12 @@ namespace TFC.Game
             }
             PixelUi.Button(frame, config.font, x + 109, y, 14, 14, "+", TitleSize, () => StepVolume(1));
 
-            y = Row(2, Loc.Key("Display"));
-            fullscreen = Option(0, y, Loc.Key("Fullscreen"), () => SetFullscreen(true));
-            windowed = Option(1, y, Loc.Key("Window"), () => SetFullscreen(false));
+            if (!UiInput.Touch) // telefon má jen celou obrazovku
+            {
+                y = Row(2, Loc.Key("Display"));
+                fullscreen = Option(0, y, Loc.Key("Fullscreen"), () => SetFullscreen(true));
+                windowed = Option(1, y, Loc.Key("Window"), () => SetFullscreen(false));
+            }
 
             PixelUi.Button(frame, config.font, (Width - 60) / 2, HeaderHeight + 3 * RowHeight + 6, 60, 14, Loc.Key("Back"), TextSize, Close);
         }
@@ -92,7 +95,7 @@ namespace TFC.Game
         private void Refresh()
         {
             Choose(english, czech, Loc.Language == Language.English);
-            Choose(fullscreen, windowed, isFullscreen);
+            if (fullscreen != null) Choose(fullscreen, windowed, isFullscreen);
             int filled = Mathf.RoundToInt(GameSettings.Volume * VolumeSteps);
             for (int i = 0; i < VolumeSteps; i++) volumeBlocks[i].color = i < filled ? PixelUi.Ember : PixelUi.Unchosen;
         }

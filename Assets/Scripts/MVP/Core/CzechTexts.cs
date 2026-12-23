@@ -329,7 +329,7 @@ namespace TFC.Core
             { "Light Foot", "Lehká noha" },
             { "Webs and frost slow you much less.", "Pavučiny a mráz tě zpomalí mnohem méně." },
             { "Thief's Eye", "Zlodějské oko" },
-            { "Unopened chests show on the map.", "Mapa ukáže neotevřené truhly." },
+            { "Unopened chests show on the map. A red mark is a mimic.", "Mapa ukáže neotevřené truhly." },
             { "Lucky Hand", "Šťastná ruka" },
             { "Chests often hold one more item.", "V truhlách bývá o předmět víc." },
             { "Butcher", "Řezník" },
@@ -532,7 +532,7 @@ namespace TFC.Core
             { "Vera, second page", "Věra, druhá stránka" },
             { "Everyone here had a map. I found four of them in the elven halls. Four teachers, four pupils, and all the maps drawn by the same hand.", "Každý tady měl mapu. V elfích síních jsem našla čtyři. Čtyři učitelé, čtyři žáci, a všechny mapy kreslila jedna ruka." },
             { "Elven inscription", "Elfí nápis" },
-            { "We dug the well from the stone of our own temple. What is drawn up through it comes out clean. He cannot curse what the well has washed.", "Studnu jsme vyhloubili z kamene vlastního chrámu. Co se jí vytáhne, vyjde čisté. Co studna omyla, to on proklít nedokáže." },
+            { "We dug the well from the stone of our own temple. What is drawn up through it reaches the light, and his curse lets go. Do not carry it down again.", "Studnu jsme vyhloubili z kamene vlastního chrámu. Co se jí vytáhne, dostane se na světlo a jeho kletba to pustí. Dolů už to ale nenos." },
             { "Tomas, a soldier", "Tomáš, voják" },
             { "I fell today. I remember it clearly. Then I stood up and my hands were bone. He tells us where to stand. I still know my name. Write it down: Tomas.", "Dnes jsem padl. Pamatuju si to přesně. Pak jsem vstal a ruce jsem měl z kosti. On nám říká, kde stát. Svoje jméno ještě vím. Zapište si ho: Tomáš." },
             { "Orders of the chapel", "Příkazy kaple" },
@@ -597,6 +597,10 @@ namespace TFC.Core
             { "F: Your chest", "F: Tvoje truhla" },
             { "F: Your workshop", "F: Tvoje dílna" },
             { "F: Your bed", "F: Tvoje postel" },
+            { "Drag on the left side: walk", "Táhni prstem vlevo: chůze" },
+            { "Tap the bar below: take an item", "Ťukni na lištu dole: vzít věc do ruky" },
+            { "Big button: use what you hold", "Velké tlačítko: použít, co držíš" },
+            { "Smaller buttons on the right: abilities", "Menší tlačítka vpravo: schopnosti" },
             // >>> nove
         };
     }

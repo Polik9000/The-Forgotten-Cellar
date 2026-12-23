@@ -205,6 +205,11 @@ MonoBehaviour:
     skillWalking: {fileID: 21300000, guid: e65c6ff345ff16848a3386a71a6133e6, type: 3}
     skillLooting: {fileID: 21300000, guid: 9e6d51d4d94588d47b1cf72bce2e7648, type: 3}
     mouseRight: {fileID: 21300000, guid: fca016927e41a824895133bac659ca5d, type: 3}
+    touchUse: {fileID: 21300000, guid: d945a2e2166f1054eae0ebf3380af170, type: 3}
+    touchPause: {fileID: 21300000, guid: b68702765a20a724686a33cc0b6c9548, type: 3}
+    touchAbilities: {fileID: 21300000, guid: 9f3a274f2ac285f42ba9117308c3be2a, type: 3}
+    touchMap: {fileID: 21300000, guid: de67f73a2c7534643b32b611e4d2baa2, type: 3}
+    touchClose: {fileID: 21300000, guid: d1f702bb249d85a41a5773a54f023f85, type: 3}
     specialists:
     - {fileID: 21300000, guid: cef0633ec4aed624eaf2f0f88ba7a393, type: 3}
     - {fileID: 21300000, guid: bb3f8b1775ba63d4cab24f3038cbcabd, type: 3}

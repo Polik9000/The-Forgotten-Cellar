@@ -22,8 +22,14 @@ namespace TFC.Core
             Changed?.Invoke();
         }
 
-        public static string T(string english) =>
-            Language == Language.Czech && english != null && CzechTexts.All.TryGetValue(english, out var czech) ? czech : english;
+        /// <summary>Poslední úprava textu pro zařízení: na telefonu z něj zmizí názvy kláves.</summary>
+        public static Func<string, string> Adapt { get; set; }
+
+        public static string T(string english)
+        {
+            string text = Language == Language.Czech && english != null && CzechTexts.All.TryGetValue(english, out var czech) ? czech : english;
+            return Adapt != null && text != null ? Adapt(text) : text;
+        }
 
         /// <summary>Jen označí text, který se přeloží až na obrazovce (viz LocText), aby ho test úplnosti překladu našel.</summary>
         public static string Key(string english) => english;
