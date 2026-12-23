@@ -29,14 +29,17 @@ namespace TFC.Game
         {
             var def = Body.Definition;
             var sr = Body.Renderer;
-            charger.Update(dt, Body.Dist);
+            // v chodbě se rozběhu uhnout nedá: tam se jen přiblíží a kousne
+            bool corridor = Body.PlayerInCorridor && charger.Phase == ChargerPhase.Idle;
+            charger.Update(dt, corridor ? float.MaxValue : Body.Dist);
             switch (charger.Phase)
             {
                 case ChargerPhase.Idle:
                     sr.transform.rotation = Quaternion.identity;
                     dirLock = Vector2.zero;
                     // drží si odstup na rozběh: ze vzdálenosti nula by se rozběhu uhnout nedalo
-                    if (!Body.PlayerInRoom || (Body.Dist > def.ChargeDistance && Body.Dist < def.ChaseRange * 0.6f)) Body.Approach(dt, def.Speed);
+                    if (corridor) { if (Body.Dist > Body.Radius * 1.1f) Body.Approach(dt, def.Speed); Body.ContactAttack(); }
+                    else if (!Body.CanFollow || (Body.Dist > def.ChargeDistance && (Body.Dist < def.ChaseRange * 0.6f || !Body.PlayerInHome))) Body.Approach(dt, def.Speed);
                     break;
                 case ChargerPhase.Telegraph:
                     bool aiming = !AimLocked;

@@ -25,6 +25,34 @@ namespace TFC.Game
 
         public bool Contains(Vector2 p) => Rect.Contains(p);
 
+        /// <summary>Je dlaždice pod bodem volná (bez překážky a uvnitř mřížky)?</summary>
+        public bool IsFree(Vector2 p) => grid.IsFree(Mathf.FloorToInt(p.x - Rect.xMin), Mathf.FloorToInt(p.y - Rect.yMin));
+
+        /// <summary>
+        /// Celé patro pro pronásledování: místnosti (i s okraji, bez překážek) a chodby. Místnost <paramref name="closedRoomId"/>
+        /// (startovní) je celá zavřená, tam má hráč kam utéct.
+        /// </summary>
+        public static RoomArea ForFloor(BuiltFloor floor, int closedRoomId)
+        {
+            var min = new Vector2Int(int.MaxValue, int.MaxValue);
+            var max = new Vector2Int(int.MinValue, int.MinValue);
+            foreach (var r in floor.Rooms.Values)
+            {
+                var o = BuiltFloor.CellOf(r.Origin + Vector2.one * 0.5f);
+                min = Vector2Int.Min(min, o);
+                max = Vector2Int.Max(max, o + new Vector2Int(r.Template.size.x, r.Template.size.y));
+            }
+            bool Blocked(int x, int y)
+            {
+                var cell = new Vector2Int(min.x + x, min.y + y);
+                var middle = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+                foreach (var r in floor.Rooms.Values)
+                    if (r.Area.Contains(middle)) return r.Id == closedRoomId || !r.Area.IsFree(middle);
+                return !floor.Passable.Contains(cell); // mimo místnosti jen chodby
+            }
+            return new RoomArea(min, new RoomGrid(max.x - min.x, max.y - min.y, Blocked));
+        }
+
         /// <summary>Posun s klouzáním po překážkách a okraji; <paramref name="edge"/> je nejmenší vzdálenost středu od okraje místnosti.</summary>
         public Vector2 Move(Vector2 from, Vector2 delta, float radius, float edge, out bool hit)
         {

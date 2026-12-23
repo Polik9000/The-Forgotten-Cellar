@@ -47,7 +47,7 @@ namespace TFC.Game
                 Strike();
                 return;
             }
-            if (Body.PlayerInRoom && Body.Dist > Body.Definition.ChaseRange) return;
+            if (Body.CanFollow && Body.Dist > Body.Definition.ChaseRange) return;
             if (Body.Dist > Body.Radius * 1.1f) Body.Approach(dt, Body.Definition.Speed);
             Strike();
         }

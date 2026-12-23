@@ -17,7 +17,7 @@ namespace TFC.Game
 
         public bool IsHidden => ambush == null || ambush.IsHidden;
         public override bool Committed => IsHidden;
-        public override bool Patrols => false;
+        public override bool Patrols => !IsHidden;
 
         protected override void OnInit()
         {

@@ -119,6 +119,7 @@ namespace TFC.Game
             foreach (var d in FloorCfg.EnemyPool) byId[d.Id] = d;
             var plan = EnemySpawnPlanner.Plan(Layout, FloorCfg.ToSpec(), rng);
             var placed = EnemyPlacement.Place(plan, Floor, new System.Random(run.CurrentFloorSeed + 3), id => byId[id].Behavior == EnemyBehavior.Mimic);
+            var roam = RoomArea.ForFloor(Floor, Layout.Start.Id);
             int n = 0;
             foreach (var (entry, pos) in placed)
             {
@@ -126,6 +127,7 @@ namespace TFC.Game
                 var def = byId[entry.EnemyId];
                 var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Area, pos, Player, run.CurrentFloorSeed + n++);
                 e.Dungeon = this;
+                e.Roam = roam;
                 Enemies.Add(e);
                 if (def.Behavior == EnemyBehavior.Mimic) chestSpotsTaken.Add(pos);
             }
@@ -380,8 +382,8 @@ namespace TFC.Game
             if (room == null || !World.InsideRoom(p, gp)) return;
             if (room.Id == CurrentRoomId) return;
             CurrentRoomId = room.Id;
-            // duch, který už hráče honí, ho pronásleduje i dál
-            foreach (var e in Enemies) if (e != null) e.Active = e.RoomId == CurrentRoomId || (e.Active && e.Brain.StaysActive);
+            // kdo už hráče honí nebo je mimo domov (a duch), běží dál i po odchodu hráče jinam
+            foreach (var e in Enemies) if (e != null) e.Active = e.RoomId == CurrentRoomId || (e.Active && (e.Brain.StaysActive || e.IsAlerted || !e.AtHome));
         }
 
         /// <summary>Kamera plynule sleduje hráče (jako ve scéně Hra), nepřeskakuje po místnostech.</summary>

@@ -474,7 +474,9 @@ Závisí na: 17–20
 
 - [x] Nepřátelé hlídkují náhodně po místnosti, honí, jen když hráče vidí, a pak zase hlídkují.
 
-Čeká na ruční test: rychlost krys, jak vypadá hlídkování, klávesy E a F, kurzor v oknech, délka omráčení, čitelnost mapy.
+- [x] Kdo hráče honí, jde za ním i chodbami (ne do startovní místnosti) a po ztrátě se vrátí.
+
+Čeká na ruční test: boje v chodbách (hlavně lučištníci), rychlost krys, jak vypadá hlídkování, klávesy E a F, kurzor v oknech, délka omráčení, čitelnost mapy.
 
 ---
 

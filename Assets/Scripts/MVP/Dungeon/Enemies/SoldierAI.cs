@@ -27,7 +27,7 @@ namespace TFC.Game
 
         private static float Angle(Vector2 v) => Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
         private float ToPlayer => Angle(Body.DirToPlayer);
-        private bool CanStrike => Body.PlayerInRoom && Body.InReach && guard.IsInFront(ToPlayer);
+        private bool CanStrike => Body.CanFollow && Body.InReach && guard.IsInFront(ToPlayer);
 
         protected override void OnInit()
         {
@@ -42,11 +42,11 @@ namespace TFC.Game
         public override void Tick(float dt)
         {
             var def = Body.Definition;
-            if (Body.PlayerInRoom && Body.Dist > def.ChaseRange) return;
+            if (Body.CanFollow && Body.Dist > def.ChaseRange) return;
             if (!IsSwinging)
             {
-                if (Body.PlayerInRoom) guard.TurnTo(ToPlayer, dt);
-                if (!Body.InReach || !Body.PlayerInRoom) Body.Approach(dt, def.Speed);
+                if (Body.CanFollow) guard.TurnTo(ToPlayer, dt);
+                if (!Body.InReach || !Body.CanFollow) Body.Approach(dt, def.Speed);
             }
             if (swing.Tick(dt, CanStrike) && CanStrike) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
             if (IsSwinging) Body.Renderer.color = Color.Lerp(Color.white, EnemyController.WindupColor, swing.WindupProgress);

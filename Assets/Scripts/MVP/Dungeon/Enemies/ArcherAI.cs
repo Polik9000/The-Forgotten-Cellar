@@ -34,9 +34,9 @@ namespace TFC.Game
         {
             var def = Body.Definition;
             float dist = Body.Dist;
-            if (Body.PlayerInRoom && dist > def.ChaseRange) return;
+            if (Body.CanFollow && dist > def.ChaseRange) return;
             // na schovaného nestřílí, nejdřív si ho obejde
-            bool hidden = !Body.PlayerInRoom || LineOfSight.Blocked(transform.position, Body.Player.transform.position);
+            bool hidden = !Body.CanFollow || LineOfSight.Blocked(transform.position, Body.Player.transform.position);
             if (!IsAiming)
             {
                 switch (hidden ? KiteMove.Approach : kite.Decide(dist))

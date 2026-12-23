@@ -32,7 +32,9 @@ namespace TFC.Game
         {
             awake = true;
             var def = Body.Definition;
-            if (!form.IsWindingUp && Body.Dist > Body.Radius * 1.1f) Body.Move(Body.DirToPlayer * def.Speed * dt);
+            // do startovní místnosti za hráčem nejde ani duch: vrací se domů
+            if (Body.Roam != null && !Body.CanFollow) Body.Move(Body.PathDir * def.Speed * dt);
+            else if (!form.IsWindingUp && Body.Dist > Body.Radius * 1.1f) Body.Move(Body.DirToPlayer * def.Speed * dt);
             float before = Mathf.Sin(bob);
             bob += dt * FloatSpeed;
             Body.Move(Vector2.up * ((Mathf.Sin(bob) - before) * FloatHeight));
