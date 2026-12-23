@@ -85,6 +85,8 @@ namespace TFC.EditorTools
             A(AbilityId.ThiefsEye, "Thief's Eye", "Unopened chests show on the map.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 10, 30, true, 0, 0, 1, 0, 0);
             A(AbilityId.LuckyHand, "Lucky Hand", "Chests often hold one more item.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 20, 110, true, 0, 0, 0.6f, 0, 0);
             A(AbilityId.Butcher, "Butcher", "Animals drop meat almost twice as often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 3, 15, false, 0, 0, 0.8f, 0, 0);
+            A(AbilityId.TrapDetector, "Trap Detector", "Traps glow, so you see them in time.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 5, 20, false, 0, 0, 1, 0, 0);
+            A(AbilityId.Lockpick, "Lockpick", "Opens locked chests. They hold more than the others.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 6, 30, false, 0, 0, 1, 0, 0);
             A(AbilityId.Pickpocket, "Pickpocket", "Stealing from Martin works much more often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 4, 20, false, 0, 0, 0.2f, 0, 0);
             A(AbilityId.HeavyStrike, "Heavy Strike", "A slow swing that hits very hard.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 10, 30, true, 0, 3, 2.8f, 0.4f, 0.3f);
             A(AbilityId.Spin, "Spin", "Hits everyone around you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 20, 110, true, 0, 4, 1.9f, 0, 0.5f);
@@ -264,6 +266,14 @@ namespace TFC.EditorTools
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.RoomSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChestLoot.asset")));
             var crypts = AssetKit.Ensure<LayerConfig>(Layers + "Crypts.asset", ("id", "crypts"), ("displayName", "The Elven Crypts"),
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.CryptSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "CryptLoot.asset")));
+            AssetKit.Ensure<DifficultyConfig>("Assets/Data/DifficultyConfig.asset");
+            AssetKit.Ensure<TrapConfig>("Assets/Data/TrapConfig.asset");
+            Traps("Floor1", 2, TrapKind.Spikes, TrapKind.Darts);
+            Traps("Floor2", 3, TrapKind.Spikes, TrapKind.Pit, TrapKind.Darts);
+            Traps("Floor3", 4, TrapKind.Spikes, TrapKind.Darts);
+            Traps("Floor5", 4, TrapKind.Darts, TrapKind.Spikes, TrapKind.Pit);
+            Traps("Floor6", 5, TrapKind.Spikes, TrapKind.Darts, TrapKind.Pit);
+            Traps("Floor7", 5, TrapKind.Darts, TrapKind.Spikes);
             foreach (var f in new[] { "Floor1", "Floor2", "Floor3", "FloorBoss" }) SetLayer(f, cellar);
             foreach (var f in new[] { "Floor5", "Floor6", "Floor7", "FloorBoneKnight" }) SetLayer(f, crypts);
         }
@@ -271,6 +281,12 @@ namespace TFC.EditorTools
         private static void Floor(int number, EnemyDefinition[] pool, float hunger, bool well) =>
             AssetKit.Ensure<FloorConfig>(Floors + "Floor" + number + ".asset", ("floor", number), ("enemyPool", pool), ("minEnemies", 6), ("maxEnemies", 10),
                 ("hungerMultiplier", hunger), ("hasWell", well), ("chestCount", 3));
+
+        private static void Traps(string floor, int count, params TrapKind[] kinds)
+        {
+            var f = AssetKit.Load<FloorConfig>(Floors + floor + ".asset");
+            if (f.TrapCount == 0) AssetKit.Set(f, ("trapCount", count), ("trapKinds", kinds));
+        }
 
         private static void SetLayer(string floor, LayerConfig layer)
         {

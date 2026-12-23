@@ -14,6 +14,9 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Vesnice (`Assets/Data/VillageConfig.asset`):** opravy stojí mince i materiál od Martina (úložiště 5 a 10 míst, postel +3 a +6 životů na začátku výpravy, dílna +10 % poškození zbraní, studna uveze 2, pak 4 a 8, zámek proti vykradení). Odčarování 40, vzácná věc 90.
 - **Podezření** roste od 5. prodané věci za návštěvu, za brnění z kobky na sobě, od 100 mincí a za chycenou krádež. Od 30 Martin zdraží o čtvrtinu, od 50 hrozí prohlídka (čtvrtina mincí), od 65 vykradená studna, od 85 útok. **Útok vesničanů není boj ve vesnici**, jen další výprava začne se 60 % zdraví.
 - **Krást jde u Martina přímo v obchodě,** tlačítko ukazuje šanci. Zloděj má o 35 procentních bodů víc.
+- **Obtížnosti (`DifficultyConfig.asset`)** se volí u výběru postavy a za hry nejdou změnit. Lehká: nepřátelé 80 % životů a 70 % síly, hlad 80 %. Těžká: 125 %, 130 % a 120 %. Starší uložená hra je Střední.
+- **Pasti (`TrapConfig.asset`)** zraňují jen hráče, ne nepřátele, a jdou vždycky obejít. Propadlo shodí o patro níž; nad arénou bosse žádné není.
+- **Paklíč** otevírá zamčenou truhlu, která je na patře navíc (šance 50 % od patra 2, dvojitý obsah). Bez něj hráč o nic běžného nepřijde.
 - **Mág se jmenuje Kuba (A4), rytíř a lukostřelec jméno nemají.** Sprity mága, lukostřelce, specialistů, luků, holí a ikon jsou ze skriptu, na překreslení.
 
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)

@@ -542,6 +542,14 @@ namespace TFC.Tests.PlayMode
                 {
                     dg.Player.transform.position = dg.Well.transform.position + new Vector3(0, -1.6f, 0);
                     yield return Shot("ui-10-well-prompt", 1.2f);
+                foreach (var kind in new[] { typeof(SpikeTrap), typeof(PitTrap), typeof(DartTrap) })
+                {
+                    var trap = dg.Traps.Find(t => t.GetType() == kind);
+                    if (trap == null) continue;
+                    dg.Player.transform.position = trap.transform.position + new Vector3(trap.transform.position.x > World.RoomCenter(World.GridOf(trap.transform.position)).x ? -1.6f : 1.6f, 0.2f, 0);
+                    yield return Shot("ui-10b-" + kind.Name, 0.9f);
+                }
+                if (dg.LockedChest != null) { dg.Player.transform.position = dg.LockedChest.transform.position + new Vector3(0, -1.2f, 0); yield return Shot("ui-10c-locked", 0.6f); }
                     dg.WellPanel.Open();
                     dg.WellPanel.Click(SlotRef.Backpack(1));
                     yield return Shot("ui-11-well");

@@ -71,7 +71,7 @@ namespace TFC.Game
             go.transform.rotation = Rotation(dir);
             var a = go.AddComponent<ArrowProjectile>();
             a.velocity = dir * def.ShotSpeed; a.player = Body.Player; a.bounds = Body.Bounds;
-            a.damage = def.DmgOnFloor(Body.Floor); a.source = def.Id;
+            a.damage = Body.Damage; a.source = def.Id;
         }
     }
 }

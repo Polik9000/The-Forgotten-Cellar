@@ -13,6 +13,11 @@ namespace TFC.Game
         public Sprite exitArrow;
         public Sprite rubble;
         public Sprite dungeonWell;
+        /// <summary>Pasti: hroty zajeté a vysunuté, prasklá podlaha, otvor ve zdi (střílí doprava).</summary>
+        public Sprite spikesDown;
+        public Sprite spikesUp;
+        public Sprite pit;
+        public Sprite dartHole;
         public Sprite chestClosed;
         public Sprite chestOpen;
         public Sprite coin;
@@ -99,6 +104,8 @@ namespace TFC.Game
         public ItemCatalog catalog;
         public RuneConfig runes;
         public VillageConfig village;
+        public DifficultyConfig difficulty;
+        public TrapConfig traps;
         [Tooltip("Všechna patra kobky za sebou. Vrstvu (místnosti, truhly) má každé patro ve svém assetu.")]
         public FloorConfig[] floors;
         public ItemDefinition rawMeat;

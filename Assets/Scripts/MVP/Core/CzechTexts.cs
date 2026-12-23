@@ -455,6 +455,16 @@ namespace TFC.Core
             { "Pickpocket", "Kapsář" },
             { "Stealing from Martin works much more often.", "Krádeže u Martina vyjdou mnohem častěji." },
             { "A gift to the temple lowers suspicion.", "Dar chrámu sníží podezření." },
+            { "Locked. The fence teaches lockpicking.", "Zamčeno. Paklíč naučí překupník." },
+            { "The floor gave way! You fell a floor deeper.", "Podlaha se probourala! Spadl jsi o patro níž." },
+            { "Difficulty", "Obtížnost" },
+            { "Easy", "Lehká" },
+            { "Medium", "Střední" },
+            { "Hard", "Těžká" },
+            { "Trap Detector", "Detektor pastí" },
+            { "Traps glow, so you see them in time.", "Pasti září, takže je uvidíš včas." },
+            { "Lockpick", "Paklíč" },
+            { "Opens locked chests. They hold more than the others.", "Otevře zamčené truhly. Je v nich víc než v ostatních." },
             // >>> nove
         };
     }

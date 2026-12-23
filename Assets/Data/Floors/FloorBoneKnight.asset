@@ -22,3 +22,5 @@ MonoBehaviour:
   hungerMultiplier: 2.1
   hasWell: 0
   chestCount: 0
+  trapCount: 0
+  trapKinds: 

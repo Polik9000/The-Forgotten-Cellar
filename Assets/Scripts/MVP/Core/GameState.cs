@@ -13,6 +13,7 @@ namespace TFC.Core
         public AbilityBook Abilities { get; } = new AbilityBook();
         /// <summary>Předmět čekající ve studni ve vesnici (max 1).</summary>
         public IItem WellItem { get; set; }
+        public Difficulty Difficulty { get; set; } = Difficulty.Medium;
         /// <summary>Opravy, úložiště a podezření ve vesnici.</summary>
         public VillageState Village { get; } = new VillageState();
         public bool IntroSeen { get; set; }

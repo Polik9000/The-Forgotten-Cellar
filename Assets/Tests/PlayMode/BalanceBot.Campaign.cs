@@ -90,7 +90,8 @@ namespace TFC.Tests.PlayMode
             int Food() => inv.AllItems().Count(it => it.Type == ItemType.Food);
             var bread = GameSession.Stock.First(it => it.Type == ItemType.Food);
             while (Food() < 2 && GameSession.Buy(bread) == TradeResult.Ok) { }
-            foreach (var it in GameSession.Stock.Where(it => it.IsEquipment()).OrderBy(it => it.BuyPrice))
+            // kdo přišel o zbraň, koupí nejdřív ji
+            foreach (var it in GameSession.Stock.Where(it => it.IsEquipment()).OrderBy(it => it.Type == ItemType.Weapon && WeaponSlot(inv) < 0 ? 0 : 1).ThenBy(it => it.BuyPrice).ToList())
             {
                 var mine = it.Type == ItemType.Weapon ? inv.Get(SlotRef.Hotbar(Mathf.Max(0, WeaponSlot(inv)))) : inv.Get(SlotRef.Gear(it.GearSlot));
                 bool better = mine == null || it.Damage > mine.Damage || it.Defense > mine.Defense;

@@ -37,7 +37,9 @@ namespace TFC.Game
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public float Hp { get; private set; }
-        public float MaxHp => Definition.MaxHpOnFloor(Floor);
+        public float MaxHp => Definition.MaxHpOnFloor(Floor) * GameSession.Difficulty.EnemyHp;
+        /// <summary>Síla jeho rány podle hloubky a obtížnosti.</summary>
+        public float Damage => Definition.DmgOnFloor(Floor) * GameSession.Difficulty.EnemyDamage;
         /// <summary>Oživil ho hrobník: podruhé už za něj XP ani maso nejsou, jinak by šlo donekonečna sbírat.</summary>
         public bool Revived { get; private set; }
         /// <summary>Patro, do kterého patří (null v testech bez scény).</summary>
@@ -106,7 +108,7 @@ namespace TFC.Game
             e.sr = go.GetComponent<SpriteRenderer>();
             // sprite nesmí přesahovat do zdi, takže střed drží od okraje místnosti půl šířky spritu
             e.edge = e.sr.sprite != null ? e.sr.sprite.bounds.extents.x * go.transform.lossyScale.x : 0.5f;
-            e.Hp = def.MaxHpOnFloor(floor);
+            e.Hp = e.MaxHp;
             e.rng = new System.Random(seed);
             // vlastní generátor: hlídkování nesmí posouvat hody (maso, netopýr), které se řídí seedem
             e.patrol = new Patrol(new System.Random(seed ^ 0x5f3759), config.patrolPauseMin, config.patrolPauseMax);
@@ -383,7 +385,7 @@ namespace TFC.Game
         }
 
         /// <summary>Rána hráči plnou silou. Kryt ji může zastavit, trny ji nepříteli vrátí.</summary>
-        public bool HurtPlayer() => player.Hurt(Definition.DmgOnFloor(Floor), Definition.Id, transform.position, this);
+        public bool HurtPlayer() => player.Hurt(Damage, Definition.Id, transform.position, this);
 
         /// <summary>Kontaktní útok, když je hráč na dosah a útok je nabitý. Vrací true, když hráč utržil zásah.</summary>
         public bool ContactAttack()

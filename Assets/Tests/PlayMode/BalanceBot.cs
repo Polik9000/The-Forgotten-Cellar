@@ -151,7 +151,8 @@ namespace TFC.Tests.PlayMode
             GameSession.NextRunSeed = seed;
             GameSession.Init(cfg, true);
             // za koho bot hraje: proměnná TFC_CHARACTER (např. knight), jinak první postava, tedy zloděj
-            GameSession.NewGame(cfg, cfg.CharacterFor(System.Environment.GetEnvironmentVariable("TFC_CHARACTER")));
+            System.Enum.TryParse(System.Environment.GetEnvironmentVariable("TFC_DIFFICULTY") ?? "Medium", out Difficulty difficulty);
+            GameSession.NewGame(cfg, cfg.CharacterFor(System.Environment.GetEnvironmentVariable("TFC_CHARACTER")), difficulty);
             GameSession.State.Skills.Melee.Restore(level, 0);
             GameSession.State.Skills.Defense.Restore(level, 0);
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
@@ -298,7 +299,8 @@ namespace TFC.Tests.PlayMode
                 if (it.Type == ItemType.Weapon)
                 {
                     int held = WeaponSlot(inv);
-                    if (held >= 0 && it.Damage > inv.Get(SlotRef.Hotbar(held)).Damage) inv.Move(SlotRef.Backpack(i), SlotRef.Hotbar(held));
+                    // po smrti zbyla v batohu stará dýka z domova: do ruky s ní
+                    if (held < 0 || it.Damage > inv.Get(SlotRef.Hotbar(held)).Damage) inv.Move(SlotRef.Backpack(i), SlotRef.Hotbar(Mathf.Max(0, held)));
                     continue;
                 }
                 if (it.GearSlot == GearSlot.None) continue;
@@ -355,7 +357,7 @@ namespace TFC.Tests.PlayMode
             while (t < timeout && !Stop && P != null)
             {
                 Vector2 pos = P.transform.position;
-                if (!Evade(pos, false) && nav.Step(dg.Floor.Passable, pos, target, tol, Dt)) break;
+                if (!Evade(pos, false) && nav.Step(Walkable, pos, target, tol, Dt)) break;
                 if (AnyInReach(pos)) input.Attack();
                 UseAbility(pos);
                 yield return Tick();
@@ -380,7 +382,7 @@ namespace TFC.Tests.PlayMode
                 }
                 if (target == null) break;
                 if (Evade(pos, true)) { }
-                else if (best > Standoff(target) + 0.1f || (Ranged && LineOfSight.Blocked(pos, target.transform.position))) nav.Step(dg.Floor.Passable, pos, target.transform.position, Standoff(target), Dt);
+                else if (best > Standoff(target) + 0.1f || (Ranged && LineOfSight.Blocked(pos, target.transform.position))) nav.Step(Walkable, pos, target.transform.position, Standoff(target), Dt);
                 else { input.Move = Vector2.zero; nav.Reset(); }
                 if (AnyInReach(pos)) input.Attack();
                 UseAbility(pos);
@@ -493,7 +495,7 @@ namespace TFC.Tests.PlayMode
                     bool inPieces = knight != null && knight.Phase == BoneRevivalPhase.Collapsed;
                     if (tactic == BossTactic.Dodge && inPieces && knight.Urn.CanBeHit)
                     {
-                        if (Vector2.Distance(pos, knight.Urn.Position) > 1.3f) nav.Step(dg.Floor.Passable, pos, knight.Urn.Position, 1.2f, Dt);
+                        if (Vector2.Distance(pos, knight.Urn.Position) > 1.3f) nav.Step(Walkable, pos, knight.Urn.Position, 1.2f, Dt);
                         else { input.Move = Vector2.zero; nav.Reset(); }
                     }
                     else if (tactic == BossTactic.Dodge && knight != null && (knight.ChargePhase == ChargerPhase.Telegraph || knight.ChargePhase == ChargerPhase.Charge))
@@ -506,7 +508,7 @@ namespace TFC.Tests.PlayMode
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();
                     }
-                    else if (haveTarget && (best > (Ranged ? 4.5f : 1.3f) || (Ranged && LineOfSight.Blocked(pos, tpos)))) nav.Step(dg.Floor.Passable, pos, tpos, Ranged ? 1.5f : 1.2f, Dt);
+                    else if (haveTarget && (best > (Ranged ? 4.5f : 1.3f) || (Ranged && LineOfSight.Blocked(pos, tpos)))) nav.Step(Walkable, pos, tpos, Ranged ? 1.5f : 1.2f, Dt);
                     else if (Ranged && tactic == BossTactic.Dodge && best < 3f) { input.Move = FleeDir(pos, tpos); nav.Reset(); }
                     else { input.Move = Vector2.zero; nav.Reset(); }
 

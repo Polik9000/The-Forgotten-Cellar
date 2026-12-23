@@ -13,6 +13,7 @@ namespace TFC.Game
         public static Shop Shop { get; private set; }
         public static Runesmith Runesmith { get; private set; }
         public static Village Village { get; private set; }
+        public static DifficultyRules Difficulty { get; private set; }
         public static RuneRules RuneRules { get; private set; }
         public static HungerMeter Hunger { get; private set; }
         public static PlayerStats Stats { get; private set; }
@@ -106,11 +107,12 @@ namespace TFC.Game
         /// New Game v menu: nový stav (počáteční mince a výbava postavy) a hned se uloží, intro ještě neviděno.
         /// Bez vybrané postavy (testy, scéna spuštěná přímo v editoru) platí výchozí.
         /// </summary>
-        public static void NewGame(GameConfig config, PlayerDefinition character = null)
+        public static void NewGame(GameConfig config, PlayerDefinition character = null, Difficulty difficulty = Core.Difficulty.Medium)
         {
             if (character == null) character = config.characters[0];
             var state = GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, character.StartingItems.ToArray<IItem>());
             state.CharacterId = character.Id;
+            state.Difficulty = difficulty;
             foreach (var a in character.StartingAbilities) state.Abilities.Learn(a);
             SetState(config, state);
             AutoSave.Save(State, SaveReason.NewGame);
@@ -166,7 +168,9 @@ namespace TFC.Game
         {
             Config = config;
             State = state;
+            Difficulty = config.difficulty.Rules(state.Difficulty);
             Village = config.village.Create();
+            Village.Sensitivity = Difficulty.Suspicion;
             Shop = config.shop.CreateShop(Village);
             RuneRules = config.runes.CreateRules();
             Runesmith = new Runesmith(config.runes.InsertPrice, config.runes.ExtractPrice, config.catalog.Find);

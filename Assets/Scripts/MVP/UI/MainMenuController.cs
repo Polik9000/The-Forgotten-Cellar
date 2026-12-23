@@ -104,9 +104,9 @@ namespace TFC.Game
         }
 
         /// <summary>Postava je vybraná: teprve teď začne nová hra (a přepíše se uložená), pak intro (A9).</summary>
-        private void StartNewGame(PlayerDefinition character)
+        private void StartNewGame(PlayerDefinition character, Difficulty difficulty)
         {
-            GameSession.NewGame(config, character);
+            GameSession.NewGame(config, character, difficulty);
             SceneManager.LoadScene(MenuFlow.SceneAfterNewGame);
         }
 

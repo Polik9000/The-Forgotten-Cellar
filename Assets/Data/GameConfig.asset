@@ -24,6 +24,8 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: adda7332f6e74265b8d399401a2eb424, type: 2}
   runes: {fileID: 11400000, guid: 00e72e7fb4093194ca011b25140bf3a2, type: 2}
   village: {fileID: 11400000, guid: 9da88a71131f09d45b9015cb4f90bedb, type: 2}
+  difficulty: {fileID: 11400000, guid: 082a5240532911f4e9825ee17d42d322, type: 2}
+  traps: {fileID: 11400000, guid: 4cb61d14732fd1945ba7b88b027e1195, type: 2}
   floors:
   - {fileID: 11400000, guid: ae994387cb2345e19841479c50b974aa, type: 2}
   - {fileID: 11400000, guid: 244bdd5b87304a3c944c2e655e28bd64, type: 2}
@@ -50,6 +52,10 @@ MonoBehaviour:
     exitArrow: {fileID: 21300000, guid: e0968c98e50c3444f9c6163f08476b56, type: 3}
     rubble: {fileID: 21300000, guid: 78347e63ea119494eb2f67f1947963e6, type: 3}
     dungeonWell: {fileID: 21300000, guid: 3799187ca3961314b9cb5d0b58ba2721, type: 3}
+    spikesDown: {fileID: 21300000, guid: 8518eb7528cd11643a636dde78a1234d, type: 3}
+    spikesUp: {fileID: 21300000, guid: 8d8c5cc0ec788d545aa2f23d6231bb55, type: 3}
+    pit: {fileID: 21300000, guid: 9413e7e106956ad46aa2d3e856337d29, type: 3}
+    dartHole: {fileID: 21300000, guid: 4ecc41145a2203042908c5083e881c39, type: 3}
     chestClosed: {fileID: 8901121445482423661, guid: edfac48d6c394b1499426d90a4f02709, type: 3}
     chestOpen: {fileID: 6233541171952373190, guid: 53013064c6003664689b8a1a2d6e0ebf, type: 3}
     coin: {fileID: 21300000, guid: f7beb88b5e7823046aa0ba9eef98fd11, type: 3}

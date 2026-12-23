@@ -35,6 +35,7 @@ Pravé tlačítko myši nic nedělá (úskok ani blok v této verzi nejsou).
 6. **Elfí krypty (patra 5–7).** Jsou těžší než sklep, počítej s tím, že tam napoprvé umřeš. Čekají tam kostlivci, slizy, duch a hrobník a každý chce jiný postup. Zkus na ně přijít sám a zapiš si, co ti dalo zabrat.
 7. **Kostěný rytíř (patro 8).** Po smrti se složí zpátky, pokud mu v tom nezabráníš. Rozhlédni se po aréně.
    **Vesnice:** u baráku vlevo opravíš úložiště, postel a dílnu, u studny silnější lano a zámek. Vedle obchodu stojí odčarovač a stráž. Pod mincemi vidíš podezření, zkus i něco ukrást.
+   **Pasti:** hroty, šipky ze zdi a prasklá podlaha, která tě shodí o patro níž. Napiš, jestli jsou dost vidět.
 8. **Runy** bývají v truhlách krypt. Ve vesnici je runotepec vloží do zbraně nebo brnění (stojí to mince). Tři stejné runy spojí v silnější.
 9. **Skilly** jsou čtyři základní (Boj, Obrana, Chůze, Lootění) a dva pro střelce a mágy (Střelba, Magie). Rostou samy. Na úrovni 10 a 20 se zastaví, dokud ti strop za mince nezvedne specialista.
    **Schopnosti:** pravé tlačítko myši (druhé kouzlo na Q). Učí je specialisté v ulici vpravo od Martina. Klávesa K ukáže, co umíš.
@@ -45,6 +46,7 @@ Pravé tlačítko myši nic nedělá (úskok ani blok v této verzi nejsou).
 ## 4. Co nahlásit
 Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 - **Chtěl jsi po smrti nebo návratu sám jít znovu dolů?** (ano / ne / proč)
+- Na jakou obtížnost jsi hrál a jestli seděla.
 - Za koho jsi hrál a proč. Zkusil jsi i druhou postavu? Byl rozdíl znát?
 - Jak dlouho trvala výprava k bossovi (odhad stačí, přesný čas je v logu).
 - Na jaké úrovni byly skilly **Boj** a **Obrana** u bosse (vidíš je v HUD vlevo).

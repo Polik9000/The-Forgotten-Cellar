@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TFC.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -40,6 +41,9 @@ namespace TFC.Game
         public Interactable WayUp { get; private set; }
         /// <summary>Cesta hlouběji; v aréně jen když pod ní je další vrstva.</summary>
         public Interactable StairsDown { get; private set; }
+        public List<Trap> Traps { get; } = new List<Trap>();
+        /// <summary>Zamčená truhla navíc; mezi Chests je, jen když ji hráč umí otevřít.</summary>
+        public Interactable LockedChest { get; private set; }
         public BossHealthBar BossBar { get; private set; }
         public bool Built { get; private set; }
 
@@ -95,6 +99,7 @@ namespace TFC.Game
             {
                 SpawnEnemies(run);
                 SpawnChests(run);
+                SpawnTraps(run);
             }
             else SpawnBoss(run);
             SpawnFeatures();
@@ -164,31 +169,104 @@ namespace TFC.Game
                 int pick = rng.Next(spots.Count);
                 var pos = spots[pick];
                 spots.RemoveAt(pick);
-                var go = World.MakeSprite("Chest", config.art.chestClosed, pos, 0);
-                go.AddComponent<YSort>();
-                var it = go.AddComponent<Interactable>();
-                var sr = go.GetComponent<SpriteRenderer>();
-                List<IItem> contents = null;
-                it.radius = ChestReach;
-                it.prompt = () => contents == null || contents.Count > 0 ? Loc.T("F: Open chest") : null;
-                it.onUse = () =>
-                {
-                    if (contents == null)
-                    {
-                        // první otevření: vylosuje se obsah, mince jdou hned hráči, předměty zůstanou v truhle
-                        sr.sprite = config.art.chestOpen;
-                        GameEvents.RaiseChestOpened(run.Floor);
-                        var loot = RollChest();
-                        GameSession.AwardChest();
-                        contents = new List<IItem>(loot.Items);
-                        if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; GameSession.Say(Loc.F("Chest: {0} coins", loot.Coins)); }
-                    }
-                    if (contents.Count > 0) ChestPanel.Open(contents);
-                    else it.enabledForUse = false;
-                };
-                it.openContents = () => contents;
-                Chests.Add(it);
+                Chests.Add(MakeChest(pos, run, 1));
             }
+            if (run.Floor < 2 || spots.Count == 0 || rng.NextDouble() >= config.traps.lockedChestChance) return;
+            LockedChest = MakeChest(spots[rng.Next(spots.Count)], run, config.traps.lockedChestRolls);
+            var padlock = World.MakeSprite("Lock", config.art.repairs[(int)Repair.WellLock], LockedChest.transform.position + new Vector3(0, -0.1f, 0), 1);
+            padlock.transform.SetParent(LockedChest.transform, true);
+            padlock.transform.localScale *= 0.6f;
+            padlock.AddComponent<YSort>();
+            if (GameSession.Knows(AbilityId.Lockpick)) Chests.Add(LockedChest);
+            var open = LockedChest.onUse;
+            var openPrompt = LockedChest.prompt;
+            LockedChest.prompt = () => !GameSession.Knows(AbilityId.Lockpick) ? Loc.T("Locked. The fence teaches lockpicking.") : openPrompt();
+            LockedChest.onUse = () =>
+            {
+                if (!GameSession.Knows(AbilityId.Lockpick)) return;
+                if (padlock != null) Destroy(padlock);
+                open();
+            };
+        }
+
+        /// <param name="rolls">Kolikrát se losuje obsah (zamčená truhla víckrát).</param>
+        private Interactable MakeChest(Vector2 pos, RunState run, int rolls)
+        {
+            var go = World.MakeSprite("Chest", config.art.chestClosed, pos, 0);
+            go.AddComponent<YSort>();
+            var it = go.AddComponent<Interactable>();
+            var sr = go.GetComponent<SpriteRenderer>();
+            List<IItem> contents = null;
+            it.radius = ChestReach;
+            it.prompt = () => contents == null || contents.Count > 0 ? Loc.T("F: Open chest") : null;
+            it.onUse = () =>
+            {
+                if (contents == null)
+                {
+                    // první otevření: vylosuje se obsah, mince jdou hned hráči, předměty zůstanou v truhle
+                    sr.sprite = config.art.chestOpen;
+                    GameEvents.RaiseChestOpened(run.Floor);
+                    GameSession.AwardChest();
+                    contents = new List<IItem>();
+                    int coins = 0;
+                    for (int i = 0; i < rolls; i++) { var loot = RollChest(); contents.AddRange(loot.Items); coins += loot.Coins; }
+                    if (contents.Count > ChestUI.Capacity) contents.RemoveRange(ChestUI.Capacity, contents.Count - ChestUI.Capacity);
+                    if (coins > 0) { GameSession.State.Coins += coins; GameSession.Say(Loc.F("Chest: {0} coins", coins)); }
+                }
+                if (contents.Count > 0) ChestPanel.Open(contents);
+                else it.enabledForUse = false;
+            };
+            it.openContents = () => contents;
+            return it;
+        }
+
+        /// <summary>Pasti: na volná místa, která jde ze všech stran obejít, dál od dveří, schodů, studny a truhel. Šipky patří ke zdi.</summary>
+        private void SpawnTraps(RunState run)
+        {
+            if (FloorCfg.TrapCount <= 0) return;
+            var rng = new System.Random(run.CurrentFloorSeed + 7);
+            var t = config.traps;
+            // propadlo do arény by přeskočilo přípravu na bosse
+            bool bossBelow = config.FloorFor(run.Floor + 1)?.IsBossFloor ?? true;
+            var kinds = FloorCfg.TrapKinds.Where(k => k != TrapKind.Pit || !bossBelow).ToList();
+            var free = new List<(float, float)>();
+            foreach (var node in Layout.Rooms)
+            {
+                if (node.IsStart) continue;
+                var room = Floor.Rooms[node.Id];
+                var keepAway = new List<Vector2>();
+                foreach (var kind in new[] { RoomAnchorKind.ChestSpawn, RoomAnchorKind.StairsDown, RoomAnchorKind.Well }) keepAway.AddRange(room.AnchorPositions(kind));
+                foreach (var d in new[] { Doors.North, Doors.East, Doors.South, Doors.West }) if (Layout.Neighbor(node, d) != null) keepAway.Add(World.DoorCell(node.Pos, d));
+                for (float x = room.Interior.xMin + 0.5f; x < room.Interior.xMax; x++)
+                    for (float y = room.Interior.yMin + 0.5f; y < room.Interior.yMax; y++)
+                    {
+                        var p = new Vector2(x, y);
+                        if (keepAway.Exists(k => Vector2.Distance(k, p) < t.clearance)) continue;
+                        bool open = true;
+                        for (int dx = -1; dx <= 1 && open; dx++) for (int dy = -1; dy <= 1 && open; dy++) open = Floor.IsPassable(p + new Vector2(dx, dy));
+                        if (open) free.Add((x, y));
+                    }
+            }
+            foreach (var spot in TrapPlanner.Plan(free, kinds, FloorCfg.TrapCount, t.spacing, rng))
+            {
+                if (spot.Kind != TrapKind.Darts) { Traps.Add(Trap.Create(this, t, spot, rng)); continue; }
+                // otvor ve zdi na konci řádku nebo sloupce, který tímhle místem vede
+                var at = new Vector2(spot.X, spot.Y);
+                var room = Floor.Rooms[Layout.At(World.GridOf(at)).Id].Interior;
+                var dir = new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down }[rng.Next(4)];
+                var wall = at;
+                while (room.Contains(wall - dir) && Floor.IsPassable(wall - dir)) wall -= dir;
+                var trap = (DartTrap)Trap.Create(this, t, new TrapSpot(TrapKind.Darts, wall.x - dir.x * 0.35f, wall.y - dir.y * 0.35f), rng);
+                trap.Aim(dir, new Rect(room.x - 0.6f, room.y - 0.6f, room.width + 1.2f, room.height + 1.2f));
+                Traps.Add(trap);
+            }
+        }
+
+        /// <summary>Propadlo: hráč je hned o patro níž.</summary>
+        public void FallDown()
+        {
+            Descend();
+            GameSession.Say(Loc.T("The floor gave way! You fell a floor deeper."));
         }
 
         /// <summary>Vylosuje obsah jedné truhly téhle vrstvy a zapamatuje si, jaká výbava už v téhle výpravě padla.</summary>
@@ -419,7 +497,7 @@ namespace TFC.Game
             UpdateCurrentRoom();
             if (Player.IsDead) return;
             // hlad a jed
-            float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.State.Skills.HungerMultiplier
+            float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.Difficulty.Hunger * GameSession.State.Skills.HungerMultiplier
                 * (1f - GameSession.Power(AbilityId.Endurance)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));
             if (starve > 0) Player.HurtTrue(starve, "hunger");
             int regen = GameSession.Hunger.Regen(Time.deltaTime, GameSession.PlayerHp < GameSession.Stats.MaxHp);

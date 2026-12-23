@@ -196,6 +196,8 @@ namespace TFC.EditorTools
             cfg.catalog = L<ItemCatalog>("Assets/Data/ItemCatalog.asset");
             cfg.runes = L<RuneConfig>("Assets/Data/RuneConfig.asset");
             cfg.village = L<VillageConfig>("Assets/Data/VillageConfig.asset");
+            cfg.difficulty = L<DifficultyConfig>("Assets/Data/DifficultyConfig.asset");
+            cfg.traps = L<TrapConfig>("Assets/Data/TrapConfig.asset");
             cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
             cfg.cookedMeat = L<ItemDefinition>("Assets/Data/Items/CookedMeat.asset");
             cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
@@ -206,6 +208,7 @@ namespace TFC.EditorTools
                 slash = S(t + "MVP/Slash.png"), pixel = S(t + "MVP/Pixel.png"), exitArrow = S(t + "MVP/ExitArrow.png"),
                 rubble = S(t + "Dungeon/Rubble.png"),
                 dungeonWell = S(t + "Dungeon/DungeonWell.png"),
+                spikesDown = S(t + "Dungeon/SpikesDown.png"), spikesUp = S(t + "Dungeon/SpikesUp.png"), pit = S(t + "Dungeon/Pit.png"), dartHole = S(t + "Dungeon/DartHole.png"),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),

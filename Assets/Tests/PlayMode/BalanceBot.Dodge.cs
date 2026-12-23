@@ -70,6 +70,23 @@ namespace TFC.Tests.PlayMode
             return Move(FleeDir(pos, close.transform.position));
         }
 
+        private readonly HashSet<Vector2Int> walkable = new HashSet<Vector2Int>();
+        private DungeonBootstrap walkableOf;
+
+        /// <summary>Kudy bot chodí: podlaha bez hrotů a propadel. Vidí je i člověk.</summary>
+        private HashSet<Vector2Int> Walkable
+        {
+            get
+            {
+                if (walkableOf == dg) return walkable;
+                walkableOf = dg;
+                walkable.Clear();
+                walkable.UnionWith(dg.Floor.Passable);
+                foreach (var t in dg.Traps) if (!(t is DartTrap)) walkable.Remove(BuiltFloor.CellOf(t.Position));
+                return walkable;
+            }
+        }
+
         private bool Move(Vector2 dir)
         {
             input.Move = dir;

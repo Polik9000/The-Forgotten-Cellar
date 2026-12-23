@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47c9b33f19142fe4696c3becfac800ba, type: 3}
+  m_Name: TrapConfig
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.TrapConfig
+  spikesDown: 1.6
+  spikesWarning: 0.45
+  spikesUp: 0.8
+  spikesDamage: 4
+  dartDelay: 0.3
+  dartCooldown: 1.8
+  dartSpeed: 9
+  dartDamage: 3.5
+  pitDelay: 0.45
+  pitDamage: 4
+  spacing: 3
+  clearance: 1.6
+  visibility: 0.8
+  lockedChestChance: 0.5
+  lockedChestRolls: 2

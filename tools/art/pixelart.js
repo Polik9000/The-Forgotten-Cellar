@@ -638,7 +638,6 @@ const ABILITIES = {
     TrapDetector: '#...#...#|##.###.##|#########|.........|..#...#..|...#.#...|....#....|...#.#...|..#...#..',
     Lockpick: '..###....|.#...#...|.#...#...|..###....|...#.....|...#.....|...###...|...#.....|...###...',
     Pickpocket: '....#....|...###...|..#...#..|.#######.|#.......#|#..###..#|#...#...#|#.......#|.#######.',
-    Pickpocket: '..#.#.#..|..#.#.#..|..#####..|..#####..|...###...|....#....|.#######.|#...#...#|.#######.',
     Butcher: '.######..|########.|########.|######.#.|########.|.....##..|......#..|......##.|.......##',
   }],
   Melee: ['#B8543A', {
@@ -706,6 +705,11 @@ add(VIL + 'Mage.png', villager('#4A5FB8', '#33448C', '#CFC8BE', c => { c.poly([[
 add(VIL + 'Priest.png', villager('#E0D8C4', '#B0A68E', '#6B4A2B', c => { c.rect(10, 12, 3, 12, '#B8923A').rect(11, 14, 1, 5, '#FFF0C0').rect(10, 15, 3, 1, '#FFF0C0').rect(7, 3, 9, 1, '#E0D8C4').rect(18, 17, 3, 4, '#6E2430').rect(19, 18, 1, 2, 'y'); }));
 add(VIL + 'Disenchanter.png', villager('#2E5A5C', '#1F3F42', '#D8D0B8', c => { c.rect(6, 2, 11, 3, '#1F3F42').rect(6, 5, 1, 8, '#1F3F42').rect(16, 5, 1, 8, '#1F3F42').rect(3, 17, 4, 5, '#6FD0C8').rect(4, 18, 2, 2, '#E8FFFC').rect(4, 16, 2, 1, 'y').rect(9, 13, 5, 1, '#6FD0C8'); }));
 add(VIL + 'Guard.png', villager('#6E2430', '#4E1820', '#7C8590', c => { c.rect(6, 1, 11, 4, '#7C8590').rect(6, 5, 1, 4, '#7C8590').rect(16, 5, 1, 4, '#7C8590').rect(6, 1, 11, 1, '#A7B0BA').rect(7, 13, 9, 5, '#7C8590').rect(8, 14, 7, 1, '#A7B0BA').line(20, 2, 20, 27, 'h').poly([[18, 5], [20, 0], [22, 5]], 'W'); }));
+// Pasti (15×15, jedna dlaždice)
+add('Assets/Textury/Dungeon/SpikesDown.png', (() => { const c = new Cv(15, 15); c.rect(1, 1, 13, 13, 'w').rect(2, 2, 11, 11, 'u'); for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) c.rect(3 + x * 4, 3 + y * 4, 2, 2, 'k'); return c; })());
+add('Assets/Textury/Dungeon/SpikesUp.png', (() => { const c = new Cv(15, 15); c.rect(1, 1, 13, 13, 'w').rect(2, 2, 11, 11, 'U'); for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { const X = 3 + x * 4, Y = 4 + y * 4; c.rect(X, Y - 3, 1, 4, 'W').rect(X + 1, Y - 2, 1, 3, 'w').px(X - 1, Y, 'w').px(X, Y - 3, '#FFFFFF'); } return c; })());
+add('Assets/Textury/Dungeon/Pit.png', (() => { const c = new Cv(15, 15); c.ellipse(7, 7, 6, 6, '#6B5A4A').ellipse(7, 7, 5, 5, '#4F4236'); c.line(7, 7, 2, 2, 'k').line(7, 7, 12, 3, 'k').line(7, 7, 3, 12, 'k').line(7, 7, 11, 12, 'k').line(2, 2, 1, 6, 'k').line(12, 3, 13, 8, 'k').line(3, 12, 8, 13, 'k').line(4, 4, 9, 4, 'k').line(5, 9, 10, 10, 'k').rect(6, 6, 3, 3, 'K'); return c; })());
+add('Assets/Textury/Dungeon/DartHole.png', (() => { const c = new Cv(15, 15); c.rect(1, 3, 6, 9, 'u').rect(1, 3, 6, 1, 'w').rect(1, 11, 6, 1, 'U').rect(3, 5, 4, 2, 'P').rect(3, 8, 4, 2, 'P').rect(5, 5, 2, 2, 'k').rect(5, 8, 2, 2, 'k'); return c.outline('k'); })());
 // Opravy, stavební materiál a obyčejné oblečení (15×15 jako předměty)
 add(UI + 'Repair_Storage.png', (() => { const c = new Cv(15, 15); c.rect(2, 4, 11, 9, 'h').rect(2, 4, 11, 3, 't').rect(2, 7, 11, 1, 'B').rect(7, 6, 2, 3, 'y'); return c.outline('k'); })());
 add(UI + 'Repair_Bed.png', (() => { const c = new Cv(15, 15); c.rect(1, 4, 2, 9, 't').rect(12, 7, 2, 6, 't').rect(3, 8, 9, 3, 'M').rect(3, 7, 3, 2, 'c').rect(1, 11, 13, 1, 'T'); return c.outline('k'); })());

@@ -508,7 +508,7 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 - [x] Šest specialistů (stropy a schopnosti), barák (úložiště, postel, dílna), studna (nosnost, zámek), odčarovač, podezření, krádeže.
 
 ## 28. Pasti a obtížnosti `[A4, A5]`
-- [ ] Hroty, šipky ze zdi, propadla; Easy, Medium, Hard. Starý save = Medium.
+- [x] Hroty, šipky ze zdi, propadla; Easy, Medium, Hard. Starý save = Medium.
 
 ## 29. The Shadow Chapel `[A6]`
 - [ ] Tma a světlo, stín, kultista, imp, golem, červ, čtyři učitelé.
