@@ -20,6 +20,7 @@ Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra umí �
 | Inventář | E nebo Tab (předměty jde přetahovat myší, klik je rychlé nasazení, najetí myší ukáže, co věc dělá) |
 | Truhla | F: nahoře je truhla, pod ní tvůj batoh a hotbar; klik přesune věc na druhou stranu, věci z vesnice jdou odložit jen tažením |
 | Přeskočit intro | Přeskočit nebo Esc |
+| Mapa patra (vpravo nahoře je malá, M ji zvětší) | M |
 | Posunout dlouhý seznam (Martin, runotepec) | kolečko myši |
 | Zavřít okno, pauza (tutoriál, nastavení, hlavní menu) | Esc |
 

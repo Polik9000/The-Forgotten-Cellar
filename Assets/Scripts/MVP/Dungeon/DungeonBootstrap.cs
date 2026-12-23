@@ -26,6 +26,8 @@ namespace TFC.Game
         public int CurrentRoomId { get; private set; } = -1;
         public FloorConfig FloorCfg { get; private set; }
         public HudController Hud { get; private set; }
+        /// <summary>Mapa patra; v aréně bosse (jedna místnost) není.</summary>
+        public MiniMap Map { get; private set; }
         public ChestUI ChestPanel { get; private set; }
         public WellUI WellPanel { get; private set; }
         public PauseMenu Pause { get; private set; }
@@ -98,6 +100,7 @@ namespace TFC.Game
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
             Hud.Init(config, Cam, Player, () => Loc.F("{0}, floor {1}", FloorCfg.Layer.DisplayName, run.Floor));
+            if (!IsBossArena) Map = MiniMap.Create(Hud.Canvas.transform, this);
             ChestPanel = ChestUI.Create(config, Cam);
             WellPanel = WellUI.Create(config, Cam, SendToWell);
             Pause = PauseMenu.Create(config, Cam, Player);

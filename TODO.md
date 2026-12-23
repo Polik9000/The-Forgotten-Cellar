@@ -468,6 +468,12 @@ Závisí na: 17–20
 
 - [x] Log zapisuje nové události (třída, vrstva, urna, oživení, mimik, runy) a `docs/playtest.md` popisuje, co je nového.
 
+## 22. Úpravy po prvním hraní (Tobias, 23. 12. 2026)
+
+- [x] Krysy pomalejší, hlídkování, E na inventář (interakce F), skrytý kurzor, ztlumené siluety výbavy, omráčení ropuchou, regenerace ze sytosti, méně jídla, „Vzal jsi“, mapa patra pod M. *(EditMode a PlayMode testy)*
+
+Čeká na ruční test: rychlost krys, jak vypadá hlídkování, klávesy E a F, kurzor v oknech, délka omráčení, čitelnost mapy.
+
 ---
 
 ## Mimo kritickou cestu
