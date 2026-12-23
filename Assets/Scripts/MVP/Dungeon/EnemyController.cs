@@ -66,8 +66,12 @@ namespace TFC.Game
         private readonly Afflictions afflictions = new Afflictions();
         private float atkCd, flash, edge;
         private Patrol patrol;
-        /// <summary>O kolik dál od okraje místnosti než tělo smí mít hlídka cíl, aby nestála ve dveřích.</summary>
-        private const float PatrolInset = 1.5f;
+        private Awareness awareness;
+        private bool wasAlerted, hurry;
+        /// <summary>Jak daleko od okraje místnosti smí mít hlídka cíl. Hráč z chodby dosáhne 1,7, takže nesmí postávat u dveří.</summary>
+        private const float PatrolInset = 2f;
+        /// <summary>Ví o hráči (vidí ho, nedávno viděl, nebo od něj dostal ránu).</summary>
+        public bool IsAlerted => awareness.IsAlerted;
         private bool settled, dead;
         private System.Random rng;
 
@@ -101,10 +105,11 @@ namespace TFC.Game
             e.Hp = def.MaxHpOnFloor(floor);
             e.rng = new System.Random(seed);
             // vlastní generátor: hlídkování nesmí posouvat hody (maso, netopýr), které se řídí seedem
-            e.patrol = new Patrol(new System.Random(seed ^ 0x5f3759), config.patrolRadius, config.patrolPauseMin, config.patrolPauseMax);
+            e.patrol = new Patrol(new System.Random(seed ^ 0x5f3759), config.patrolPauseMin, config.patrolPauseMax);
             e.atkCd = 0.6f;
             e.brain = go.GetComponent<EnemyBrain>();
             if (e.brain == null) e.brain = EnemyBrain.AddFor(go, def.Behavior);
+            e.awareness = new Awareness(config.alertMemory);
             // Init až teď: mozek potřebuje definici, hráče, hranice a rng
             if (e.brain != null) e.brain.Init(e);
             return e;
@@ -115,6 +120,8 @@ namespace TFC.Game
         {
             var e = Create(config, def, Floor, RoomId, area, pos, player, rng.Next());
             e.Active = true;
+            e.awareness.Alert(); // přivolaný v boji jde rovnou po hráči
+            e.wasAlerted = true;
             e.Dungeon = Dungeon;
             if (Dungeon != null) Dungeon.Enemies.Add(e);
             return e;
@@ -150,6 +157,8 @@ namespace TFC.Game
             if (dmg <= 0) return false; // rána skončila na štítu
             if (GameSession.RuneRules != null) afflictions.Apply(runes, GameSession.RuneRules); // dřív než smrt: hořící sliz se nerozdělí
             flash = 0.12f;
+            awareness.Alert();
+            wasAlerted = true; // i rána z chodby: hned od dveří pryč
             var away = ((Vector2)transform.position - from).normalized;
             Move(away * 0.5f);
             Lose(dmg);
@@ -239,7 +248,7 @@ namespace TFC.Game
             if (Definition == null || player == null || player.IsDead) return;
             float dt = Time.deltaTime;
             // v cizí místnosti nikoho nehoní, ale je na ni vidět, tak nestojí jako socha
-            if (!Active) { PatrolStep(dt); return; }
+            if (!Active) { wasAlerted = false; PatrolStep(dt); return; }
             flash -= dt;
             float fromRunes = afflictions.Tick(dt);
             if (fromRunes > 0 && CanBeHit)
@@ -250,30 +259,53 @@ namespace TFC.Game
             dt *= afflictions.SpeedMultiplier; // Led zpomalí všechno: chůzi, nápřah i pauzy mezi útoky
             atkCd -= dt;
             if (brain == null) return;
+            UpdateAwareness(dt);
+            bool idle = !awareness.IsAlerted && !brain.Committed && brain.Patrols;
             if (!brain.OwnsColor) sr.color = afflictions.IsBurning ? BurningColor : afflictions.IsPoisoned ? PoisonedColor : afflictions.IsChilled ? ChilledColor : Color.white;
-            if (DirToPlayer.x != 0 && !brain.Committed) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
-            brain.Tick(dt);
-            if (PlayerInRoom && !brain.Committed && Dist > Definition.ChaseRange) PatrolStep(dt);
+            if (idle) PatrolStep(dt);
+            else
+            {
+                if (DirToPlayer.x != 0 && !brain.Committed) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
+                brain.Tick(dt);
+            }
             if (!brain.Committed && PlayerInRoom) KeepApart(dt); // doma ne: místa smečky jsou blízko u sebe a přetahovala by se
             // až po mozku: zásah musí být vidět i na omráčeném psovi nebo bossovi v nápřahu
             if (flash > 0) sr.color = HitColor;
         }
 
-        /// <summary>Krok hlídky kolem místa, kde se nepřítel objevil.</summary>
+        /// <summary>
+        /// Zpozorní, když hráče ve své místnosti vidí (dosah ChaseRange, nic nepřekáží). Smečka se svolá. V aréně bosse se neschová nikdo.
+        /// </summary>
+        private void UpdateAwareness(float dt)
+        {
+            bool arena = Dungeon != null && Dungeon.IsBossArena;
+            bool sees = arena || (PlayerInRoom && Dist <= Definition.ChaseRange && !LineOfSight.Blocked(transform.position, player.transform.position));
+            awareness.Tick(dt, arena || PlayerInRoom, sees);
+            if (sees && Definition.Behavior == EnemyBehavior.Pack)
+                foreach (var other in All)
+                    if (other.Active && other.RoomId == RoomId && other.Definition == Definition) other.awareness.Alert();
+            // ztratil hráče: nepostává, kde skončil (třeba ve dveřích), ale hned jde jinam
+            if (wasAlerted && !awareness.IsAlerted) { patrol.Restart(); hurry = true; }
+            wasAlerted = awareness.IsAlerted;
+        }
+
+        /// <summary>Krok hlídky mezi náhodnými body místnosti.</summary>
         public void PatrolStep(float dt)
         {
             if (brain == null || !brain.Patrols || patrol == null) return;
             var at = (Vector2)transform.position;
-            float speed = Mathf.Min(Definition.Speed, config.patrolSpeed);
-            if (speed <= 0) return;
-            float maxWalk = config.patrolRadius * 2f / speed + 0.5f;
-            if (!patrol.Tick(dt, at.x, at.y, home.x, home.y, maxWalk, out float x, out float y)) return;
+            float speed = hurry ? Definition.Speed : Mathf.Min(Definition.Speed, config.patrolSpeed);
+            var dir = Vector2.zero;
             var r = area.Rect;
-            var goal = new Vector2(Mathf.Clamp(x, r.xMin + PatrolInset, r.xMax - PatrolInset), Mathf.Clamp(y, r.yMin + PatrolInset, r.yMax - PatrolInset));
-            var dir = brain.PassesWalls ? (goal - at).normalized : area.Steer(at, goal, ProbeRadius);
-            var delta = dir * Mathf.Min(speed * dt, Vector2.Distance(at, goal));
-            if (Mathf.Abs(dir.x) > 0.1f) sr.flipX = dir.x > 0;
-            Move(delta);
+            if (speed > 0 && patrol.Tick(dt, at.x, at.y, r.xMin + PatrolInset, r.yMin + PatrolInset, r.xMax - PatrolInset, r.yMax - PatrolInset, speed, out float x, out float y))
+            {
+                var goal = new Vector2(x, y);
+                dir = brain.PassesWalls ? (goal - at).normalized : area.Steer(at, goal, ProbeRadius);
+                if (Mathf.Abs(dir.x) > 0.1f) sr.flipX = dir.x > 0;
+                Move(dir * Mathf.Min(speed * dt, Vector2.Distance(at, goal)));
+            }
+            else hurry = false;
+            brain.OnPatrol(dir, dt);
         }
 
         /// <summary>Honí hráče v dosahu a při kontaktu zaútočí.</summary>

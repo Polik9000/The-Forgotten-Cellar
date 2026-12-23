@@ -91,8 +91,8 @@ namespace TFC.Game
         public float newGameConfirmSeconds = 3f;
         [Tooltip("Placeholder: za jak dlouho (s) po zobrazení stránky intra jde přejít na další, aby dvojklik nepřeskočil dvě stránky.")]
         public float introMinSecondsPerPage = 0.3f;
-        [Header("Hlídkování nepřátel: jak daleko od svého místa (dlaždice), jak rychle (nejvýš) a jak dlouho postávají (s)")]
-        public float patrolRadius = 1.8f;
+        [Header("Hlídkování: jak rychle nepřítel chodí (nejvýš), jak dlouho postává (s) a jak dlouho si pamatuje hráče, kterého nevidí")]
+        public float alertMemory = 2.5f;
         public float patrolSpeed = 1.2f;
         public float patrolPauseMin = 0.6f;
         public float patrolPauseMax = 2.2f;

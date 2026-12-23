@@ -31,8 +31,11 @@ namespace TFC.Game
         /// <summary>True, když nepřítel právě dělá něco, do čeho mu ostatní nemají strkat (rozběh, nápřah, výpad, úkryt).</summary>
         public virtual bool Committed => false;
 
-        /// <summary>Kdo nikoho nehoní, chodí kolem svého místa. Ne nástraha (had, mimik) ani boss.</summary>
+        /// <summary>Kdo o hráči neví, chodí po místnosti. Ne nástraha (schovaný had, mimik) ani boss.</summary>
         public virtual bool Patrols => true;
+
+        /// <summary>Krok hlídky daným směrem (voják se za chůzí otáčí i se štítem).</summary>
+        public virtual void OnPatrol(Vector2 dir, float dt) { }
 
         /// <summary>Duch prochází překážkami i zdmi.</summary>
         public virtual bool PassesWalls => false;

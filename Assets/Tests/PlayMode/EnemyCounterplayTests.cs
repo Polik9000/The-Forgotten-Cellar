@@ -396,6 +396,37 @@ namespace TFC.Tests.PlayMode
 
         /// <summary>Čtyři krysy u stojícího hráče se nesmí slít do jednoho bodu.</summary>
         [UnityTest]
+        public IEnumerator Enemy_ChasesWhatItSees_AndWandersAwayFromTheDoorWhenHeLeaves()
+        {
+            SpawnPlayer(1.5f, 4.5f);
+            player.Invulnerable = true;
+            var rat = Spawn(EnemyBehavior.Pack, EmptyRoom(), 7.5f, 4.5f, 1);
+            for (int i = 0; i < 180; i++) yield return null;
+            Assert.IsTrue(rat.IsAlerted);
+            Assert.Less(rat.Dist, 1.5f, "vidí ho, tak jde po něm");
+
+            player.transform.position = Origin + new Vector2(-1f, 4.5f); // do chodby
+            var rb = player.GetComponent<Rigidbody2D>();
+            rb.position = player.transform.position;
+            var seen = new List<Vector2>();
+            for (int i = 0; i < 900; i++)
+            {
+                yield return null;
+                if (i < 120) continue; // chvíli na to, aby odešla ode dveří
+                Assert.IsFalse(rat.IsAlerted);
+                Assert.Greater(rat.Position.x - Origin.x, 1.5f, "z chodby na ni hráč nesmí dosáhnout");
+                if (i % 60 == 0) seen.Add(rat.Position);
+            }
+            Assert.IsTrue(seen.Any(a => seen.Any(b => Vector2.Distance(a, b) > 1f)), "nestojí na místě");
+
+            player.transform.position = Origin + new Vector2(1.5f, 4.5f);
+            rb.position = player.transform.position;
+            for (int i = 0; i < 400; i++) yield return null;
+            Assert.IsTrue(rat.IsAlerted);
+            Assert.Less(rat.Dist, 1.5f);
+        }
+
+        [UnityTest]
         public IEnumerator RatPack_DoesNotStackOnOnePoint()
         {
             SpawnPlayer(5.5f, 4.5f);

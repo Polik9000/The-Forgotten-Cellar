@@ -16,6 +16,8 @@ namespace TFC.Game
         public bool IsChanneling => ritual != null && ritual.IsChanneling;
         public override bool Committed => IsChanneling;
         public override bool OwnsColor => IsChanneling;
+        /// <summary>Kosti v místnosti ho zaměstnají, i když o hráči neví.</summary>
+        public override bool Patrols => BonePile.Nearest(Body.RoomId, transform.position) == null;
 
         protected override void OnInit() => ritual = new ReviveRitual(Body.Definition.ReviveTime, Body.Definition.ReviveCooldown);
 

@@ -54,6 +54,12 @@ namespace TFC.Game
             PlaceShield();
         }
 
+        public override void OnPatrol(Vector2 dir, float dt)
+        {
+            if (dir != Vector2.zero) guard.TurnTo(Angle(dir), dt);
+            PlaceShield();
+        }
+
         /// <summary>Štít stojí před ním ve směru, kam se dívá; když se dívá nahoru, je za tělem.</summary>
         private void PlaceShield()
         {

@@ -472,6 +472,8 @@ Závisí na: 17–20
 
 - [x] Krysy pomalejší, hlídkování, E na inventář (interakce F), skrytý kurzor, ztlumené siluety výbavy, omráčení ropuchou, regenerace ze sytosti, méně jídla, „Vzal jsi“, mapa patra pod M. *(EditMode a PlayMode testy)*
 
+- [x] Nepřátelé hlídkují náhodně po místnosti, honí, jen když hráče vidí, a pak zase hlídkují.
+
 Čeká na ruční test: rychlost krys, jak vypadá hlídkování, klávesy E a F, kurzor v oknech, délka omráčení, čitelnost mapy.
 
 ---

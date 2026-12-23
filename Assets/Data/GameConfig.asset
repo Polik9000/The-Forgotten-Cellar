@@ -33,7 +33,7 @@ MonoBehaviour:
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
   startingCoins: 10
-  patrolRadius: 1.8
+  alertMemory: 2.5
   patrolSpeed: 1.2
   patrolPauseMin: 0.6
   patrolPauseMax: 2.2

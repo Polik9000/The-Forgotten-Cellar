@@ -235,7 +235,7 @@ Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 
 **Hlad:** ukazatel 100. Na 1. patře ubude 1 bod za 3 s (plný vydrží asi 5 minut), na každém dalším patře o 20 % rychleji. Na nule ztrácíš 1 HP za 2 s. Dokud je sytost aspoň 30, zraněnému přibude 1 HP za 150 s (asi jedno za patro). Chléb z vesnice +40 (zabírá slot), suchar z truhly +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po dobu 5 s).
 
-**Chování po prvním hraní (23. 12. 2026):** nepřítel, který nikoho nehoní, hlídkuje kolem svého místa. Ropucha jazykem hráče na 0,75 s omráčí. Na zkoušku je v kobce mapa patra: malá vpravo nahoře, pod M velká.
+**Chování po prvním hraní (23. 12. 2026):** nepřítel o hráči neví, dokud ho v místnosti neuvidí (nebo nedostane ránu); do té doby chodí náhodně po místnosti. Když ho ztratí z očí, ještě 2,5 s ho hledá a pak zase hlídkuje. Smečka se svolá. Z místnosti nevychází. Ropucha jazykem hráče na 0,75 s omráčí. Na zkoušku je v kobce mapa patra: malá vpravo nahoře, pod M velká.
 
 **Ekonomika**
 

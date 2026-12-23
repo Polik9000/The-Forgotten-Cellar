@@ -12,31 +12,50 @@ namespace TFC.Tests
         private static T Load<T>(string path) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>("Assets/Data/" + path + ".asset");
 
         [Test]
-        public void Patrol_WalksToPointsNearHome_AndRestsBetweenThem()
+        public void Patrol_WalksToRandomPointsOfTheRoom_AndRestsBetweenThem()
         {
-            var p = new Patrol(new System.Random(3), 2f, 0.5f, 1f);
-            float x = 5f, y = 5f;
+            var p = new Patrol(new System.Random(3), 0.5f, 1f);
+            float x = 5f, y = 5f, minX = 2f, maxX = 9f, seenMin = 9f, seenMax = 2f;
             int walks = 0, rests = 0;
-            for (int i = 0; i < 2000; i++)
+            for (int i = 0; i < 4000; i++)
             {
-                if (!p.Tick(0.05f, x, y, 5f, 5f, 5f, out float tx, out float ty)) { rests++; continue; }
+                if (!p.Tick(0.05f, x, y, minX, 2f, maxX, 7f, 1.2f, out float tx, out float ty)) { rests++; continue; }
                 walks++;
-                Assert.LessOrEqual((tx - 5f) * (tx - 5f) + (ty - 5f) * (ty - 5f), 2f * 2f + 1e-3f, "cíl dál než poloměr");
+                Assert.That(tx, Is.InRange(minX, maxX));
+                Assert.That(ty, Is.InRange(2f, 7f));
+                seenMin = System.Math.Min(seenMin, tx); seenMax = System.Math.Max(seenMax, tx);
                 float dx = tx - x, dy = ty - y, d = (float)System.Math.Sqrt(dx * dx + dy * dy), step = System.Math.Min(d, 0.06f);
                 if (d > 0) { x += dx / d * step; y += dy / d * step; }
             }
             Assert.Greater(walks, 100);
             Assert.Greater(rests, 100);
+            Assert.Greater(seenMax - seenMin, 4f, "chodí po celé místnosti");
         }
 
         [Test]
-        public void Patrol_GivesUpOnUnreachableGoal()
+        public void Patrol_GivesUpOnUnreachableGoal_AndRestartLeavesAtOnce()
         {
-            var p = new Patrol(new System.Random(1), 2f, 0.5f, 0.5f);
-            float t = 0;
-            while (!p.Tick(0.1f, 0, 0, 0, 0, 1f, out _, out _)) Assert.Less(t += 0.1f, 2f);
+            var p = new Patrol(new System.Random(1), 5f, 5f);
+            p.Restart();
+            Assert.IsTrue(p.Tick(0.1f, 0, 0, 1, 1, 2, 2, 1f, out _, out _), "po Restartu nepostává");
             float walked = 0;
-            while (p.Tick(0.1f, 0, 0, 0, 0, 1f, out _, out _)) Assert.Less(walked += 0.1f, 1.5f); // stojí na místě
+            while (p.Tick(0.1f, 0, 0, 1, 1, 2, 2, 1f, out _, out _)) Assert.Less(walked += 0.1f, 6f); // stojí na místě
+        }
+
+        [Test]
+        public void Awareness_RemembersAWhile_ButDropsAtOnceWhenThePlayerLeaves()
+        {
+            var a = new Awareness(2f);
+            a.Tick(0.1f, true, false);
+            Assert.IsFalse(a.IsAlerted);
+            a.Tick(0.1f, true, true);
+            a.Tick(1.5f, true, false);
+            Assert.IsTrue(a.IsAlerted, "za sloupem ho ještě hledá");
+            a.Tick(1f, true, false);
+            Assert.IsFalse(a.IsAlerted);
+            a.Alert();
+            a.Tick(0.1f, false, false);
+            Assert.IsFalse(a.IsAlerted);
         }
 
         [Test]

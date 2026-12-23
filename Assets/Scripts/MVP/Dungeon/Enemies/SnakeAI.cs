@@ -13,7 +13,7 @@ namespace TFC.Game
         private float lungeTimer;
         private Vector2 dirLock;
 
-        public override bool Patrols => false;
+        public override bool Patrols => ambush != null && !ambush.IsHidden;
         public override bool CanBeHit => ambush == null || ambush.CanBeHit;
         public override bool OwnsColor => ambush != null && ambush.IsHidden;
         public override bool Committed => ambush == null || ambush.IsHidden || lungeTimer > 0;
