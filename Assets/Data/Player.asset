@@ -30,3 +30,4 @@ MonoBehaviour:
   startingItems:
   - {fileID: 11400000, guid: 87580e933fb647fa8a8af7650586f242, type: 2}
   introFirstPage: 
+  teacher: {fileID: 11400000, guid: 87b198458cce84e458ded0555f4373f3, type: 2}

@@ -82,3 +82,12 @@ MonoBehaviour:
   armor: 0
   leastDamage: 0.35
   chilledDamage: 1.3
+  moveRest: 2.5
+  moveTime: 3
+  zoneRadius: 1.3
+  zoneDelay: 1
+  zoneCount: 3
+  zoneDamage: 1
+  helper: {fileID: 0}
+  maxHelpers: 0
+  props: 0

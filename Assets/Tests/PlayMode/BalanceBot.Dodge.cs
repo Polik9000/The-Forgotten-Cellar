@@ -17,6 +17,7 @@ namespace TFC.Tests.PlayMode
         private const float KiteSpeed = 0.65f;
 
         private bool careful = true;
+        private int leavingZone = -1;
         private readonly Dictionary<int, int> noticed = new Dictionary<int, int>();
 
         /// <summary>Všiml si už bot hrozby? Volá se každý snímek, kdy hrozba trvá.</summary>
@@ -76,6 +77,7 @@ namespace TFC.Tests.PlayMode
             foreach (var z in DangerZone.All)
             {
                 if (!z.Armed || !z.Contains(pos, 0.35f) || !Noticed(z)) continue;
+                leavingZone = frame;
                 Escape();
                 return Move(z.IsLine ? SideStep(pos, pos - z.Direction) : FleeDir(pos, z.Center));
             }
@@ -97,6 +99,15 @@ namespace TFC.Tests.PlayMode
                 foreach (var t in dg.Traps) if (!(t is DartTrap)) walkable.Remove(BuiltFloor.CellOf(t.Position));
                 return walkable;
             }
+        }
+
+        /// <summary>Totéž v aréně, kde mistr lovec průběžně klade pasti.</summary>
+        private HashSet<Vector2Int> AvoidSnares()
+        {
+            if (HunterSnare.All.Count == 0) return Walkable;
+            var free = new HashSet<Vector2Int>(Walkable);
+            foreach (var s in HunterSnare.All) free.Remove(BuiltFloor.CellOf(s.transform.position));
+            return free;
         }
 
         private bool Move(Vector2 dir)

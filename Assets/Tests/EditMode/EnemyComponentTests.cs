@@ -19,7 +19,7 @@ namespace TFC.Tests
         public void EveryNonBossEnemy_HasPrefabWithControllerAndMatchingBrain()
         {
             var defs = NonBossEnemies();
-            Assert.AreEqual(19, defs.Length); // sklep: 6 z B3 + pavouče bosse; krypty: 6 z A6 + malý sliz; kaple: 5 z A6
+            Assert.AreEqual(21, defs.Length); // sklep: 6 z B3 + pavouče bosse; krypty: 6 z A6 + malý sliz; kaple: 5 z A6 + pes a kopie učitelů
             foreach (var def in defs)
             {
                 Assert.IsNotNull(def.Prefab, "Chybí prefab u " + def.Id);

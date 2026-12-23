@@ -34,6 +34,10 @@ namespace TFC.Game
         [Tooltip("První stránka intra (kdo ho učil), anglicky. Prázdné = výchozí text.")]
         [SerializeField, TextArea] private string introFirstPage;
 
+        [Tooltip("Kdo postavu učil: čeká na ni na konci kaple.")]
+        [SerializeField] private EnemyDefinition teacher;
+
+        public EnemyDefinition Teacher => teacher;
         public string Id => id;
         public string DisplayName => displayName;
         public string ClassName => Loc.T(className);

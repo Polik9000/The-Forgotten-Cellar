@@ -148,7 +148,8 @@ namespace TFC.Game
         private void SpawnBoss(RunState run)
         {
             EnemyDefinition def = null;
-            foreach (var d in FloorCfg.EnemyPool) if (d != null && d.IsBoss) { def = d; break; }
+            // v kapli čeká učitel třídy, za kterou hráč hraje; jinde je v poolu jediný boss
+            foreach (var d in FloorCfg.EnemyPool) if (d != null && d.IsBoss && (def == null || d == GameSession.Character.Teacher)) def = d;
             if (def == null) { Debug.LogError("[DungeonBootstrap] Pool bossova patra neobsahuje bosse."); return; }
             var room = Floor.Rooms[0];
             var e = EnemyController.Create(config, def, run.Floor, 0, room.Area, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
@@ -521,6 +522,7 @@ namespace TFC.Game
             UpdateCurrentRoom();
             UpdateGlow();
             if (Player.IsDead) return;
+            GameSession.RetryReturn();
             // hlad a jed
             float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.Difficulty.Hunger * GameSession.State.Skills.HungerMultiplier
                 * (1f - GameSession.Power(AbilityId.Endurance)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));

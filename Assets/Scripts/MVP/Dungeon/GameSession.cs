@@ -43,6 +43,11 @@ namespace TFC.Game
         public static string LastMessage { get; private set; } = "";
         public static float LastMessageTime { get; private set; } = -100f;
 
+        /// <summary>Co říká postava (učitel, pán zla): zobrazí se dole v rámečku a déle než obyčejná hláška.</summary>
+        public static string LastSpeech { get; private set; } = "";
+        public static float LastSpeechTime { get; private set; } = -100f;
+        public static void Speak(string text) { LastSpeech = text; LastSpeechTime = Time.unscaledTime; }
+
         public static void Say(string text)
         {
             LastMessage = text;
@@ -225,14 +230,53 @@ namespace TFC.Game
         /// <summary>Doma jed ani pavučina nepůsobí (vesnice je netiká), proto se po návratu a smrti zruší.</summary>
         private static void ClearStatuses()
         {
+            StolenItem = null;
             curse = 0f;
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
         }
 
         /// <summary>Smrt podle A3 (věci z kobky zmizí) a uložení. Přenos do vesnice dělá volající.</summary>
+        /// <summary>Věc, kterou hráči sebral šéf cechu. Vrátí se zásahem, smrtí zloděje i hráče.</summary>
+        public static IItem StolenItem { get; private set; }
+        private static bool returning;
+
+        /// <summary>Sebere náhodnou věc z batohu nebo hotbaru, zbraň v ruce ne. Null = není co.</summary>
+        public static IItem Steal(System.Random rng)
+        {
+            if (StolenItem != null) return null;
+            var inv = State.Inventory;
+            var slots = new System.Collections.Generic.List<SlotRef>();
+            for (int i = 0; i < Inventory.BackpackSize; i++) if (inv.Get(SlotRef.Backpack(i)) != null) slots.Add(SlotRef.Backpack(i));
+            for (int i = 0; i < Inventory.HotbarSize; i++)
+            {
+                var it = inv.Get(SlotRef.Hotbar(i));
+                if (it != null && it != inv.HeldWeapon) slots.Add(SlotRef.Hotbar(i));
+            }
+            if (slots.Count == 0) return null;
+            returning = false;
+            return StolenItem = inv.Remove(slots[rng.Next(slots.Count)]);
+        }
+
+        /// <summary>Vrátí ukradenou věc. Když pro ni není místo, zkouší to dál, dokud se neuvolní.</summary>
+        public static void ReturnStolen()
+        {
+            if (StolenItem == null) return;
+            returning = true;
+            RetryReturn();
+            if (StolenItem != null) Say(Loc.T("Make room in your backpack to get your item back."));
+        }
+
+        public static void RetryReturn()
+        {
+            if (!returning || StolenItem == null || !State.Inventory.TryTake(StolenItem)) return;
+            Say(Loc.F("You got back: {0}", Name(StolenItem)));
+            StolenItem = null;
+        }
+
         public static System.Collections.Generic.List<IItem> Die()
         {
+            ReturnStolen(); // dřív, než se rozhodne, co po smrti zůstane
             var lost = AutoSave.Die(State, Hunger, () => Village.OnDeath(State));
             PlayerHp = Stats.MaxHp;
             ClearStatuses();

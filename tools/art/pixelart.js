@@ -989,6 +989,42 @@ add(ENEMY + 'Worm.png', (() => {
   for (const [x, y] of [[6, 4], [7, 2], [9, 1], [11, 2], [12, 4], [12, 6], [10, 8], [8, 8], [6, 6]]) c.px(x, y, 'c');
   return c.outline('k');
 })());
+// Učitelé: větší než vesničani, hledí doleva
+function teacher(cloth, shade, light, extra) {
+  const c = new Cv(29, 37);
+  c.rect(10, 31, 4, 4, 'B').rect(16, 31, 4, 4, 'B').poly([[8, 15], [21, 15], [23, 32], [6, 32]], cloth).poly([[16, 15], [21, 15], [23, 32], [18, 32]], shade).rect(8, 15, 13, 2, light);
+  c.rect(5, 16, 3, 10, cloth).rect(21, 16, 3, 10, shade).rect(5, 26, 3, 2, 's').rect(21, 26, 3, 2, 's').rect(7, 24, 15, 1, 'Y').rect(14, 24, 2, 2, 'y');
+  c.rect(10, 6, 9, 9, 's').rect(17, 6, 2, 9, 'S').rect(11, 9, 2, 1, 'k').rect(15, 9, 2, 1, 'k').rect(12, 13, 4, 1, 'S');
+  extra(c);
+  return c.outline('k');
+}
+add(ENEMY + 'Archmage.png', teacher('#4A2F7A', '#331F57', '#D9B84A', c => {
+  c.poly([[8, 7], [15, 0], [21, 7]], '#4A2F7A').rect(7, 6, 15, 1, 'Y').rect(10, 12, 7, 8, 'W').rect(11, 20, 5, 2, 'W').rect(11, 9, 2, 1, '#8FC0FF').rect(15, 9, 2, 1, '#8FC0FF');
+  c.rect(2, 5, 2, 29, 'h').ellipse(2, 4, 2, 3, '#6FA8F0').px(2, 3, 'c');
+}));
+add(ENEMY + 'Commander.png', teacher('#6B7480', '#4A525C', '#A7B0BA', c => {
+  c.rect(12, 17, 5, 14, '#7E1F2A').rect(13, 19, 3, 3, 'Y').ellipse(6, 17, 3, 3, '#A7B0BA').ellipse(22, 17, 3, 3, '#7C8590').rect(9, 4, 11, 4, '#7C8590').rect(9, 4, 11, 1, '#A7B0BA').rect(18, 8, 2, 6, '#7C8590').rect(13, 0, 4, 4, '#7E1F2A');
+  c.rect(10, 12, 7, 2, 'g').rect(2, 7, 2, 19, 'W').rect(0, 25, 6, 1, 'Y').rect(2, 26, 2, 4, 'b');
+}));
+add(ENEMY + 'Huntmaster.png', teacher('#3F4F2C', '#2C391F', '#5C6B3A', c => {
+  c.poly([[8, 9], [9, 3], [15, 1], [20, 4], [21, 12], [18, 6], [11, 6]], '#2C391F').rect(10, 12, 7, 3, '#5A3A22').line(9, 17, 20, 30, '#4A3A22');
+  c.line(4, 8, 1, 14, 'h').line(1, 14, 1, 24, 'h').line(1, 24, 4, 30, 'h').line(4, 9, 4, 29, 'W').rect(20, 9, 1, 7, 'h').rect(22, 8, 1, 8, 'h').px(20, 8, 'c').px(22, 7, 'c');
+}));
+add(ENEMY + 'Guildmaster.png', teacher('#26222E', '#19161F', '#3E3749', c => {
+  c.poly([[8, 12], [8, 5], [14, 2], [20, 5], [21, 13], [18, 7], [11, 7]], '#26222E').rect(10, 11, 7, 4, '#6E2430').rect(11, 9, 2, 1, 'y').rect(15, 9, 2, 1, 'y').poly([[21, 15], [27, 33], [20, 32]], '#19161F');
+  c.line(4, 28, 1, 34, 'W').line(5, 28, 2, 34, 'w').line(24, 28, 27, 34, 'W').rect(16, 18, 2, 1, 'Y');
+}));
+add(ENEMY + 'HuntingDog.png', (() => {
+  const c = new Cv(27, 18);
+  c.rect(6, 6, 15, 6, '#4A3A2C').rect(6, 6, 15, 1, '#6B563F').ellipse(4, 6, 3, 3, '#4A3A2C').rect(0, 6, 3, 2, '#3A2C20').px(0, 6, 'k').px(4, 5, 'r').poly([[5, 3], [7, 0], [8, 4]], '#3A2C20');
+  c.rect(7, 12, 2, 5, '#3A2C20').rect(10, 12, 2, 4, '#4A3A2C').rect(17, 12, 2, 5, '#3A2C20').rect(20, 11, 2, 5, '#4A3A2C').line(21, 6, 26, 2, '#4A3A2C').rect(7, 5, 2, 6, '#7E1F2A').px(7, 8, 'y');
+  return c.outline('k');
+})());
+add(ENEMY + 'CommanderShield.png', (() => { const c = new Cv(13, 19); c.poly([[1, 1], [11, 1], [11, 12], [6, 17], [1, 12]], '#7C8590').rect(2, 2, 3, 10, '#A7B0BA').rect(5, 2, 2, 13, '#7E1F2A').rect(2, 7, 9, 2, '#7E1F2A').ellipse(6, 8, 1, 1, 'y'); return c.outline('k'); })());
+add(ENEMY + 'Crystal.png', (() => { const c = new Cv(15, 23); c.poly([[7, 1], [11, 8], [10, 19], [4, 19], [3, 8]], '#6FA8F0').poly([[7, 1], [7, 19], [4, 19], [3, 8]], '#B8D8FF').line(7, 2, 7, 18, '#EAF4FF').rect(2, 19, 11, 3, '#4A4752').rect(2, 19, 11, 1, '#7C7884'); return c.outline('k'); })());
+add(ENEMY + 'Crystal_Broken.png', (() => { const c = new Cv(15, 23); c.poly([[4, 19], [4, 15], [6, 17], [8, 13], [10, 19]], '#4E74A8').rect(2, 19, 11, 3, '#4A4752').rect(2, 19, 11, 1, '#7C7884').px(1, 18, '#6FA8F0').px(13, 18, '#6FA8F0'); return c.outline('k'); })());
+add(ENEMY + 'ThrowingKnife.png', (() => { const c = new Cv(13, 5); c.rect(4, 2, 8, 1, 'W').rect(5, 1, 5, 1, 'w').rect(1, 1, 3, 3, 'b').rect(4, 0, 1, 5, 'Y'); return c.outline('k'); })());
+add(MVP + 'Smoke.png', (() => { const c = new Cv(48, 48); for (const [x, y, r, k] of [[24, 24, 17, '#4A4652'], [12, 18, 10, '#5A5563'], [35, 17, 11, '#524D5A'], [16, 34, 11, '#524D5A'], [33, 34, 11, '#5A5563'], [24, 12, 9, '#625D6B'], [22, 26, 9, '#6B6675']]) c.ellipse(x, y, r, r, k); return c; })());
 add(ENEMY + 'WormTrail.png', (() => { const c = new Cv(19, 11); c.ellipse(9, 6, 8, 3, 'A').ellipse(8, 5, 6, 2, 'a').px(4, 4, 't').px(10, 3, 't').px(13, 6, 't').line(3, 7, 14, 7, 'V').px(7, 5, 'V'); return c.outline('V'); })());
 add(ENEMY + 'ImpMark.png', (() => { const c = new Cv(17, 17); c.ring(8, 8, 7, 7, 1, '#FF7A2E').line(8, 2, 4, 13, '#FFC05A').line(4, 13, 14, 6, '#FFC05A').line(14, 6, 2, 6, '#FFC05A').line(2, 6, 12, 13, '#FFC05A').line(12, 13, 8, 2, '#FFC05A'); return c; })());
 add(MVP + 'Zone.png', (() => { const c = new Cv(64, 64); c.ellipse(31.5, 31.5, 31, 31, '#FFFFFF'); return c; })());

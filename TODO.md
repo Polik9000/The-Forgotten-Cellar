@@ -511,7 +511,7 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 - [x] Hroty, šipky ze zdi, propadla; Easy, Medium, Hard. Starý save = Medium.
 
 ## 29. The Shadow Chapel `[A6]`
-- [ ] Tma a světlo, stín, kultista, imp, golem, červ, čtyři učitelé.
+- [x] Tma a světlo, stín, kultista, imp, golem, červ, čtyři učitelé. *(hotovo 23. 12. 2026; pocit ze soubojů a tmy vyzkouší uživatel)*
 
 ## 30. The Bone Throne `[A6, A9]`
 - [ ] Pán zla, všech pět fází.

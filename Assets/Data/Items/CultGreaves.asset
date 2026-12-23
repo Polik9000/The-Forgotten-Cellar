@@ -29,7 +29,7 @@ MonoBehaviour:
   attackCooldown: 0
   range: 0
   lightRadius: 0
-  weight: 1
+  weight: 4
   runeSlots: 2
   runeKind: 0
   runeTier: 1

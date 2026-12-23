@@ -463,6 +463,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(ai, "Boss nemá BossBrain");
             var spiderlingDef = boss.Definition.Spiderling;
             var seen = new HashSet<int>();
+            careful = tactic == BossTactic.Dodge; // kdo jen stojí a bije, ten se ani nekryje
             int startFrame = frame, engagedFrame = -1, hitsAtStart = hitsTaken;
             // žádné statické události bosse (v hlavní větvi nahrazeny GameEvents): stav se čte přímo z BossAI
             {
@@ -487,6 +488,8 @@ namespace TFC.Tests.PlayMode
                     foreach (var h in Hittables.All)
                     {
                         if (!h.CanBeHit) continue;
+                        // Trade bije do všeho, co stojí nejblíž; Dodge ví, že do bariéry a štítu nemá smysl
+                        if (tactic == BossTactic.Dodge && ai.Immune && ReferenceEquals(h, boss)) continue;
                         float d = Vector2.Distance(pos, h.Position) - h.ExtraReach;
                         if (d < best) { best = d; tpos = h.Position; haveTarget = true; }
                     }
@@ -503,12 +506,18 @@ namespace TFC.Tests.PlayMode
                         input.Move = SideStep(pos, bpos);
                         nav.Reset();
                     }
-                    else if (tactic == BossTactic.Dodge && (knight != null ? knight.IsWindingUp : ai.OwnsColor) && dBoss < bossReach + 0.4f)
+                    else if (tactic == BossTactic.Dodge && ai is TeacherBrain && Evade(pos, false)) { }
+                    else if (tactic == BossTactic.Dodge && ai is CommanderAI wall && wall.Immune && dBoss < bossReach + 0.8f)
                     {
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();
                     }
-                    else if (haveTarget && (best > (Ranged ? 4.5f : 1.3f) || (Ranged && LineOfSight.Blocked(pos, tpos)))) nav.Step(Walkable, pos, tpos, Ranged ? 1.5f : 1.2f, Dt);
+                    else if (tactic == BossTactic.Dodge && !(ai is TeacherBrain) && (knight != null ? knight.IsWindingUp : ai.OwnsColor) && dBoss < bossReach + 0.4f)
+                    {
+                        input.Move = FleeDir(pos, bpos);
+                        nav.Reset();
+                    }
+                    else if (haveTarget && (best > (Ranged ? 4.5f : 1.3f) || (Ranged && LineOfSight.Blocked(pos, tpos)))) nav.Step(tactic == BossTactic.Dodge ? AvoidSnares() : Walkable, pos, tpos, Ranged ? 1.5f : 1.2f, Dt);
                     else if (Ranged && tactic == BossTactic.Dodge && best < 3f) { input.Move = FleeDir(pos, tpos); nav.Reset(); }
                     else { input.Move = Vector2.zero; nav.Reset(); }
 
@@ -683,6 +692,22 @@ namespace TFC.Tests.PlayMode
             Emit("bone_knight tactic=" + tactic + " seed=" + seed + " result=" + res.Result + " fight_s=" + F1(res.FightS) + " hp_left=" + HpText(res) + " hits_taken=" + res.HitsTaken,
                 "Bone Knight (elven gear, skills 6)", "tactic|seed|result|fight_s|hp_left|hits_taken",
                 tactic + "|" + seed + "|" + res.Result + "|" + F1(res.FightS) + "|" + HpText(res) + "|" + res.HitsTaken);
+        }
+
+        /// <summary>Učitel třídy, za kterou se hraje, s výbavou z kaple a skilly 11 (jen se začátečními schopnostmi).</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TeacherFight([ValueSource(nameof(Tactics))] BossTactic tactic, [ValueSource(nameof(Seeds))] int seed)
+        {
+            NewGame(config, seed, 11);
+            GiveGear("shadow", 11);
+            GameSession.StartRun();
+            DescendTo(12);
+            yield return LoadDungeon();
+            var res = new BossResult();
+            yield return BossFightRoutine(tactic, res);
+            Emit("teacher who=" + GameSession.Character.Id + " tactic=" + tactic + " seed=" + seed + " result=" + res.Result + " fight_s=" + F1(res.FightS) + " hp_left=" + HpText(res) + " hits_taken=" + res.HitsTaken + " potions_used=" + potionsUsed,
+                "Teachers (chapel gear, skills 11)", "who|tactic|seed|result|fight_s|hp_left|hits_taken",
+                GameSession.Character.Id + "|" + tactic + "|" + seed + "|" + res.Result + "|" + F1(res.FightS) + "|" + HpText(res) + "|" + res.HitsTaken);
         }
 
         // ---------------- b) FullRun ----------------

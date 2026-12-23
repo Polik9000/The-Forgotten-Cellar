@@ -38,6 +38,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7cfeca7a12398c14a87b7429cc4910da, type: 2}
   - {fileID: 11400000, guid: 6e25ba1aeec998f4ba735dd5c0eb4e47, type: 2}
   - {fileID: 11400000, guid: b6f143cb85e8e474296a3fab64740eff, type: 2}
+  - {fileID: 11400000, guid: e3761a68dd059e04498ad5b1fd22a86e, type: 2}
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
@@ -60,6 +61,11 @@ MonoBehaviour:
     pit: {fileID: 21300000, guid: 9413e7e106956ad46aa2d3e856337d29, type: 3}
     dartHole: {fileID: 21300000, guid: 4ecc41145a2203042908c5083e881c39, type: 3}
     zone: {fileID: 21300000, guid: b56419a8ae9a11c439423f6f4b202478, type: 3}
+    crystal: {fileID: 21300000, guid: 9b55ffa14e2308c45bbc3fd30f6c4193, type: 3}
+    crystalBroken: {fileID: 21300000, guid: a8dffd772cb888644bd64fb321c56dc0, type: 3}
+    commanderShield: {fileID: 21300000, guid: 443959c32193c3c4fbffcc56ab58ca29, type: 3}
+    smoke: {fileID: 21300000, guid: c861f1215441a604b9ee5cf784e34f26, type: 3}
+    throwingKnife: {fileID: 21300000, guid: 0a089d14668b30d43a8e0ceaabc521f5, type: 3}
     torchLit: {fileID: 21300000, guid: 257e624f95d23874881dca2cedc4ecf6, type: 3}
     torchOut: {fileID: 21300000, guid: c742e078877f86f4ca76cebcbb7dd533, type: 3}
     impMark: {fileID: 21300000, guid: 41fd8ca2df1787e4e80024dc114a637d, type: 3}

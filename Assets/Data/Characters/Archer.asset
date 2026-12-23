@@ -35,3 +35,4 @@ MonoBehaviour:
 
     On your last day, he pressed
     an old map into your hand.'
+  teacher: {fileID: 11400000, guid: cd2655a4b035eaf4ea717ebae83d42ce, type: 2}

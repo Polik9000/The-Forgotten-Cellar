@@ -43,10 +43,10 @@ namespace TFC.Tests.PlayMode
             spawned.Clear();
         }
 
-        private EnemyController Spawn(EnemyBehavior behavior, float x, float y)
+        private EnemyController Spawn(EnemyBehavior behavior, float x, float y, int width = 11, int height = 9)
         {
             var def = cfg.floors.SelectMany(f => f.EnemyPool).First(d => d.Behavior == behavior);
-            var e = EnemyController.Create(cfg, def, 1, 0, new RoomArea(Origin, new RoomGrid(11, 9)), Origin + new Vector2(x, y), player, 3);
+            var e = EnemyController.Create(cfg, def, 1, 0, new RoomArea(Origin, new RoomGrid(width, height)), Origin + new Vector2(x, y), player, 3);
             e.Active = true;
             spawned.Add(e.gameObject);
             return e;
@@ -94,6 +94,77 @@ namespace TFC.Tests.PlayMode
             Assert.AreEqual(hp, GameSession.PlayerHp, 1e-3f, "pod kletbou nic neléčí");
             GameSession.TickCurse(100f);
             Assert.Greater(GameSession.Heal(1f), 0f);
+        }
+
+        /// <summary>Celý boj zrychleně: hráč stojí, učitel vystřídá všechno, co umí, v obou fázích, a po smrti po něm nic nezbude.</summary>
+        [UnityTest]
+        public IEnumerator Teacher_FightsThroughBothPhases_AndLeavesNothingBehind(
+            [Values(EnemyBehavior.Archmage, EnemyBehavior.Commander, EnemyBehavior.Huntmaster, EnemyBehavior.Guildmaster)] EnemyBehavior who)
+        {
+            Time.captureFramerate = 30;
+            player.Invulnerable = true;
+            var e = Spawn(who, 9.5f, 6.5f, 17, 11);
+            var ai = (TeacherBrain)e.Brain;
+            bool moved = false;
+            for (int i = 0; i < 30 * 20; i++) { moved |= ai.InMove; yield return null; }
+            Assert.IsTrue(moved, "neudělal žádný zvláštní útok");
+            Assert.IsFalse(ai.SecondPhase);
+            e.Heal(0.45f);
+            for (int i = 0; i < 30 * 25; i++) yield return null;
+            Assert.IsTrue(ai.SecondPhase);
+            e.Kill();
+            yield return null; yield return null; yield return null;
+            Assert.IsTrue(e == null);
+            Assert.AreEqual(0, DangerZone.All.Count);
+            Assert.AreEqual(0, HunterSnare.All.Count);
+            Assert.AreEqual(0, EnemyController.All.Count(x => spawned.Contains(x.gameObject) || x.Definition.ScalesWithFloor == false), "zbyl po něm pomocník");
+        }
+
+        [UnityTest]
+        public IEnumerator Archmage_BarrierHolds_UntilTheCrystalsBreak()
+        {
+            Time.captureFramerate = 30;
+            player.Invulnerable = true;
+            var e = Spawn(EnemyBehavior.Archmage, 9.5f, 6.5f, 17, 11);
+            var ai = (ArchmageAI)e.Brain;
+            yield return Until(() => ai.HasEngaged, 3f, "nezačal");
+            e.Heal(0.7f);
+            yield return Until(() => ai.Immune, 5f, "nezvedl bariéru");
+            Assert.IsFalse(e.TakeDamage(50f, Vector2.zero));
+            foreach (var c in ai.Crystals.ToArray()) c.TakeDamage(1000f, Vector2.zero);
+            Assert.IsFalse(ai.Immune);
+            Assert.IsTrue(e.TakeDamage(50f, Vector2.zero));
+        }
+
+        [UnityTest]
+        public IEnumerator Commander_ShieldWall_StopsOnlyHitsFromTheFront()
+        {
+            Time.captureFramerate = 30;
+            player.Invulnerable = true;
+            var e = Spawn(EnemyBehavior.Commander, 9.5f, 6.5f, 17, 11);
+            var ai = (CommanderAI)e.Brain;
+            yield return Until(() => ai.ShieldUp, 60f, "nezvedl štít");
+            Vector2 at = e.transform.position, front = (Vector2)player.transform.position - at;
+            Assert.AreEqual(0f, ai.FilterDamage(5f, at + front, false));
+            Assert.AreEqual(5f, ai.FilterDamage(5f, at - front, false));
+        }
+
+        [UnityTest]
+        public IEnumerator Guildmaster_GivesTheStolenItemBack()
+        {
+            var e = Spawn(EnemyBehavior.Guildmaster, 9.5f, 6.5f, 17, 11);
+            yield return null;
+            var bread = cfg.catalog.Find("bread");
+            Assert.IsTrue(GameSession.State.Inventory.TryTake(bread));
+            int before = GameSession.State.Inventory.Count;
+            var weapon = GameSession.State.Inventory.HeldWeapon;
+            Assert.IsNotNull(GameSession.Steal(e.Rng));
+            Assert.IsNull(GameSession.Steal(e.Rng), "víc než jednu věc nedrží");
+            Assert.AreSame(weapon, GameSession.State.Inventory.HeldWeapon, "zbraň z ruky nebere");
+            Assert.AreEqual(before - 1, GameSession.State.Inventory.Count);
+            e.TakeDamage(1f, Vector2.zero);
+            Assert.AreEqual(before, GameSession.State.Inventory.Count);
+            Assert.IsNull(GameSession.StolenItem);
         }
 
         [UnityTest]

@@ -134,6 +134,33 @@ namespace TFC.Game
         [Tooltip("Násobič ran do zmrzlého (runa Led, ledová past).")]
         [SerializeField] private float chilledDamage = 1.3f;
 
+        [Header("Učitelé: zvláštní útoky")]
+        [Tooltip("Pauza mezi zvláštními útoky (s); ve druhé fázi kratší.")]
+        [SerializeField] private float moveRest = 2.5f;
+        [Tooltip("Jak dlouho trvá ten, který chvíli drží (štítová hradba, úkryt, neviditelnost).")]
+        [SerializeField] private float moveTime = 3f;
+        [Tooltip("Označené místo dopadu: poloměr, za jak dlouho rána přijde a kolik jich je.")]
+        [SerializeField] private float zoneRadius = 1.3f;
+        [SerializeField] private float zoneDelay = 1f;
+        [SerializeField] private int zoneCount = 3;
+        [Tooltip("Síla zvláštního útoku vůči obyčejné ráně.")]
+        [SerializeField] private float zoneDamage = 1f;
+        [Tooltip("Kdo mu pomáhá (lovecký pes, kopie) a kolik jich smí být naráz.")]
+        [SerializeField] private EnemyDefinition helper;
+        [SerializeField] private int maxHelpers;
+        [Tooltip("Kolik pastí nebo krystalů po aréně rozmístí.")]
+        [SerializeField] private int props;
+
+        public float MoveRest => moveRest;
+        public float MoveTime => moveTime;
+        public float ZoneRadius => zoneRadius;
+        public float ZoneDelay => zoneDelay;
+        public int ZoneCount => zoneCount;
+        public float ZoneDamage => zoneDamage;
+        public EnemyDefinition Helper => helper;
+        public int MaxHelpers => maxHelpers;
+        public int Props => props;
+
         public string Id => id;
         public string DisplayName => Loc.T(displayName);
         public float MaxHp => maxHp;
@@ -156,7 +183,9 @@ namespace TFC.Game
         public float BodyRadius => bodyRadius;
         public bool ScalesWithFloor => scalesWithFloor;
         /// <summary>Boss vrstvy: má vlastní arénu a pruh životů.</summary>
-        public bool IsBoss => behavior == EnemyBehavior.Boss || behavior == EnemyBehavior.BoneKnight;
+        public bool IsBoss => behavior == EnemyBehavior.Boss || behavior == EnemyBehavior.BoneKnight || IsTeacher;
+        /// <summary>Učitel některé z tříd (A6): čeká v kapli na svého žáka.</summary>
+        public bool IsTeacher => behavior == EnemyBehavior.Archmage || behavior == EnemyBehavior.Commander || behavior == EnemyBehavior.Huntmaster || behavior == EnemyBehavior.Guildmaster;
         public int MaxPerFloor => maxPerFloor;
         public IReadOnlyList<EnemyDefinition> Companions => companions;
         public bool LeavesBones => leavesBones;

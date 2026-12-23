@@ -112,6 +112,41 @@ namespace TFC.Tests
             Assert.Greater(Config.catalog.Find("lantern").LightRadius, layer.SightRadius);
         }
 
+        /// <summary>A6: v kapli čeká učitel té třídy, za kterou se hraje.</summary>
+        [Test]
+        public void EveryClass_HasItsOwnTeacher_InTheChapel()
+        {
+            var pool = Config.FloorFor(12).EnemyPool;
+            var teachers = Config.characters.Select(c => c.Teacher).ToList();
+            CollectionAssert.AllItemsAreUnique(teachers);
+            foreach (var t in teachers)
+            {
+                Assert.IsTrue(t.IsTeacher && t.IsBoss);
+                CollectionAssert.Contains(pool, t);
+                Assert.IsNotNull(t.Prefab.GetComponent<BossBrain>());
+                Assert.IsFalse(t.ScalesWithFloor);
+            }
+        }
+
+        [Test]
+        public void MoveDeck_PlaysEverything_AndNeverTheSameTwiceInARow()
+        {
+            var deck = new MoveDeck(new System.Random(5));
+            int last = -1;
+            for (int round = 0; round < 20; round++)
+            {
+                var seen = new System.Collections.Generic.HashSet<int>();
+                for (int i = 0; i < 4; i++)
+                {
+                    int m = deck.Next(4);
+                    Assert.AreNotEqual(last, m);
+                    seen.Add(last = m);
+                }
+                Assert.AreEqual(4, seen.Count);
+            }
+            Assert.AreEqual(0, deck.Next(1));
+        }
+
         [Test]
         public void ChapelLoot_HasAWeaponForEveryClass_BetterThanElven()
         {

@@ -86,6 +86,10 @@ namespace TFC.Game
                 case EnemyBehavior.Blinker: return typeof(ImpAI);
                 case EnemyBehavior.Crusher: return typeof(GolemAI);
                 case EnemyBehavior.Burrower: return typeof(WormAI);
+                case EnemyBehavior.Archmage: return typeof(ArchmageAI);
+                case EnemyBehavior.Commander: return typeof(CommanderAI);
+                case EnemyBehavior.Huntmaster: return typeof(HuntmasterAI);
+                case EnemyBehavior.Guildmaster: return typeof(GuildmasterAI);
                 default: return null;
             }
         }

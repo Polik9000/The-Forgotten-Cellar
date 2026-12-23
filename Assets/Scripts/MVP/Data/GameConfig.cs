@@ -20,6 +20,11 @@ namespace TFC.Game
         public Sprite dartHole;
         /// <summary>The Shadow Chapel: kruh dopadu, pochodně, značka impa, hlína nad červem, znak kletby.</summary>
         public Sprite zone;
+        public Sprite crystal;
+        public Sprite crystalBroken;
+        public Sprite commanderShield;
+        public Sprite smoke;
+        public Sprite throwingKnife;
         public Sprite torchLit;
         public Sprite torchOut;
         public Sprite impMark;

@@ -15,7 +15,9 @@ namespace TFC.Game
         private Func<string> location;
         private Canvas canvas;
         private RectTransform hpFill, hungerFill, manaFill, shieldFill;
-        private TextMeshProUGUI hpText, hungerText, manaText, coinsText, locationText, promptText, messageText, deathText;
+        private Image speechBack;
+        private const float SpeechTime = 5f;
+        private TextMeshProUGUI speechText, hpText, hungerText, manaText, coinsText, locationText, promptText, messageText, deathText;
         private readonly SkillRowUi[] skillRows = new SkillRowUi[SkillSet.All.Length];
         private Image hungerFillImg;
         private Image poisonIcon, slowIcon, curseIcon;
@@ -88,6 +90,10 @@ namespace TFC.Game
             BuildAbilitySlots(f, art);
             promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
             // hláška nahoře uprostřed, aby ji nepřekrýval panel inventáře, truhly ani studny
+            speechBack = UiKit.Image("SpeechBack", canvas.transform, new Vector2(0.5f, 0), new Vector2(0, 124), new Vector2(560, 54), new Color(0, 0, 0, 0.75f), null, new Vector2(0.5f, 0));
+            speechText = UiKit.Text("Speech", speechBack.transform, f, "", 14, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(530, 46), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f));
+            speechText.enableWordWrapping = true;
+            speechBack.gameObject.SetActive(false);
             messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 1));
             deathText = UiKit.Text("Death", canvas.transform, f, "", 56, new Color(0.9f, 0.1f, 0.1f), new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(700, 80), TextAlignmentOptions.Center).Localize("YOU DIED");
             deathText.gameObject.SetActive(false);
@@ -423,6 +429,9 @@ namespace TFC.Game
             promptText.text = GameSession.UiOpen ? "" : pr ?? "";
             bool fresh = Time.unscaledTime - GameSession.LastMessageTime < 3f;
             messageText.text = fresh ? GameSession.LastMessage : "";
+            bool talking = Time.unscaledTime - GameSession.LastSpeechTime < SpeechTime;
+            speechBack.gameObject.SetActive(talking);
+            if (talking) speechText.text = GameSession.LastSpeech;
 
             if (!invOpen) return;
             invCoins.text = Loc.F("Coins {0}", GameSession.State.Coins);

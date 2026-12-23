@@ -39,7 +39,7 @@ namespace TFC.EditorTools
         /// Stojící postavy nepřátel: pivot mají kousek nad nohama jako hráč, aby se s ním správně řadily a měřila se vzdálenost od nohou.
         /// Ostatní nepřátelé jsou kreslení shora a mají ho uprostřed.
         /// </summary>
-        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight", "Shadow", "Cultist", "Imp", "StoneGolem", "Worm", "TorchLit", "TorchOut" };
+        private static readonly string[] Standing = { "SkeletonSoldier", "SkeletonArcher", "Ghost", "Gravedigger", "BoneKnight", "Shadow", "Cultist", "Imp", "StoneGolem", "Worm", "Archmage", "Commander", "Huntmaster", "Guildmaster", "TorchLit", "TorchOut" };
         private const float PivotAboveFeetPx = 5f;
 
         public static bool IsManifestPath(string assetPath)
@@ -212,7 +212,8 @@ namespace TFC.EditorTools
                 rubble = S(t + "Dungeon/Rubble.png"),
                 dungeonWell = S(t + "Dungeon/DungeonWell.png"),
                 spikesDown = S(t + "Dungeon/SpikesDown.png"), spikesUp = S(t + "Dungeon/SpikesUp.png"), pit = S(t + "Dungeon/Pit.png"), dartHole = S(t + "Dungeon/DartHole.png"),
-                zone = S(t + "MVP/Zone.png"), torchLit = S(t + "Dungeon/TorchLit.png"), torchOut = S(t + "Dungeon/TorchOut.png"),
+                zone = S(t + "MVP/Zone.png"), smoke = S(t + "MVP/Smoke.png"), throwingKnife = S(t + "Nepřátelé/ThrowingKnife.png"), commanderShield = S(t + "Nepřátelé/CommanderShield.png"),
+                crystal = S(t + "Nepřátelé/Crystal.png"), crystalBroken = S(t + "Nepřátelé/Crystal_Broken.png"), torchLit = S(t + "Dungeon/TorchLit.png"), torchOut = S(t + "Dungeon/TorchOut.png"),
                 impMark = S(t + "Nepřátelé/ImpMark.png"), wormTrail = S(t + "Nepřátelé/WormTrail.png"), curse = S(t + "UI/Status_Curse.png"), unlit = UnlitMaterial(),
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),

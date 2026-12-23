@@ -604,6 +604,26 @@ namespace TFC.Tests.PlayMode
                 yield return RoomSheet("ui-32-all-chapel-rooms");
                 yield return Lineup(11, "ui-33-chapel-enemies");
                 World.SetAmbient(night);
+                DescendTo(12);
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                var arena = dg.Floor.Rooms[0];
+                var first = FindBoss();
+                dg.Player.transform.position = first.transform.position + new Vector3(-2.5f, -3f, 0);
+                yield return Shot("ui-34-teacher", 0.8f);
+                Object.Destroy(first.gameObject);
+                yield return Tick();
+                foreach (var def in dg.FloorCfg.EnemyPool)
+                {
+                    var t = EnemyController.Create(config, def, 12, 0, arena.Area, (Vector2)dg.Player.transform.position + new Vector2(3f, 2.5f), dg.Player, 5);
+                    t.Dungeon = dg; t.Active = true;
+                    ((BossBrain)t.Brain).Setup(dg);
+                    yield return Shot("ui-35-" + def.Id + "-a", 7.2f);
+                    yield return Shot("ui-35-" + def.Id + "-b", 4.3f);
+                    yield return Shot("ui-35-" + def.Id + "-c", 4.3f);
+                    if (t != null) { ((TeacherBrain)t.Brain).Dismiss(); Object.Destroy(t.gameObject); }
+                    yield return Tick();
+                }
                 GameSession.ReturnToVillage();
 
                 // ---------- Aréna: pruh bosse spolu s hláškou, smrt ----------

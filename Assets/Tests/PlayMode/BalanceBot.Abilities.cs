@@ -30,6 +30,7 @@ namespace TFC.Tests.PlayMode
         private void UseAbility(Vector2 pos)
         {
             input.HoldAbility = false;
+            if (leavingZone == frame) return; // s krytem se utíká pomalu a dopad na zem kryt nezastaví
             var near = Hittables.Nearest(pos, 12f, h => !LineOfSight.Blocked(pos, h.Position));
             if (near == null) return;
             float d = Vector2.Distance(pos, near.Position) - near.ExtraReach;

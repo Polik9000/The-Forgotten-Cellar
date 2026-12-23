@@ -21,6 +21,10 @@ namespace TFC.Core
         Curser,     // kultista: kletba, kterou jde přerušit
         Blinker,    // imp: teleportuje se ke značce a střílí
         Crusher,    // kamenný golem: pomalý, odolný, úder do země
-        Burrower    // červ: vynoří se pod hráčem
+        Burrower,   // červ: vynoří se pod hráčem
+        Archmage,   // učitel mága
+        Commander,  // učitel rytíře
+        Huntmaster, // učitel lukostřelce
+        Guildmaster // učitel zloděje
     }
 }
