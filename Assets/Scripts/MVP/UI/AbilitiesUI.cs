@@ -22,6 +22,9 @@ namespace TFC.Game
         private RectTransform list;
         private TextMeshProUGUI titleText, coinsText, messageText;
         private GameObject giftButton;
+        private UnityEngine.UI.Button talkButton;
+        /// <summary>Okno rozhovoru (jen ve vesnici).</summary>
+        public StoryUI Story { get; set; }
         private SpecialistId? teacher;
         private float nextClick;
         private int openedFrame;
@@ -54,7 +57,17 @@ namespace TFC.Game
             UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 14), new Vector2(150, 30), Accent, Close);
             var gift = UiKit.Button("Gift", rt, f, Loc.Key("Gift to the temple"), 12, new Vector2(1, 0), new Vector2(-180, 14), new Vector2(230, 30), Calm, Gift);
             giftButton = gift.gameObject;
+            talkButton = UiKit.Button("Talk", rt, f, Loc.Key("Ask about the house"), 12, tr, new Vector2(-250, -14), new Vector2(230, 30), Calm, Talk);
             panel.SetActive(false);
+        }
+
+        /// <summary>Zeptá se specialisty na dům a mapy (A9), pak se okno učení vrátí.</summary>
+        public void Talk()
+        {
+            if (!teacher.HasValue || Story == null) return;
+            var who = teacher.Value;
+            Close();
+            Story.OpenTalk((TalkerId)(int)who, TeacherName(who), config.art.specialists[(int)who], () => OpenTeacher(who));
         }
 
         /// <summary>Dar chrámu sníží podezření, jednou za návštěvu.</summary>
@@ -132,6 +145,9 @@ namespace TFC.Game
         private void Refresh()
         {
             giftButton.SetActive(teacher == SpecialistId.Priest);
+            talkButton.gameObject.SetActive(teacher.HasValue && Story != null);
+            // co hráč ještě neslyšel, svítí
+            if (teacher.HasValue) talkButton.targetGraphic.color = config.story.HasNews((TalkerId)(int)teacher.Value, GameSession.State.Story) ? Accent : Calm;
             titleText.text = teacher.HasValue ? TeacherName(teacher.Value) : Loc.T("Your abilities");
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
             foreach (Transform t in list) Destroy(t.gameObject);

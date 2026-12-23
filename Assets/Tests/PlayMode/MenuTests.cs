@@ -347,6 +347,7 @@ namespace TFC.Tests.PlayMode
         [UnityTest]
         public IEnumerator Czech_LeavesNoEnglishOnTheScreen()
         {
+            GameSession.Say(""); // hláška z předchozího testu je anglicky a v HUD by ještě visela
             Loc.Set(Language.Czech);
             yield return Load(SceneNames.Menu);
             var menu = Object.FindAnyObjectByType<MainMenuController>();

@@ -206,6 +206,7 @@ namespace TFC.Game
         {
             int seed = NextRunSeed != 0 ? NextRunSeed : Rng.Next(1, int.MaxValue);
             AutoSave.StartRun(State, seed, Config.Plan());
+            State.Story.Reach(1);
             Hunger.Refill();
             Mana.Refill();
             Poison = Config.status.CreatePoison();
@@ -284,7 +285,37 @@ namespace TFC.Game
         }
 
         /// <summary>Schody dolů (uloží). Vrací false na posledním patře a u živého bosse.</summary>
-        public static bool Descend() => AutoSave.Descend(State);
+        public static bool Descend()
+        {
+            if (!AutoSave.Descend(State)) return false;
+            State.Story.Reach(State.Run.Floor);
+            return true;
+        }
+
+        // ---------------- příběh ----------------
+
+        /// <summary>Hráč našel deník. Zůstane mu i po smrti.</summary>
+        public static void FindDiary(string id)
+        {
+            if (State.Story.Find(id)) AutoSave.Save(State, SaveReason.StoryChanged);
+        }
+
+        /// <summary>Co teď člověk ve vesnici řekne, a zapamatuje si, že to hráč slyšel.</summary>
+        public static string TalkTo(TalkerId who)
+        {
+            string text = Config.story.Says(who, State.Story, out var key);
+            if (text == null || State.Story.HasHeard(key)) return text;
+            State.Story.Hear(key);
+            AutoSave.Save(State, SaveReason.StoryChanged);
+            return text;
+        }
+
+        /// <summary>Pán zla padl: závěr se ukáže, až hráč vyjde ven (nebo ho prsten vynese).</summary>
+        public static void FinishStory()
+        {
+            State.Story.Finished = State.Story.EndingPending = true;
+            AutoSave.Save(State, SaveReason.StoryChanged);
+        }
 
         public static TradeResult Buy(IItem item) => AutoSave.Buy(Shop, State, item);
         public static TradeResult Sell(SlotRef slot) => AutoSave.Sell(Shop, State, slot);
@@ -475,6 +506,7 @@ namespace TFC.Game
         public static void FinishIntro()
         {
             MenuFlow.FinishIntro(State);
+            State.Story.EndingPending = false;
             AutoSave.Save(State, SaveReason.IntroSeen);
         }
 

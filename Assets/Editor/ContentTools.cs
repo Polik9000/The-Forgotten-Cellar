@@ -30,6 +30,7 @@ namespace TFC.EditorTools
             BuildChapelEnemies();
             BuildTeachers();
             BuildDarkLord();
+            StoryTools.Build();
             EnemyPrefabTools.BuildEnemyPrefabs();
             RoomTools.BuildCryptRooms();
             RoomTools.BuildChapelRooms();

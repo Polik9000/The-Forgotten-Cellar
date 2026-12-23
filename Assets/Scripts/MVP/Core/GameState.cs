@@ -16,6 +16,8 @@ namespace TFC.Core
         public Difficulty Difficulty { get; set; } = Difficulty.Medium;
         /// <summary>Opravy, úložiště a podezření ve vesnici.</summary>
         public VillageState Village { get; } = new VillageState();
+        /// <summary>Nalezené deníky, vyslechnuté věty a konec příběhu.</summary>
+        public StoryState Story { get; } = new StoryState();
         public bool IntroSeen { get; set; }
         /// <summary>Za koho se hraje (PlayerDefinition.Id). Null = save z doby, kdy byl jen zloděj.</summary>
         public string CharacterId { get; set; }

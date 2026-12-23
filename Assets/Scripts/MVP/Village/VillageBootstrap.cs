@@ -17,6 +17,7 @@ namespace TFC.Game
         /// <summary>Specialisté v pořadí SpecialistId.</summary>
         public Interactable[] Teachers { get; private set; }
         public ServiceUI Services { get; private set; }
+        public StoryUI Story { get; private set; }
         public ChestUI Storage { get; private set; }
         public Interactable Home { get; private set; }
         public Interactable DisenchanterTalk { get; private set; }
@@ -116,7 +117,9 @@ namespace TFC.Game
 
             Abilities = AbilitiesUI.Create(config, cam);
             Storage = ChestUI.Create(config, cam);
-            Services = ServiceUI.Create(config, cam, Storage);
+            Story = StoryUI.Create(config, cam);
+            Services = ServiceUI.Create(config, cam, Storage, Story);
+            Abilities.Story = Story;
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();

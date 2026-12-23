@@ -31,16 +31,18 @@ namespace TFC.Game
         private TextMeshProUGUI titleText, coinsText, messageText;
         private Func<IEnumerable<Row>> rows;
         private ChestUI storage;
+        private StoryUI story;
         private float nextClick;
         private int openedFrame;
 
         public bool IsOpen => panel != null && panel.activeSelf;
 
         /// <param name="storage">Okno truhly, ve kterém se ukáže úložiště v domě.</param>
-        public static ServiceUI Create(GameConfig cfg, Camera cam, ChestUI storage)
+        public static ServiceUI Create(GameConfig cfg, Camera cam, ChestUI storage, StoryUI story)
         {
             var ui = new GameObject("ServiceUI").AddComponent<ServiceUI>();
             ui.storage = storage;
+            ui.story = story;
             ui.Build(cfg, cam);
             return ui;
         }
@@ -162,6 +164,12 @@ namespace TFC.Game
                 Icon = config.art.chestClosed, Name = Loc.T("Storage"), Info = Loc.F("{0} of {1} places used", State.Village.Storage.Count, size), Button = Loc.T("Open"),
                 OnClick = () => { Close(); storage.OpenStorage(State.Village.Storage, size); },
             };
+            int found = State.Story.Diaries.Count;
+            yield return new Row
+            {
+                Icon = config.art.diary, Name = Loc.T("Diaries"), Info = Loc.F("Found in the cellar: {0} of {1}", found, config.story.diaries.Length), Button = Loc.T("Read"), Ready = found > 0,
+                OnClick = () => { if (found == 0) return; Close(); story.OpenDiaries(OpenHome); },
+            };
             yield return RepairRow(Repair.Storage, Loc.T("Repair the storage"), Loc.F("Places for things at home: {0}", (int)NextEffect(Repair.Storage)));
             yield return RepairRow(Repair.Bed, Loc.T("Repair the bed"), Loc.F("You start every run with {0} extra HP.", (int)NextEffect(Repair.Bed)));
             yield return RepairRow(Repair.Workshop, Loc.T("Repair the workshop"), Loc.F("Your weapons do {0} % more damage.", Mathf.RoundToInt(NextEffect(Repair.Workshop) * 100)));
@@ -177,8 +185,16 @@ namespace TFC.Game
 
         public void OpenDisenchanter() => Open(Loc.T("Disenchanter"), Loc.T("Things freed from the curse stay with you when you die."), DisenchantRows);
 
+        /// <summary>Řádek „zeptat se“ u lidí, kteří mají místo okna schopností jen služby.</summary>
+        private Row TalkRow(TalkerId who, string name, Sprite face, Action back) => new Row
+        {
+            Icon = config.art.diary, Name = Loc.T("Ask about the house"), Info = config.story.HasNews(who, State.Story) ? Loc.T("They have something new to say.") : Loc.T("You have heard this already."),
+            Button = Loc.T("Talk"), Ready = config.story.HasNews(who, State.Story), OnClick = () => { Close(); story.OpenTalk(who, name, face, back); },
+        };
+
         private IEnumerable<Row> DisenchantRows()
         {
+            yield return TalkRow(TalkerId.Disenchanter, Loc.T("Disenchanter"), config.art.disenchanter, OpenDisenchanter);
             bool any = false;
             foreach (var slot in Inventory.AllSlots)
             {
@@ -211,6 +227,7 @@ namespace TFC.Game
         {
             var r = Village.Rules;
             var v = State.Village;
+            yield return TalkRow(TalkerId.Guard, Loc.T("Village guard"), config.art.guard, OpenGuard);
             yield return new Row
             {
                 Icon = config.art.coin, Name = Loc.T("Bribe the guard"), Info = Loc.F("Suspicion {0}. A bribe lowers it by {1}.", Mathf.RoundToInt(v.Suspicion), Mathf.RoundToInt(r.BribeRelief)),

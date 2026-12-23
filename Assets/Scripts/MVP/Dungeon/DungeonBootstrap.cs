@@ -102,6 +102,7 @@ namespace TFC.Game
                 SpawnEnemies(run);
                 SpawnChests(run);
                 SpawnTraps(run);
+                SpawnDiary(run);
             }
             else SpawnBoss(run);
             SpawnFeatures();
@@ -113,6 +114,7 @@ namespace TFC.Game
             if (!IsBossArena) Map = MiniMap.Create(Hud.Canvas.transform, this);
             ChestPanel = ChestUI.Create(config, Cam);
             WellPanel = WellUI.Create(config, Cam, SendToWell);
+            Reader = StoryUI.Create(config, Cam);
             Abilities = AbilitiesUI.Create(config, Cam);
             Pause = PauseMenu.Create(config, Cam, Player, () => CanSuspend);
 
@@ -239,24 +241,7 @@ namespace TFC.Game
             // propadlo do arény by přeskočilo přípravu na bosse
             bool bossBelow = config.FloorFor(run.Floor + 1)?.IsBossFloor ?? true;
             var kinds = FloorCfg.TrapKinds.Where(k => k != TrapKind.Pit || !bossBelow).ToList();
-            var free = new List<(float, float)>();
-            foreach (var node in Layout.Rooms)
-            {
-                if (node.IsStart) continue;
-                var room = Floor.Rooms[node.Id];
-                var keepAway = new List<Vector2>();
-                foreach (var kind in new[] { RoomAnchorKind.ChestSpawn, RoomAnchorKind.StairsDown, RoomAnchorKind.Well }) keepAway.AddRange(room.AnchorPositions(kind));
-                foreach (var d in new[] { Doors.North, Doors.East, Doors.South, Doors.West }) if (Layout.Neighbor(node, d) != null) keepAway.Add(World.DoorCell(node.Pos, d));
-                for (float x = room.Interior.xMin + 0.5f; x < room.Interior.xMax; x++)
-                    for (float y = room.Interior.yMin + 0.5f; y < room.Interior.yMax; y++)
-                    {
-                        var p = new Vector2(x, y);
-                        if (keepAway.Exists(k => Vector2.Distance(k, p) < t.clearance)) continue;
-                        bool open = true;
-                        for (int dx = -1; dx <= 1 && open; dx++) for (int dy = -1; dy <= 1 && open; dy++) open = Floor.IsPassable(p + new Vector2(dx, dy));
-                        if (open) free.Add((x, y));
-                    }
-            }
+            var free = OpenSpots(t.clearance);
             foreach (var spot in TrapPlanner.Plan(free, kinds, FloorCfg.TrapCount, t.spacing, rng))
             {
                 if (spot.Kind != TrapKind.Darts) { Traps.Add(Trap.Create(this, t, spot, rng)); continue; }
@@ -270,6 +255,58 @@ namespace TFC.Game
                 trap.Aim(dir, new Rect(room.x - 0.6f, room.y - 0.6f, room.width + 1.2f, room.height + 1.2f));
                 Traps.Add(trap);
             }
+        }
+
+        /// <summary>Okno na čtení deníků.</summary>
+        public StoryUI Reader { get; private set; }
+        /// <summary>Deník, který na patře leží (null = hráč už ho má).</summary>
+        public Interactable DiaryPoint { get; private set; }
+
+        /// <summary>Deník (A9): na patře leží, dokud ho hráč nenajde, pokaždé někde jinde.</summary>
+        private void SpawnDiary(RunState run)
+        {
+            var diary = config.story.WaitingOn(run.Floor, GameSession.State.Story);
+            if (diary == null) return;
+            var spots = OpenSpots(config.story.diaryClearance);
+            spots.RemoveAll(p => Traps.Exists(trap => Vector2.Distance(trap.transform.position, new Vector2(p.Item1, p.Item2)) < config.story.diaryClearance));
+            if (spots.Count == 0) { Debug.LogWarning("[DungeonBootstrap] pro deník není místo"); return; }
+            var (x, y) = spots[new System.Random(run.CurrentFloorSeed + 13).Next(spots.Count)];
+            var go = World.MakeSprite("Diary", config.art.diary, new Vector2(x, y), -30);
+            World.Glow(go.GetComponent<SpriteRenderer>()); // ve tmě kaple by ho nikdo nenašel
+            DiaryPoint = go.AddComponent<Interactable>();
+            DiaryPoint.radius = 1.3f;
+            DiaryPoint.prompt = () => Loc.T("F: Read the diary");
+            DiaryPoint.onUse = () =>
+            {
+                GameSession.FindDiary(diary.id);
+                GameSession.Say(Loc.T("Diary found. Someone in the village may know more."));
+                Destroy(DiaryPoint.gameObject);
+                Reader.OpenDiary(diary);
+            };
+        }
+
+        /// <summary>Volná místa v místnostech (kromě startovní), která jde ze všech stran obejít, dál od dveří, schodů, studny a truhel.</summary>
+        private List<(float, float)> OpenSpots(float clearance)
+        {
+            var free = new List<(float, float)>();
+            foreach (var node in Layout.Rooms)
+            {
+                if (node.IsStart) continue;
+                var room = Floor.Rooms[node.Id];
+                var keepAway = new List<Vector2>();
+                foreach (var kind in new[] { RoomAnchorKind.ChestSpawn, RoomAnchorKind.StairsDown, RoomAnchorKind.Well }) keepAway.AddRange(room.AnchorPositions(kind));
+                foreach (var d in new[] { Doors.North, Doors.East, Doors.South, Doors.West }) if (Layout.Neighbor(node, d) != null) keepAway.Add(World.DoorCell(node.Pos, d));
+                for (float x = room.Interior.xMin + 0.5f; x < room.Interior.xMax; x++)
+                    for (float y = room.Interior.yMin + 0.5f; y < room.Interior.yMax; y++)
+                    {
+                        var p = new Vector2(x, y);
+                        if (keepAway.Exists(k => Vector2.Distance(k, p) < clearance)) continue;
+                        bool open = true;
+                        for (int dx = -1; dx <= 1 && open; dx++) for (int dy = -1; dy <= 1 && open; dy++) open = Floor.IsPassable(p + new Vector2(dx, dy));
+                        if (open) free.Add((x, y));
+                    }
+            }
+            return free;
         }
 
         /// <summary>Propadlo: hráč je hned o patro níž.</summary>
@@ -381,7 +418,7 @@ namespace TFC.Game
         {
             WayUp = MakeStairs("WayUp", AnchorOrCenter(room, RoomAnchorKind.WayUp));
             WayUp.prompt = () => Loc.T("F: Climb up to the village");
-            WayUp.onUse = () => { GameSession.ReturnToVillage(); LeaveTo(SceneNames.Village); };
+            WayUp.onUse = () => { GameSession.ReturnToVillage(); LeaveTo(MenuFlow.SceneAfterRun(GameSession.State)); };
             ExitMarker.Create(config, Cam, WayUp, up: true, guide: guide);
             return WayUp;
         }
@@ -400,6 +437,7 @@ namespace TFC.Game
         {
             bool up = WayUp != null;
             GameSession.State.Run.DefeatBoss();
+            if (up) GameSession.FinishStory();
             var room = Floor.Rooms[0];
             foreach (var c in room.AnchorCells(RoomAnchorKind.WayUp))
                 room.Template.floor.SetTile(new Vector3Int(c.x, c.y, 0), Rooms.tiles[up ? TileIdx.StairsUp : TileIdx.StairsDown]);
@@ -476,6 +514,7 @@ namespace TFC.Game
         {
             if (ChestPanel.IsOpen) ChestPanel.Close();
             if (WellPanel.IsOpen) WellPanel.Close();
+            Reader.Close();
             Abilities.Close();
             Hud.CloseInventory();
         }

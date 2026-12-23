@@ -50,6 +50,11 @@ namespace TFC.Game
                 stolenThisVisit = s.Village.StolenThisVisit,
                 soldThisVisit = s.Village.SoldThisVisit,
                 giftThisVisit = s.Village.GiftThisVisit,
+                diaries = s.Story.Diaries.ToArray(),
+                heard = s.Story.Heard.ToArray(),
+                deepestFloor = s.Story.DeepestFloor,
+                finished = s.Story.Finished,
+                endingPending = s.Story.EndingPending,
                 introSeen = s.IntroSeen,
                 character = s.CharacterId ?? "",
                 inRun = s.IsOnRun,
@@ -97,6 +102,11 @@ namespace TFC.Game
                 var s = NewGame(skills);
                 s.Coins = Math.Max(0, d.coins);
                 s.IntroSeen = d.introSeen;
+                foreach (var id in d.diaries ?? new string[0]) s.Story.Find(id);
+                foreach (var line in d.heard ?? new string[0]) s.Story.Hear(line);
+                s.Story.Reach(d.deepestFloor);
+                s.Story.Finished = d.finished;
+                s.Story.EndingPending = d.endingPending;
                 s.CharacterId = string.IsNullOrEmpty(d.character) ? null : d.character;
                 s.WellItem = Item(d.wellItem, catalog);
                 Fill(s.Inventory, SlotArea.Backpack, d.backpack, catalog);

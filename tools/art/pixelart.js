@@ -1074,6 +1074,73 @@ add(DNG + 'ThroneDecor.png', (() => {
   c.line(47, 3, 51, 7, '#1C151A').line(51, 7, 49, 13, '#1C151A').line(51, 7, 56, 9, '#1C151A');
   return c;
 })());
+// ---------- Příběh: deník a komiks 160x90 (předběžné) ----------
+const STORY = 'Assets/Textury/Story/';
+add(DNG + 'Diary.png', (() => { const c = new Cv(13, 13); c.rect(2, 2, 9, 9, '#7A3B22').rect(2, 2, 2, 9, '#54240F').rect(5, 4, 5, 1, '#D9B84A').rect(5, 6, 4, 1, '#D9B84A').rect(3, 11, 8, 1, '#E8DDB0').px(10, 6, '#D9B84A'); return c.outline('k'); })());
+/** Plátno komiksu: poloprůhledné barvy se na rozdíl od spritů míchají s tím, co je pod nimi (záře). */
+class Scene extends Cv {
+  px(x, y, c, a) {
+    x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return this;
+    const v = rgba(c, a), k = v[3] / 255, i = (y * this.w + x) * 4;
+    for (let j = 0; j < 3; j++) this.d[i + j] = Math.round(this.d[i + j] * (1 - k) + v[j] * k);
+    this.d[i + 3] = 255; return this;
+  }
+}
+const comic = (sky, draw) => { const c = new Scene(160, 90); c.rect(0, 0, 160, 90, sky); draw(c); return c; };
+/** Obrázek vložený k-krát zvětšený, šedý = nemrtvý nebo ve tmě. */
+const big = (c, o, x, y, k, dim) => { for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const v = o.get(i, j); if (v[3] > 0) for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) { const px = x + i * k + a, py = y + j * k + b; if (px >= 0 && py >= 0 && px < c.w && py < c.h) c.d.set([v[0] * (dim || 1), v[1] * (dim || 1), v[2] * (dim || 1), 255], (py * c.w + px) * 4); } } };
+const heroArt = { Thief: 'Assets/Textury/zlodej/SR.png', Knight: 'Assets/Textury/rytir/KR.png', Mage: 'Assets/Textury/mag/R.png', Archer: 'Assets/Textury/lukostrelec/R.png' };
+const heroCache = {};
+/** Zloděj je uložený zvětšený (370x), proto se zmenší zpátky na 10 px šířky. */
+const heroPic = n => heroCache[n] || (heroCache[n] = (() => {
+  const o = out[heroArt[n]] || readPng(path.join(ROOT, heroArt[n])), k = Math.max(1, Math.round(o.w / 10)); if (k === 1) return o;
+  const c = new Cv(Math.floor(o.w / k), Math.floor(o.h / k)); for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.d.set(o.get(Math.floor((x + 0.5) * k), Math.floor((y + 0.5) * k)), (y * c.w + x) * 4); return c;
+})());
+const brickWall = (c, y0, y1, a, b) => { c.rect(0, y0, 160, y1 - y0, a); for (let y = y0, r = 0; y < y1; y += 7, r++) { c.rect(0, y, 160, 1, b); for (let x = (r % 2) * 9; x < 160; x += 18) c.rect(x, y, 1, 7, b); } };
+const mapPic = (c, x, y) => { c.rect(x, y, 13, 9, '#E8DDB0').rect(x, y, 13, 1, '#C9B27A').line(x + 2, y + 6, x + 6, y + 3, '#A03A20').line(x + 6, y + 3, x + 9, y + 5, '#A03A20').px(x + 10, y + 5, '#A03A20').px(x + 11, y + 6, '#A03A20').px(x + 11, y + 4, '#A03A20'); };
+for (const [n, t, wall, dark, glow] of [['Thief', 'Guildmaster', '#2A211C', '#1C1512', '#C2742A'], ['Knight', 'Commander', '#3A3E46', '#2A2D33', '#B8925A'], ['Mage', 'Archmage', '#2C2244', '#1E1730', '#6FA8F0'], ['Archer', 'Huntmaster', '#26321E', '#1A2314', '#D9B84A']])
+  add(STORY + 'Teacher_' + n + '.png', comic(wall, c => {
+    brickWall(c, 0, 66, wall, dark); c.rect(0, 66, 160, 24, dark).rect(0, 66, 160, 1, 'k');
+    c.ellipse(80, 26, 13, 15, glow, 70).ellipse(80, 26, 8, 10, glow, 120).rect(78, 26, 4, 8, '#E8DDB0').poly([[78, 26], [80, 18], [83, 26]], '#FFD27A');
+    big(c, out[ENEMY + t + '.png'], 14, 8, 2); const h = heroPic(n), k = 2; big(c, h, 122 - Math.round(h.w * k / 2), 82 - h.h * k, k); mapPic(c, 74, 48); c.rect(70, 52, 5, 3, 's');
+  }));
+add(STORY + 'House.png', comic('#1B2440', c => {
+  setSeed(9); for (let i = 0; i < 40; i++) c.px(Math.floor(rnd() * 160), Math.floor(rnd() * 45), '#8A94B8'); c.ellipse(134, 16, 8, 8, '#E8E2C8').ellipse(131, 14, 7, 7, '#1B2440');
+  c.poly([[0, 62], [40, 54], [110, 58], [160, 52], [160, 90], [0, 90]], '#16201A');
+  c.poly([[40, 34], [66, 12], [100, 34]], '#3A2418').line(40, 34, 66, 12, '#5A3A22').rect(46, 34, 48, 36, '#4A3A2C').rect(46, 34, 48, 2, '#2B2018'); for (let x = 52; x < 94; x += 7) c.rect(x, 36, 1, 34, '#3A2D22');
+  c.rect(64, 48, 13, 22, 'k').rect(64, 48, 13, 1, '#6B4A2B').line(75, 49, 80, 68, '#6B4A2B', 2).rect(51, 42, 8, 8, '#0E0B0A').line(51, 42, 58, 49, '#6B4A2B').rect(83, 42, 7, 8, '#0E0B0A').poly([[70, 18], [78, 25], [72, 27]], '#120D0A');
+  big(c, out[VIL + 'VillageWell.png'] || well('#8A8A8A', '#5A5A5A', '#24466A'), 112, 50, 1); c.poly([[70, 70], [78, 70], [96, 90], [50, 90]], '#2A3226');
+}));
+add(STORY + 'Ring.png', comic('#0B090D', c => {
+  for (let i = 0; i < 6; i++) { const y = 26 + i * 11, w = 60 + i * 20; c.rect(80 - w / 2, y, w, 11, ['#4A4450', '#3E3944', '#322E38', '#27232C', '#1C1921', '#131016'][5 - i]).rect(80 - w / 2, y, w, 2, ['#6E6678', '#5C5566', '#4A4452', '#3A3541', '#2B2731', '#1E1B23'][5 - i]); }
+  c.ellipse(80, 72, 24, 12, '#D9B84A', 40).ellipse(80, 72, 15, 8, '#D9B84A', 80).ring(80, 71, 8, 5, 2, '#D9B84A').ring(80, 70, 8, 5, 1, '#FFF0B0').px(74, 68, 'W').rect(78, 64, 4, 3, '#6FA8F0').px(79, 64, 'W');
+}));
+for (const who of Object.keys(heroArt)) add(STORY + 'Dark_' + who + '.png', comic('#08060A', c => {
+  c.poly([[50, 0], [110, 0], [150, 90], [10, 90]], '#15111A').poly([[62, 0], [98, 0], [124, 90], [36, 90]], '#1E1826');
+  for (const [x, y, r, col] of [[24, 30, 2, '#FF3A2A'], [140, 42, 2, '#FF3A2A'], [18, 62, 1, '#FFD24A'], [148, 20, 1, '#FFD24A'], [66, 14, 1, '#7CFF8A'], [92, 22, 1, '#7CFF8A']]) c.ellipse(x, y, r, r, col).ellipse(x + 6 + r, y, r, r, col);
+  c.ellipse(80, 66, 26, 20, '#C2742A', 45).ellipse(80, 66, 15, 13, '#E8A24A', 60); big(c, heroPic(who), 72, 48, 2, 0.35);
+}));
+add(STORY + 'End_Fall.png', comic('#1A1016', c => {
+  brickWall(c, 0, 60, '#2C2026', '#1E151A'); c.rect(0, 60, 160, 30, '#3A2F34'); big(c, out[DNG + 'Throne.png'], 104, -2, 2); big(c, out[ENEMY + 'DarkLord.png'].copy(), 34, 12, 1, 0.8);
+  c.ellipse(52, 40, 30, 26, '#7CFF8A', 45).line(52, 0, 46, 60, '#B6FFBE').line(46, 24, 26, 44, '#7CFF8A').line(48, 30, 78, 52, '#7CFF8A').line(20, 90, 40, 62, 'k').line(40, 62, 62, 90, 'k').line(62, 62, 96, 88, 'k');
+  for (const [x, y] of [[14, 20], [84, 14], [96, 44], [20, 70], [78, 74]]) c.poly([[x, y], [x + 5, y - 3], [x + 8, y + 3], [x + 3, y + 6]], '#6E6066');
+}));
+add(STORY + 'End_Rest.png', comic('#121018', c => {
+  brickWall(c, 0, 48, '#1E1A26', '#15121B'); c.rect(0, 48, 160, 42, '#262130'); c.poly([[70, 0], [92, 0], [128, 90], [34, 90]], '#FFF0C0', 26);
+  for (const [x, y, k] of [[8, 58, 1], [46, 66, 2], [98, 56, 1], [122, 72, 1], [76, 54, 1]]) big(c, out[ENEMY + 'Bones.png'], x, y, k, 0.85); mapPic(c, 88, 76); c.rect(30, 40, 2, 30, '#8A5A2B').rect(26, 46, 10, 2, '#8A5A2B');
+}));
+for (const who of Object.keys(heroArt)) add(STORY + 'End_Morning_' + who + '.png', comic('#F0B070', c => {
+  c.rect(0, 0, 160, 22, '#7FA0C8').rect(0, 22, 160, 14, '#C8A8A0').rect(0, 36, 160, 14, '#F0B070').ellipse(80, 50, 20, 20, '#FFE9A8').ellipse(80, 50, 30, 28, '#FFE9A8', 60).poly([[0, 56], [50, 50], [120, 54], [160, 48], [160, 90], [0, 90]], '#4A6A34');
+  c.rect(0, 0, 30, 90, '#120D0A').rect(130, 0, 30, 90, '#120D0A').rect(0, 0, 160, 9, '#120D0A').rect(30, 9, 3, 81, '#3A2418').rect(127, 9, 3, 81, '#3A2418').poly([[34, 90], [60, 72], [100, 72], [126, 90]], '#2B2430').rect(60, 72, 40, 2, '#5C5566'); big(c, heroPic(who), 72, 42, 2, 0.45);
+}));
+add(STORY + 'End_Village.png', comic('#8FB8D8', c => {
+  c.poly([[0, 52], [60, 44], [160, 50], [160, 90], [0, 90]], '#5C8A2E').poly([[4, 30], [26, 12], [50, 30]], '#7A3B22').rect(9, 30, 36, 26, '#C9B27A').rect(22, 40, 9, 16, '#54240F').poly([[112, 28], [134, 8], [158, 28]], '#4A4F66').rect(117, 28, 36, 28, '#B8AF95').rect(130, 40, 9, 16, '#3A2418');
+  ['Tracker', 'Fence', 'OldKnight', 'Bowman', 'Mage', 'Guard', 'Disenchanter'].forEach((n, i) => { const o = out[VIL + n + '.png']; if (o) big(c, o, 2 + i * 21 + (i > 3 ? 6 : 0), 44 + (i % 2) * 5, 1); }); const pr = out[VIL + 'Priest.png']; big(c, pr, 70, 40, 2); c.rect(98, 62, 9, 24, '#E8DDB0'); for (let y = 64; y < 85; y += 3) c.rect(99, y, 7, 1, '#6B4A2B');
+}));
+add(STORY + 'End_Well.png', comic('#2E3A5C', c => {
+  c.rect(0, 40, 160, 50, '#2A3A26').ellipse(80, 66, 46, 22, '#5A5E66').ellipse(80, 60, 46, 20, '#8A8F98').ellipse(80, 60, 36, 14, '#0C0F18').ellipse(80, 63, 26, 8, '#1C2E4A').rect(56, 62, 14, 1, '#4A6A9A').rect(84, 66, 12, 1, '#4A6A9A');
+  mapPic(c, 74, 34); c.line(70, 26, 72, 32, '#8A94B8').line(90, 24, 88, 31, '#8A94B8').line(80, 22, 80, 29, '#8A94B8'); setSeed(4); for (let i = 0; i < 30; i++) c.px(Math.floor(rnd() * 160), Math.floor(rnd() * 34), '#B8C2E0');
+}));
 add(ENEMY + 'WormTrail.png', (() => { const c = new Cv(19, 11); c.ellipse(9, 6, 8, 3, 'A').ellipse(8, 5, 6, 2, 'a').px(4, 4, 't').px(10, 3, 't').px(13, 6, 't').line(3, 7, 14, 7, 'V').px(7, 5, 'V'); return c.outline('V'); })());
 add(ENEMY + 'ImpMark.png', (() => { const c = new Cv(17, 17); c.ring(8, 8, 7, 7, 1, '#FF7A2E').line(8, 2, 4, 13, '#FFC05A').line(4, 13, 14, 6, '#FFC05A').line(14, 6, 2, 6, '#FFC05A').line(2, 6, 12, 13, '#FFC05A').line(12, 13, 8, 2, '#FFC05A'); return c; })());
 add(MVP + 'Zone.png', (() => { const c = new Cv(64, 64); c.ellipse(31.5, 31.5, 31, 31, '#FFFFFF'); return c; })());

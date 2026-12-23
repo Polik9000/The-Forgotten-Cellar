@@ -432,7 +432,25 @@ namespace TFC.Tests.PlayMode
                 yield return Shot("ui-01a-characters");
                 yield return SceneManager.LoadSceneAsync(SceneNames.Intro);
                 yield return null;
-                yield return Shot("ui-01b-intro");
+                for (int i = 0; i < 4; i++)
+                {
+                    yield return Shot("ui-50-intro-" + i, 1.2f);
+                    if (i < 3) FindIn<IntroController>().Next();
+                }
+                foreach (var who in new[] { "knight", "mage", "archer" })
+                {
+                    GameSession.NewGame(config, config.CharacterFor(who));
+                    yield return SceneManager.LoadSceneAsync(SceneNames.Intro);
+                    yield return Shot("ui-51-teacher-" + who, 1.2f);
+                }
+                GameSession.State.IntroSeen = true;
+                GameSession.FinishStory();
+                yield return SceneManager.LoadSceneAsync(SceneNames.Intro);
+                for (int i = 0; i < 5; i++)
+                {
+                    yield return Shot("ui-52-ending-" + i, 1.2f);
+                    if (i < 4) FindIn<IntroController>().Next();
+                }
 
                 // ---------- Vesnice, obchod, inventář ----------
                 NewGame(config, ShowcaseSeed, 3);
@@ -465,7 +483,22 @@ namespace TFC.Tests.PlayMode
                 foreach (var sk in SkillSet.All) GameSession.State.Skills[sk].Restore(9, 0);
                 village.Abilities.OpenTeacher(SpecialistId.Knight);
                 yield return Shot("ui-04h-teacher");
+                foreach (var d in config.story.diaries) if (d.floor < 9) GameSession.State.Story.Find(d.id);
+                village.Abilities.Talk();
+                yield return Shot("ui-53-talk");
+                village.Story.Close();
                 village.Abilities.Close();
+                yield return null;
+                village.Services.OpenDisenchanter();
+                yield return Shot("ui-54-disenchanter");
+                village.Services.Close();
+                yield return null;
+                GameSession.State.Story.Find("vera_3");
+                village.Story.OpenDiaries(null);
+                for (int i = 0; i < 9; i++) village.Story.Next();
+                yield return Shot("ui-55-diaries");
+                village.Story.Close();
+                yield return null;
                 GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.Fireball));
                 GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.SecondSpell));
                 GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.Heal));
@@ -645,6 +678,7 @@ namespace TFC.Tests.PlayMode
                 for (int i = 0; i < 3; i++) yield return Shot("ui-44-islands-" + i, 3.3f);
                 lordBody.TakeDamage(10000f, Vector2.zero);
                 yield return Shot("ui-45-lord-dead", 0.6f);
+                GameSession.State.Story.EndingPending = false; // galerie pak ještě ukazuje smrt a návrat do vesnice
                 GameSession.ReturnToVillage();
 
                 // ---------- Aréna: pruh bosse spolu s hláškou, smrt ----------

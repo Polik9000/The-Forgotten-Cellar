@@ -1,0 +1,220 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bfd7097385ea2c458a1238b0b36b9ee, type: 3}
+  m_Name: StoryConfig
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.StoryConfig
+  diaries:
+  - id: jonas_1
+    floor: 1
+    title: Jonas, the baker's son
+    text: My master gave me a map on my last day. He said the house is mine now.
+      I only want to see what is under the stairs. I will be home by supper.
+  - id: jonas_2
+    floor: 2
+    title: Jonas, a torn page
+    text: The passage I came through is a wall now. I marked it with chalk. The chalk
+      is still there. The passage is not.
+  - id: vera_1
+    floor: 3
+    title: Vera, the archer's sister
+    text: The rats were worse than the wolves at home. Something old keeps waking
+      them. Near the surface it only bends animals. Deeper down it must do more.
+  - id: vera_2
+    floor: 5
+    title: Vera, second page
+    text: Everyone here had a map. I found four of them in the elven halls. Four
+      teachers, four pupils, and all the maps drawn by the same hand.
+  - id: elves
+    floor: 6
+    title: Elven inscription
+    text: We dug the well from the stone of our own temple. What is drawn up through
+      it comes out clean. He cannot curse what the well has washed.
+  - id: soldier
+    floor: 7
+    title: Tomas, a soldier
+    text: 'I fell today. I remember it clearly. Then I stood up and my hands were
+      bone. He tells us where to stand. I still know my name. Write it down: Tomas.'
+  - id: order
+    floor: 9
+    title: Orders of the chapel
+    text: Teach them little. Enough to pass the cellar, never enough to come back.
+      Send one every autumn. The village asks no questions as long as nobody returns.
+  - id: letter
+    floor: 10
+    title: An unsent letter
+    text: He promised that those who serve him will not be raised. We have sent him
+      eleven pupils. The twelfth is quick. We should have taught even less.
+  - id: vera_3
+    floor: 11
+    title: Vera, the last page
+    text: 'The ring has dragged me home nine times. He moves the earth, so I never
+      found the same way twice, but he himself never moves.
+
+
+      I left the ring
+      on the first step for whoever comes next. This time I stay until he falls.
+      If you are reading this, I did not make it. Finish it.'
+  talks:
+  - who: 0
+    lines:
+    - diaries: 0
+      afterEnd: 0
+      text: That house? Stay away from it. People with maps go in. I follow trails
+        for a living and I never found one coming out.
+    - diaries: 3
+      afterEnd: 0
+      text: Walls that move? So that is why the trails end in bare rock. Somebody
+        shifts the ground down there so that nobody learns the way.
+    - diaries: 6
+      afterEnd: 0
+      text: It is always the same hand. Go down until you reach a place that never
+        changes. He will be sitting there.
+    - diaries: 0
+      afterEnd: 1
+      text: I walked past the house today. First quiet ground in thirty years. And
+        one trail that leads out again.
+  - who: 1
+    lines:
+    - diaries: 0
+      afterEnd: 0
+      text: A map? I buy those. Someone brings me the same one every year. Funny
+        thing, it is never the same person.
+    - diaries: 3
+      afterEnd: 0
+      text: All right. Four people pay me to keep quiet. A guild master, an archmage,
+        a commander and a hunter. Same black wax on every purse.
+    - diaries: 6
+      afterEnd: 0
+      text: Your own teacher sold you. Ten coins a pupil, I saw the book. I am not
+        proud that I said nothing.
+    - diaries: 0
+      afterEnd: 1
+      text: No more black wax. Business is worse and I sleep better. I almost gave
+        you a discount.
+  - who: 2
+    lines:
+    - diaries: 0
+      afterEnd: 0
+      text: I knew a commander once. Fine speeches. His recruits never came home
+        and he never asked why.
+    - diaries: 3
+      afterEnd: 0
+      text: Bone soldiers with our crest? Then those are our boys. He marched them
+        down there himself.
+    - diaries: 6
+      afterEnd: 0
+      text: The dead down there did not choose it. Put them down gently if you can.
+        And the one who raised them, not gently at all.
+    - diaries: 0
+      afterEnd: 1
+      text: I buried a crest under the oak today. One for all of them. Thank you.
+  - who: 3
+    lines:
+    - diaries: 0
+      afterEnd: 0
+      text: Animals come out of that cellar wrong. Rats as big as dogs. I shoot what
+        comes out and I do not go in.
+    - diaries: 3
+      afterEnd: 0
+      text: Near the surface he can only twist beasts. Deep down he is strong enough
+        to lift the dead. Every floor brings you closer to his hand.
+    - diaries: 6
+      afterEnd: 0
+      text: Vera was my sister. She had a map too. If you find her last page, bring
+        me the words.
+    - diaries: 0
+      afterEnd: 1
+      text: Vera left that ring on the step for whoever came next. I am glad it was
+        you.
+  - who: 4
+    lines:
+    - diaries: 0
+      afterEnd: 0
+      text: Every archmage says his pupils finish their studies. Ask one where they
+        live now. Go on, ask.
+    - diaries: 3
+      afterEnd: 0
+      text: A ring that drags you home? That is older than the curse. It saves whoever
+        wears it and guards plain metal. That is why your coins stay with you.
+    - diaries: 6
+      afterEnd: 0
+      text: A necromancer keeps his strength in others and heals through them. Cut
+        the thread first. Then strike him.
+    - diaries: 0
+      afterEnd: 1
+      text: The spell is broken, but the stones have learned to move. It will take
+        years before they stop.
+  - who: 5
+    lines:
+    - diaries: 0
+      afterEnd: 0
+      text: We pray for those who went into the house. The list is long. People here
+        would rather not hear it read.
+    - diaries: 3
+      afterEnd: 0
+      text: It is true. We knew. Whoever has a map disappears, and we looked at our
+        shoes. That is why they look at you that way.
+    - diaries: 6
+      afterEnd: 0
+      text: The dead cannot rest while he sits on that throne. End it and I will
+        read the whole list aloud.
+    - diaries: 0
+      afterEnd: 1
+      text: I read the names aloud this morning. The whole village stood there. It
+        took until noon.
+  - who: 6
+    lines:
+    - diaries: 0
+      afterEnd: 0
+      text: Another one with a map. I have a list of people like you. Nobody on it
+        came back.
+    - diaries: 3
+      afterEnd: 0
+      text: You keep coming back. It makes people nervous. The ones before you simply
+        vanished.
+    - diaries: 0
+      afterEnd: 1
+      text: Nobody gave the order, but the lads salute when you pass. Do not let
+        it go to your head.
+  - who: 7
+    lines:
+    - diaries: 0
+      afterEnd: 0
+      text: The curse does not want things, it wants the dead. While you live, your
+        loot is yours. If you fall, the cellar takes back what belongs to it.
+    - diaries: 4
+      afterEnd: 0
+      text: The village well is made of the same stone as my table. The curse cannot
+        pass through it. Whoever dug it knew what lies below.
+    - diaries: 0
+      afterEnd: 1
+      text: The curse is thinner now. It still takes things from the fallen, out
+        of old habit. But nobody feeds it anymore.
+  ending:
+  - The dark lord falls from his throne. For the first time in a hundred years, the
+    earth stands still.
+  - All over the cellar, bones lie down. Bakers, soldiers, pupils with maps in their
+    pockets. Nobody tells them to get up again.
+  - The ring is warm, but it does not pull. You climb the stairs on your own, every
+    single one, and step out into the morning.
+  - The village is waiting by the house. Nobody asks what you sold or what you stole.
+    The priest opens a long list and begins to read the names.
+  - 'The map is still in your pocket. You could give it to someone.
+
+
+    You drop
+    it into the well.
+
+
+    THE END. The cellar still stands and things still crawl
+    in it. You can go down whenever you like.'
+  diaryClearance: 2

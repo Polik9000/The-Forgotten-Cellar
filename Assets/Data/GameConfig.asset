@@ -27,6 +27,7 @@ MonoBehaviour:
   difficulty: {fileID: 11400000, guid: 082a5240532911f4e9825ee17d42d322, type: 2}
   traps: {fileID: 11400000, guid: 4cb61d14732fd1945ba7b88b027e1195, type: 2}
   throne: {fileID: 11400000, guid: 937d27fda70dbf544b296e9cc2d3b0e5, type: 2}
+  story: {fileID: 11400000, guid: 2aadcb03e6357c54eb7708e71f9e9d7c, type: 2}
   floors:
   - {fileID: 11400000, guid: ae994387cb2345e19841479c50b974aa, type: 2}
   - {fileID: 11400000, guid: 244bdd5b87304a3c944c2e655e28bd64, type: 2}
@@ -70,6 +71,33 @@ MonoBehaviour:
     risenRock: {fileID: 21300000, guid: f229ba070880e9a41a3ebe9460c6baa6, type: 3}
     throne: {fileID: 21300000, guid: 49a041f50882bac47bb79e6b8b141187, type: 3}
     skullBolt: {fileID: 21300000, guid: 27659bf311a4091468eb0b31b850cce7, type: 3}
+    diary: {fileID: 21300000, guid: a28960fc2ca50ef4b9b8b5b5937b9986, type: 3}
+    introTeachers:
+    - {fileID: 21300000, guid: 129cc2a70aedb574cb49bb0d11399b73, type: 3}
+    - {fileID: 21300000, guid: 080c9cfb4a7e21946b7757bee1c13064, type: 3}
+    - {fileID: 21300000, guid: c4f88ccdbabff0e4a84bea80568bcb32, type: 3}
+    - {fileID: 21300000, guid: 13ab23768e79d034ea3ad50f8460227c, type: 3}
+    introDark:
+    - {fileID: 21300000, guid: cb3a0ce7dfc8d2948a0f3d42c4a7b59d, type: 3}
+    - {fileID: 21300000, guid: 5cf3134a6d9925040bf82272331fefb1, type: 3}
+    - {fileID: 21300000, guid: 2cc1db7f8b53363498d70d26630b94aa, type: 3}
+    - {fileID: 21300000, guid: 5971ea27e6e094148a49fc8d924bb8c0, type: 3}
+    endingMorning:
+    - {fileID: 21300000, guid: e34bc54973af7db4188caa4e16b33903, type: 3}
+    - {fileID: 21300000, guid: 078ebc45c9ef2ff4fb1629e72fb1aa60, type: 3}
+    - {fileID: 21300000, guid: cb5f88c43dbeb824cbb327eadf8912af, type: 3}
+    - {fileID: 21300000, guid: 4a7b4092c18c67e42af8cad93fdd6037, type: 3}
+    introPanels:
+    - {fileID: 21300000, guid: 129cc2a70aedb574cb49bb0d11399b73, type: 3}
+    - {fileID: 21300000, guid: 75b27066dd232994c98eda537e2a4b9c, type: 3}
+    - {fileID: 21300000, guid: 963652109a19aea40a95d59a4a098f38, type: 3}
+    - {fileID: 21300000, guid: cb3a0ce7dfc8d2948a0f3d42c4a7b59d, type: 3}
+    endingPanels:
+    - {fileID: 21300000, guid: c767668786267494f974c6b9f2ecb8e5, type: 3}
+    - {fileID: 21300000, guid: e12bf9564f602a8439b60d1849874589, type: 3}
+    - {fileID: 21300000, guid: e34bc54973af7db4188caa4e16b33903, type: 3}
+    - {fileID: 21300000, guid: 4c12911aa76ec054e8276710fc2553fe, type: 3}
+    - {fileID: 21300000, guid: 00f677245de583b45a00ff9e7f370fd7, type: 3}
     crystal: {fileID: 21300000, guid: 9b55ffa14e2308c45bbc3fd30f6c4193, type: 3}
     crystalBroken: {fileID: 21300000, guid: a8dffd772cb888644bd64fb321c56dc0, type: 3}
     commanderShield: {fileID: 21300000, guid: 443959c32193c3c4fbffcc56ab58ca29, type: 3}

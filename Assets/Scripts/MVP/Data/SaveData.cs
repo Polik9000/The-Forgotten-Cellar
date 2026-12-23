@@ -42,6 +42,12 @@ namespace TFC.Game
         public bool caughtThisVisit;
         public int stolenThisVisit, soldThisVisit;
         public bool giftThisVisit;
+        /// <summary>Příběh: nalezené deníky, vyslechnuté věty, nejhlubší patro, konec.</summary>
+        public string[] diaries = new string[0];
+        public string[] heard = new string[0];
+        public int deepestFloor;
+        public bool finished;
+        public bool endingPending;
         public bool introSeen;
         /// <summary>Id postavy. Starší save ho nemá (""), tehdy byl jen zloděj.</summary>
         public string character = "";

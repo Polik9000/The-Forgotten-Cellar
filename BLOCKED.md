@@ -27,6 +27,9 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Vyvolaní bossové** mají 70, 85 a 100 HP a vlastní sílu (`Assets/Data/Summons`). Matka pavouků umí všechno, Kostěný rytíř nemá urnu a podruhé nevstane, učitel nemá druhou fázi. Pán zla se přes každého doléčí nejvýš o 10 % svých životů.
 - **Propast** stojí 4 životy bez ohledu na obranu a prsten vrátí hráče na nejbližší pevné místo, rovnou nezabíjí. Úskokem se dá přeskočit. Mosty mezi ostrůvky se přesouvají po 9 s a vždycky se dá dojít všude.
 - **Měření botem (výbava z kaple, skilly 12, čtyři lektvary, Medium):** kdo stojí a bije, nevyhraje (0 z 24), kdo uhýbá, vyhraje 23 z 24. Nejtěžší to má zloděj.
+- **Příběh (`Assets/Data/StoryConfig.asset`):** devět deníků, po jednom na patrech 1–3, 5–7 a 9–11. Leží tam, dokud je hráč nenajde, smrt je nebere a při čtení stojí čas. Lidé ve vesnici říkají víc po 3 a 6 denících a jinak po konci.
+- **Vymyšlené, koncept to neuvádí:** pisatelé deníků (Jonáš, Věra, Tomáš), že prsten na schodu nechala Věra a že prsten chrání obyčejný kov, a proto mince zůstávají (na to se koncept ptá). Všechny texty jdou přepsat.
+- **Konec:** po porážce pána zla se cestou nahoru ukáže komiks a hra pokračuje, dolů se dá jít znovu.
 
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)
 Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu jsem zvolil výchozí řešení a jde změnit.

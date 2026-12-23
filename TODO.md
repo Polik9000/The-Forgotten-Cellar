@@ -517,7 +517,7 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 - [x] Pán zla, všech pět fází. *(hotovo 23. 12. 2026; pocit ze souboje vyzkouší uživatel)*
 
 ## 31. Příběh `[A9]`
-- [ ] Komiksové intro, deníky, rozhovory se specialisty, konec.
+- [x] Komiksové intro, deníky, rozhovory se specialisty, konec. *(hotovo 23. 12. 2026)*
 
 ## 32. Zvuky a závěrečné vyvážení
 - [ ] Zvuky ze skriptu. Každá třída na Medium dohraje bez grindu, stát u bosse nestačí.

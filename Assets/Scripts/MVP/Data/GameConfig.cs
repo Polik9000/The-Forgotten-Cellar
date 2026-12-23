@@ -28,6 +28,13 @@ namespace TFC.Game
         public Sprite risenRock;
         public Sprite throne;
         public Sprite skullBolt;
+        /// <summary>Příběh: deník v kobce a obrázky komiksu. Obrázky s postavou jsou pro každou zvlášť (pořadí characters).</summary>
+        public Sprite diary;
+        public Sprite[] introTeachers;
+        public Sprite[] introDark;
+        public Sprite[] endingMorning;
+        public Sprite[] introPanels;
+        public Sprite[] endingPanels;
         public Sprite crystal;
         public Sprite crystalBroken;
         public Sprite commanderShield;
@@ -129,6 +136,7 @@ namespace TFC.Game
         public DifficultyConfig difficulty;
         public TrapConfig traps;
         public ThroneConfig throne;
+        public StoryConfig story;
         [Tooltip("Všechna patra kobky za sebou. Vrstvu (místnosti, truhly) má každé patro ve svém assetu.")]
         public FloorConfig[] floors;
         public ItemDefinition rawMeat;

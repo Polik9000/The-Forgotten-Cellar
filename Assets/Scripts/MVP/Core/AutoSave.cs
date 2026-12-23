@@ -14,6 +14,7 @@ namespace TFC.Core
         RunesChanged,
         Learned,
         VillageChanged,
+        StoryChanged,
         ReturnedToVillage,
         Died,
         RunStarted,

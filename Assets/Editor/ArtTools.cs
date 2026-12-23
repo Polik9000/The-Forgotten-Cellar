@@ -202,6 +202,7 @@ namespace TFC.EditorTools
             cfg.difficulty = L<DifficultyConfig>("Assets/Data/DifficultyConfig.asset");
             cfg.traps = L<TrapConfig>("Assets/Data/TrapConfig.asset");
             cfg.throne = L<ThroneConfig>("Assets/Data/ThroneConfig.asset");
+            cfg.story = L<StoryConfig>("Assets/Data/StoryConfig.asset");
             cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
             cfg.cookedMeat = L<ItemDefinition>("Assets/Data/Items/CookedMeat.asset");
             cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
@@ -215,6 +216,12 @@ namespace TFC.EditorTools
                 spikesDown = S(t + "Dungeon/SpikesDown.png"), spikesUp = S(t + "Dungeon/SpikesUp.png"), pit = S(t + "Dungeon/Pit.png"), dartHole = S(t + "Dungeon/DartHole.png"),
                 chasm = S(t + "Dungeon/Chasm.png"), chasmEdge = S(t + "Dungeon/ChasmEdge.png"), crackedCell = S(t + "Dungeon/CrackedCell.png"), boneSpikes = S(t + "Dungeon/BoneSpikes.png"),
                 risenRock = S(t + "Dungeon/RisenRock.png"), throne = S(t + "Dungeon/Throne.png"), skullBolt = S(t + "Nepřátelé/SkullBolt.png"),
+                diary = S(t + "Dungeon/Diary.png"),
+                introTeachers = new[] { "Thief", "Knight", "Mage", "Archer" }.Select(n => S(t + "Story/Teacher_" + n + ".png")).ToArray(),
+                introDark = new[] { "Thief", "Knight", "Mage", "Archer" }.Select(n => S(t + "Story/Dark_" + n + ".png")).ToArray(),
+                endingMorning = new[] { "Thief", "Knight", "Mage", "Archer" }.Select(n => S(t + "Story/End_Morning_" + n + ".png")).ToArray(),
+                introPanels = new[] { "Teacher_Thief", "House", "Ring", "Dark_Thief" }.Select(n => S(t + "Story/" + n + ".png")).ToArray(),
+                endingPanels = new[] { "End_Fall", "End_Rest", "End_Morning_Thief", "End_Village", "End_Well" }.Select(n => S(t + "Story/" + n + ".png")).ToArray(),
                 zone = S(t + "MVP/Zone.png"), smoke = S(t + "MVP/Smoke.png"), throwingKnife = S(t + "Nepřátelé/ThrowingKnife.png"), commanderShield = S(t + "Nepřátelé/CommanderShield.png"),
                 crystal = S(t + "Nepřátelé/Crystal.png"), crystalBroken = S(t + "Nepřátelé/Crystal_Broken.png"), torchLit = S(t + "Dungeon/TorchLit.png"), torchOut = S(t + "Dungeon/TorchOut.png"),
                 impMark = S(t + "Nepřátelé/ImpMark.png"), wormTrail = S(t + "Nepřátelé/WormTrail.png"), curse = S(t + "UI/Status_Curse.png"), unlit = UnlitMaterial(),
