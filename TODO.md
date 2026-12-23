@@ -492,8 +492,9 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 **Hotovo když:** test načte Tobiasův save z 23. 12. 2026; odložená výprava pokračuje právě jednou.
 
 ## 24. Bot
-- [ ] Uhýbá psovi, hadovi, ropuše a střelám, jí a pije lektvary; umí kampaň (víc výprav se stejným postupem).
-- [ ] Nové výchozí měření v `docs/balance-bot-2026-12-23.md`.
+- [x] Uhýbá psovi, střelám a nápřahům, couvá před pomalými, jí a pije lektvary; umí kampaň (víc výprav se stejným postupem).
+- [ ] Uhýbá jazyku ropuchy.
+- [x] Nové výchozí měření v `docs/balance-bot-2026-12-23.md`.
 
 ## 25. Základ boje `[A4, A8]`
 - [ ] Pravé tlačítko, míření myší a zaměřovač, mana, střely hráče, druh zbraně (zblízka, luk, hůl).

@@ -133,6 +133,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(config, "Chybí " + ConfigPath);
             input = new ScriptedInput();
             nav = new BotNav(input);
+            careful = true; noticed.Clear(); seenLast.Clear();
             frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0; lastUseFrame = -1; potionsUsed = 0;
             GameSession.Saves = null; // bot nesmí číst ani přepsat hráčův save
         }
@@ -354,7 +355,7 @@ namespace TFC.Tests.PlayMode
             while (t < timeout && !Stop && P != null)
             {
                 Vector2 pos = P.transform.position;
-                if (nav.Step(dg.Floor.Passable, pos, target, tol, Dt)) break;
+                if (!Evade(pos, false) && nav.Step(dg.Floor.Passable, pos, target, tol, Dt)) break;
                 if (AnyInReach(pos)) input.Attack();
                 yield return Tick();
                 t += Dt;
@@ -377,7 +378,8 @@ namespace TFC.Tests.PlayMode
                     if (d < best) { best = d; target = e; }
                 }
                 if (target == null) break;
-                if (best > 1.3f) nav.Step(dg.Floor.Passable, pos, target.transform.position, 1.2f, Dt);
+                if (Evade(pos, true)) { }
+                else if (best > Standoff(target) + 0.1f) nav.Step(dg.Floor.Passable, pos, target.transform.position, Standoff(target), Dt);
                 else { input.Move = Vector2.zero; nav.Reset(); }
                 if (AnyInReach(pos)) input.Attack();
                 yield return Tick();
@@ -592,7 +594,7 @@ namespace TFC.Tests.PlayMode
 
         /// <summary>
         /// Krypty od patra 5 až po Kostěného rytíře (všechny místnosti a truhly), s plnými životy a danou výbavou. Měří, jestli je druhá vrstva
-        /// těžší než sklep, ale s lepší výbavou se do ní dá pustit. Běžným nepřátelům bot neuhýbá, takže čísla jsou pesimistická.
+        /// těžší než sklep, ale s lepší výbavou se do ní dá pustit.
         /// </summary>
         [UnityTest, Timeout(600000)]
         public IEnumerator CryptRun([ValueSource(nameof(Seeds))] int seed, [ValueSource(nameof(Kits))] CryptKit kit)
@@ -728,6 +730,7 @@ namespace TFC.Tests.PlayMode
         /// <summary>Dojde ke schodům a použije je (na tři pokusy). Hlásí true, když se scéna opravdu změnila.</summary>
         private IEnumerator UseExit(Interactable stairs, System.Action<bool> done)
         {
+            Assert.IsNotNull(stairs, "Chybí schody: patro " + GameSession.State.Run?.Floor + ", aréna " + dg.IsBossArena + ", mrtvý " + dead + ", snímek " + frame);
             var old = dg;
             bool left = false;
             yield return Goto(stairs.transform.position, stairs.radius * 0.6f, 40f);
@@ -759,6 +762,7 @@ namespace TFC.Tests.PlayMode
             [ValueSource(nameof(Modes))] ExploreMode mode,
             [ValueSource(nameof(Tactics))] BossTactic tactic)
         {
+            careful = tactic == BossTactic.Dodge;
             // ---- vesnice ----
             yield return SceneManager.LoadSceneAsync("Village");
             VillageBootstrap village = null;
