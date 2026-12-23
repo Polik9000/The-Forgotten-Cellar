@@ -23,7 +23,7 @@ namespace TFC.Game
         [Tooltip("Jaká část pochodní hoří, když hráč přijde.")]
         [SerializeField, Range(0, 1)] private float torchesBurning = 0.4f;
 
-        [Tooltip("Prsten hráči při příchodu zahojí rány (poslední vrstva: přichází rovnou od učitele).")]
+        [Tooltip("Prsten hráči při příchodu do vrstvy (rovnou od bosse) zahojí rány a doplní manu.")]
         [SerializeField] private bool healsOnEntry;
 
         public bool HealsOnEntry => healsOnEntry;

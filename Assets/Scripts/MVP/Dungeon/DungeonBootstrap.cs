@@ -63,7 +63,7 @@ namespace TFC.Game
         private void Build()
         {
             PlaytestLogger.Install(config);
-            AudioManager.Ensure(config, true);
+            AudioManager.Ensure(config, MusicMood.Dungeon);
             GameCursor.Show(config);
             GameSession.Init(config);
             if (!GameSession.State.IsOnRun) GameSession.StartRun();
@@ -122,7 +122,8 @@ namespace TFC.Game
             var pp = Player.transform.position;
             Cam.transform.position = new Vector3(pp.x, pp.y, -10);
             Built = true;
-            if (FloorCfg.Layer.HealsOnEntry)
+            // jen na prvním patře vrstvy, tedy hned po bossovi
+            if (FloorCfg.Layer.HealsOnEntry && run.Floor > 1 && config.FloorFor(run.Floor - 1).Layer != FloorCfg.Layer)
             {
                 GameSession.PlayerHp = Mathf.Max(GameSession.PlayerHp, GameSession.Stats.MaxHp);
                 GameSession.Mana.Refill();

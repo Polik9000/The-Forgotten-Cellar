@@ -297,7 +297,9 @@ namespace TFC.Game
         /// <summary>Hráč našel deník. Zůstane mu i po smrti.</summary>
         public static void FindDiary(string id)
         {
-            if (State.Story.Find(id)) AutoSave.Save(State, SaveReason.StoryChanged);
+            if (!State.Story.Find(id)) return;
+            AutoSave.Save(State, SaveReason.StoryChanged);
+            GameEvents.RaiseDiaryFound(id);
         }
 
         /// <summary>Co teď člověk ve vesnici řekne, a zapamatuje si, že to hráč slyšel.</summary>

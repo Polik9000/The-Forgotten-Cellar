@@ -30,6 +30,9 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Příběh (`Assets/Data/StoryConfig.asset`):** devět deníků, po jednom na patrech 1–3, 5–7 a 9–11. Leží tam, dokud je hráč nenajde, smrt je nebere a při čtení stojí čas. Lidé ve vesnici říkají víc po 3 a 6 denících a jinak po konci.
 - **Vymyšlené, koncept to neuvádí:** pisatelé deníků (Jonáš, Věra, Tomáš), že prsten na schodu nechala Věra a že prsten chrání obyčejný kov, a proto mince zůstávají (na to se koncept ptá). Všechny texty jdou přepsat.
 - **Konec:** po porážce pána zla se cestou nahoru ukáže komiks a hra pokračuje, dolů se dá jít znovu.
+- **Hudba** je od Tobiasova kamaráda: základ a melodie, 32 s, které se dají hrát přes sebe. V menu hraje jen základ, v intru se přidá melodie, ve vesnici je melodie s tichým základem, v kobce tišší základ a u bosse obojí naplno. Poměry a rychlost přelévání jsou v `GameConfig` → `audio`. Další skladby: přepsat `Assets/Hudba/Zaklad.wav` a `Melodie.wav` stejně dlouhými soubory. *(Zbývá: jméno autora do titulků a jeho souhlas, až se hra bude zveřejňovat.)*
+- **Zvuky** (`Assets/Zvuky`) jsou předběžné ze skriptu `tools/audio/sfx.js`, stačí je přepsat vlastním WAV stejného jména.
+- **Prsten zahojí rány po každém bossovi** (vstup do krypt, kaple a trůnní síně, `healsOnEntry` ve vrstvě). Koncept to neuvádí; bez toho se boti do kaple dostávali polomrtví a skoro nikdo hru nedohrál.
 
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)
 Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu jsem zvolil výchozí řešení a jde změnit.

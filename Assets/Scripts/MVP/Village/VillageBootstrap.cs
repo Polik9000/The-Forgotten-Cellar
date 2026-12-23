@@ -51,7 +51,7 @@ namespace TFC.Game
         private void Build()
         {
             PlaytestLogger.Install(config);
-            AudioManager.Ensure(config, true);
+            AudioManager.Ensure(config, MusicMood.Village);
             GameCursor.Show(config);
             GameSession.Init(config);
             if (GameSession.State.IsOnRun) GameSession.ReturnToVillage();

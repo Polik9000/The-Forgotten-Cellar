@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace TFC.Tests
 {
-    /// <summary>GameConfig: playtest log zapnutý jen ve vývojových buildech, zvukové sloty prázdné; AudioManager s prázdnými sloty nespadne.</summary>
+    /// <summary>GameConfig: playtest log zapnutý jen ve vývojových buildech, zvuky i hudba vyplněné; AudioManager přežije všechny události i s prázdnými sloty.</summary>
     public class AudioAndLogConfigTests
     {
         private const string ConfigPath = "Assets/Data/GameConfig.asset";
@@ -20,14 +20,17 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void GameConfigAsset_HasAudioSlots_AllEmpty()
+        public void GameConfigAsset_HasEverySound_AndTheMusicLayersFit()
         {
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
             Assert.IsNotNull(cfg.audio, "AudioSlots chybí v GameConfig");
             var a = cfg.audio;
-            Assert.IsNull(a.attack); Assert.IsNull(a.playerHurt); Assert.IsNull(a.enemyHit); Assert.IsNull(a.enemyDeath);
-            Assert.IsNull(a.playerDeath); Assert.IsNull(a.chestOpen); Assert.IsNull(a.wellUse); Assert.IsNull(a.bossEngaged);
-            Assert.IsNull(a.bossDefeated); Assert.IsNull(a.levelUp); Assert.IsNull(a.music);
+            foreach (var f in typeof(AudioSlots).GetFields())
+                if (f.FieldType == typeof(AudioClip)) Assert.IsTrue((AudioClip)f.GetValue(a), "chybí zvuk " + f.Name);
+            Assert.AreEqual(a.music.samples, a.musicMelody.samples, "různě dlouhé vrstvy hudby by se časem rozešly");
+            Assert.AreEqual(a.music.frequency, a.musicMelody.frequency);
+            Assert.AreEqual(0f, a.menuMix.y, "v menu hraje jen základ, melodie se přidá až ve hře");
+            Assert.AreEqual(Vector2.one, a.bossMix);
             Assert.AreEqual(0.8f, a.sfxVolume, 1e-4f);
             Assert.AreEqual(0.5f, a.musicVolume, 1e-4f);
         }
@@ -35,14 +38,15 @@ namespace TFC.Tests
         [Test]
         public void AudioManager_WithEmptySlots_SurvivesEveryEvent()
         {
-            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
+            var cfg = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath));
+            cfg.audio = new AudioSlots();
             var go = new GameObject("AudioManagerTest");
             try
             {
                 var am = go.AddComponent<AudioManager>();
                 am.Init(cfg);
                 am.Init(cfg); // opakovaná inicializace nesmí přihlásit odběr dvakrát
-                am.SetMusic(true);
+                am.SetMusic(MusicMood.Village);
                 Assert.DoesNotThrow(() =>
                 {
                     GameEvents.RaisePlayerAttacked();
@@ -56,6 +60,12 @@ namespace TFC.Tests
                     GameEvents.RaiseBossEngaged();
                     GameEvents.RaiseBossDefeated(30f);
                     GameEvents.RaiseSkillLevelUp("melee", 2);
+                    GameEvents.RaiseAbilityUsed("Fireball");
+                    GameEvents.RaiseAbilityLearned("Fireball");
+                    GameEvents.RaiseRuneInserted("dagger", "rune");
+                    GameEvents.RaiseUrnBroken();
+                    GameEvents.RaiseBossCollapsed();
+                    GameEvents.RaiseDiaryFound("a");
                     // události bez zvuku, ale na sběrnici
                     GameEvents.RaiseRunStarted(1);
                     GameEvents.RaiseFloorEntered(1, false);
@@ -69,6 +79,7 @@ namespace TFC.Tests
             finally
             {
                 Object.DestroyImmediate(go);
+                Object.DestroyImmediate(cfg);
             }
             // po odhlášení se na sběrnici nic nevolá do zničeného objektu
             Assert.DoesNotThrow(() => GameEvents.RaisePlayerAttacked());

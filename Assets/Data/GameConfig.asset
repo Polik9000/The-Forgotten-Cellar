@@ -170,17 +170,31 @@ MonoBehaviour:
     ring: {fileID: 21300000, guid: 67e5e09980c2e3549bb854ceac832555, type: 3}
     cursor: {fileID: 2800000, guid: dc3bfc0b8258b794b9f5fcebaab78c62, type: 3}
   audio:
-    attack: {fileID: 0}
-    playerHurt: {fileID: 0}
-    enemyHit: {fileID: 0}
-    enemyDeath: {fileID: 0}
-    playerDeath: {fileID: 0}
-    chestOpen: {fileID: 0}
-    wellUse: {fileID: 0}
-    bossEngaged: {fileID: 0}
-    bossDefeated: {fileID: 0}
-    levelUp: {fileID: 0}
-    music: {fileID: 0}
+    attack: {fileID: 8300000, guid: 894d5f41bf50d56408db4c5247477998, type: 3}
+    playerHurt: {fileID: 8300000, guid: 819d7acf62cc9d843a6e8972d902bd08, type: 3}
+    enemyHit: {fileID: 8300000, guid: 38e18faebf1a6e14b96957f8f1cb3444, type: 3}
+    enemyDeath: {fileID: 8300000, guid: b63516ec7387bf04abdb865c48c50028, type: 3}
+    playerDeath: {fileID: 8300000, guid: 4b672e0a1cea51a4a9aa1c9c47a18328, type: 3}
+    chestOpen: {fileID: 8300000, guid: 6e8ad4593a09ce54eb5e149536abb1e1, type: 3}
+    wellUse: {fileID: 8300000, guid: 0cc6c4dd7fb3c9e4a9fce943a629fb96, type: 3}
+    bossEngaged: {fileID: 8300000, guid: b6481abe7a6c04649a708ac01b5901e6, type: 3}
+    bossDefeated: {fileID: 8300000, guid: 08937c0dca0ef724da47143a7b57d262, type: 3}
+    levelUp: {fileID: 8300000, guid: e4582016446a1864eb06d5133de60b70, type: 3}
+    ability: {fileID: 8300000, guid: 924a545bb1c3413468b7698760550f76, type: 3}
+    eat: {fileID: 8300000, guid: a2c86fe27169a92439eed4b19382ef60, type: 3}
+    drink: {fileID: 8300000, guid: c21bd8fe333f20d40aa38a078b49a972, type: 3}
+    stairs: {fileID: 8300000, guid: 936295459b03e5c4e8e80fab88b8c42c, type: 3}
+    learn: {fileID: 8300000, guid: 1114816c2057e824b9ecf28cb58cf599, type: 3}
+    shatter: {fileID: 8300000, guid: 3da4ebca51a3b6a4b8c3db48077c3ce3, type: 3}
+    diary: {fileID: 8300000, guid: 170a74c10fc78c84ca6ffda05b87b012, type: 3}
+    music: {fileID: 8300000, guid: 6c83e853bf01dfb43a8ee23f7c01cb86, type: 3}
+    musicMelody: {fileID: 8300000, guid: 908ccb04ca71d1a49bdd08fa1da4d9bc, type: 3}
+    menuMix: {x: 1, y: 0}
+    storyMix: {x: 0.8, y: 1}
+    villageMix: {x: 0.35, y: 1}
+    dungeonMix: {x: 0.6, y: 0}
+    bossMix: {x: 1, y: 1}
+    musicFade: 2.5
     sfxVolume: 0.8
     musicVolume: 0.5
   playtestLog: 1

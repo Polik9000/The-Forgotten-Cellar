@@ -111,11 +111,33 @@ namespace TFC.Game
     /// prázdný se přeskočí. Hlasitosti jsou 0 až 1.
     /// </summary>
     [System.Serializable]
-    public class AudioSlots
+    public class AudioSlots // náladu hudby určuje MusicMood
     {
         public AudioClip attack, playerHurt, enemyHit, enemyDeath, playerDeath, chestOpen, wellUse, bossEngaged, bossDefeated, levelUp;
-        [Tooltip("Smyčka hudby ve vesnici a v kobce. Prázdné = bez hudby (menu má vlastní hudbu ve scéně).")]
+        public AudioClip ability, eat, drink, stairs, learn, shatter, diary;
+        [Tooltip("Hudba má dvě stejně dlouhé vrstvy, které běží pořád spolu; hra jen mění, jak je která slyšet. Prázdné = bez hudby.")]
         public AudioClip music;
+        public AudioClip musicMelody;
+        [Tooltip("Hlasitost vrstev: x = základ, y = melodie.")]
+        public Vector2 menuMix = new Vector2(1f, 0f);
+        public Vector2 storyMix = new Vector2(0.8f, 1f);
+        public Vector2 villageMix = new Vector2(0.35f, 1f);
+        public Vector2 dungeonMix = new Vector2(0.6f, 0f);
+        public Vector2 bossMix = new Vector2(1f, 1f);
+        [Tooltip("Jak dlouho se hudba přelévá z jedné nálady do druhé (s).")]
+        public float musicFade = 2.5f;
+
+        public Vector2 MixFor(MusicMood mood)
+        {
+            switch (mood)
+            {
+                case MusicMood.Menu: return menuMix;
+                case MusicMood.Story: return storyMix;
+                case MusicMood.Village: return villageMix;
+                case MusicMood.Boss: return bossMix;
+                default: return dungeonMix;
+            }
+        }
         [Range(0, 1)] public float sfxVolume = 0.8f;
         [Range(0, 1)] public float musicVolume = 0.5f;
     }

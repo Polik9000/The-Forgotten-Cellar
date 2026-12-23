@@ -66,6 +66,30 @@ namespace TFC.Tests.PlayMode
             Assert.AreEqual(config.story.diaries.Length, GameSession.State.Story.Diaries.Count, "deníky smrt nebere");
         }
 
+        /// <summary>Hudba běží od menu dál bez přerušení, mění se jen hlasitost vrstev.</summary>
+        [UnityTest]
+        public IEnumerator Music_KeepsPlaying_AndAddsTheMelodyInTheGame()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneNames.Menu);
+            yield return null;
+            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
+                foreach (var old in root.GetComponentsInChildren<AudioSource>(true)) Assert.IsFalse(old.isPlaying, "v menu hraje i stará smyčka");
+            IEnumerator Settle() { for (float t = 0; t < config.audio.musicFade + 1f; t += Time.unscaledDeltaTime) yield return null; }
+            yield return Settle();
+            var am = AudioManager.Instance;
+            Assert.AreEqual(config.audio.menuMix, am.Mix);
+            yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+            yield return Settle();
+            Assert.AreSame(am, AudioManager.Instance);
+            Assert.AreEqual(config.audio.villageMix, am.Mix);
+            GameEvents.RaiseBossEngaged();
+            yield return Settle();
+            Assert.AreEqual(config.audio.bossMix, am.Mix);
+            GameEvents.RaiseBossDefeated(1f);
+            yield return Settle();
+            Assert.AreEqual(config.audio.dungeonMix, am.Mix);
+        }
+
         [UnityTest]
         public IEnumerator Specialist_Answers_AndTheTeachingWindowComesBack()
         {

@@ -22,4 +22,4 @@ MonoBehaviour:
   sightRadius: 3.2
   torchRadius: 3.4
   torchesBurning: 0.4
-  healsOnEntry: 0
+  healsOnEntry: 1

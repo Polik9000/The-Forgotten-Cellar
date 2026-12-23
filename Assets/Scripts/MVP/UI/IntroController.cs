@@ -35,7 +35,7 @@ namespace TFC.Game
         {
             Time.timeScale = 1f;
             PlaytestLogger.Install(config);
-            AudioManager.Ensure(config);
+            AudioManager.Ensure(config, MusicMood.Story);
             GameCursor.Show(config);
             // scéna spuštěná přímo v editoru (ne z menu): načte uloženou hru, nebo začne novou
             GameSession.Init(config);

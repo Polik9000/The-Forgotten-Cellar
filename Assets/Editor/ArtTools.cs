@@ -249,12 +249,38 @@ namespace TFC.EditorTools
                 specialists = new[] { "Tracker", "Fence", "OldKnight", "Bowman", "Mage", "Priest" }.Select(n => S(t + "Village/" + n + ".png")).ToArray(),
                 cursor = L<Texture2D>(CursorPng),
             };
+            FillEmptySounds(cfg.audio);
             cfg.dungeonTiles = LoadTileset();
             EditorUtility.SetDirty(cfg);
             AssetDatabase.SaveAssets();
             var missing = cfg.MissingReferences();
             if (missing.Count > 0) Debug.LogWarning("[ArtTools] GameConfig má nevyplněno: " + string.Join(", ", missing));
             return cfg;
+        }
+
+        /// <summary>Jen prázdné sloty: zvuk, který tam někdo dal ručně, zůstane.</summary>
+        private static void FillEmptySounds(AudioSlots a)
+        {
+            AudioClip C(AudioClip now, string file) => now != null ? now : AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Zvuky/" + file + ".wav");
+            a.attack = C(a.attack, "Attack"); a.playerHurt = C(a.playerHurt, "PlayerHurt"); a.enemyHit = C(a.enemyHit, "EnemyHit"); a.enemyDeath = C(a.enemyDeath, "EnemyDeath");
+            a.playerDeath = C(a.playerDeath, "PlayerDeath"); a.chestOpen = C(a.chestOpen, "ChestOpen"); a.wellUse = C(a.wellUse, "Well"); a.bossEngaged = C(a.bossEngaged, "BossStart");
+            a.bossDefeated = C(a.bossDefeated, "BossDead"); a.levelUp = C(a.levelUp, "LevelUp"); a.ability = C(a.ability, "Ability"); a.eat = C(a.eat, "Eat"); a.drink = C(a.drink, "Drink");
+            AudioClip Music(AudioClip now, string file)
+            {
+                if (now != null) return now;
+                string at = "Assets/Hudba/" + file + ".wav";
+                if (!(AssetImporter.GetAtPath(at) is AudioImporter imp)) return null;
+                var set = imp.defaultSampleSettings;
+                set.loadType = AudioClipLoadType.CompressedInMemory;
+                set.compressionFormat = AudioCompressionFormat.Vorbis;
+                set.quality = 0.7f;
+                set.preloadAudioData = true;
+                imp.defaultSampleSettings = set;
+                imp.SaveAndReimport();
+                return AssetDatabase.LoadAssetAtPath<AudioClip>(at);
+            }
+            a.music = Music(a.music, "Zaklad"); a.musicMelody = Music(a.musicMelody, "Melodie");
+            a.stairs = C(a.stairs, "Stairs"); a.learn = C(a.learn, "Learn"); a.shatter = C(a.shatter, "Break"); a.diary = C(a.diary, "Diary");
         }
 
         /// <summary>Uložený materiál, ne Shader.Find za běhu: do buildu se shader dostane, jen když na něj něco odkazuje.</summary>

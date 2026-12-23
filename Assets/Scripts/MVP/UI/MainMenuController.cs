@@ -43,7 +43,10 @@ namespace TFC.Game
             // starý DeadPanel a pauza nechávaly zastavený čas; menu musí běžet
             Time.timeScale = 1f;
             PlaytestLogger.Install(config);
-            AudioManager.Ensure(config);
+            // stará smyčka uložená ve scéně by hrála přes novou hudbu; AudioManager do scény nepatří, takže ho to nezastaví
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                foreach (var old in root.GetComponentsInChildren<AudioSource>(true)) old.Stop();
+            AudioManager.Ensure(config, MusicMood.Menu);
             GameCursor.Show(config);
             var windows = UiKit.MakeCanvas("MenuWindows", null, 10);
             Tutorial = TutorialWindow.Create(config, windows.transform);

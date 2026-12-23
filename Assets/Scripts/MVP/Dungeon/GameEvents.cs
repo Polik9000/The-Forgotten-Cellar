@@ -66,6 +66,10 @@ namespace TFC.Game
         /// <summary>Boss padl (délka boje v sekundách).</summary>
         public static event Action<float> BossDefeated;
 
+        /// <summary>Hráč našel deník (jeho id).</summary>
+        public static event Action<string> DiaryFound;
+        public static void RaiseDiaryFound(string id) => DiaryFound?.Invoke(id);
+
         public static void RaiseAbilityUsed(string id) => AbilityUsed?.Invoke(id);
         public static void RaiseAbilityLearned(string id) => AbilityLearned?.Invoke(id);
         public static void RaiseRunStarted(int seed) => RunStarted?.Invoke(seed);
