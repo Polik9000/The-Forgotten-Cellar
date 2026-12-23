@@ -25,6 +25,9 @@ MonoBehaviour:
   damage: 0
   defense: 0
   poisonChance: 0
+  weaponKind: 0
+  attackCooldown: 0
+  range: 0
   runeSlots: 0
   runeKind: 2
   runeTier: 2

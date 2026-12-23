@@ -460,7 +460,19 @@ namespace TFC.Tests.PlayMode
                 village.RunePanel.Close();
                 for (int b = 8; b < Inventory.BackpackSize; b++) GameSession.State.Inventory.Remove(SlotRef.Backpack(b));
                 yield return Idle(3.2f); // hláška z obchodu zmizí
-                yield return VillageWalk(village.Player, new Vector2(9.5f, 2.2f), 0.2f, 10f);
+                yield return VillageWalk(village.Player, new Vector2(24f, 3f), 0.3f, 20f);
+                yield return Shot("ui-04g-guild-street", 1f);
+                foreach (var sk in SkillSet.All) GameSession.State.Skills[sk].Restore(9, 0);
+                village.Abilities.OpenTeacher(SpecialistId.Knight);
+                yield return Shot("ui-04h-teacher");
+                village.Abilities.Close();
+                GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.Fireball));
+                GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.SecondSpell));
+                GameSession.State.Abilities.Learn(config.skills.Ability(AbilityId.Heal));
+                village.Abilities.Open();
+                yield return Shot("ui-04i-abilities");
+                village.Abilities.Close();
+                yield return VillageWalk(village.Player, new Vector2(9.5f, 2.2f), 0.2f, 20f);
                 yield return Shot("ui-04b-dagger-left");
                 input.SelectHotbar(2);
                 yield return VillageWalk(village.Player, new Vector2(10.5f, 2.2f), 0.2f, 10f);

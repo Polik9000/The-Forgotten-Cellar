@@ -39,7 +39,7 @@ namespace TFC.Game
             float before = Mathf.Sin(bob);
             bob += dt * FloatSpeed;
             Body.Move(Vector2.up * ((Mathf.Sin(bob) - before) * FloatHeight));
-            if (form.Tick(dt, Body.InReach) && Body.InReach) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+            if (form.Tick(dt, Body.InReach) && Body.InReach) Body.HurtPlayer();
 
             Body.Renderer.flipX = Body.DirToPlayer.x > 0;
             var c = Color.Lerp(Color.white, EnemyController.WindupColor, form.WindupProgress);

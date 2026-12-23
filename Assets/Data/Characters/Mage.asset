@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4dde9246c7d470c986938556d2ed4c7, type: 3}
+  m_Name: Mage
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.PlayerDefinition
+  id: mage
+  displayName: Kuba
+  className: Mage
+  description: Weak body, strong spells. Starts with a staff, Fireball and Cooking.
+  maxHp: 17
+  moveSpeed: 4.75
+  baseDefense: 0
+  baseMana: 20
+  weapon: 2
+  startingAbilities:
+  - {fileID: 11400000, guid: ce2903e91cf4a434ea7a6a8609a5fb1e, type: 2}
+  - {fileID: 11400000, guid: 79e24f4773756034fb6670d2c08c8849, type: 2}
+  trapDamage: 1
+  stealBonus: 0
+  spriteRight: {fileID: 21300000, guid: eb8b30fd9416d5c4eb2d2d789074c1da, type: 3}
+  spriteLeft: {fileID: 21300000, guid: 23a58659a094c7f45836d8fffbcdeba7, type: 3}
+  startingItems:
+  - {fileID: 11400000, guid: b0a9b24cbcd940c4c9d50fe83802cefa, type: 2}
+  introFirstPage: 'The archmage taught you one spell and said the rest would come
+    by itself. The other pupils only laughed.
+
+
+    On your last day, he pressed
+    an old map into your hand.'

@@ -19,6 +19,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2d58bd86b64f4a6ab3046bcaf5f420a6, type: 2}
   - {fileID: 11400000, guid: fb50b116ab21403c97374a29cecba65c, type: 2}
   - {fileID: 11400000, guid: 3d264daa4b754fdf9345fba147a8c0b1, type: 2}
+  - {fileID: 11400000, guid: ea85e75f2063527428087b6e39e7d5c9, type: 2}
+  - {fileID: 11400000, guid: 273c2d3fd6aeb574582572c936b2f375, type: 2}
   sellCommon: 5
   sellRare: 20
   sellFood: 1

@@ -493,16 +493,16 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 
 ## 24. Bot
 - [x] Uhýbá psovi, střelám a nápřahům, couvá před pomalými, jí a pije lektvary; umí kampaň (víc výprav se stejným postupem).
-- [ ] Uhýbá jazyku ropuchy.
+- [x] Uhýbá jazyku ropuchy.
 - [x] Nové výchozí měření v `docs/balance-bot-2026-12-23.md`.
 
 ## 25. Základ boje `[A4, A8]`
-- [ ] Pravé tlačítko, míření myší a zaměřovač, mana, střely hráče, druh zbraně (zblízka, luk, hůl).
-- [ ] Skilly Boj na dálku a Magie; XP dostane skill, kterým nepřítel padl.
-- [ ] Stropy 10 a 20, schopnosti s požadovaným levelem, ukládání.
+- [x] Pravé tlačítko, míření myší a zaměřovač, mana, střely hráče, druh zbraně (zblízka, luk, hůl).
+- [x] Skilly Boj na dálku a Magie; XP dostane skill, kterým nepřítel padl.
+- [x] Stropy 10 a 20, schopnosti s požadovaným levelem, ukládání.
 
 ## 26. Čtyři třídy `[A4]`
-- [ ] Mág a lukostřelec, úskok zloděje, blok rytíře; ze startovní místnosti nejde beztrestně střílet.
+- [x] Mág a lukostřelec, úskok zloděje, blok rytíře; ze startovní místnosti nejde beztrestně střílet.
 
 ## 27. Vesnice `[A7, A8]`
 - [ ] Šest specialistů (stropy a schopnosti), barák (úložiště, postel, dílna), studna (nosnost, zámek), odčarovač, podezření, krádeže.

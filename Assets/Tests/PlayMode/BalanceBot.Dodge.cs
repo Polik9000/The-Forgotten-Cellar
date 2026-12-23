@@ -34,7 +34,7 @@ namespace TFC.Tests.PlayMode
         private static float ContactRange(EnemyController e) => e.Radius + e.Definition.AttackRange + 0.35f;
 
         /// <summary>Jak blízko k nepříteli bot jde: opatrný se drží těsně za jeho dosahem, pořád na dosah vlastní zbraně.</summary>
-        private float Standoff(EnemyController e) => careful ? Mathf.Clamp(ContactRange(e) + 0.15f, 1f, PlayerController.AttackReach - 0.2f) : 1.2f;
+        private float Standoff(EnemyController e) => Ranged ? Mathf.Min(4.5f, Reach - 0.3f) : careful ? Mathf.Clamp(ContactRange(e) + 0.15f, 1f, PlayerController.AttackReach - 0.2f) : 1.2f;
 
         /// <summary>Uhne, když něco hrozí, a vrátí true (pohyb je nastavený). Bít může dál.</summary>
         /// <param name="kite">Smí i couvat před pomalými nepřáteli; cestou k truhle ne, nikdy by nedošel.</param>
@@ -46,6 +46,7 @@ namespace TFC.Tests.PlayMode
                 Vector2 to = pos - (Vector2)shot.transform.position, dir = shot.velocity.normalized;
                 float ahead = Vector2.Dot(to, dir), side = Mathf.Abs(to.x * dir.y - to.y * dir.x);
                 if (ahead < 0 || ahead > 5f || side > 0.75f || !Noticed(shot)) continue;
+                Escape();
                 return Move(SideStep(pos, shot.transform.position));
             }
             EnemyController close = null; float closest = float.MaxValue;
@@ -55,15 +56,17 @@ namespace TFC.Tests.PlayMode
                 Vector2 at = e.transform.position;
                 float d = Vector2.Distance(pos, at);
                 bool dogRuns = e.Brain is DogAI dog && (dog.AimLocked || dog.Phase == ChargerPhase.Charge);
-                if (dogRuns && d < 6f && Noticed(e)) return Move(SideStep(pos, at));
+                if (dogRuns && d < 6f && Noticed(e)) { Escape(); return Move(SideStep(pos, at)); }
+                // jazyk ropuchy: zmizet z dosahu, nebo dojít až k ní
+                if (e.Brain is ToadAI toad && toad.Committed && Noticed(e)) { Escape(); return Move(d < e.Definition.TongueRange * 0.5f ? (at - pos).normalized : FleeDir(pos, at)); }
                 bool swings = (e.Brain is SoldierAI s && s.IsSwinging) || (e.Brain is GhostAI g && g.IsWindingUp);
-                if (swings && d < ContactRange(e) + 0.4f && Noticed(e)) return Move(FleeDir(pos, at));
+                if (swings && d < ContactRange(e) + 0.4f && Noticed(e) && !input.HoldAbility) { Escape(); return Move(FleeDir(pos, at)); }
                 if (d < closest) { closest = d; close = e; }
             }
-            if (!kite || close == null || closest >= ContactRange(close) + 0.05f) return false;
+            if (!kite || close == null || closest >= (Ranged ? 3f : ContactRange(close) + 0.05f)) return false;
             // omráčený pes nic nedělá, toho je potřeba využít
             if (close.Brain is DogAI) return false;
-            if (close.Definition.Speed > KiteSpeed * GameSession.Character.MoveSpeed) return false;
+            if (close.Definition.Speed > (Ranged ? 0.9f : KiteSpeed) * GameSession.Character.MoveSpeed) return false;
             return Move(FleeDir(pos, close.transform.position));
         }
 

@@ -23,6 +23,7 @@ namespace TFC.Game
         /// <summary>Rezerva k dosahu útoku: hráč je široký.</summary>
         private const float ReachPadding = 0.35f;
         private static readonly Color HitColor = new Color(1f, 0.6f, 0.6f);
+        private static readonly Color StunnedColor = new Color(0.7f, 0.9f, 1f);
         private static readonly Color BurningColor = new Color(1f, 0.65f, 0.3f), PoisonedColor = new Color(0.65f, 1f, 0.5f), ChilledColor = new Color(0.6f, 0.85f, 1f);
         /// <summary>Barva, do které nepřítel při nápřahu zčervená.</summary>
         public static readonly Color WindupColor = new Color(1f, 0.2f, 0.2f);
@@ -154,11 +155,23 @@ namespace TFC.Game
         private void OnEnable() { All.Add(this); Hittables.Register(this); }
         private void OnDisable() { All.Remove(this); Hittables.Unregister(this); }
 
-        public bool TakeDamage(float dmg, Vector2 from, bool magic = false, RuneEffects runes = default)
+        /// <summary>Čím dostal poslední ránu: tomu skillu patří XP, i když ho dorazí oheň nebo jed.</summary>
+        private SkillId lastHitBy = SkillId.Melee;
+        private readonly StunStatus stun = new StunStatus();
+        public bool IsStunned => stun.IsActive;
+        /// <summary>Omráčí ho (úder štítem, past). Boss se vzpamatuje dvakrát rychleji.</summary>
+        public void Stun(float seconds) => stun.Apply(Definition.IsBoss ? seconds * 0.5f : seconds);
+
+        /// <summary>Postavy mají střed u nohou, tělo sahá nahoru; ostatní jsou kreslení shora.</summary>
+        public float Height => sr != null && sr.sprite != null && sr.sprite.pivot.y < sr.sprite.rect.height * 0.4f
+            ? sr.sprite.bounds.max.y * transform.lossyScale.y - 0.3f : 0f;
+
+        public bool TakeDamage(float dmg, Vector2 from, SkillId by = SkillId.Melee, RuneEffects runes = default)
         {
             if (!CanBeHit) return false;
             GameEvents.RaiseEnemyHit(Definition.Id);
-            if (brain != null) dmg = brain.FilterDamage(dmg, from, magic);
+            lastHitBy = by;
+            if (brain != null) dmg = brain.FilterDamage(dmg, from, by == SkillId.Magic);
             if (dmg <= 0) return false; // rána skončila na štítu
             if (GameSession.RuneRules != null) afflictions.Apply(runes, GameSession.RuneRules); // dřív než smrt: hořící sliz se nerozdělí
             flash = 0.12f;
@@ -183,11 +196,12 @@ namespace TFC.Game
             if (dead) return;
             dead = true;
             GameEvents.RaiseEnemyKilled(Definition.Id, Floor);
-            if (!Revived) GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor));
+            if (!Revived) GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor), lastHitBy);
             if (brain != null) brain.OnDeath();
             if (Definition.LeavesBones) BonePile.Create(this);
             // syrové maso (TODO 8): šance je v assetu nepřítele, hod stejnou funkcí jako otrava (FoodRules.Roll)
-            if (Definition.MeatDropChance > 0 && config.rawMeat != null && FoodRules.Roll(Definition.MeatDropChance, rng))
+            float meat = Mathf.Min(1f, Definition.MeatDropChance * (1f + GameSession.Power(AbilityId.Butcher)));
+            if (meat > 0 && config.rawMeat != null && FoodRules.Roll(meat, rng))
             {
                 var g = World.MakeSprite("RawMeat", config.rawMeat.Icon, transform.position, 5);
                 var p = g.AddComponent<Pickup>(); p.item = config.rawMeat; p.player = player;
@@ -274,6 +288,12 @@ namespace TFC.Game
             dt *= afflictions.SpeedMultiplier; // Led zpomalí všechno: chůzi, nápřah i pauzy mezi útoky
             atkCd -= dt;
             if (brain == null) return;
+            if (stun.IsActive)
+            {
+                stun.Tick(dt);
+                sr.color = flash > 0 ? HitColor : StunnedColor;
+                return;
+            }
             bool sees = UpdateAwareness(dt);
             bool idle = !awareness.IsAlerted && !brain.Committed && brain.Patrols;
             if (!brain.OwnsColor) sr.color = afflictions.IsBurning ? BurningColor : afflictions.IsPoisoned ? PoisonedColor : afflictions.IsChilled ? ChilledColor : Color.white;
@@ -309,7 +329,9 @@ namespace TFC.Game
         {
             bool arena = Dungeon != null && Dungeon.IsBossArena;
             bool reachable = arena || (awareness.IsAlerted || !AtHome ? CanFollow : PlayerInHome);
-            bool sees = arena || (reachable && Dist <= Definition.ChaseRange && !LineOfSight.Blocked(transform.position, player.transform.position));
+            // tichý krok: kdo o hráči ještě neví, všimne si ho až zblízka
+            float sight = Definition.ChaseRange * (awareness.IsAlerted ? 1f : 1f - GameSession.Power(AbilityId.SilentStep));
+            bool sees = arena || (reachable && Dist <= sight && !LineOfSight.Blocked(transform.position, player.transform.position));
             awareness.Tick(dt, reachable, sees);
             if (sees && Definition.Behavior == EnemyBehavior.Pack)
                 foreach (var other in All)
@@ -360,6 +382,9 @@ namespace TFC.Game
             ContactAttack();
         }
 
+        /// <summary>Rána hráči plnou silou. Kryt ji může zastavit, trny ji nepříteli vrátí.</summary>
+        public bool HurtPlayer() => player.Hurt(Definition.DmgOnFloor(Floor), Definition.Id, transform.position, this);
+
         /// <summary>Kontaktní útok, když je hráč na dosah a útok je nabitý. Vrací true, když hráč utržil zásah.</summary>
         public bool ContactAttack()
         {
@@ -367,7 +392,7 @@ namespace TFC.Game
             if (InReach)
             {
                 atkCd = Definition.AttackSpeed;
-                return player.Hurt(Definition.DmgOnFloor(Floor), Definition.Id);
+                return HurtPlayer();
             }
             return false;
         }

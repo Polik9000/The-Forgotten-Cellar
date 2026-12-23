@@ -88,15 +88,16 @@ namespace TFC.Tests.PlayMode
             AutoEquipAndStock();
             for (int i = 0; i < Inventory.BackpackSize; i++) GameSession.Sell(SlotRef.Backpack(i));
             int Food() => inv.AllItems().Count(it => it.Type == ItemType.Food);
-            var bread = GameSession.Shop.Stock.First(it => it.Type == ItemType.Food);
+            var bread = GameSession.Stock.First(it => it.Type == ItemType.Food);
             while (Food() < 2 && GameSession.Buy(bread) == TradeResult.Ok) { }
-            foreach (var it in GameSession.Shop.Stock.Where(it => it.IsEquipment()).OrderBy(it => it.BuyPrice))
+            foreach (var it in GameSession.Stock.Where(it => it.IsEquipment()).OrderBy(it => it.BuyPrice))
             {
                 var mine = it.Type == ItemType.Weapon ? inv.Get(SlotRef.Hotbar(Mathf.Max(0, WeaponSlot(inv)))) : inv.Get(SlotRef.Gear(it.GearSlot));
                 bool better = mine == null || it.Damage > mine.Damage || it.Defense > mine.Defense;
                 if (better && GameSession.Buy(it) == TradeResult.Ok) AutoEquipAndStock();
             }
-            var potion = GameSession.Shop.Stock.First(it => it.HealAmount > 0);
+            Learn();
+            var potion = GameSession.Stock.First(it => it.HealAmount > 0);
             while (PotionsCarried() < 2 && GameSession.Buy(potion) == TradeResult.Ok) { }
             AutoEquipAndStock();
         }

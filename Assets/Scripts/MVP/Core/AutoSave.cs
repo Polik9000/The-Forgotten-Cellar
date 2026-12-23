@@ -12,6 +12,7 @@ namespace TFC.Core
         Sold,
         WellCollected,
         RunesChanged,
+        Learned,
         ReturnedToVillage,
         Died,
         RunStarted,
@@ -73,6 +74,13 @@ namespace TFC.Core
         {
             var r = work();
             if (r == RuneResult.Ok) Save(state, SaveReason.RunesChanged);
+            return r;
+        }
+
+        public LearnResult Learn(GameState state, IAbility ability, int price)
+        {
+            var r = Training.TryLearn(state, ability, price);
+            if (r == LearnResult.Ok) Save(state, SaveReason.Learned);
             return r;
         }
 

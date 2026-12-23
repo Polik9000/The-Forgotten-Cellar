@@ -52,7 +52,7 @@ namespace TFC.Game
                     if (Body.Move(dirLock * def.ChargeSpeed * dt)) charger.NotifyWallHit();
                     if (Body.Dist < Body.Radius + 0.35f && charger.RegisterPlayerHit())
                     {
-                        Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                        Body.HurtPlayer();
                         charger.NotifyPlayerImpact();
                     }
                     break;

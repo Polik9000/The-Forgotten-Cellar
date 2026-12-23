@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e11baa8e757d4db4889a7a89843f2617, type: 3}
+  m_Name: Sprint
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.AbilityDefinition
+  id: Sprint
+  displayName: Sprint
+  description: Hold to run faster. You get hungry sooner.
+  icon: {fileID: 21300000, guid: 496d37ae10ae02e499f55b3fff0b8bc3, type: 3}
+  kind: 2
+  skill: 2
+  teacher: 0
+  requiredLevel: 20
+  price: 110
+  raisesCap: 1
+  manaCost: 0
+  cooldown: 0
+  power: 0.45
+  duration: 0
+  range: 2.5

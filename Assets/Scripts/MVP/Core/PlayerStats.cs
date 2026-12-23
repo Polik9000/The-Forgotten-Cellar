@@ -49,8 +49,13 @@ namespace TFC.Core
 
         public bool HoldsWeapon => inventory.HeldWeapon != null;
 
-        /// <summary>Poškození jednoho zásahu: zbraň v ruce × bonus Boje na blízko (bez zbraně 0).</summary>
-        public float AttackDamage => inventory.WeaponDamage * skills.MeleeDamageMultiplier;
+        public WeaponKind WeaponKind => inventory.HeldWeapon?.WeaponKind ?? WeaponKind.Melee;
+
+        /// <summary>Poškození jednoho zásahu: zbraň v ruce × bonus skillu, který k ní patří (bez zbraně 0).</summary>
+        public float AttackDamage => inventory.WeaponDamage * skills.DamageMultiplier(WeaponKind);
+
+        /// <summary>Základ síly kouzel: hůl v ruce, bez ní jen slabý zlomek.</summary>
+        public float SpellPower => (WeaponKind == WeaponKind.Staff ? inventory.WeaponDamage : UnarmedDamage) * skills.DamageMultiplier(WeaponKind.Staff);
 
         /// <summary>Poškození pěstí (placeholder, není v B3), když hráč v ruce zbraň nemá.</summary>
         public const float UnarmedDamage = 1f;

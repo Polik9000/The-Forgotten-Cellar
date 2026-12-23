@@ -72,7 +72,7 @@ namespace TFC.Game
             if (sweep.Tick(dt, Body.InReach))
             {
                 Body.Renderer.color = Color.white;
-                if (Body.InReach) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                if (Body.InReach) Body.HurtPlayer();
             }
             else ShowWindup(sweep);
         }
@@ -97,7 +97,7 @@ namespace TFC.Game
                 case ChargerPhase.Charge:
                     mark.Hide();
                     if (Body.Move(dirLock * def.ChargeSpeed * dt)) charger.NotifyWallHit();
-                    if (Body.InReach && charger.RegisterPlayerHit()) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                    if (Body.InReach && charger.RegisterPlayerHit()) Body.HurtPlayer();
                     return true;
                 case ChargerPhase.Stunned:
                     mark.Hide();

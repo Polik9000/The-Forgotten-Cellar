@@ -15,10 +15,16 @@ MonoBehaviour:
   id: thief
   displayName: "Kry\u0161tof"
   className: Thief
-  description: Quick on his feet. Starts with a dagger.
+  description: Quick on his feet. Starts with a dagger and Dodge.
   maxHp: 20
   moveSpeed: 5
   baseDefense: 0
+  baseMana: 10
+  weapon: 0
+  startingAbilities:
+  - {fileID: 11400000, guid: abb82183fd8a525409c87129ad37b0c2, type: 2}
+  trapDamage: 0.5
+  stealBonus: 0.35
   spriteRight: {fileID: -5513050994037168576, guid: b30530f773042ae4c89e12318e22ebf2, type: 3}
   spriteLeft: {fileID: -168421969075237668, guid: 22d8747072b830140b18c456df8d5330, type: 3}
   startingItems:

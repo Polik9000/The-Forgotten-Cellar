@@ -23,6 +23,13 @@ namespace TFC.Game
         /// <summary>The Elven Crypts: štít kostlivce (shora, hrana doprava), šíp (hrot doprava), kosti po kostlivci, urna bosse.</summary>
         public Sprite skeletonShield;
         public Sprite arrow;
+        /// <summary>Útoky hráče: výboj z hole, ohnivá koule, blesk (protáhne se), past na zemi, ledová past, zaměřovač.</summary>
+        public Sprite magicBolt;
+        public Sprite fireball;
+        public Sprite lightning;
+        public Sprite snare;
+        public Sprite iceTrap;
+        public Sprite crosshair;
         public Sprite bones;
         public Sprite urn;
         public Sprite urnBroken;
@@ -39,6 +46,12 @@ namespace TFC.Game
         public Sprite skillDefense;
         public Sprite skillWalking;
         public Sprite skillLooting;
+        public Sprite mouseRight;
+        /// <summary>Druhá polovina vesnice a specialisté v pořadí SpecialistId.</summary>
+        public Sprite guildStreet;
+        public Sprite[] specialists;
+        public Sprite skillRanged;
+        public Sprite skillMagic;
         public Sprite statusPoison;
         public Sprite statusSlow;
         public Sprite hotbar;
@@ -82,6 +95,8 @@ namespace TFC.Game
         [Tooltip("Všechna patra kobky za sebou. Vrstvu (místnosti, truhly) má každé patro ve svém assetu.")]
         public FloorConfig[] floors;
         public ItemDefinition rawMeat;
+        [Tooltip("Co vznikne ze syrového masa kouzlem Vaření.")]
+        public ItemDefinition cookedMeat;
         public TMP_FontAsset font;
         [Tooltip("Placeholder: počáteční mince nových her (v docs není číslo).")]
         public int startingCoins = 10;
@@ -142,7 +157,10 @@ namespace TFC.Game
                 {
                     if (value == null) { missing.Add("art"); continue; }
                     foreach (var af in typeof(GameArt).GetFields())
-                        if (!(af.GetValue(value) as Object)) missing.Add("art." + af.Name);
+                    {
+                        if (af.GetValue(value) is Sprite[] list ? list.Length > 0 && System.Array.TrueForAll(list, s => s) : (bool)(af.GetValue(value) as Object)) continue;
+                        missing.Add("art." + af.Name);
+                    }
                 }
                 else if (typeof(Object).IsAssignableFrom(f.FieldType))
                 {

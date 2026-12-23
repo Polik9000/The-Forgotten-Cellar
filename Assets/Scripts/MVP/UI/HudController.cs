@@ -14,8 +14,8 @@ namespace TFC.Game
         private PlayerController player;
         private Func<string> location;
         private Canvas canvas;
-        private RectTransform hpFill, hungerFill;
-        private TextMeshProUGUI hpText, hungerText, coinsText, locationText, promptText, messageText, deathText;
+        private RectTransform hpFill, hungerFill, manaFill, shieldFill;
+        private TextMeshProUGUI hpText, hungerText, manaText, coinsText, locationText, promptText, messageText, deathText;
         private readonly SkillRowUi[] skillRows = new SkillRowUi[SkillSet.All.Length];
         private Image hungerFillImg;
         private Image poisonIcon, slowIcon;
@@ -71,13 +71,19 @@ namespace TFC.Game
             // panel skillů (TODO 12): level a XP do dalšího levelu, pod hladem; s otevřeným oknem se schová, aby nelezl zpod něj
             var skills = UiKit.Rect("Skills", canvas.transform, tl, tl, tl, Vector2.zero, Vector2.zero);
             skillRoot = skills.gameObject;
-            var icons = new[] { art.skillMelee, art.skillDefense, art.skillWalking, art.skillLooting }; // pořadí jako SkillId
-            foreach (var id in SkillSet.All) skillRows[(int)id] = SkillRow(id.ToString(), skills, f, icons[(int)id], -54 - 20 * (int)id);
+            var icons = new[] { art.skillMelee, art.skillDefense, art.skillWalking, art.skillLooting, art.skillRanged, art.skillMagic }; // pořadí jako SkillId
+            foreach (var id in SkillSet.All) skillRows[(int)id] = SkillRow(id.ToString(), skills, f, icons[(int)id], -70 - 20 * (int)id);
+            UiKit.Image("ManaBg", canvas.transform, tl, new Vector2(10, -50), new Vector2(204, 14), Color.black);
+            manaFill = UiKit.Image("ManaFill", canvas.transform, tl, new Vector2(12, -52), new Vector2(200, 10), new Color(0.25f, 0.45f, 0.85f)).rectTransform;
+            manaText = UiKit.Text("ManaText", canvas.transform, f, "", 10, Color.white, tl, new Vector2(16, -51), new Vector2(190, 12));
+            // magický štít: tenký pruh přes životy
+            shieldFill = UiKit.Image("ShieldFill", canvas.transform, tl, new Vector2(12, -12), new Vector2(0, 4), new Color(0.55f, 0.8f, 1f)).rectTransform;
 
             coinsText = UiKit.Text("Coins", canvas.transform, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-12, -10), new Vector2(220, 20), TextAlignmentOptions.TopRight);
             locationText = UiKit.Text("Location", canvas.transform, f, "", 14, Color.white, tr, new Vector2(-12, -32), new Vector2(220, 18), TextAlignmentOptions.TopRight);
 
             BuildHotbar(f, art);
+            BuildAbilitySlots(f, art);
             promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
             // hláška nahoře uprostřed, aby ji nepřekrýval panel inventáře, truhly ani studny
             messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 1));
@@ -140,6 +146,46 @@ namespace TFC.Game
                 hotbarIcons[i] = PixelUi.Icon(frame, x, 1, CellInterior, CellInterior);
                 hotbarSelected[i] = PixelUi.Outline(frame, x - 1, 0, CellInterior + 2, CellInterior + 2, Selected);
                 UiKit.Text("Key" + i, frame, f, (i + 1).ToString(), 10, new Color(1, 1, 1, 0.9f), new Vector2(0, 1), new Vector2((x + 1) * PixelUi.Scale, -2 * PixelUi.Scale), new Vector2(14, 12));
+            }
+        }
+
+        /// <summary>Pole schopnosti vpravo od hotbaru: ikona, tlačítko, které ji spustí, a tma, která se s přebitím zmenšuje.</summary>
+        private class AbilitySlotUi
+        {
+            public GameObject root;
+            public Image icon;
+            public RectTransform cooldown;
+        }
+
+        private readonly AbilitySlotUi[] abilitySlots = new AbilitySlotUi[AbilityBook.SlotCount];
+        private const float AbilityBox = 51f;
+
+        private void BuildAbilitySlots(TMP_FontAsset f, GameArt art)
+        {
+            var bc = new Vector2(0.5f, 0);
+            for (int i = 0; i < abilitySlots.Length; i++)
+            {
+                var box = UiKit.Image("Ability" + i, canvas.transform, bc, new Vector2(150 + i * (AbilityBox + 6), 8), new Vector2(AbilityBox, AbilityBox), Color.black, null, bc);
+                var s = abilitySlots[i] = new AbilitySlotUi { root = box.gameObject };
+                s.icon = PixelUi.IconIn(box.rectTransform);
+                s.cooldown = UiKit.Image("Cooldown", box.transform, new Vector2(0.5f, 0), new Vector2(0, 3), new Vector2(45, 0), new Color(0, 0, 0, 0.7f), null, bc).rectTransform;
+                if (i == 0) UiKit.Image("Key", box.transform, new Vector2(1, 1), new Vector2(4, 6), new Vector2(17, 20), Color.white, art.mouseRight, new Vector2(1, 1)).preserveAspect = true;
+                else UiKit.Text("Key", box.transform, f, "Q", 12, Color.white, new Vector2(1, 1), new Vector2(-4, 0), new Vector2(14, 14), TextAlignmentOptions.TopRight, new Vector2(1, 1));
+            }
+        }
+
+        private void UpdateAbilitySlots()
+        {
+            for (int i = 0; i < abilitySlots.Length; i++)
+            {
+                var id = GameSession.State.Abilities.Slot(i);
+                var s = abilitySlots[i];
+                s.root.SetActive(id.HasValue && !GameSession.UiOpen);
+                if (!id.HasValue) continue;
+                var a = config.skills.Ability(id.Value);
+                PixelUi.SetIcon(s.icon, a.Icon);
+                s.icon.color = a.ManaCost > GameSession.Mana.Value ? new Color(0.45f, 0.45f, 0.7f) : Color.white;
+                s.cooldown.sizeDelta = new Vector2(45, 45 * player.Abilities.CooldownLeft(a.Id));
             }
         }
 
@@ -329,6 +375,11 @@ namespace TFC.Game
             hpFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(hp / st.MaxHp), 16);
             hpText.text = Loc.F("HP {0}/{1}", Mathf.CeilToInt(hp), Mathf.CeilToInt(st.MaxHp));
             if (!player.IsDead) UpdateHunger(GameSession.Hunger);
+            var mana = GameSession.Mana;
+            manaFill.sizeDelta = new Vector2(200f * HudText.Fill(mana.Value, mana.Max), 10);
+            manaText.text = Loc.F("Mana {0}/{1}", Mathf.FloorToInt(mana.Value), Mathf.FloorToInt(mana.Max));
+            shieldFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(player.Abilities.Shield / st.MaxHp), 4);
+            UpdateAbilitySlots();
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             var sk = GameSession.State.Skills;

@@ -15,6 +15,8 @@ MonoBehaviour:
   characters:
   - {fileID: 11400000, guid: 46b166e224c34817a42bd24372db67bc, type: 2}
   - {fileID: 11400000, guid: 4b44f99a40b0e5549b0641e37855c3a2, type: 2}
+  - {fileID: 11400000, guid: 8fe4504fcb5e64a499fb45f7ec7cc3a4, type: 2}
+  - {fileID: 11400000, guid: 1849fb84a449fa243b59a8cf6b2e7a3c, type: 2}
   hunger: {fileID: 11400000, guid: f8cf2758eceb47f4b72b61dd54f718ca, type: 2}
   skills: {fileID: 11400000, guid: 91c45bb3fc7645b9aa48baa38f46539b, type: 2}
   status: {fileID: 11400000, guid: c46296ec642647dab3ac9f3a8296c5b4, type: 2}
@@ -31,15 +33,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cb55dc8c70246234d82df17b3457d4b7, type: 2}
   - {fileID: 11400000, guid: 388106e94c7303a4fb0ab99b845befdd, type: 2}
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
+  cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
   startingCoins: 10
+  deathToVillageSeconds: 2.5
+  newGameConfirmSeconds: 3
+  introMinSecondsPerPage: 0.3
   alertMemory: 2.5
   patrolSpeed: 1.2
   patrolPauseMin: 0.6
   patrolPauseMax: 2.2
-  deathToVillageSeconds: 2.5
-  newGameConfirmSeconds: 3
-  introMinSecondsPerPage: 0.3
   art:
     slash: {fileID: 21300000, guid: c9bb06567f85f6c43a290f4981cc4648, type: 3}
     pixel: {fileID: 21300000, guid: 1aac034658fafd045bec40a87e213335, type: 3}
@@ -55,6 +58,12 @@ MonoBehaviour:
     tongue: {fileID: 21300000, guid: 048a793b6f6aca344a1832dcca75d245, type: 3}
     skeletonShield: {fileID: 21300000, guid: 1f21c3cb55ac05140bc12d87402f85fd, type: 3}
     arrow: {fileID: 21300000, guid: 5891d634bfb5975429ec204fb4b43bbe, type: 3}
+    magicBolt: {fileID: 21300000, guid: 483559e92b15c3248b546c7cb2bb741f, type: 3}
+    fireball: {fileID: 21300000, guid: c8588badc53ae2a4f9045a59d3719db4, type: 3}
+    lightning: {fileID: 21300000, guid: 99e652ac0accd9f4d8bd03d582d0b39e, type: 3}
+    snare: {fileID: 21300000, guid: 2d7b6952f8126d145ba77b14528cb057, type: 3}
+    iceTrap: {fileID: 21300000, guid: 86c73000a8bf57b4f9484a1fdb1819c8, type: 3}
+    crosshair: {fileID: 21300000, guid: 212c85d0c37c80345a4b11ff482978ba, type: 3}
     bones: {fileID: 21300000, guid: 68d68cc0e46f3e14db26886833deacd1, type: 3}
     urn: {fileID: 21300000, guid: a8f86004e7e402f40bf604191926e09b, type: 3}
     urnBroken: {fileID: 21300000, guid: 872b654c4808b05409856682edb4c1c2, type: 3}
@@ -70,6 +79,17 @@ MonoBehaviour:
     skillDefense: {fileID: 21300000, guid: db9fd6034a0c0de40b8508c7a7ac2b4c, type: 3}
     skillWalking: {fileID: 21300000, guid: e65c6ff345ff16848a3386a71a6133e6, type: 3}
     skillLooting: {fileID: 21300000, guid: 9e6d51d4d94588d47b1cf72bce2e7648, type: 3}
+    mouseRight: {fileID: 21300000, guid: fca016927e41a824895133bac659ca5d, type: 3}
+    guildStreet: {fileID: 21300000, guid: c237da28048c7594f834f7a319a07be1, type: 3}
+    specialists:
+    - {fileID: 21300000, guid: cef0633ec4aed624eaf2f0f88ba7a393, type: 3}
+    - {fileID: 21300000, guid: bb3f8b1775ba63d4cab24f3038cbcabd, type: 3}
+    - {fileID: 21300000, guid: 34bad8b527b065341933ab21d67721c8, type: 3}
+    - {fileID: 21300000, guid: cf99da627d21aad41b10a2b3726e0806, type: 3}
+    - {fileID: 21300000, guid: 654b823a6152ad34ca5d57497f6094a7, type: 3}
+    - {fileID: 21300000, guid: 7d8a4f3f38208e449bdf2ad4deaf828b, type: 3}
+    skillRanged: {fileID: 21300000, guid: 22e2f2f75dd358f4fa4a25396fbe3db4, type: 3}
+    skillMagic: {fileID: 21300000, guid: 8638e5fb84212dd4ebce3f60b5c77383, type: 3}
     statusPoison: {fileID: 21300000, guid: b20dcb5d391907e4fa9a38b44fa09782, type: 3}
     statusSlow: {fileID: 21300000, guid: 91b2946463557f64782c11a4cad62080, type: 3}
     hotbar: {fileID: 3547523828866080421, guid: bdfd1960c1e90a248a4a4c95732c9be8, type: 3}

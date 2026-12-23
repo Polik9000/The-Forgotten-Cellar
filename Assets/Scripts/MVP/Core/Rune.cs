@@ -79,6 +79,9 @@ namespace TFC.Core
         public float Damage => Base.Damage;
         public float Defense => Base.Defense;
         public float PoisonChance => Base.PoisonChance;
+        public WeaponKind WeaponKind => Base.WeaponKind;
+        public float AttackCooldown => Base.AttackCooldown;
+        public float Range => Base.Range;
         public int RuneSlots => Base.RuneSlots;
         public IReadOnlyList<Rune> Runes => runes;
     }

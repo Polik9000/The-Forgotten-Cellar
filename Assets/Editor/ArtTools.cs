@@ -187,7 +187,8 @@ namespace TFC.EditorTools
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(path);
             if (cfg == null) { cfg = ScriptableObject.CreateInstance<GameConfig>(); AssetDatabase.CreateAsset(cfg, path); }
             T L<T>(string p) where T : Object => AssetDatabase.LoadAssetAtPath<T>(p);
-            cfg.characters = new[] { L<PlayerDefinition>("Assets/Data/Player.asset"), L<PlayerDefinition>("Assets/Data/Characters/Knight.asset") };
+            cfg.characters = new[] { L<PlayerDefinition>("Assets/Data/Player.asset"), L<PlayerDefinition>("Assets/Data/Characters/Knight.asset"),
+                L<PlayerDefinition>("Assets/Data/Characters/Mage.asset"), L<PlayerDefinition>("Assets/Data/Characters/Archer.asset") };
             cfg.hunger = L<HungerConfig>("Assets/Data/HungerConfig.asset");
             cfg.skills = L<SkillConfig>("Assets/Data/SkillConfig.asset");
             cfg.status = L<StatusEffectConfig>("Assets/Data/StatusEffects.asset");
@@ -195,6 +196,7 @@ namespace TFC.EditorTools
             cfg.catalog = L<ItemCatalog>("Assets/Data/ItemCatalog.asset");
             cfg.runes = L<RuneConfig>("Assets/Data/RuneConfig.asset");
             cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
+            cfg.cookedMeat = L<ItemDefinition>("Assets/Data/Items/CookedMeat.asset");
             cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
             cfg.floors = AssetDatabase.FindAssets("t:FloorConfig", new[] { "Assets/Data/Floors" }).Select(AssetDatabase.GUIDToAssetPath).Select(L<FloorConfig>).OrderBy(f => f.Floor).ToArray();
             const string t = "Assets/Textury/";
@@ -217,6 +219,11 @@ namespace TFC.EditorTools
                 statusPoison = S(t + "UI/Status_Poison.png"), statusSlow = S(t + "UI/Status_Slow.png"), hotbar = S(t + "UI/Hotbar.png"),
                 inventoryFrame = S(t + "UI/Hrac_INV.png"), chestFrame = S(t + "UI/Chest_INV.png"),
                 mouseLeft = S(t + "UI/MouseLeft.png"), mouseWheel = S(t + "UI/MouseWheel.png"), ring = S(t + "UI/Ring.png"),
+                skillRanged = S(t + "UI/Skill_Ranged.png"), skillMagic = S(t + "UI/Skill_Magic.png"), mouseRight = S(t + "UI/MouseRight.png"),
+                magicBolt = S(t + "MVP/MagicBolt.png"), fireball = S(t + "MVP/Fireball.png"), lightning = S(t + "MVP/Lightning.png"),
+                snare = S(t + "MVP/Snare.png"), iceTrap = S(t + "MVP/IceTrap.png"), crosshair = S(t + "MVP/Crosshair.png"),
+                guildStreet = S(t + "Village/GuildStreet.png"),
+                specialists = new[] { "Tracker", "Fence", "OldKnight", "Bowman", "Mage", "Priest" }.Select(n => S(t + "Village/" + n + ".png")).ToArray(),
                 cursor = L<Texture2D>(CursorPng),
             };
             cfg.dungeonTiles = LoadTileset();

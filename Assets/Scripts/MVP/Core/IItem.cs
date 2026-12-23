@@ -25,6 +25,11 @@ namespace TFC.Core
         float Defense { get; }
         /// <summary>Šance, že po snědení dojde k otravě (syrové maso).</summary>
         float PoisonChance { get; }
+        /// <summary>Druh zbraně (jen u typu Weapon).</summary>
+        WeaponKind WeaponKind => WeaponKind.Melee;
+        /// <summary>Pauza mezi útoky (s) a dostřel (dlaždice). 0 = výchozí úder zblízka.</summary>
+        float AttackCooldown => 0f;
+        float Range => 0f;
         /// <summary>Kolik run se do předmětu vejde (0–3, lepší předměty víc).</summary>
         int RuneSlots => 0;
         /// <summary>Runy vložené v předmětu.</summary>

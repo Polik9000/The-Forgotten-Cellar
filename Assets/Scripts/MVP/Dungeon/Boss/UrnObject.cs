@@ -35,7 +35,7 @@ namespace TFC.Game
         private void OnEnable() => Hittables.Register(this);
         private void OnDisable() => Hittables.Unregister(this);
 
-        public bool TakeDamage(float dmg, Vector2 from, bool magic = false, RuneEffects runes = default)
+        public bool TakeDamage(float dmg, Vector2 from, SkillId by = SkillId.Melee, RuneEffects runes = default)
         {
             if (!CanBeHit) return false;
             hp -= dmg;

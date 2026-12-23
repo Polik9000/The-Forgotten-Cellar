@@ -48,7 +48,7 @@ namespace TFC.Game
                 if (Body.CanFollow) guard.TurnTo(ToPlayer, dt);
                 if (!Body.InReach || !Body.CanFollow) Body.Approach(dt, def.Speed);
             }
-            if (swing.Tick(dt, CanStrike) && CanStrike) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+            if (swing.Tick(dt, CanStrike) && CanStrike) Body.HurtPlayer();
             if (IsSwinging) Body.Renderer.color = Color.Lerp(Color.white, EnemyController.WindupColor, swing.WindupProgress);
             shieldFlash -= dt;
             PlaceShield();

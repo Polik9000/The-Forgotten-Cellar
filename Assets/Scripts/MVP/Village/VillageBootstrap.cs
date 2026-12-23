@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 namespace TFC.Game
 {
-    /// <summary>Vesnice na jedné obrazovce (16×9 dlaždic): Martin (obchod), runotepec, studna, vstup do sklepa. Jeden objekt ve scéně Village.</summary>
+    /// <summary>Vesnice (32×9 dlaždic): na náměstí Martin (obchod), runotepec, studna a vstup do sklepa, vpravo ulice se specialisty. Jeden objekt ve scéně Village.</summary>
     public class VillageBootstrap : MonoBehaviour
     {
         [SerializeField] private GameConfig config;
@@ -13,6 +13,9 @@ namespace TFC.Game
         public PlayerController Player { get; private set; }
         public ShopUI Shop { get; private set; }
         public RunesmithUI RunePanel { get; private set; }
+        public AbilitiesUI Abilities { get; private set; }
+        /// <summary>Specialisté v pořadí SpecialistId.</summary>
+        public Interactable[] Teachers { get; private set; }
         public HudController Hud { get; private set; }
         public PauseMenu Pause { get; private set; }
         public Interactable MartinTalk { get; private set; }
@@ -25,6 +28,10 @@ namespace TFC.Game
         public bool Built { get; private set; }
 
         private const float BackgroundWidth = 16f, BackgroundHeight = 9f;
+        /// <summary>Náměstí a za ním ulice specialistů, každá část na jednu obrazovku.</summary>
+        private const float VillageWidth = 32f;
+        /// <summary>Kde specialisté stojí (pořadí SpecialistId): před svou chatou, vozem, cvičištěm, věží a kaplí.</summary>
+        private static readonly Vector2[] TeachersAt = { new Vector2(19.2f, 4.6f), new Vector2(21f, 4.6f), new Vector2(23.2f, 4.5f), new Vector2(25f, 4.5f), new Vector2(27.6f, 4.6f), new Vector2(29.9f, 4.6f) };
         /// <summary>Blíž už kamera nesmí, aby hráč na spodním okraji vesnice nezmizel z obrazu (na hodně širokém monitoru zůstanou pruhy).</summary>
         private const float ClosestCamera = 4.1f;
         private Camera cam;
@@ -50,7 +57,8 @@ namespace TFC.Game
             World.EnsureGlobalLight();
 
             World.MakeSprite("Background", art.villageBackground, new Vector3(8, 4.5f, 0), -100);
-            MakeBounds(0.8f, 15.2f, 0.7f, 5.3f);
+            World.MakeSprite("GuildStreet", art.guildStreet, new Vector3(24, 4.5f, 0), -100);
+            MakeBounds(0.8f, VillageWidth - 0.8f, 0.7f, 5.3f);
 
             var well = World.MakeSprite("VillageWell", art.villageWell, new Vector3(3.8f, 2.3f, 0), 0);
             well.AddComponent<YSort>();
@@ -84,11 +92,16 @@ namespace TFC.Game
             table.transform.position = RunesmithAt + new Vector3(0, -0.2f, 0);
             table.AddComponent<BoxCollider2D>().size = new Vector2(1.8f, 1.1f);
 
+            Teachers = new Interactable[TeachersAt.Length];
+            for (int i = 0; i < TeachersAt.Length; i++) Teachers[i] = MakeTeacher((SpecialistId)i, art.specialists[i], TeachersAt[i]);
+
             Player = PlayerController.Create(config, new Vector2(8, 2.4f), InputSource);
             Shop = ShopUI.Create(config, cam);
             MartinTalk.onUse = () => Shop.Open();
             RunePanel = RunesmithUI.Create(config, cam);
             RunesmithTalk.onUse = () => RunePanel.Open();
+
+            Abilities = AbilitiesUI.Create(config, cam);
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
@@ -100,7 +113,27 @@ namespace TFC.Game
         /// <summary>V okně širším než 16:9 se kamera přiblíží, aby vedle pozadí nebyla vidět černá. Okno jde měnit i za běhu.</summary>
         private void LateUpdate()
         {
-            if (Built) cam.orthographicSize = Mathf.Clamp(BackgroundWidth / 2f / cam.aspect, ClosestCamera, BackgroundHeight / 2f);
+            if (!Built) return;
+            cam.orthographicSize = Mathf.Clamp(BackgroundWidth / 2f / cam.aspect, ClosestCamera, BackgroundHeight / 2f);
+            // kamera jde za hráčem jen do strany a nevyjede z vesnice
+            float half = Mathf.Min(cam.orthographicSize * cam.aspect, VillageWidth / 2f);
+            var at = cam.transform.position;
+            at.x = Mathf.Lerp(at.x, Mathf.Clamp(Player.transform.position.x, half, VillageWidth - half), 1f - Mathf.Exp(-8f * Time.deltaTime));
+            cam.transform.position = at;
+        }
+
+        private Interactable MakeTeacher(SpecialistId id, Sprite sprite, Vector2 at)
+        {
+            var go = World.MakeSprite("Specialist" + id, sprite, at, 0);
+            go.AddComponent<YSort>();
+            var talk = go.AddComponent<Interactable>();
+            talk.radius = 1.6f;
+            talk.prompt = () => Loc.F("F: Learn from: {0}", AbilitiesUI.TeacherName(id));
+            talk.onUse = () => Abilities.OpenTeacher(id);
+            var body = new GameObject("SpecialistCollider") { layer = Mathf.Max(0, LayerMask.NameToLayer("walls")) };
+            body.transform.position = at + new Vector2(0, -0.4f);
+            body.AddComponent<BoxCollider2D>().size = new Vector2(0.9f, 0.7f);
+            return talk;
         }
 
         /// <summary>Střed stánku v pixelech pozadí vesnice (240×135 px na 16×9 jednotek, 15 px = 1 jednotka, počátek vlevo nahoře).</summary>

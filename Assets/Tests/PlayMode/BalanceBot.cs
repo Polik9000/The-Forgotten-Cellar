@@ -344,7 +344,7 @@ namespace TFC.Tests.PlayMode
         private static bool AnyInReach(Vector2 pos)
         {
             foreach (var h in Hittables.All)
-                if (h.CanBeHit && Vector2.Distance(pos, h.Position) - h.ExtraReach <= PlayerController.AttackReach - 0.2f) return true;
+                if (h.CanBeHit && Vector2.Distance(pos, h.Position) - h.ExtraReach <= Reach && (!Ranged || !LineOfSight.Blocked(pos, h.Position))) return true;
             return false;
         }
 
@@ -357,6 +357,7 @@ namespace TFC.Tests.PlayMode
                 Vector2 pos = P.transform.position;
                 if (!Evade(pos, false) && nav.Step(dg.Floor.Passable, pos, target, tol, Dt)) break;
                 if (AnyInReach(pos)) input.Attack();
+                UseAbility(pos);
                 yield return Tick();
                 t += Dt;
             }
@@ -379,9 +380,10 @@ namespace TFC.Tests.PlayMode
                 }
                 if (target == null) break;
                 if (Evade(pos, true)) { }
-                else if (best > Standoff(target) + 0.1f) nav.Step(dg.Floor.Passable, pos, target.transform.position, Standoff(target), Dt);
+                else if (best > Standoff(target) + 0.1f || (Ranged && LineOfSight.Blocked(pos, target.transform.position))) nav.Step(dg.Floor.Passable, pos, target.transform.position, Standoff(target), Dt);
                 else { input.Move = Vector2.zero; nav.Reset(); }
                 if (AnyInReach(pos)) input.Attack();
+                UseAbility(pos);
                 yield return Tick();
                 t += Dt;
             }
@@ -504,10 +506,12 @@ namespace TFC.Tests.PlayMode
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();
                     }
-                    else if (haveTarget && best > 1.3f) nav.Step(dg.Floor.Passable, pos, tpos, 1.2f, Dt);
+                    else if (haveTarget && (best > (Ranged ? 4.5f : 1.3f) || (Ranged && LineOfSight.Blocked(pos, tpos)))) nav.Step(dg.Floor.Passable, pos, tpos, Ranged ? 1.5f : 1.2f, Dt);
+                    else if (Ranged && tactic == BossTactic.Dodge && best < 3f) { input.Move = FleeDir(pos, tpos); nav.Reset(); }
                     else { input.Move = Vector2.zero; nav.Reset(); }
 
                     if (AnyInReach(pos)) input.Attack();
+                UseAbility(pos);
                     yield return Tick();
                 }
             }

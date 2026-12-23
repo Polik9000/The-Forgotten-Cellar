@@ -12,7 +12,7 @@ namespace TFC.Game
     /// </summary>
     public class CharacterWindow : MenuWindow
     {
-        private const float CardWidth = 108, Height = 142, PortraitWidth = 28, PortraitHeight = 60;
+        private const float CardWidth = 78, Height = 142, PortraitWidth = 28, PortraitHeight = 60;
 
         private readonly List<(PlayerDefinition who, TextMeshProUGUI text)> stats = new List<(PlayerDefinition, TextMeshProUGUI)>();
 
@@ -40,21 +40,22 @@ namespace TFC.Game
 
         private void Card(Transform frame, GameConfig cfg, float x, PlayerDefinition who, Action<PlayerDefinition> choose)
         {
-            PixelUi.Fill(frame, x + 5, 21, PortraitWidth, PortraitHeight, Color.black);
-            PixelUi.Fill(frame, x + 6, 22, PortraitWidth - 2, PortraitHeight - 2, PixelUi.Unchosen);
-            var picture = PixelUi.Icon(frame, x + 5, 21, PortraitWidth, PortraitHeight);
+            PixelUi.Fill(frame, x + 3, 21, PortraitWidth, PortraitHeight, Color.black);
+            PixelUi.Fill(frame, x + 4, 22, PortraitWidth - 2, PortraitHeight - 2, PixelUi.Unchosen);
+            var picture = PixelUi.Icon(frame, x + 3, 21, PortraitWidth, PortraitHeight);
             picture.sprite = who.SpriteRight;
             picture.color = Color.white;
             // postavy jsou vysoké 25 px, tady dvakrát zvětšené; zloděj je v souboru mnohem větší, proto pevná výška a šířka podle ní
             var size = who.SpriteRight.rect.size;
             picture.rectTransform.sizeDelta = new Vector2(50f * size.x / size.y, 50f) * PixelUi.Scale;
 
-            PixelUi.Label(frame, cfg.font, x + 38, 21, CardWidth - 41, 10, TextSize, TextAlignmentOptions.Left).text = who.DisplayName;
-            stats.Add((who, PixelUi.Label(frame, cfg.font, x + 38, 32, CardWidth - 41, 34, 12, TextAlignmentOptions.TopLeft)));
+            PixelUi.Label(frame, cfg.font, x + 34, 21, CardWidth - 35, 10, TextSize, TextAlignmentOptions.Left).text = who.DisplayName;
+            stats.Add((who, PixelUi.Label(frame, cfg.font, x + 34, 32, CardWidth - 35, 30, 10, TextAlignmentOptions.TopLeft)));
             for (int i = 0; i < who.StartingItems.Count; i++)
-                PixelUi.SetIcon(PixelUi.Icon(frame, x + 38 + 17 * i, 66, 15, 15), who.StartingItems[i].Icon);
-            PixelUi.Label(frame, cfg.font, x + 5, 83, CardWidth - 8, 18, 11, TextAlignmentOptions.TopLeft).Localize(who.DescriptionKey);
-            PixelUi.Button(frame, cfg.font, x + (CardWidth - 80) / 2, 102, 80, 14, who.ClassNameKey, TextSize, () => choose(who));
+                PixelUi.SetIcon(PixelUi.Icon(frame, x + 34 + 17 * i, 64, 15, 15), who.StartingItems[i].Icon);
+            if (who.StartingAbilities.Count > 0) PixelUi.SetIcon(PixelUi.Icon(frame, x + 34 + 17 * who.StartingItems.Count, 64, 15, 15), who.StartingAbilities[0].Icon);
+            PixelUi.Label(frame, cfg.font, x + 3, 82, CardWidth - 5, 19, 9, TextAlignmentOptions.TopLeft).Localize(who.DescriptionKey);
+            PixelUi.Button(frame, cfg.font, x + (CardWidth - 72) / 2, 102, 72, 14, who.ClassNameKey, TextSize, () => choose(who));
         }
 
         public override void Open()

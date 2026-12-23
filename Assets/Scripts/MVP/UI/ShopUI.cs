@@ -108,7 +108,7 @@ namespace TFC.Game
             foreach (Transform t in sellList) Destroy(t.gameObject);
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
             float y = 0;
-            foreach (var item in config.shop.Stock)
+            foreach (var item in GameSession.Stock)
             {
                 var it = item;
                 Row(buyList, ref y, it, it.DisplayName, Loc.F("Buy {0}", it.BuyPrice), BuyColor, () => Buy(it));

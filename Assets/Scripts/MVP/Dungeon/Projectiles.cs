@@ -50,6 +50,90 @@ namespace TFC.Game
         public float damage;
         public string source;
 
-        protected override void OnHit() => player.Hurt(damage, source);
+        protected override void OnHit() => player.Hurt(damage, source, (Vector2)transform.position - velocity);
+    }
+
+    /// <summary>Střela hráče (šíp, kouzelný výboj, ohnivá koule): zraní první nepřátele v cestě, zastaví ji zeď.</summary>
+    public class PlayerProjectile : MonoBehaviour
+    {
+        /// <summary>Poloměr, ve kterém střela zasáhne tělo nepřítele (dlaždice).</summary>
+        private const float HitDistance = 0.55f;
+
+        public Vector2 velocity;
+        public float range, damage;
+        public SkillId by;
+        public RuneEffects runes;
+        /// <summary>Proletí nepřítelem a letí dál.</summary>
+        public bool pierce;
+        /// <summary>Po dopadu zraní všechny do téhle vzdálenosti (0 = jen zasaženého).</summary>
+        public float blast;
+        /// <summary>Kde smí letět. Ze startovní místnosti střela ven nevyletí: nepřátelé do ní nesmí, takže by je šlo beztrestně postřílet.</summary>
+        public Rect? cage;
+        public System.Action<bool> Landed;
+
+        private readonly System.Collections.Generic.HashSet<IHittable> struck = new System.Collections.Generic.HashSet<IHittable>();
+
+        private void Update()
+        {
+            if (!Step(Time.deltaTime)) Destroy(gameObject);
+        }
+
+        /// <summary>Jeden krok letu. Vrací false, když střela skončila.</summary>
+        public bool Step(float dt)
+        {
+            Vector2 from = transform.position, p = from + velocity * dt;
+            range -= velocity.magnitude * dt;
+            bool stopped = range <= 0 || (cage.HasValue && !cage.Value.Contains(p)) || LineOfSight.Blocked(from, p);
+            if (!stopped) transform.position = p;
+            foreach (var h in Hittables.Copy())
+            {
+                if (!h.CanBeHit || struck.Contains(h) || DistanceTo(h, transform.position) > HitDistance + h.ExtraReach) continue;
+                struck.Add(h);
+                if (blast > 0) { stopped = true; break; }
+                Landed?.Invoke(h.TakeDamage(damage, from, by, runes));
+                if (!pierce) return false;
+            }
+            if (stopped && blast > 0) Explode(transform.position, blast, damage, by, runes);
+            return !stopped;
+        }
+
+        private static float DistanceTo(IHittable h, Vector2 p)
+        {
+            Vector2 at = h.Position;
+            at.y = Mathf.Clamp(p.y, at.y, at.y + h.Height);
+            return Vector2.Distance(at, p);
+        }
+
+        public static void Explode(Vector2 at, float radius, float damage, SkillId by, RuneEffects runes)
+        {
+            foreach (var h in Hittables.Copy())
+                if (h.CanBeHit && DistanceTo(h, at) <= radius + h.ExtraReach && !LineOfSight.Blocked(at, h.Position)) h.TakeDamage(damage, at, by, runes);
+        }
+    }
+
+    /// <summary>Past, kterou položil hráč: sklapne pod prvním nepřítelem, zraní ho a omráčí nebo zmrazí.</summary>
+    public class PlayerTrap : MonoBehaviour
+    {
+        private const float TriggerDistance = 0.7f, Arming = 0.3f;
+
+        public float damage, stun, radius, life = 30f;
+        public SkillId by;
+        public RuneEffects runes;
+        private float age;
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            if (age < Arming) return;
+            if (age > life) { Destroy(gameObject); return; }
+            if (Hittables.Nearest(transform.position, TriggerDistance, h => h is EnemyController) == null) return;
+            foreach (var h in Hittables.Copy())
+            {
+                if (!h.CanBeHit || Vector2.Distance(transform.position, h.Position) - h.ExtraReach > radius) continue;
+                h.TakeDamage(damage, transform.position, by, runes);
+                if (stun > 0 && h is EnemyController e) e.Stun(stun);
+            }
+            Destroy(gameObject);
+        }
     }
 }

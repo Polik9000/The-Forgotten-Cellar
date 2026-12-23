@@ -1,5 +1,18 @@
 # BLOCKED
 
+## Plná hra podle části A (větev `feature/plna-hra`, od 23. 12. 2026): co jsem zvolil
+Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
+
+- **Druhá schopnost je na klávese Q** a patří tam jen kouzla, až po naučení Druhého kouzla. Okno schopností je na K.
+- **Manu mají všechny třídy** (mág 20, ostatní 8–10), jinak by se nemág neměl proč učit kouzla. Hůl střílí slabý výboj zadarmo, luk nepotřebuje šípy.
+- **Startovní schopnosti:** zloděj úskok, rytíř blok, mág ohnivá koule a Vaření, lukostřelec odskok. Strop skillu tím nezvedají, ten se platí zvlášť.
+- **Průstřel je strop 20** (tak je v tabulce A8), proto s ním lukostřelec nezačíná, i když ho A4 nabízí jako jednu z možností.
+- **Vaření je pasivní:** syrové maso se upeče samo při jídle, když na to má hráč manu.
+- **Truhly i Martin dávají jen zbraně třídy, za kterou hraješ.** Ostatní věci jsou společné.
+- **Ceny:** schopnosti 15–35 mincí, strop 10 za 30, strop 20 za 110. Vychází to z výdělku v `docs/balance-bot-2026-12-23.md`.
+- **Ze startovní místnosti patra střely ven neletí.** Nepřátelé do ní nesmějí, takže by je odtud šlo beztrestně postřílet.
+- **Mág se jmenuje Kuba (A4), rytíř a lukostřelec jméno nemají.** Sprity mága, lukostřelce, specialistů, luků, holí a ikon jsou ze skriptu, na překreslení.
+
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)
 Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu jsem zvolil výchozí řešení a jde změnit.
 

@@ -9,6 +9,8 @@ namespace TFC.Core
         public int Coins { get; set; }
         public Inventory Inventory { get; }
         public SkillSet Skills { get; }
+        /// <summary>Naučené schopnosti a co je na pravém tlačítku.</summary>
+        public AbilityBook Abilities { get; } = new AbilityBook();
         /// <summary>Předmět čekající ve studni ve vesnici (max 1).</summary>
         public IItem WellItem { get; set; }
         public bool IntroSeen { get; set; }

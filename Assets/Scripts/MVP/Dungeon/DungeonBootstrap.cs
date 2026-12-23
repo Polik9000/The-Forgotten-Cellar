@@ -30,6 +30,7 @@ namespace TFC.Game
         public MiniMap Map { get; private set; }
         public ChestUI ChestPanel { get; private set; }
         public WellUI WellPanel { get; private set; }
+        public AbilitiesUI Abilities { get; private set; }
         public PauseMenu Pause { get; private set; }
         public IPlayerInput InputSource { get; set; }
         public List<EnemyController> Enemies { get; } = new List<EnemyController>();
@@ -88,6 +89,7 @@ namespace TFC.Game
 
             Player = PlayerController.Create(config, startPos, InputSource);
             Player.Died += OnPlayerDied;
+            if (!IsBossArena) Player.ShotCage = () => World.InsideRoom(Player.transform.position, Layout.Start.Pos) ? Floor.Rooms[Layout.Start.Id].Interior : (Rect?)null;
 
             if (!IsBossArena)
             {
@@ -103,6 +105,7 @@ namespace TFC.Game
             if (!IsBossArena) Map = MiniMap.Create(Hud.Canvas.transform, this);
             ChestPanel = ChestUI.Create(config, Cam);
             WellPanel = WellUI.Create(config, Cam, SendToWell);
+            Abilities = AbilitiesUI.Create(config, Cam);
             Pause = PauseMenu.Create(config, Cam, Player, () => CanSuspend);
 
             UpdateCurrentRoom();
@@ -191,7 +194,7 @@ namespace TFC.Game
         /// <summary>Vylosuje obsah jedné truhly téhle vrstvy a zapamatuje si, jaká výbava už v téhle výpravě padla.</summary>
         private LootResult RollChest()
         {
-            var loot = FloorCfg.Layer.ChestLoot.Create().Roll(GameSession.Rng, AlreadyHaveGear, GameSession.State.Skills.LootLuck);
+            var loot = FloorCfg.Layer.ChestLoot.Create().Roll(GameSession.Rng, AlreadyHaveGear, GameSession.State.Skills.LootLuck.Plus(GameSession.Power(AbilityId.LuckyHand)));
             foreach (var item in loot.Items) GameSession.State.Run.MarkGearFound(item);
             return loot;
         }
@@ -234,6 +237,7 @@ namespace TFC.Game
         private static bool AlreadyHaveGear(IItem candidate)
         {
             var st = GameSession.State;
+            if (!GameSession.Suits(candidate)) return true; // zbraň jiné třídy: do truhly nepatří
             if (st.Run != null && st.Run.WasGearFound(candidate)) return true;
             if (st.WellItem != null && st.WellItem.Id == candidate.Id) return true;
             foreach (var it in st.Inventory.AllItems()) if (it.Id == candidate.Id) return true;
@@ -362,6 +366,7 @@ namespace TFC.Game
         {
             if (ChestPanel.IsOpen) ChestPanel.Close();
             if (WellPanel.IsOpen) WellPanel.Close();
+            Abilities.Close();
             Hud.CloseInventory();
         }
 
@@ -413,11 +418,12 @@ namespace TFC.Game
             UpdateCurrentRoom();
             if (Player.IsDead) return;
             // hlad a jed
-            float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.State.Skills.HungerMultiplier);
+            float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.State.Skills.HungerMultiplier
+                * (1f - GameSession.Power(AbilityId.Endurance)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));
             if (starve > 0) Player.HurtTrue(starve, "hunger");
             int regen = GameSession.Hunger.Regen(Time.deltaTime, GameSession.PlayerHp < GameSession.Stats.MaxHp);
-            if (regen > 0) GameSession.PlayerHp = Mathf.Min(GameSession.Stats.MaxHp, GameSession.PlayerHp + regen);
-            if (GameSession.Poison.IsActive) { float d = GameSession.Poison.Tick(Time.deltaTime); if (d > 0) Player.HurtTrue(d, "poison"); }
+            if (regen > 0 && !Player.IsCursed) GameSession.PlayerHp = Mathf.Min(GameSession.Stats.MaxHp, GameSession.PlayerHp + regen);
+            if (GameSession.Poison.IsActive) { float d = GameSession.Poison.Tick(Time.deltaTime) * (1f - GameSession.Power(AbilityId.PoisonResistance)); if (d > 0) Player.HurtTrue(d, "poison"); }
             GameSession.Slow.Tick(Time.deltaTime);
         }
     }

@@ -16,6 +16,8 @@ namespace TFC.Core
         public float ExtraItem { get; }
         public float BetterItem { get; }
         public LootLuck(float extraItem, float betterItem) { ExtraItem = extraItem; BetterItem = betterItem; }
+        /// <summary>Totéž s větší šancí na předmět navíc (Šťastná ruka).</summary>
+        public LootLuck Plus(float extraItem) => new LootLuck(ExtraItem + extraItem, BetterItem);
     }
 
     /// <summary>

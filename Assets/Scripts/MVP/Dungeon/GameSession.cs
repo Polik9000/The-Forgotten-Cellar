@@ -110,6 +110,7 @@ namespace TFC.Game
             if (character == null) character = config.characters[0];
             var state = GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, character.StartingItems.ToArray<IItem>());
             state.CharacterId = character.Id;
+            foreach (var a in character.StartingAbilities) state.Abilities.Learn(a);
             SetState(config, state);
             AutoSave.Save(State, SaveReason.NewGame);
         }
@@ -174,6 +175,9 @@ namespace TFC.Game
             Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
             Rng = new System.Random(NextRunSeed != 0 ? NextRunSeed : Environment.TickCount);
             PlayerHp = Stats.MaxHp;
+            // uložená hra z doby před schopnostmi: co třída umí od začátku, se doplní
+            foreach (var a in Character.StartingAbilities) State.Abilities.Learn(a);
+            Mana = new ManaPool(MaxMana);
             UiOpen = false;
             if (!quitHooked)
             {
@@ -189,6 +193,7 @@ namespace TFC.Game
             int seed = NextRunSeed != 0 ? NextRunSeed : Rng.Next(1, int.MaxValue);
             AutoSave.StartRun(State, seed, Config.Plan());
             Hunger.Refill();
+            Mana.Refill();
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
             GameEvents.RaiseRunStarted(seed);
@@ -261,10 +266,55 @@ namespace TFC.Game
             GameEvents.RaiseSkillLevelUp(skill.ToString().ToLowerInvariant(), level);
         }
 
-        /// <summary>Hráč zabil nepřítele: XP do Boje na blízko (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
-        public static void AwardKill(float enemyXp, int floor)
+        /// <summary>Hráč zabil nepřítele: XP do skillu, kterým útočil (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
+        public static void AwardKill(float enemyXp, int floor, SkillId by = SkillId.Melee)
         {
-            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0) AnnounceLevel(SkillId.Melee);
+            if (State.Skills.OnEnemyKilled(enemyXp, floor, by) > 0) AnnounceLevel(by);
+            if (by == SkillId.Magic) Mana.SetMax(MaxMana);
+        }
+
+        // ---------------- schopnosti a mana ----------------
+
+        public static ManaPool Mana { get; private set; }
+        private static float MaxMana => Character.BaseMana + State.Skills.ManaBonus;
+
+        public static bool Knows(AbilityId id) => State != null && State.Abilities.Has(id);
+        /// <summary>Síla naučené schopnosti z assetu, 0 = hráč ji neumí.</summary>
+        public static float Power(AbilityId id) => Knows(id) ? Config.skills.Ability(id).Power : 0f;
+
+        public static void TickMana(float dt) => Mana.Tick(dt, Config.skills.ManaRegen * (Mana.Max / Character.BaseMana));
+
+        public static void SpendMana(float cost)
+        {
+            Mana.TrySpend(cost);
+            // ve vesnici by šlo kouzlit donekonečna bez hladu
+            if (!State.IsOnRun || State.Skills.OnManaSpent(cost) <= 0) return;
+            Mana.SetMax(MaxMana);
+            AnnounceLevel(SkillId.Magic);
+        }
+
+        /// <summary>Specialista naučí schopnost (a u stropu zvedne skill). Uloží se.</summary>
+        public static LearnResult Learn(AbilityDefinition ability)
+        {
+            var res = AutoSave.Learn(State, ability, ability.Price);
+            if (res == LearnResult.Ok) GameEvents.RaiseAbilityLearned(ability.Key);
+            return res;
+        }
+
+        /// <summary>Hodí se tahle zbraň postavě? Truhly i Martin dávají každé třídě jen její zbraně; ostatní věci se hodí vždycky.</summary>
+        public static bool Suits(IItem item) => item.Type != ItemType.Weapon || item.WeaponKind == Character.Weapon;
+
+        /// <summary>Co Martin nabízí téhle postavě.</summary>
+        public static System.Collections.Generic.IEnumerable<ItemDefinition> Stock => Config.shop.Stock.Where(Suits);
+
+        /// <summary>Vaření: syrové maso v ruce se před jídlem upeče, když na to je mana.</summary>
+        private static IItem Cook(IItem food)
+        {
+            if (food.Id != Config.rawMeat.Id || !Knows(AbilityId.Cooking) || !FoodRules.IsHungry(Hunger)) return food;
+            float cost = Config.skills.Ability(AbilityId.Cooking).ManaCost;
+            if (Mana.Value < cost) return food;
+            SpendMana(cost);
+            return Config.cookedMeat;
         }
 
         /// <summary>Hráč ušel kus kobky po svých: XP do Chůze. Ve vesnici ne, tam by šlo chodit donekonečna bez hladu.</summary>
@@ -321,6 +371,7 @@ namespace TFC.Game
             if (item.Type == ItemType.Food)
             {
                 // s plným hladem (vždy ve vesnici) se nejí, jídlo zůstane na výpravu
+                item = Cook(item);
                 var res = FoodRules.TryEat(Hunger, item, Rng);
                 if (res == FoodResult.NotHungry) { Say(Loc.T("You are not hungry.")); return false; }
                 inv.Remove(slot);

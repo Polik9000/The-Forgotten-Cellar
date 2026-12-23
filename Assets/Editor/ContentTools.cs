@@ -19,9 +19,11 @@ namespace TFC.EditorTools
         [MenuItem("TFC/Content/Build all (characters, crypts, layers)")]
         public static void BuildAll()
         {
+            BuildAbilities();
             BuildCharacters();
             BuildRunes();
             BuildCryptLoot();
+            BuildRangedClasses();
             BuildCryptEnemies();
             EnemyPrefabTools.BuildEnemyPrefabs();
             RoomTools.BuildCryptRooms();
@@ -36,6 +38,70 @@ namespace TFC.EditorTools
         private static Sprite Sprite(string path) => AssetKit.Load<Sprite>(path);
         private static ItemDefinition Item(string file) => AssetKit.Load<ItemDefinition>(Items + file + ".asset");
         private static EnemyDefinition Enemy(string file) => AssetKit.Load<EnemyDefinition>(Enemies + file + ".asset");
+
+        // ---------------- schopnosti (A8) ----------------
+
+        private const string AbilityAssets = "Assets/Data/Abilities/";
+        private static AbilityDefinition Ability(AbilityId id) => AssetKit.Load<AbilityDefinition>(AbilityAssets + id + ".asset");
+
+        /// <summary>
+        /// Čísla na konci řádku: mana, přebití (s), síla, trvání (s), dosah. Síla je u útoků násobič poškození, u pasivních bonus nebo šance.
+        /// Zvláštní význam: Dodge a Backstep: dosah = délka skoku, síla = jak dlouho po něm ještě chrání. Sprint: dosah = násobič hladu.
+        /// Block: dosah = násobič rychlosti chůze. Bleeding a PoisonArrows: dosah = zranění za sekundu jako díl poškození zbraně.
+        /// LayTrap: dosah = kolik pastí smí ležet. ChainLightning: trvání = kolik cílů. Fireball: trvání = hoření jako díl síly.
+        /// IceTrap: trvání = zpomalení. Regeneration: trvání = po kolika sekundách přibude síla HP.
+        /// </summary>
+        private static void BuildAbilities()
+        {
+            void A(AbilityId id, string name, string text, AbilityKind kind, SkillId skill, SpecialistId teacher, int level, int price, bool cap,
+                float mana, float cooldown, float power, float duration, float range) =>
+                AssetKit.Ensure<AbilityDefinition>(AbilityAssets + id + ".asset", ("id", id.ToString()), ("displayName", name), ("description", text),
+                    ("icon", Sprite(Art + "UI/Ability_" + id + ".png")), ("kind", kind), ("skill", skill), ("teacher", teacher), ("requiredLevel", level), ("price", price),
+                    ("raisesCap", cap), ("manaCost", mana), ("cooldown", cooldown), ("power", power), ("duration", duration), ("range", range));
+
+            A(AbilityId.Dodge, "Dodge", "A quick roll. Nothing hits you while you roll.", AbilityKind.Press, SkillId.Walking, SpecialistId.Tracker, 10, 30, true, 0, 1.6f, 0.1f, 0.18f, 2.4f);
+            A(AbilityId.Sprint, "Sprint", "Hold to run faster. You get hungry sooner.", AbilityKind.Hold, SkillId.Walking, SpecialistId.Tracker, 20, 110, true, 0, 0, 0.45f, 0, 2.5f);
+            A(AbilityId.Orientation, "Orientation", "The map shows the whole floor and the stairs down.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 3, 18, false, 0, 0, 1, 0, 0);
+            A(AbilityId.SilentStep, "Silent Step", "Monsters notice you from half the distance.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 5, 25, false, 0, 0, 0.45f, 0, 0);
+            A(AbilityId.Endurance, "Endurance", "You get hungry a quarter slower.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 7, 30, false, 0, 0, 0.25f, 0, 0);
+            A(AbilityId.LightFoot, "Light Foot", "Webs and frost slow you much less.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 8, 30, false, 0, 0, 0.65f, 0, 0);
+            A(AbilityId.ThiefsEye, "Thief's Eye", "Unopened chests show on the map.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 10, 30, true, 0, 0, 1, 0, 0);
+            A(AbilityId.LuckyHand, "Lucky Hand", "Chests often hold one more item.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 20, 110, true, 0, 0, 0.6f, 0, 0);
+            A(AbilityId.Butcher, "Butcher", "Animals drop meat almost twice as often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 3, 15, false, 0, 0, 0.8f, 0, 0);
+            A(AbilityId.HeavyStrike, "Heavy Strike", "A slow swing that hits very hard.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 10, 30, true, 0, 3, 2.8f, 0.4f, 0.3f);
+            A(AbilityId.Spin, "Spin", "Hits everyone around you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 20, 110, true, 0, 4, 1.9f, 0, 0.5f);
+            A(AbilityId.Bleeding, "Bleeding", "Some of your hits leave a bleeding wound.", AbilityKind.Passive, SkillId.Melee, SpecialistId.Knight, 3, 18, false, 0, 0, 0.3f, 0, 0.25f);
+            A(AbilityId.ShieldBash, "Shield Bash", "Stuns whoever stands in front of you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 5, 25, false, 0, 4, 0.8f, 1.2f, 1.8f);
+            A(AbilityId.Counterattack, "Counterattack", "After you are hit, your next hit is much stronger.", AbilityKind.Passive, SkillId.Melee, SpecialistId.Knight, 7, 30, false, 0, 0, 0.6f, 2, 0);
+            A(AbilityId.CritChance, "Critical Hits", "Your weapons sometimes hit half again as hard.", AbilityKind.Passive, SkillId.Melee, SpecialistId.Knight, 8, 35, false, 0, 0, 0.15f, 0, 0);
+            A(AbilityId.CritBonus, "Deadly Hits", "Critical hits do twice the damage.", AbilityKind.Passive, SkillId.Melee, SpecialistId.Knight, 14, 70, false, 0, 0, 0.5f, 0, 0);
+            A(AbilityId.Aiming, "Aiming", "Stand still for a moment and your arrows hit harder.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 10, 30, true, 0, 0, 0.4f, 0.5f, 0);
+            A(AbilityId.PiercingShot, "Piercing Shot", "An arrow that flies through everyone in its way.", AbilityKind.Press, SkillId.Ranged, SpecialistId.Archer, 20, 110, true, 0, 3, 1.7f, 0, 0);
+            A(AbilityId.Backstep, "Backstep", "Jump back from danger. Nothing hits you in the jump.", AbilityKind.Press, SkillId.Ranged, SpecialistId.Archer, 3, 18, false, 0, 2, 0.1f, 0.18f, 2.6f);
+            A(AbilityId.LayTrap, "Lay Trap", "A snare that wounds and holds the first one to step in.", AbilityKind.Press, SkillId.Ranged, SpecialistId.Archer, 5, 25, false, 0, 5, 2, 2, 2);
+            A(AbilityId.PoisonArrows, "Poison Arrows", "Some of your arrows are poisoned.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 7, 30, false, 0, 0, 0.35f, 0, 0.3f);
+            A(AbilityId.DoubleShot, "Double Shot", "Sometimes you loose two arrows at once.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 8, 35, false, 0, 0, 0.25f, 0, 0);
+            A(AbilityId.SecondSpell, "Second Spell", "Keep a second spell ready on the Q key.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 10, 30, true, 0, 0, 1, 0, 0);
+            A(AbilityId.ChargedSpell, "Charged Spell", "After a pause, your next spell is much stronger.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 20, 110, true, 0, 0, 0.6f, 4, 0);
+            A(AbilityId.Cooking, "Cooking", "Raw meat is cooked before you eat it. It never makes you sick.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 2, 15, false, 2, 0, 1, 0, 0);
+            A(AbilityId.Fireball, "Fireball", "Explodes and sets monsters on fire.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 20, false, 5, 1, 1.8f, 0.25f, 7);
+            A(AbilityId.Heal, "Healing", "Gives you back some health.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 4, 25, false, 12, 6, 5, 0, 0);
+            A(AbilityId.IceTrap, "Ice Trap", "Freezes the ground. Whoever steps in is hurt and slowed.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 6, 28, false, 6, 3, 1.6f, 0.5f, 1.8f);
+            A(AbilityId.ChainLightning, "Chain Lightning", "Jumps from one monster to the next.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 8, 35, false, 7, 2, 1.7f, 4, 6);
+            A(AbilityId.MagicShield, "Magic Shield", "Takes the next blows instead of you.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 7, 30, false, 10, 8, 8, 10, 0);
+            A(AbilityId.Block, "Block", "Hold to stop most of a blow from the front. You walk slowly.", AbilityKind.Hold, SkillId.Defense, SpecialistId.Knight, 10, 30, true, 0, 0, 0.8f, 0, 0.5f);
+            A(AbilityId.LastStand, "Last Stand", "Once per floor, a deadly blow leaves you alive.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 20, 110, true, 0, 0, 1, 0, 0);
+            A(AbilityId.Regeneration, "Regeneration", "You slowly heal in the dungeon.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 4, 25, false, 0, 0, 1, 14, 0);
+            A(AbilityId.PoisonResistance, "Poison Resistance", "Poison hurts you half as much.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 5, 25, false, 0, 0, 0.5f, 0, 0);
+            A(AbilityId.Thorns, "Thorns", "Whoever strikes you gets hurt too.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Knight, 7, 30, false, 0, 0, 1, 0, 0);
+            A(AbilityId.FirmStance, "Firm Stance", "You shake off stuns sooner.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Knight, 6, 25, false, 0, 0, 0.6f, 0, 0);
+
+            var skills = AssetKit.Load<SkillConfig>("Assets/Data/SkillConfig.asset");
+            var all = AssetDatabase.FindAssets("t:AbilityDefinition", new[] { "Assets/Data/Abilities" }).Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<AbilityDefinition>).OrderBy(a => a.Teacher).ThenBy(a => a.Skill).ThenBy(a => a.RequiredLevel).ToArray();
+            if (skills.Abilities.Count == 0) AssetKit.Set(skills, ("maxLevel", 30));
+            if (!skills.Abilities.SequenceEqual(all)) AssetKit.Set(skills, ("abilities", all));
+        }
 
         // ---------------- postavy (A4) ----------------
 
@@ -53,6 +119,46 @@ namespace TFC.EditorTools
                 ("description", "Lasts longer in a fight, but walks slower. Starts with an old sword."), ("maxHp", 24), ("moveSpeed", 4.25f), ("baseDefense", 1),
                 ("spriteRight", Sprite(Art + "rytir/KR.png")), ("spriteLeft", Sprite(Art + "rytir/KL.png")), ("startingItems", new[] { Item("OldSword") }),
                 ("introFirstPage", "Your commander never taught you much. How to hold a sword, how to take a blow, how to march until you drop.\n\nOn your last day, he pressed an old map into your hand."));
+        }
+
+        private static ItemDefinition Weapon(string file, string id, string name, ItemOrigin origin, WeaponKind kind, float damage, float cooldown, float range, int price, int runeSlots, Rarity rarity = Rarity.Common) =>
+            AssetKit.Ensure<ItemDefinition>(Items + file + ".asset", ("id", id), ("displayName", name), ("icon", Sprite(ItemArt + file + ".png")), ("type", ItemType.Weapon),
+                ("origin", origin), ("weaponKind", kind), ("damage", damage), ("attackCooldown", cooldown), ("range", range), ("buyPrice", price), ("runeSlots", runeSlots), ("rarity", rarity));
+
+        /// <summary>Mág a lukostřelec, jejich zbraně a co která třída umí od začátku.</summary>
+        private static void BuildRangedClasses()
+        {
+            var shortBow = Weapon("ShortBow", "short_bow", "Short Bow", ItemOrigin.Village, WeaponKind.Bow, 2, 0.7f, 6.5f, 0, 0);
+            var huntingBow = Weapon("HuntingBow", "hunting_bow", "Hunting Bow", ItemOrigin.Village, WeaponKind.Bow, 3, 0.7f, 7, 40, 0);
+            var elvenBow = Weapon("ElvenBow", "elven_bow", "Elven Bow", ItemOrigin.Dungeon, WeaponKind.Bow, 4, 0.65f, 7.5f, 0, 3, Rarity.Rare);
+            var oldStaff = Weapon("OldStaff", "old_staff", "Old Staff", ItemOrigin.Village, WeaponKind.Staff, 2, 0.75f, 5.5f, 0, 0);
+            var oakStaff = Weapon("OakStaff", "oak_staff", "Oak Staff", ItemOrigin.Village, WeaponKind.Staff, 3, 0.75f, 6, 40, 0);
+            var elvenStaff = Weapon("ElvenStaff", "elven_staff", "Elven Staff", ItemOrigin.Dungeon, WeaponKind.Staff, 4, 0.7f, 6.5f, 0, 3, Rarity.Rare);
+            AssetKit.Ensure<ItemDefinition>(Items + "CookedMeat.asset", ("id", "cooked_meat"), ("displayName", "Cooked Meat"), ("icon", Sprite(ItemArt + "CookedMeat.png")),
+                ("type", ItemType.Food), ("origin", ItemOrigin.Dungeon), ("nutrition", 25));
+
+            var shop = AssetKit.Load<ShopConfig>("Assets/Data/ShopConfig.asset");
+            if (!shop.Stock.Contains(huntingBow)) AssetKit.Set(shop, ("stock", shop.Stock.Concat(new[] { huntingBow, oakStaff }).ToArray()));
+            var crypt = AssetKit.Load<LootTableDefinition>(Loot + "CryptLoot.asset");
+            if (!crypt.Pool.Contains(elvenBow)) AssetKit.Set(crypt, ("pool", crypt.Pool.Concat(new[] { elvenBow, elvenStaff }).ToArray()));
+
+            AssetKit.Ensure<PlayerDefinition>(Characters + "Mage.asset", ("id", "mage"), ("displayName", "Kuba"), ("className", "Mage"),
+                ("description", "Weak body, strong spells. Starts with a staff, Fireball and Cooking."), ("maxHp", 17), ("moveSpeed", 4.75f), ("baseDefense", 0), ("baseMana", 20), ("weapon", WeaponKind.Staff),
+                ("spriteRight", Sprite(Art + "mag/R.png")), ("spriteLeft", Sprite(Art + "mag/L.png")), ("startingItems", new[] { oldStaff }),
+                ("startingAbilities", new[] { Ability(AbilityId.Fireball), Ability(AbilityId.Cooking) }),
+                ("introFirstPage", "The archmage taught you one spell and said the rest would come by itself. The other pupils only laughed.\n\nOn your last day, he pressed an old map into your hand."));
+            AssetKit.Ensure<PlayerDefinition>(Characters + "Archer.asset", ("id", "archer"), ("displayName", ""), ("className", "Archer"),
+                ("description", "Fast, and hits from afar. Starts with a short bow and Backstep."), ("maxHp", 18), ("moveSpeed", 5.4f), ("baseDefense", 0), ("baseMana", 10), ("weapon", WeaponKind.Bow),
+                ("spriteRight", Sprite(Art + "lukostrelec/R.png")), ("spriteLeft", Sprite(Art + "lukostrelec/L.png")), ("startingItems", new[] { shortBow }),
+                ("startingAbilities", new[] { Ability(AbilityId.Backstep) }),
+                ("introFirstPage", "The master hunter showed you how to draw a bow. He never showed you what to do when the beast does not fall.\n\nOn your last day, he pressed an old map into your hand."));
+
+            var thief = AssetKit.Load<PlayerDefinition>("Assets/Data/Player.asset");
+            if (thief.StartingAbilities.Count == 0)
+                AssetKit.Set(thief, ("startingAbilities", new[] { Ability(AbilityId.Dodge) }), ("trapDamage", 0.5f), ("stealBonus", 0.35f), ("description", "Quick on his feet. Starts with a dagger and Dodge."));
+            var knight = AssetKit.Load<PlayerDefinition>(Characters + "Knight.asset");
+            if (knight.StartingAbilities.Count == 0)
+                AssetKit.Set(knight, ("startingAbilities", new[] { Ability(AbilityId.Block) }), ("baseMana", 8), ("description", "Tough, but walks slower. Starts with an old sword and Block."));
         }
 
         // ---------------- runy (A8) ----------------

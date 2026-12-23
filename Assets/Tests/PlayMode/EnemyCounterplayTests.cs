@@ -241,7 +241,7 @@ namespace TFC.Tests.PlayMode
             float hp = ghost.Hp;
             ghost.TakeDamage(Hit, Origin);
             Assert.AreEqual(hp - Hit * 0.5f, ghost.Hp, 1e-3f, "nehmotného má zbraň zranit napůl");
-            ghost.TakeDamage(Hit, Origin, magic: true);
+            ghost.TakeDamage(Hit, Origin, SkillId.Magic);
             Assert.AreEqual(hp - Hit * 1.5f, ghost.Hp, 1e-3f, "magie platí vždy naplno");
             for (int i = 0; i < 1200 && !ai.IsSolid; i++) yield return null;
             Assert.IsTrue(ai.IsSolid, "duch k hráči nedošel nebo nezaútočil");

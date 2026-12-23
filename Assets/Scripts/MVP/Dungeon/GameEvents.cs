@@ -45,6 +45,10 @@ namespace TFC.Game
         public static event Action<string> EnemyHit;
         /// <summary>Nepřítel padl (Id nepřítele, patro).</summary>
         public static event Action<string, int> EnemyKilled;
+        /// <summary>Hráč použil schopnost (jméno AbilityId).</summary>
+        public static event Action<string> AbilityUsed;
+        /// <summary>Specialista naučil hráče schopnost (jméno AbilityId).</summary>
+        public static event Action<string> AbilityLearned;
         /// <summary>Runotepec vložil runu: id předmětu a id runy.</summary>
         public static event Action<string, string> RuneInserted;
         /// <summary>Hrobník oživil kostlivce (Id oživeného).</summary>
@@ -62,6 +66,8 @@ namespace TFC.Game
         /// <summary>Boss padl (délka boje v sekundách).</summary>
         public static event Action<float> BossDefeated;
 
+        public static void RaiseAbilityUsed(string id) => AbilityUsed?.Invoke(id);
+        public static void RaiseAbilityLearned(string id) => AbilityLearned?.Invoke(id);
         public static void RaiseRunStarted(int seed) => RunStarted?.Invoke(seed);
         public static void RaiseRunResumed(int floor) => RunResumed?.Invoke(floor);
         public static void RaiseFloorEntered(int floor, bool bossArena) => FloorEntered?.Invoke(floor, bossArena);

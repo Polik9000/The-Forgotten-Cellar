@@ -174,6 +174,9 @@ namespace TFC.Core
         public IReadOnlyList<string> RuneInserted(float t, string item, string rune)
             => Add(t, "rune_insert item=" + Word(item) + " rune=" + Word(rune));
 
+        public IReadOnlyList<string> AbilityLearned(float t, string ability)
+            => Add(t, "ability_learn ability=" + Word(ability));
+
         /// <summary>Hrobník oživil kostlivce.</summary>
         public IReadOnlyList<string> EnemyRevived(float t, string enemy)
             => Add(t, "enemy_revived enemy=" + Word(enemy));

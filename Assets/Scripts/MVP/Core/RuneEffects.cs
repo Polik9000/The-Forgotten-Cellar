@@ -54,6 +54,17 @@ namespace TFC.Core
             Speed = sum[(int)RuneKind.Wind];
         }
 
+        private RuneEffects(RuneEffects from, float burn, float poison, float slow)
+        {
+            this = from;
+            BurnPerSecond = Math.Max(from.BurnPerSecond, burn);
+            PoisonPerSecond = Math.Max(from.PoisonPerSecond, poison);
+            Slow = Math.Max(from.Slow, slow);
+        }
+
+        /// <summary>Totéž a k tomu účinek schopnosti (hořící koule, jedovatý šíp). Platí silnější z obou.</summary>
+        public RuneEffects And(float burn = 0f, float poison = 0f, float slow = 0f) => new RuneEffects(this, burn, poison, slow);
+
         public static RuneEffects Of(IEnumerable<IItem> used, RuneRules rules)
         {
             var sum = new float[6];

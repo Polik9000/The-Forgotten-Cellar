@@ -35,7 +35,8 @@ Pravé tlačítko myši nic nedělá (úskok ani blok v této verzi nejsou).
 6. **Elfí krypty (patra 5–7).** Jsou těžší než sklep, počítej s tím, že tam napoprvé umřeš. Čekají tam kostlivci, slizy, duch a hrobník a každý chce jiný postup. Zkus na ně přijít sám a zapiš si, co ti dalo zabrat.
 7. **Kostěný rytíř (patro 8).** Po smrti se složí zpátky, pokud mu v tom nezabráníš. Rozhlédni se po aréně.
 8. **Runy** bývají v truhlách krypt. Ve vesnici je runotepec vloží do zbraně nebo brnění (stojí to mince). Tři stejné runy spojí v silnější.
-9. **Skilly** jsou čtyři a rostou samy: Boj, Obrana, Chůze a Lootění. Vidíš je vlevo nahoře a v inventáři.
+9. **Skilly** jsou čtyři základní (Boj, Obrana, Chůze, Lootění) a dva pro střelce a mágy (Střelba, Magie). Rostou samy. Na úrovni 10 a 20 se zastaví, dokud ti strop za mince nezvedne specialista.
+   **Schopnosti:** pravé tlačítko myši (druhé kouzlo na Q). Učí je specialisté v ulici vpravo od Martina. Klávesa K ukáže, co umíš.
 10. **Aspoň jednou umři.** Ve vesnici zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Věci z kobky zmizí, i s runami, které v nich jsou.
 11. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Pokračovat**. Mince, předměty i skilly musí zůstat. Když hru zavřeš nebo odejdeš do hlavního menu během výpravy, počítá se to jako smrt.
 12. Hraj, dokud tě to baví. Až tě to bavit přestane, zapiš si, kdy a proč.
@@ -64,12 +65,13 @@ Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 ### Co je v logu nového (rozšíření za MVP)
 | Řádek | Kdy se zapíše |
 |---|---|
-| `run_start seed=… character=thief` | začátek výpravy, za koho se hraje (`thief`, `knight`) |
+| `run_start seed=… character=thief` | začátek výpravy, za koho se hraje (`thief`, `knight`, `mage`, `archer`) |
 | `floor_enter floor=5 boss=false layer=crypts` | vstup na patro, ve které vrstvě je (`cellar`, `crypts`) |
 | `skill_up skill=walking level=2` | nový level, nově i `walking` a `looting` |
 | `enemy_revived enemy=skeleton_soldier` | hrobník oživil kostlivce |
 | `mimic floor=7` | truhla byla mimik |
 | `boss_collapsed`, `boss_reassembled`, `urn_broken` | Kostěný rytíř se rozpadl, složil se zpátky, hráč rozbil urnu |
+| `ability_learn ability=Bleeding` | specialista naučil schopnost |
 | `rune_insert item=elven_blade rune=rune_fire1` | runotepec vložil runu |
 
 ## 5. Pro Tobiase: jak build připravit

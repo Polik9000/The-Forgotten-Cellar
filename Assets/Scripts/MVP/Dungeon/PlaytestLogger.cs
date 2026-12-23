@@ -119,6 +119,7 @@ namespace TFC.Game
             GameEvents.SkillLevelUp += OnSkillUp;
             GameEvents.ChestOpened += OnChest;
             GameEvents.RuneInserted += OnRuneInserted;
+            GameEvents.AbilityLearned += OnAbilityLearned;
             GameEvents.EnemyRevived += OnEnemyRevived;
             GameEvents.MimicRevealed += OnMimic;
             GameEvents.BossEngaged += OnBossEngaged;
@@ -143,6 +144,7 @@ namespace TFC.Game
             GameEvents.SkillLevelUp -= OnSkillUp;
             GameEvents.ChestOpened -= OnChest;
             GameEvents.RuneInserted -= OnRuneInserted;
+            GameEvents.AbilityLearned -= OnAbilityLearned;
             GameEvents.EnemyRevived -= OnEnemyRevived;
             GameEvents.MimicRevealed -= OnMimic;
             GameEvents.BossEngaged -= OnBossEngaged;
@@ -173,6 +175,7 @@ namespace TFC.Game
         private static void OnSkillUp(string skill, int level) => Append(Journal.SkillUp(Now, skill, level));
         private static void OnChest(int floor) => Append(Journal.Chest(Now, floor));
         private static void OnRuneInserted(string item, string rune) => Append(Journal.RuneInserted(Now, item, rune));
+        private static void OnAbilityLearned(string ability) => Append(Journal.AbilityLearned(Now, ability));
         private static void OnEnemyRevived(string enemy) => Append(Journal.EnemyRevived(Now, enemy));
         private static void OnMimic(int floor) => Append(Journal.Mimic(Now, floor));
         private static void OnBossCollapsed() => Append(Journal.BossCollapsed(Now));

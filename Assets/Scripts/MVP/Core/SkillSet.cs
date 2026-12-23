@@ -3,7 +3,35 @@ using System;
 namespace TFC.Core
 {
     /// <summary>Skilly hráče (A8). Jméno hodnoty je zároveň klíč do překladu.</summary>
-    public enum SkillId { Melee, Defense, Walking, Looting }
+    public enum SkillId { Melee, Defense, Walking, Looting, Ranged, Magic }
+
+    /// <summary>Boj na dálku: bonusy za level nad 1.</summary>
+    public readonly struct RangedRules
+    {
+        public float DamagePerLevel { get; }
+        /// <summary>0,02 = o 2 % delší dostřel.</summary>
+        public float RangePerLevel { get; }
+        /// <summary>0,01 = o 1 % rychlejší natažení.</summary>
+        public float ReloadPerLevel { get; }
+
+        public RangedRules(float damagePerLevel, float rangePerLevel, float reloadPerLevel)
+        {
+            DamagePerLevel = damagePerLevel; RangePerLevel = rangePerLevel; ReloadPerLevel = reloadPerLevel;
+        }
+    }
+
+    /// <summary>Magie: bonusy za level nad 1 a XP za utracenou manu (léčivá a užitková kouzla by jinak nerostla).</summary>
+    public readonly struct MagicRules
+    {
+        public float PowerPerLevel { get; }
+        public float ManaPerLevel { get; }
+        public float XpPerMana { get; }
+
+        public MagicRules(float powerPerLevel, float manaPerLevel, float xpPerMana)
+        {
+            PowerPerLevel = powerPerLevel; ManaPerLevel = manaPerLevel; XpPerMana = xpPerMana;
+        }
+    }
 
     /// <summary>Chůze: bonusy za level nad 1 a XP za jednu ujitou dlaždici.</summary>
     public readonly struct WalkingRules
@@ -47,10 +75,21 @@ namespace TFC.Core
         public float DefenseXpPerHit { get; }
         public WalkingRules Walking { get; }
         public LootingRules Looting { get; }
+        public RangedRules Ranged { get; }
+        public MagicRules Magic { get; }
+        /// <summary>Boj na blízko: o kolik rychlejší je útok za level nad 1 (0,01 = 1 %).</summary>
+        public float MeleeSpeedPerLevel { get; }
+        /// <summary>Levely, na kterých se každý skill zastaví, dokud strop nezvedne specialista.</summary>
+        public int[] Limits { get; }
 
         public SkillRules(SkillCurve curve, float meleeDamagePerLevel, float defenseHpPerLevel, float defenseXpPerHit,
-            WalkingRules walking = default, LootingRules looting = default)
+            WalkingRules walking = default, LootingRules looting = default, RangedRules ranged = default, MagicRules magic = default,
+            float meleeSpeedPerLevel = 0f, int[] limits = null)
         {
+            Ranged = ranged;
+            Magic = magic;
+            MeleeSpeedPerLevel = meleeSpeedPerLevel;
+            Limits = limits;
             Curve = curve;
             MeleeDamagePerLevel = meleeDamagePerLevel;
             DefenseHpPerLevel = defenseHpPerLevel;
@@ -60,7 +99,7 @@ namespace TFC.Core
         }
     }
 
-    /// <summary>Skilly hráče: Boj na blízko a Obrana (B3), Chůze a Lootění (A8). Rostou používáním, level 1 je bez bonusu.</summary>
+    /// <summary>Skilly hráče: Boj na blízko a Obrana (B3), ostatní z A8. Rostou používáním, level 1 je bez bonusu.</summary>
     public class SkillSet
     {
         public static readonly SkillId[] All = (SkillId[])Enum.GetValues(typeof(SkillId));
@@ -72,20 +111,25 @@ namespace TFC.Core
         public SkillProgress Defense => this[SkillId.Defense];
         public SkillProgress Walking => this[SkillId.Walking];
         public SkillProgress Looting => this[SkillId.Looting];
+        public SkillProgress Ranged => this[SkillId.Ranged];
+        public SkillProgress Magic => this[SkillId.Magic];
         public SkillProgress this[SkillId id] => progress[(int)id];
 
         public SkillSet(SkillRules rules)
         {
             Rules = rules;
             progress = new SkillProgress[All.Length];
-            for (int i = 0; i < progress.Length; i++) progress[i] = new SkillProgress(rules.Curve);
+            for (int i = 0; i < progress.Length; i++) progress[i] = new SkillProgress(rules.Curve, rules.Limits);
         }
 
         /// <summary>XP za zabitého nepřítele: XP nepřítele × 1,2^(patro − 1).</summary>
         public static float MeleeXpForKill(float enemyXp, int floor) => EnemyScaling.Scale(enemyXp, floor);
 
-        /// <summary>Zabitý nepřítel: XP do Boje na blízko. Vrací počet nových levelů (pro hlášku v HUD).</summary>
-        public int OnEnemyKilled(float enemyXp, int floor) => Melee.AddXp(MeleeXpForKill(enemyXp, floor));
+        /// <summary>Zabitý nepřítel: XP do skillu, kterým dostal poslední ránu. Vrací počet nových levelů (pro hlášku v HUD).</summary>
+        public int OnEnemyKilled(float enemyXp, int floor, SkillId by = SkillId.Melee) => this[by].AddXp(MeleeXpForKill(enemyXp, floor));
+
+        /// <summary>Hráč utratil manu za kouzlo: XP do Magie. Vrací počet nových levelů.</summary>
+        public int OnManaSpent(float mana) => Magic.AddXp(mana * Rules.Magic.XpPerMana);
 
         /// <summary>Zásah, který hráč dostal: XP do Obrany. Vrací počet nových levelů.</summary>
         public int OnPlayerHit() => Defense.AddXp(Rules.DefenseXpPerHit);
@@ -98,6 +142,22 @@ namespace TFC.Core
 
         /// <summary>Násobič poškození z Boje na blízko (level 1 = ×1,0).</summary>
         public float MeleeDamageMultiplier => 1f + Rules.MeleeDamagePerLevel * (Melee.Level - 1);
+
+        /// <summary>Násobič poškození pro druh zbraně v ruce.</summary>
+        public float DamageMultiplier(WeaponKind weapon) =>
+            weapon == WeaponKind.Bow ? 1f + Rules.Ranged.DamagePerLevel * (Ranged.Level - 1)
+            : weapon == WeaponKind.Staff ? 1f + Rules.Magic.PowerPerLevel * (Magic.Level - 1) : MeleeDamageMultiplier;
+
+        /// <summary>Násobič pauzy mezi útoky (level 1 = ×1,0, vyšší level míň).</summary>
+        public float CooldownMultiplier(WeaponKind weapon) =>
+            weapon == WeaponKind.Bow ? 1f / (1f + Rules.Ranged.ReloadPerLevel * (Ranged.Level - 1))
+            : weapon == WeaponKind.Staff ? 1f : 1f / (1f + Rules.MeleeSpeedPerLevel * (Melee.Level - 1));
+
+        /// <summary>Násobič dostřelu luku.</summary>
+        public float RangeMultiplier => 1f + Rules.Ranged.RangePerLevel * (Ranged.Level - 1);
+
+        /// <summary>Bonus k maximální maně z Magie.</summary>
+        public float ManaBonus => Rules.Magic.ManaPerLevel * (Magic.Level - 1);
 
         /// <summary>Bonus k Max HP z Obrany (level 1 = +0).</summary>
         public float MaxHpBonus => Rules.DefenseHpPerLevel * (Defense.Level - 1);
