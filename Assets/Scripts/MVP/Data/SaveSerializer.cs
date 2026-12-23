@@ -39,6 +39,16 @@ namespace TFC.Game
                 limitsRaised = Array.ConvertAll(SkillSet.All, id => s.Skills[id].LimitsRaised),
                 abilities = s.Abilities.Known.Select(a => a.ToString()).ToArray(),
                 abilitySlots = new[] { s.Abilities.Slot(0)?.ToString() ?? "", s.Abilities.Slot(1)?.ToString() ?? "" },
+                repairs = Array.ConvertAll((Repair[])Enum.GetValues(typeof(Repair)), r => s.Village.Level(r)),
+                material = s.Village.Material,
+                storage = s.Village.Storage.Select(Id).ToArray(),
+                suspicion = s.Village.Suspicion,
+                plainClothes = s.Village.PlainClothes,
+                ambushed = s.Village.Ambushed,
+                caughtThisVisit = s.Village.CaughtThisVisit,
+                stolenThisVisit = s.Village.StolenThisVisit,
+                soldThisVisit = s.Village.SoldThisVisit,
+                giftThisVisit = s.Village.GiftThisVisit,
                 introSeen = s.IntroSeen,
                 character = s.CharacterId ?? "",
                 inRun = s.IsOnRun,
@@ -104,6 +114,17 @@ namespace TFC.Game
                 s.Skills.Magic.Restore(d.magicLevel, d.magicXp, Raised(SkillId.Magic));
                 s.Abilities.Restore((d.abilities ?? new string[0]).Select(skills.Ability).Where(a => a != null),
                     SlotAbility(d, 0, skills), SlotAbility(d, 1, skills));
+
+                foreach (Repair r in Enum.GetValues(typeof(Repair))) if (d.repairs != null && (int)r < d.repairs.Length) s.Village.SetLevel(r, d.repairs[(int)r]);
+                s.Village.Material = Math.Max(0, d.material);
+                s.Village.Storage.AddRange((d.storage ?? new string[0]).Select(id => Item(id, catalog)).Where(i => i != null));
+                s.Village.AddSuspicion(d.suspicion);
+                s.Village.PlainClothes = d.plainClothes;
+                s.Village.Ambushed = d.ambushed;
+                s.Village.CaughtThisVisit = d.caughtThisVisit;
+                s.Village.StolenThisVisit = d.stolenThisVisit;
+                s.Village.SoldThisVisit = d.soldThisVisit;
+                s.Village.GiftThisVisit = d.giftThisVisit;
 
                 if (d.inRun && d.suspended && plan != null && d.runFloor >= 1 && d.runFloor <= plan.LastFloor && d.runHp > 0)
                 {

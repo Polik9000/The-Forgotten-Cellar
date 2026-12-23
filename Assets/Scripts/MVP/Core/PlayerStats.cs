@@ -47,15 +47,18 @@ namespace TFC.Core
         /// <summary>Obrana třídy, nasazené výbavy a run Kamene dohromady.</summary>
         public float Defense => BaseDefense + inventory.TotalDefense + Runes.Defense;
 
+        /// <summary>Násobek poškození zbraně, o kterou se hráč stará v dílně (1 = dílna není).</summary>
+        public float WeaponCare { get; set; } = 1f;
+
         public bool HoldsWeapon => inventory.HeldWeapon != null;
 
         public WeaponKind WeaponKind => inventory.HeldWeapon?.WeaponKind ?? WeaponKind.Melee;
 
         /// <summary>Poškození jednoho zásahu: zbraň v ruce × bonus skillu, který k ní patří (bez zbraně 0).</summary>
-        public float AttackDamage => inventory.WeaponDamage * skills.DamageMultiplier(WeaponKind);
+        public float AttackDamage => inventory.WeaponDamage * WeaponCare * skills.DamageMultiplier(WeaponKind);
 
         /// <summary>Základ síly kouzel: hůl v ruce, bez ní jen slabý zlomek.</summary>
-        public float SpellPower => (WeaponKind == WeaponKind.Staff ? inventory.WeaponDamage : UnarmedDamage) * skills.DamageMultiplier(WeaponKind.Staff);
+        public float SpellPower => (WeaponKind == WeaponKind.Staff ? inventory.WeaponDamage * WeaponCare : UnarmedDamage) * skills.DamageMultiplier(WeaponKind.Staff);
 
         /// <summary>Poškození pěstí (placeholder, není v B3), když hráč v ruce zbraň nemá.</summary>
         public const float UnarmedDamage = 1f;

@@ -24,6 +24,10 @@ namespace TFC.Game
         private readonly Image[] packIcons = new Image[Inventory.BackpackSize];
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
         private List<IItem> contents = new List<IItem>();
+        /// <summary>Kolik polí je otevřených, a jestli jde o úložiště doma (dá se tam uložit cokoli a nezmizí).</summary>
+        private int capacity = Capacity;
+        private bool isStorage;
+        private readonly GameObject[] lockedCells = new GameObject[Capacity];
         private Inventory subscribedInv;
         private UiSlot hovered;
         private bool dirty = true;
@@ -51,6 +55,7 @@ namespace TFC.Game
                 float x = 17 + 16 * (i % Cols), y = 1 + 16 * (i / Cols);
                 int idx = i;
                 chestIcons[i] = PixelUi.Icon(frame, x, y, Cell, Cell);
+                lockedCells[i] = PixelUi.Fill(frame, x, y, Cell, Cell, PixelUi.Locked);
                 PixelUi.Slot(frame, x, y, Cell, Cell, null, idx, () => idx < contents.Count ? contents[idx] : null, s => Take(idx), OnSlotHover);
             }
             for (int i = 0; i < Cols * PackRows; i++)
@@ -69,9 +74,18 @@ namespace TFC.Game
             PixelUi.Slot(frame, x, y, Cell, Cell, r, -1, () => GameSession.State.Inventory.Get(r), s => Deposit(r), OnSlotHover);
         }
 
-        public void Open(List<IItem> items)
+        public void Open(List<IItem> items) => Show(items, Capacity, false);
+
+        /// <summary>Úložiště v domě: stejné okno, ale věci v něm zůstanou.</summary>
+        public void OpenStorage(List<IItem> items, int size) => Show(items, Mathf.Min(size, Capacity), true);
+
+        private void Show(List<IItem> items, int size, bool storage)
         {
             contents = items;
+            capacity = size;
+            isStorage = storage;
+            for (int i = 0; i < Capacity; i++) lockedCells[i].SetActive(i >= size);
+            UpdateTitle();
             openedFrame = Time.frameCount;
             hovered = null;
             dirty = true;
@@ -87,6 +101,7 @@ namespace TFC.Game
             UiSlot.CancelDrag();
             if (SlotDrops.ActiveChest == this) SlotDrops.ActiveChest = null;
             GameSession.UiOpen = false;
+            if (isStorage) GameSession.StorageChanged();
         }
 
         private void OnDestroy()
@@ -118,6 +133,7 @@ namespace TFC.Game
         {
             var item = hovered != null ? hovered.Item : null;
             title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item))
+                : isStorage ? Loc.T("Storage: click an item to move it, or drag it.  E / F / Esc: close")
                 : Loc.T("Chest: click an item to move it, or drag it.  E / F / Esc: close");
         }
 
@@ -154,7 +170,7 @@ namespace TFC.Game
         {
             var item = GameSession.State.Inventory.Get(source);
             if (item == null) return false;
-            if (item.Origin == ItemOrigin.Dungeon) return PutFrom(source, -1);
+            if (isStorage || item.Origin == ItemOrigin.Dungeon) return PutFrom(source, -1);
             GameSession.Say(Loc.F("{0} is from home. Drag it in if you want to leave it here.", GameSession.Name(item)));
             return false;
         }
@@ -163,7 +179,7 @@ namespace TFC.Game
         public bool PutFrom(SlotRef source, int chestIndex)
         {
             var item = GameSession.State.Inventory.Get(source);
-            var res = ChestTransfer.PutFrom(contents, Capacity, GameSession.State.Inventory, source, chestIndex);
+            var res = ChestTransfer.PutFrom(contents, capacity, GameSession.State.Inventory, source, chestIndex);
             dirty = true;
             if (res == TransferResult.Ok) return true;
             if (item == null) return false;

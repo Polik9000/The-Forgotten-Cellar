@@ -638,6 +638,7 @@ const ABILITIES = {
     TrapDetector: '#...#...#|##.###.##|#########|.........|..#...#..|...#.#...|....#....|...#.#...|..#...#..',
     Lockpick: '..###....|.#...#...|.#...#...|..###....|...#.....|...#.....|...###...|...#.....|...###...',
     Pickpocket: '....#....|...###...|..#...#..|.#######.|#.......#|#..###..#|#...#...#|#.......#|.#######.',
+    Pickpocket: '..#.#.#..|..#.#.#..|..#####..|..#####..|...###...|....#....|.#######.|#...#...#|.#######.',
     Butcher: '.######..|########.|########.|######.#.|########.|.....##..|......#..|......##.|.......##',
   }],
   Melee: ['#B8543A', {
@@ -703,6 +704,16 @@ add(VIL + 'OldKnight.png', villager('#7C8590', '#4C535C', '#A09E9E', c => { c.re
 add(VIL + 'Bowman.png', villager('#8A5A2B', '#6B4A2B', '#B8722E', c => { c.rect(7, 2, 9, 2, '#B8722E').line(1, 8, 3, 12, 'h').line(3, 12, 3, 19, 'h').line(3, 19, 1, 23, 'h').line(1, 9, 1, 22, 'W').rect(14, 11, 3, 1, 'c').line(8, 13, 14, 20, '#4A3A22'); }));
 add(VIL + 'Mage.png', villager('#4A5FB8', '#33448C', '#CFC8BE', c => { c.poly([[5, 5], [11, 0], [18, 5]], '#3B4FA0').rect(4, 4, 15, 1, '#D9B84A').rect(8, 10, 7, 5, '#CFC8BE').rect(9, 15, 5, 1, '#A89F86').line(20, 7, 20, 26, 't').rect(19, 5, 3, 3, '#6FA8F0').px(20, 6, '#FFFFFF'); }));
 add(VIL + 'Priest.png', villager('#E0D8C4', '#B0A68E', '#6B4A2B', c => { c.rect(10, 12, 3, 12, '#B8923A').rect(11, 14, 1, 5, '#FFF0C0').rect(10, 15, 3, 1, '#FFF0C0').rect(7, 3, 9, 1, '#E0D8C4').rect(18, 17, 3, 4, '#6E2430').rect(19, 18, 1, 2, 'y'); }));
+add(VIL + 'Disenchanter.png', villager('#2E5A5C', '#1F3F42', '#D8D0B8', c => { c.rect(6, 2, 11, 3, '#1F3F42').rect(6, 5, 1, 8, '#1F3F42').rect(16, 5, 1, 8, '#1F3F42').rect(3, 17, 4, 5, '#6FD0C8').rect(4, 18, 2, 2, '#E8FFFC').rect(4, 16, 2, 1, 'y').rect(9, 13, 5, 1, '#6FD0C8'); }));
+add(VIL + 'Guard.png', villager('#6E2430', '#4E1820', '#7C8590', c => { c.rect(6, 1, 11, 4, '#7C8590').rect(6, 5, 1, 4, '#7C8590').rect(16, 5, 1, 4, '#7C8590').rect(6, 1, 11, 1, '#A7B0BA').rect(7, 13, 9, 5, '#7C8590').rect(8, 14, 7, 1, '#A7B0BA').line(20, 2, 20, 27, 'h').poly([[18, 5], [20, 0], [22, 5]], 'W'); }));
+// Opravy, stavební materiál a obyčejné oblečení (15×15 jako předměty)
+add(UI + 'Repair_Storage.png', (() => { const c = new Cv(15, 15); c.rect(2, 4, 11, 9, 'h').rect(2, 4, 11, 3, 't').rect(2, 7, 11, 1, 'B').rect(7, 6, 2, 3, 'y'); return c.outline('k'); })());
+add(UI + 'Repair_Bed.png', (() => { const c = new Cv(15, 15); c.rect(1, 4, 2, 9, 't').rect(12, 7, 2, 6, 't').rect(3, 8, 9, 3, 'M').rect(3, 7, 3, 2, 'c').rect(1, 11, 13, 1, 'T'); return c.outline('k'); })());
+add(UI + 'Repair_Workshop.png', (() => { const c = new Cv(15, 15); c.rect(2, 7, 11, 3, 'u').rect(4, 10, 7, 1, 'U').rect(5, 11, 5, 2, 'u').line(4, 6, 9, 2, 'h').rect(8, 1, 4, 3, 'W'); return c.outline('k'); })());
+add(UI + 'Repair_Well.png', (() => { const c = new Cv(15, 15); c.ring(7, 6, 4, 4, 2, 'C').rect(6, 9, 2, 4, 'C').px(6, 10, 'h').px(7, 12, 'h').px(4, 5, 'h').px(9, 7, 'h'); return c.outline('k'); })());
+add(UI + 'Repair_WellLock.png', (() => { const c = new Cv(15, 15); c.ring(7, 5, 3, 3, 1, 'W').rect(3, 7, 9, 6, 'y').rect(3, 11, 9, 2, 'Y').rect(7, 9, 1, 2, 'k'); return c.outline('k'); })());
+add(ITEMS + 'Material.png', (() => { const c = new Cv(15, 15); c.rect(1, 9, 13, 3, 'h').rect(1, 11, 13, 1, 't').rect(2, 5, 11, 3, 'C').rect(2, 7, 11, 1, 'h').rect(3, 2, 8, 2, 'h'); return c.outline('k'); })());
+add(ITEMS + 'PlainClothes.png', item(3, ['....CC...CC....', '...CCCCcCCCC...', '...CCCCcCCCC...', '....CCCcCCC....', '....CCCcCCC....', '....CCCcCCC....', '....CCCcCCC....', '....ttttttt....']));
 // Druhá polovina vesnice: cvičiště, věž mága, kaple. Navazuje na pravý okraj VillageBackground.
 add(VIL + 'GuildStreet.png', (() => {
   setSeed(77); const W = 240, c = new Cv(W, 135);

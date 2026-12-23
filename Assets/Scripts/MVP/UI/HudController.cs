@@ -32,7 +32,7 @@ namespace TFC.Game
         /// </summary>
         private readonly Image[] gearBacks = new Image[Inventory.GearSize];
         private static readonly Color EmptyGearFade = new Color(PixelUi.Paper.r, PixelUi.Paper.g, PixelUi.Paper.b, 0.7f);
-        private TextMeshProUGUI invCoins, invStats;
+        private TextMeshProUGUI invCoins, invStats, suspicionText;
         private ItemCard pointed, equipped;
         private static Sprite hotbarCrop;
         private bool invOpen;
@@ -82,6 +82,7 @@ namespace TFC.Game
             coinsText = UiKit.Text("Coins", canvas.transform, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-12, -10), new Vector2(220, 20), TextAlignmentOptions.TopRight);
             locationText = UiKit.Text("Location", canvas.transform, f, "", 14, Color.white, tr, new Vector2(-12, -32), new Vector2(220, 18), TextAlignmentOptions.TopRight);
 
+            suspicionText = UiKit.Text("Suspicion", canvas.transform, f, "", 12, Color.white, tr, new Vector2(-12, -52), new Vector2(220, 16), TextAlignmentOptions.TopRight);
             BuildHotbar(f, art);
             BuildAbilitySlots(f, art);
             promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
@@ -123,6 +124,7 @@ namespace TFC.Game
         }
 
         private static readonly Color HungerColor = new Color(0.85f, 0.42f, 0.1f);
+        private static readonly Color MutedText = new Color(0.75f, 0.75f, 0.75f);
         private static readonly Color StarvingColor = new Color(0.9f, 0.1f, 0.1f);
 
         // Souřadnice slotů jsou ve pixelech Tobiasových PNG (Hotbar.png, Hrac_INV.png), počátek vlevo nahoře.
@@ -386,6 +388,9 @@ namespace TFC.Game
             foreach (var id in SkillSet.All) UpdateRow(skillRows[(int)id], id, sk[id]);
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
             locationText.text = location();
+            float suspicion = GameSession.State.IsOnRun ? 0 : GameSession.State.Village.Suspicion;
+            suspicionText.text = suspicion >= 1 ? Loc.F("Suspicion {0}", Mathf.RoundToInt(suspicion)) : "";
+            suspicionText.color = suspicion >= GameSession.Village.Rules.SearchFrom ? StarvingColor : suspicion >= GameSession.Village.Rules.PricesFrom ? HungerColor : MutedText;
 
             // ikony se překreslují jen po změně inventáře (Inventory.Changed), ne každý snímek
             EnsureSubscribed();

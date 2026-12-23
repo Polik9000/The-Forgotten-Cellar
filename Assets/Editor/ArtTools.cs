@@ -195,6 +195,7 @@ namespace TFC.EditorTools
             cfg.shop = L<ShopConfig>("Assets/Data/ShopConfig.asset");
             cfg.catalog = L<ItemCatalog>("Assets/Data/ItemCatalog.asset");
             cfg.runes = L<RuneConfig>("Assets/Data/RuneConfig.asset");
+            cfg.village = L<VillageConfig>("Assets/Data/VillageConfig.asset");
             cfg.rawMeat = L<ItemDefinition>("Assets/Data/Items/RawMeat.asset");
             cfg.cookedMeat = L<ItemDefinition>("Assets/Data/Items/CookedMeat.asset");
             cfg.font = L<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Silkscreen-Regular SDF.asset");
@@ -222,6 +223,9 @@ namespace TFC.EditorTools
                 skillRanged = S(t + "UI/Skill_Ranged.png"), skillMagic = S(t + "UI/Skill_Magic.png"), mouseRight = S(t + "UI/MouseRight.png"),
                 magicBolt = S(t + "MVP/MagicBolt.png"), fireball = S(t + "MVP/Fireball.png"), lightning = S(t + "MVP/Lightning.png"),
                 snare = S(t + "MVP/Snare.png"), iceTrap = S(t + "MVP/IceTrap.png"), crosshair = S(t + "MVP/Crosshair.png"),
+                disenchanter = S(t + "Village/Disenchanter.png"), guard = S(t + "Village/Guard.png"),
+                repairs = System.Enum.GetNames(typeof(TFC.Core.Repair)).Select(n => S(t + "UI/Repair_" + n + ".png")).ToArray(),
+                material = S(t + "Items/Material.png"), plainClothes = S(t + "Items/PlainClothes.png"),
                 guildStreet = S(t + "Village/GuildStreet.png"),
                 specialists = new[] { "Tracker", "Fence", "OldKnight", "Bowman", "Mage", "Priest" }.Select(n => S(t + "Village/" + n + ".png")).ToArray(),
                 cursor = L<Texture2D>(CursorPng),

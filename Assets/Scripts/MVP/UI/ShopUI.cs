@@ -35,16 +35,16 @@ namespace TFC.Game
             canvas.transform.SetParent(transform, false);
             var f = cfg.font;
             var c = new Vector2(0.5f, 0.5f);
-            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(780, 420));
+            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(860, 420));
             panel = rt.gameObject;
             panel.AddComponent<Image>().color = new Color(0.1f, 0.09f, 0.08f);
-            UiKit.Image("Border", rt, new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(780, 4), new Color(0.76f, 0.35f, 0.12f), null, new Vector2(0.5f, 1));
+            UiKit.Image("Border", rt, new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(860, 4), new Color(0.76f, 0.35f, 0.12f), null, new Vector2(0.5f, 1));
             UiKit.Text("Title", rt, f, "", 24, Color.white, new Vector2(0, 1), new Vector2(20, -16), new Vector2(400, 30)).Localize("Martin's Shop");
             coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), new Vector2(1, 1), new Vector2(-20, -18), new Vector2(250, 24), TextAlignmentOptions.TopRight, new Vector2(1, 1));
             UiKit.Text("BuyHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(20, -58), new Vector2(360, 20)).Localize("Buy (gear survives death)");
-            UiKit.Text("SellHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(410, -58), new Vector2(300, 20)).Localize("Sell cellar finds");
-            buyList = UiKit.ScrollList("BuyList", rt, new Vector2(20, -84), new Vector2(360, 6 * RowHeight), RowHeight);
-            sellList = UiKit.ScrollList("SellList", rt, new Vector2(410, -84), new Vector2(350, 6 * RowHeight), RowHeight);
+            UiKit.Text("SellHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(490, -58), new Vector2(300, 20)).Localize("Sell cellar finds");
+            buyList = UiKit.ScrollList("BuyList", rt, new Vector2(20, -84), new Vector2(440, 6 * RowHeight), RowHeight);
+            sellList = UiKit.ScrollList("SellList", rt, new Vector2(490, -84), new Vector2(350, 6 * RowHeight), RowHeight);
             messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), new Vector2(0, 0), new Vector2(20, 16), new Vector2(560, 20), TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
             UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 20), new Vector2(160, 32), new Color(0.76f, 0.35f, 0.12f), Close);
             panel.SetActive(false);
@@ -56,6 +56,21 @@ namespace TFC.Game
             panel.SetActive(true);
             GameSession.UiOpen = true;
             messageText.text = Loc.T("Welcome! Bread keeps you fed down there.");
+            Refresh();
+        }
+
+        /// <summary>Zkusí věc ukrást z pultu.</summary>
+        public VillageResult Steal(ItemDefinition item)
+        {
+            var res = GameSession.Steal(item);
+            messageText.text = res == VillageResult.Caught ? Loc.T("Thief! Martin saw you. Everyone will hear about it.") : ServiceUI.Describe(res, Loc.F("You stole {0}.", item.DisplayName));
+            Refresh();
+            return res;
+        }
+
+        private void Extra(System.Func<VillageResult> buy, string done)
+        {
+            messageText.text = ServiceUI.Describe(buy(), done);
             Refresh();
         }
 
@@ -72,8 +87,9 @@ namespace TFC.Game
 
         public TradeResult Buy(ItemDefinition item)
         {
+            int price = GameSession.Shop.PriceOf(GameSession.State, item);
             var res = GameSession.Buy(item); // uloží se po úspěšném nákupu
-            messageText.text = res == TradeResult.Ok ? Loc.F("Bought {0} for {1}", item.DisplayName, item.BuyPrice) : Describe(res);
+            messageText.text = res == TradeResult.Ok ? Loc.F("Bought {0} for {1}", item.DisplayName, price) : Describe(res);
             Refresh();
             return res;
         }
@@ -108,11 +124,20 @@ namespace TFC.Game
             foreach (Transform t in sellList) Destroy(t.gameObject);
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
             float y = 0;
+            var state = GameSession.State;
             foreach (var item in GameSession.Stock)
             {
                 var it = item;
-                Row(buyList, ref y, it, it.DisplayName, Loc.F("Buy {0}", it.BuyPrice), BuyColor, () => Buy(it));
+                float chance = GameSession.StealChance(it);
+                if (chance > 0) Button(buyList, y, 104, 76, Loc.F("Steal {0} %", Mathf.RoundToInt(chance * 100)), StealColor, () => Steal(it));
+                Row(buyList, ref y, GameSession.Icon(it), it.DisplayName, HudText.ItemEffect(it), Loc.F("Buy {0}", GameSession.Shop.PriceOf(state, it)), BuyColor, () => Buy(it));
             }
+            var village = GameSession.Village;
+            Row(buyList, ref y, config.art.material, Loc.T("Building material"), Loc.F("For repairs. You have {0}.", state.Village.Material), Loc.F("Buy {0}", village.Price(state, village.Rules.MaterialPrice)), BuyColor,
+                () => Extra(GameSession.BuyMaterial, Loc.T("The material is waiting at your house.")));
+            if (!state.Village.PlainClothes)
+                Row(buyList, ref y, config.art.plainClothes, Loc.T("Plain clothes"), Loc.T("Hide your armor in the village"), Loc.F("Buy {0}", village.Price(state, village.Rules.PlainClothesPrice)), BuyColor,
+                    () => Extra(GameSession.BuyPlainClothes, Loc.T("Now you look like one of them.")));
             UiKit.FitRows(buyList, -y);
             y = 0;
             foreach (var slot in SellableSlots())
@@ -120,31 +145,34 @@ namespace TFC.Game
                 var s = slot;
                 var item = GameSession.State.Inventory.Get(s);
                 string name = s.Area == SlotArea.Gear ? Loc.F("{0} (worn)", GameSession.Name(item)) : GameSession.Name(item);
-                Row(sellList, ref y, item, name, Loc.F("Sell {0}", GameSession.Shop.SellPrice(item)), SellColor, () => Sell(s));
+                Row(sellList, ref y, GameSession.Icon(item), name, HudText.ItemEffect(item), Loc.F("Sell {0}", GameSession.Shop.SellPrice(item)), SellColor, () => Sell(s));
             }
             UiKit.FitRows(sellList, -y);
             if (y == 0) UiKit.Text("None", sellList, config.font, Loc.T("Nothing to sell. Bring gear or food from the cellar."), 12, Muted, new Vector2(0, 1), new Vector2(0, 0), new Vector2(340, 20));
         }
 
-        private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), Muted = new Color(0.6f, 0.6f, 0.6f);
+        private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), StealColor = new Color(0.36f, 0.28f, 0.42f), Muted = new Color(0.6f, 0.6f, 0.6f);
 
         /// <summary>Řádek obchodu: ikona, jméno, pod ním co věc dělá, a vpravo tlačítko.</summary>
-        private void Row(RectTransform list, ref float y, IItem item, string name, string action, Color color, System.Action onClick)
+        private void Row(RectTransform list, ref float y, Sprite icon, string name, string effect, string action, Color color, System.Action onClick)
         {
             var tl = new Vector2(0, 1);
             // šedé pole jako v inventáři: výbava Stealth je černá a na tmavém panelu by nebyla vidět
             var slot = UiKit.Image("Slot", list, tl, new Vector2(0, y), new Vector2(45, 45), PixelUi.Paper);
-            PixelUi.SetIcon(PixelUi.IconIn(slot.rectTransform), GameSession.Icon(item));
+            PixelUi.SetIcon(PixelUi.IconIn(slot.rectTransform), icon);
             UiKit.Text("Name", list, config.font, name, 14, Color.white, tl, new Vector2(54, y - 7), new Vector2(194, 18));
-            UiKit.Text("Effect", list, config.font, HudText.ItemEffect(item), 10, Muted, tl, new Vector2(54, y - 25), new Vector2(194, 14));
-            UiKit.Button("Action", list, config.font, action, 12, new Vector2(1, 1), new Vector2(0, y - 8), new Vector2(100, 28), color, () =>
+            UiKit.Text("Effect", list, config.font, effect, 10, Muted, tl, new Vector2(54, y - 25), new Vector2(210, 14));
+            Button(list, y, 0, 100, action, color, onClick);
+            y -= RowHeight;
+        }
+
+        private void Button(RectTransform list, float y, float fromRight, float width, string label, Color color, System.Action onClick) =>
+            UiKit.Button("Action", list, config.font, label, width < 100 ? 10 : 12, new Vector2(1, 1), new Vector2(-fromRight, y - 8), new Vector2(width, 28), color, () =>
             {
                 if (Time.unscaledTime < nextClick) return;
                 nextClick = Time.unscaledTime + ClickPause;
                 onClick();
             });
-            y -= RowHeight;
-        }
 
         /// <summary>
         /// Sloty s výbavou, kterou Martin vykoupí, i nasazené a v hotbaru: kdo má čepici z kobky na hlavě, hledal by ji v seznamu marně.

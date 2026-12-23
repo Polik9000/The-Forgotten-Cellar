@@ -24,6 +24,7 @@ namespace TFC.EditorTools
             BuildRunes();
             BuildCryptLoot();
             BuildRangedClasses();
+            BuildVillage();
             BuildCryptEnemies();
             EnemyPrefabTools.BuildEnemyPrefabs();
             RoomTools.BuildCryptRooms();
@@ -38,6 +39,22 @@ namespace TFC.EditorTools
         private static Sprite Sprite(string path) => AssetKit.Load<Sprite>(path);
         private static ItemDefinition Item(string file) => AssetKit.Load<ItemDefinition>(Items + file + ".asset");
         private static EnemyDefinition Enemy(string file) => AssetKit.Load<EnemyDefinition>(Enemies + file + ".asset");
+
+        // ---------------- vesnice (A7) ----------------
+
+        /// <summary>Čísla oprav, podezření a krádeží jsou výchozí hodnoty VillageConfig; váhy předmětů se doplní jen tam, kde je ještě výchozí 1.</summary>
+        private static void BuildVillage()
+        {
+            AssetKit.Ensure<VillageConfig>("Assets/Data/VillageConfig.asset");
+            foreach (var guid in AssetDatabase.FindAssets("t:ItemDefinition", new[] { Items.TrimEnd('/') }))
+            {
+                var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (item.Weight != 1f) continue;
+                float weight = item.Type == ItemType.Weapon ? (item.Rarity == Rarity.Rare ? 4f : 2f)
+                    : item.Type == ItemType.Gear ? (item.GearSlot == GearSlot.Body ? 4f : item.GearSlot == GearSlot.Legs ? 3f : 2f) + (item.Defense >= 2f ? 1f : 0f) : 0.5f;
+                AssetKit.Set(item, ("weight", weight));
+            }
+        }
 
         // ---------------- schopnosti (A8) ----------------
 
@@ -68,6 +85,7 @@ namespace TFC.EditorTools
             A(AbilityId.ThiefsEye, "Thief's Eye", "Unopened chests show on the map.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 10, 30, true, 0, 0, 1, 0, 0);
             A(AbilityId.LuckyHand, "Lucky Hand", "Chests often hold one more item.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 20, 110, true, 0, 0, 0.6f, 0, 0);
             A(AbilityId.Butcher, "Butcher", "Animals drop meat almost twice as often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 3, 15, false, 0, 0, 0.8f, 0, 0);
+            A(AbilityId.Pickpocket, "Pickpocket", "Stealing from Martin works much more often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 4, 20, false, 0, 0, 0.2f, 0, 0);
             A(AbilityId.HeavyStrike, "Heavy Strike", "A slow swing that hits very hard.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 10, 30, true, 0, 3, 2.8f, 0.4f, 0.3f);
             A(AbilityId.Spin, "Spin", "Hits everyone around you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 20, 110, true, 0, 4, 1.9f, 0, 0.5f);
             A(AbilityId.Bleeding, "Bleeding", "Some of your hits leave a bleeding wound.", AbilityKind.Passive, SkillId.Melee, SpecialistId.Knight, 3, 18, false, 0, 0, 0.3f, 0, 0.25f);

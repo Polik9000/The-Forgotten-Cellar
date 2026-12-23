@@ -25,6 +25,9 @@ namespace TFC.Game
         [Tooltip("Pauza mezi útoky (s) a dostřel (dlaždice). 0 = výchozí úder zblízka.")]
         [SerializeField] private float attackCooldown;
         [SerializeField] private float range;
+        [Header("Studna")]
+        [Tooltip("Váha: neopravená studna uveze jen lehké věci.")]
+        [SerializeField, Min(0)] private float weight = 1f;
         [Tooltip("Kolik run se do zbraně nebo brnění vejde (0–3).")]
         [SerializeField, Range(0, 3)] private int runeSlots;
         [Header("Jen pro typ Rune")]
@@ -48,6 +51,7 @@ namespace TFC.Game
         public WeaponKind WeaponKind => weaponKind;
         public float AttackCooldown => attackCooldown;
         public float Range => range;
+        public float Weight => weight;
         public int RuneSlots => runeSlots;
         public Rune? Rune => type == ItemType.Rune ? new Rune(runeKind, runeTier) : (Rune?)null;
     }

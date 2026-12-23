@@ -30,6 +30,8 @@ namespace TFC.Core
         /// <summary>Pauza mezi útoky (s) a dostřel (dlaždice). 0 = výchozí úder zblízka.</summary>
         float AttackCooldown => 0f;
         float Range => 0f;
+        /// <summary>Váha pro studnu: slabší uveze jen lehké věci.</summary>
+        float Weight => 1f;
         /// <summary>Kolik run se do předmětu vejde (0–3, lepší předměty víc).</summary>
         int RuneSlots => 0;
         /// <summary>Runy vložené v předmětu.</summary>

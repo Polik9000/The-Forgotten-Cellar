@@ -16,6 +16,11 @@ namespace TFC.Game
         public AbilitiesUI Abilities { get; private set; }
         /// <summary>Specialisté v pořadí SpecialistId.</summary>
         public Interactable[] Teachers { get; private set; }
+        public ServiceUI Services { get; private set; }
+        public ChestUI Storage { get; private set; }
+        public Interactable Home { get; private set; }
+        public Interactable DisenchanterTalk { get; private set; }
+        public Interactable GuardTalk { get; private set; }
         public HudController Hud { get; private set; }
         public PauseMenu Pause { get; private set; }
         public Interactable MartinTalk { get; private set; }
@@ -64,8 +69,8 @@ namespace TFC.Game
             well.AddComponent<YSort>();
             WellPoint = well.AddComponent<Interactable>();
             WellPoint.radius = 1.9f;
-            WellPoint.prompt = () => GameSession.State.WellItem != null ? Loc.F("F: Take {0} from the well", GameSession.Name(GameSession.State.WellItem)) : Loc.T("The well is empty");
-            WellPoint.onUse = () => CollectFromWell();
+            WellPoint.prompt = () => GameSession.State.WellItem != null ? Loc.F("F: Take {0} from the well", GameSession.Name(GameSession.State.WellItem)) : Loc.T("F: Repair the well");
+            WellPoint.onUse = () => { if (GameSession.State.WellItem != null) CollectFromWell(); else Services.OpenWell(); };
 
             var cellar = World.MakeSprite("CellarEntrance", art.cellarEntrance, new Vector3(8f, 5.0f, 0), -20);
             CellarEntrance = cellar.AddComponent<Interactable>();
@@ -95,6 +100,14 @@ namespace TFC.Game
             Teachers = new Interactable[TeachersAt.Length];
             for (int i = 0; i < TeachersAt.Length; i++) Teachers[i] = MakeTeacher((SpecialistId)i, art.specialists[i], TeachersAt[i]);
 
+            Home = new GameObject("Home").AddComponent<Interactable>();
+            Home.transform.position = HomeAt;
+            Home.radius = 1.7f;
+            Home.prompt = () => Loc.T("F: Your house");
+            Home.onUse = () => Services.OpenHome();
+            DisenchanterTalk = MakeVillager("Disenchanter", art.disenchanter, DisenchanterAt, () => Loc.T("F: Talk to the disenchanter"), () => Services.OpenDisenchanter());
+            GuardTalk = MakeVillager("Guard", art.guard, GuardAt, () => Loc.T("F: Talk to the guard"), () => Services.OpenGuard());
+
             Player = PlayerController.Create(config, new Vector2(8, 2.4f), InputSource);
             Shop = ShopUI.Create(config, cam);
             MartinTalk.onUse = () => Shop.Open();
@@ -102,6 +115,8 @@ namespace TFC.Game
             RunesmithTalk.onUse = () => RunePanel.Open();
 
             Abilities = AbilitiesUI.Create(config, cam);
+            Storage = ChestUI.Create(config, cam);
+            Services = ServiceUI.Create(config, cam, Storage);
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
@@ -122,15 +137,18 @@ namespace TFC.Game
             cam.transform.position = at;
         }
 
-        private Interactable MakeTeacher(SpecialistId id, Sprite sprite, Vector2 at)
+        private Interactable MakeTeacher(SpecialistId id, Sprite sprite, Vector2 at) =>
+            MakeVillager("Specialist" + id, sprite, at, () => Loc.F("F: Learn from: {0}", AbilitiesUI.TeacherName(id)), () => Abilities.OpenTeacher(id));
+
+        private static Interactable MakeVillager(string name, Sprite sprite, Vector2 at, System.Func<string> prompt, System.Action onUse)
         {
-            var go = World.MakeSprite("Specialist" + id, sprite, at, 0);
+            var go = World.MakeSprite(name, sprite, at, 0);
             go.AddComponent<YSort>();
             var talk = go.AddComponent<Interactable>();
             talk.radius = 1.6f;
-            talk.prompt = () => Loc.F("F: Learn from: {0}", AbilitiesUI.TeacherName(id));
-            talk.onUse = () => Abilities.OpenTeacher(id);
-            var body = new GameObject("SpecialistCollider") { layer = Mathf.Max(0, LayerMask.NameToLayer("walls")) };
+            talk.prompt = prompt;
+            talk.onUse = onUse;
+            var body = new GameObject(name + "Collider") { layer = Mathf.Max(0, LayerMask.NameToLayer("walls")) };
             body.transform.position = at + new Vector2(0, -0.4f);
             body.AddComponent<BoxCollider2D>().size = new Vector2(0.9f, 0.7f);
             return talk;
@@ -141,6 +159,8 @@ namespace TFC.Game
         /// <summary>Řazení: Martin (YSort 957) &lt; pult s plachtou &lt; hráč před pultem (YSort 971 a víc).</summary>
         private const int StallFrontOrder = 965;
 
+        /// <summary>Dveře hráčova baráku vlevo, odčarovač a stráž mezi stánkem a ulicí specialistů.</summary>
+        private static readonly Vector2 HomeAt = new Vector2(1.8f, 4.7f), DisenchanterAt = new Vector2(16.1f, 4.5f), GuardAt = new Vector2(17.8f, 4.5f);
         private static readonly Vector3 RunesmithAt = new Vector3(5.3f, 4.45f, 0);
 
         private static Vector3 FromBackground(float px, float py) => new Vector3(px / 15f, (135f - py) / 15f, 0);

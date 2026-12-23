@@ -505,7 +505,7 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 - [x] Mág a lukostřelec, úskok zloděje, blok rytíře; ze startovní místnosti nejde beztrestně střílet.
 
 ## 27. Vesnice `[A7, A8]`
-- [ ] Šest specialistů (stropy a schopnosti), barák (úložiště, postel, dílna), studna (nosnost, zámek), odčarovač, podezření, krádeže.
+- [x] Šest specialistů (stropy a schopnosti), barák (úložiště, postel, dílna), studna (nosnost, zámek), odčarovač, podezření, krádeže.
 
 ## 28. Pasti a obtížnosti `[A4, A5]`
 - [ ] Hroty, šipky ze zdi, propadla; Easy, Medium, Hard. Starý save = Medium.

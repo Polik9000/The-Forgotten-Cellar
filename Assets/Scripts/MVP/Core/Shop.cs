@@ -26,7 +26,11 @@ namespace TFC.Core
     public class Shop
     {
         private readonly ShopRules rules;
-        public Shop(ShopRules rules) { this.rules = rules; }
+        private readonly Village village;
+        /// <param name="village">Podezření mění ceny a prodej ho zvyšuje. Bez něj platí základní ceny.</param>
+        public Shop(ShopRules rules, Village village = null) { this.rules = rules; this.village = village; }
+
+        public int PriceOf(GameState state, IItem item) => village != null ? village.Price(state, item.BuyPrice) : item.BuyPrice;
 
         public IReadOnlyList<IItem> Stock => rules.Stock;
 
@@ -36,9 +40,10 @@ namespace TFC.Core
             bool inStock = false;
             foreach (var s in rules.Stock) if (ReferenceEquals(s, item) || s.Id == item.Id) { inStock = true; break; }
             if (!inStock) return TradeResult.NotForSale;
-            if (state.Coins < item.BuyPrice) return TradeResult.NotEnoughCoins;
+            int price = PriceOf(state, item);
+            if (state.Coins < price) return TradeResult.NotEnoughCoins;
             if (!state.Inventory.TryTake(item)) return TradeResult.InventoryFull;
-            state.Coins -= item.BuyPrice;
+            state.Coins -= price;
             return TradeResult.Ok;
         }
 
@@ -55,6 +60,7 @@ namespace TFC.Core
             if (!IsSellable(item)) return TradeResult.NotSellable;
             state.Inventory.Remove(slot);
             state.Coins += SellPrice(item);
+            village?.OnSold(state);
             return TradeResult.Ok;
         }
     }

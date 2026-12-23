@@ -272,7 +272,7 @@ namespace TFC.Game
         {
             WayUp = MakeStairs("WayUp", AnchorOrCenter(room, RoomAnchorKind.WayUp));
             WayUp.prompt = () => Loc.T("F: Climb up to the village");
-            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say(Loc.T("You climb back up.")); LeaveTo(SceneNames.Village); };
+            WayUp.onUse = () => { GameSession.ReturnToVillage(); LeaveTo(SceneNames.Village); };
             ExitMarker.Create(config, Cam, WayUp, up: true, guide: guide);
             return WayUp;
         }
@@ -319,6 +319,7 @@ namespace TFC.Game
             {
                 case WellSendResult.Ok: GameSession.Say(Loc.F("Sent {0} up the well.", GameSession.Name(item))); break;
                 case WellSendResult.AlreadyUsedThisRun: GameSession.Say(Loc.T("The well works once per run.")); break;
+                case WellSendResult.TooHeavy: GameSession.Say(Loc.F("{0} is too heavy for the well.", GameSession.Name(item))); break;
                 case WellSendResult.WellOccupied: GameSession.Say(Loc.T("Something is already in the well.")); break;
                 default: GameSession.Say(Loc.T("Nothing to send.")); break;
             }

@@ -19,7 +19,7 @@ namespace TFC.Game
         public int SellRare => sellRare;
         public int SellFood => sellFood;
 
-        public Shop CreateShop() =>
-            new Shop(new ShopRules(sellCommon, sellRare, stock.Cast<IItem>().ToList(), sellFood));
+        public Shop CreateShop(Village village = null) =>
+            new Shop(new ShopRules(sellCommon, sellRare, stock.Cast<IItem>().ToList(), sellFood), village);
     }
 }

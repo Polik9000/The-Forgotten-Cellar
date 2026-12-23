@@ -97,6 +97,12 @@ namespace TFC.Tests.PlayMode
                 if (better && GameSession.Buy(it) == TradeResult.Ok) AutoEquipAndStock();
             }
             Learn();
+            foreach (var r in new[] { Repair.Bed, Repair.Workshop })
+                if (GameSession.Village.Next(GameSession.State, r) is RepairStep step && GameSession.State.Coins >= step.Coins + step.Material * GameSession.Village.Rules.MaterialPrice * 1.3f + 15)
+                {
+                    while (GameSession.State.Village.Material < step.Material && GameSession.BuyMaterial() == VillageResult.Ok) { }
+                    GameSession.DoRepair(r);
+                }
             var potion = GameSession.Stock.First(it => it.HealAmount > 0);
             while (PotionsCarried() < 2 && GameSession.Buy(potion) == TradeResult.Ok) { }
             AutoEquipAndStock();

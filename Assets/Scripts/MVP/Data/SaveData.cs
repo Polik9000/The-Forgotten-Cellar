@@ -30,6 +30,16 @@ namespace TFC.Game
         /// <summary>Jména naučených schopností (AbilityId) a co je na pravém tlačítku a na druhé klávese.</summary>
         public string[] abilities = new string[0];
         public string[] abilitySlots = new string[0];
+        /// <summary>Vesnice: stupně oprav (pořadí Repair), materiál, úložiště, podezření.</summary>
+        public int[] repairs = new int[0];
+        public int material;
+        public string[] storage = new string[0];
+        public float suspicion;
+        public bool plainClothes;
+        public bool ambushed;
+        public bool caughtThisVisit;
+        public int stolenThisVisit, soldThisVisit;
+        public bool giftThisVisit;
         public bool introSeen;
         /// <summary>Id postavy. Starší save ho nemá (""), tehdy byl jen zloděj.</summary>
         public string character = "";

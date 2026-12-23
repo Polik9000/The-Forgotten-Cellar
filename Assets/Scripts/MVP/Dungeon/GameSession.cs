@@ -12,6 +12,7 @@ namespace TFC.Game
         public static GameState State { get; private set; }
         public static Shop Shop { get; private set; }
         public static Runesmith Runesmith { get; private set; }
+        public static Village Village { get; private set; }
         public static RuneRules RuneRules { get; private set; }
         public static HungerMeter Hunger { get; private set; }
         public static PlayerStats Stats { get; private set; }
@@ -153,7 +154,7 @@ namespace TFC.Game
         /// <summary>Pokračování odložené výpravy. Save se hned přepíše na běžnou výpravu: další odchod už se počítá jako smrt.</summary>
         private static void Resume()
         {
-            PlayerHp = Mathf.Min(Stats.MaxHp, State.Suspended.Hp);
+            PlayerHp = Mathf.Min(Stats.MaxHp + Village.Effect(State, Repair.Bed), State.Suspended.Hp);
             Hunger.Restore(State.Suspended.Hunger);
             State.Suspended = null;
             AutoSave.Save(State, SaveReason.Resumed);
@@ -165,7 +166,8 @@ namespace TFC.Game
         {
             Config = config;
             State = state;
-            Shop = config.shop.CreateShop();
+            Village = config.village.Create();
+            Shop = config.shop.CreateShop(Village);
             RuneRules = config.runes.CreateRules();
             Runesmith = new Runesmith(config.runes.InsertPrice, config.runes.ExtractPrice, config.catalog.Find);
             Hunger = config.hunger.Create();
@@ -173,6 +175,7 @@ namespace TFC.Game
             Slow = config.status.CreateWebSlow();
             Character = config.CharacterFor(State.CharacterId);
             Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
+            Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
             Rng = new System.Random(NextRunSeed != 0 ? NextRunSeed : Environment.TickCount);
             PlayerHp = Stats.MaxHp;
             // uložená hra z doby před schopnostmi: co třída umí od začátku, se doplní
@@ -196,6 +199,10 @@ namespace TFC.Game
             Mana.Refill();
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
+            // vyspaný hráč má na začátku o něco víc životů, než kolik se dá doléčit
+            PlayerHp = Stats.MaxHp + Village.Effect(State, Repair.Bed);
+            if (State.Village.Ambushed) PlayerHp *= 1f - Village.Rules.AttackDamage;
+            State.Village.Ambushed = false;
             GameEvents.RaiseRunStarted(seed);
         }
 
@@ -203,7 +210,7 @@ namespace TFC.Game
         {
             int floor = State.IsOnRun ? State.Run.Floor : 0; // Run se při návratu zahodí
             bool wasOnRun = State.IsOnRun;
-            AutoSave.ReturnToVillage(State, Hunger);
+            AutoSave.ReturnToVillage(State, Hunger, Arrive);
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
             if (wasOnRun) GameEvents.RaiseReturnedToVillage(floor);
@@ -219,7 +226,7 @@ namespace TFC.Game
         /// <summary>Smrt podle A3 (věci z kobky zmizí) a uložení. Přenos do vesnice dělá volající.</summary>
         public static System.Collections.Generic.List<IItem> Die()
         {
-            var lost = AutoSave.Die(State, Hunger);
+            var lost = AutoSave.Die(State, Hunger, () => Village.OnDeath(State));
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
             return lost;
@@ -250,10 +257,42 @@ namespace TFC.Game
             return res;
         }
 
+        // ---------------- vesnice ----------------
+
+        private static void Arrive()
+        {
+            var what = Village.OnArrival(State, Rng, out int fine);
+            switch (what)
+            {
+                case VillageEvent.Search: Say(fine > 0 ? Loc.F("The guards searched you and kept {0} coins.", fine) : Loc.T("The guards searched you and found nothing.")); break;
+                case VillageEvent.WellRobbed: Say(Loc.T("Someone emptied the well before you came. A lock would help.")); break;
+                case VillageEvent.Attack: Say(Loc.T("The villagers attacked you! You start the next run hurt.")); break;
+                default: Say(Loc.T("You climb back up.")); break;
+            }
+        }
+
+        public static VillageResult DoRepair(Repair r)
+        {
+            var res = AutoSave.Village(State, () => Village.TryRepair(State, r));
+            Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
+            return res;
+        }
+        public static VillageResult BuyMaterial() => AutoSave.Village(State, () => Village.TryBuyMaterial(State));
+        public static VillageResult BuyPlainClothes() => AutoSave.Village(State, () => Village.TryBuyPlainClothes(State));
+        public static VillageResult Disenchant(SlotRef slot) => AutoSave.Village(State, () => Village.TryDisenchant(State, slot));
+        public static VillageResult Bribe() => AutoSave.Village(State, () => Village.TryBribe(State));
+        public static VillageResult Gift() => AutoSave.Village(State, () => Village.TryGift(State));
+
+        private static float StealBonus => Character.StealBonus + Power(AbilityId.Pickpocket);
+        public static float StealChance(IItem item) => Village.StealChance(State, item, StealBonus);
+        public static VillageResult Steal(IItem item) => AutoSave.Village(State, () => Village.TrySteal(State, item, StealBonus, Rng));
+        /// <summary>Hráč si doma něco uložil nebo vzal.</summary>
+        public static void StorageChanged() => AutoSave.Save(State, SaveReason.VillageChanged);
+
         public static WellSendResult SendToWell(SlotRef slot)
         {
             var item = State.Inventory.Get(slot);
-            var res = AutoSave.SendToWell(State, slot);
+            var res = AutoSave.SendToWell(State, slot, Village.WellCapacity(State));
             if (res == WellSendResult.Ok && item != null) GameEvents.RaiseWellSent(item.Id, State.IsOnRun ? State.Run.Floor : 0);
             return res;
         }
@@ -342,7 +381,7 @@ namespace TFC.Game
         }
 
         /// <summary>Zásah zbraní s runou Krve hráče vyléčí.</summary>
-        public static void HealByHit() => PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + Stats.Runes.HealPerHit);
+        public static void HealByHit() => PlayerHp = Mathf.Max(PlayerHp, Mathf.Min(Stats.MaxHp, PlayerHp + Stats.Runes.HealPerHit));
 
         /// <summary>
         /// Odchod z pauzy do hlavního menu: uloží se stejně jako při vypnutí hry, takže odchod uprostřed výpravy se při Continue

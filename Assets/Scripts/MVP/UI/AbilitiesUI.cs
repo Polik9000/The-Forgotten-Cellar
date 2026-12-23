@@ -21,6 +21,7 @@ namespace TFC.Game
         private GameObject panel;
         private RectTransform list;
         private TextMeshProUGUI titleText, coinsText, messageText;
+        private GameObject giftButton;
         private SpecialistId? teacher;
         private float nextClick;
         private int openedFrame;
@@ -49,9 +50,18 @@ namespace TFC.Game
             titleText = UiKit.Text("Title", rt, f, "", 24, Color.white, tl, new Vector2(20, -16), new Vector2(560, 30));
             coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, -18), new Vector2(250, 24), TextAlignmentOptions.TopRight, tr);
             list = UiKit.ScrollList("Abilities", rt, new Vector2(20, -58), new Vector2(ListWidth, 382), RowHeight);
-            messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), Vector2.zero, new Vector2(20, 16), new Vector2(660, 20), TextAlignmentOptions.BottomLeft, Vector2.zero);
+            messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), Vector2.zero, new Vector2(20, 16), new Vector2(430, 20), TextAlignmentOptions.BottomLeft, Vector2.zero);
             UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 14), new Vector2(150, 30), Accent, Close);
+            var gift = UiKit.Button("Gift", rt, f, Loc.Key("Gift to the temple"), 12, new Vector2(1, 0), new Vector2(-180, 14), new Vector2(230, 30), Calm, Gift);
+            giftButton = gift.gameObject;
             panel.SetActive(false);
+        }
+
+        /// <summary>Dar chrámu sníží podezření, jednou za návštěvu.</summary>
+        public void Gift()
+        {
+            messageText.text = ServiceUI.Describe(GameSession.Gift(), Loc.T("The priest will speak well of you."));
+            Refresh();
         }
 
         public static string TeacherName(SpecialistId id)
@@ -71,7 +81,7 @@ namespace TFC.Game
         public void Open() => Show(null, Loc.T("Click where you want the ability."));
 
         /// <summary>Učení u specialisty.</summary>
-        public void OpenTeacher(SpecialistId id) => Show(id, Loc.T("Skills grow by use. At level 10 and 20 they need a teacher."));
+        public void OpenTeacher(SpecialistId id) => Show(id, id == SpecialistId.Priest ? Loc.T("A gift to the temple lowers suspicion.") : Loc.T("Skills grow by use. At level 10 and 20 they need a teacher."));
 
         private void Show(SpecialistId? who, string message)
         {
@@ -121,6 +131,7 @@ namespace TFC.Game
 
         private void Refresh()
         {
+            giftButton.SetActive(teacher == SpecialistId.Priest);
             titleText.text = teacher.HasValue ? TeacherName(teacher.Value) : Loc.T("Your abilities");
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
             foreach (Transform t in list) Destroy(t.gameObject);

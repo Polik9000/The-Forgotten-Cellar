@@ -202,7 +202,6 @@ namespace TFC.Tests.PlayMode
             var village = Object.FindAnyObjectByType<VillageBootstrap>();
             village.Shop.Open();
             yield return CheckList("SellList", scrolls: false);
-            yield return CheckList("BuyList", scrolls: false);
             village.Shop.Close();
 
             for (int i = 0; i < Inventory.BackpackSize; i++) Assert.IsTrue(GameSession.State.Inventory.TryPlace(SlotRef.Backpack(i), config.catalog.Find("elven_mail")));

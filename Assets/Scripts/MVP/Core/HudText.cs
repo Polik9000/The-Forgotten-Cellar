@@ -110,7 +110,7 @@ namespace TFC.Core
         private static string TypeName(IItem item) => item.Type == ItemType.Gear && item.GearSlot != GearSlot.None
             ? Loc.F("Gear ({0})", Loc.T(item.GearSlot.ToString())) : Loc.T(item.Type.ToString());
 
-        private static string Num(float v) => v.ToString("0.##", Inv);
+        public static string Num(float v) => v.ToString("0.##", Inv);
 
         public static string LevelUp(SkillId skill, int level) => Loc.F("{0} is now level {1}!", Loc.T(skill.ToString()), level);
     }
