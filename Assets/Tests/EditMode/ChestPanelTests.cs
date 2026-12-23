@@ -94,7 +94,7 @@ namespace TFC.Tests.EditMode
                 return it;
             }
             var emptyChest = Make(0.5f, null);
-            var stairs = Make(1f, "E: Descend");
+            var stairs = Make(1f, "F: Descend");
             try { Assert.AreSame(stairs, Interactable.Nearest(Vector2.zero)); }
             finally { Interactable.All.Remove(emptyChest); Interactable.All.Remove(stairs); }
         }

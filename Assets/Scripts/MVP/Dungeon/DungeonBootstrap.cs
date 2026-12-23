@@ -162,7 +162,7 @@ namespace TFC.Game
                 var sr = go.GetComponent<SpriteRenderer>();
                 List<IItem> contents = null;
                 it.radius = ChestReach;
-                it.prompt = () => contents == null || contents.Count > 0 ? Loc.T("E: Open chest") : null;
+                it.prompt = () => contents == null || contents.Count > 0 ? Loc.T("F: Open chest") : null;
                 it.onUse = () =>
                 {
                     if (contents == null)
@@ -253,7 +253,7 @@ namespace TFC.Game
                 w.AddComponent<YSort>();
                 Well = w.AddComponent<Interactable>();
                 Well.radius = 2.0f;
-                Well.prompt = () => GameSession.State.WellUsedThisRun ? Loc.T("The well is spent") : Loc.T("E: Use the well");
+                Well.prompt = () => GameSession.State.WellUsedThisRun ? Loc.T("The well is spent") : Loc.T("F: Use the well");
                 Well.onUse = UseWell;
             }
         }
@@ -262,7 +262,7 @@ namespace TFC.Game
         private Interactable MakeWayUp(RoomInstance room, bool guide)
         {
             WayUp = MakeStairs("WayUp", AnchorOrCenter(room, RoomAnchorKind.WayUp));
-            WayUp.prompt = () => Loc.T("E: Climb up to the village");
+            WayUp.prompt = () => Loc.T("F: Climb up to the village");
             WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say(Loc.T("You climb back up.")); LeaveTo(SceneNames.Village); };
             ExitMarker.Create(config, Cam, WayUp, up: true, guide: guide);
             return WayUp;
@@ -271,7 +271,7 @@ namespace TFC.Game
         private Interactable MakeStairsDown(RoomInstance room, RoomAnchorKind anchor, bool guide)
         {
             StairsDown = MakeStairs("StairsDown", AnchorOrCenter(room, anchor));
-            StairsDown.prompt = () => Loc.T("E: Descend");
+            StairsDown.prompt = () => Loc.T("F: Descend");
             StairsDown.onUse = Descend;
             ExitMarker.Create(config, Cam, StairsDown, up: false, guide: guide);
             return StairsDown;
@@ -402,6 +402,8 @@ namespace TFC.Game
             // hlad a jed
             float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.State.Skills.HungerMultiplier);
             if (starve > 0) Player.HurtTrue(starve, "hunger");
+            int regen = GameSession.Hunger.Regen(Time.deltaTime, GameSession.PlayerHp < GameSession.Stats.MaxHp);
+            if (regen > 0) GameSession.PlayerHp = Mathf.Min(GameSession.Stats.MaxHp, GameSession.PlayerHp + regen);
             if (GameSession.Poison.IsActive) { float d = GameSession.Poison.Tick(Time.deltaTime); if (d > 0) Player.HurtTrue(d, "poison"); }
             GameSession.Slow.Tick(Time.deltaTime);
         }

@@ -91,6 +91,11 @@ namespace TFC.Game
         public float newGameConfirmSeconds = 3f;
         [Tooltip("Placeholder: za jak dlouho (s) po zobrazení stránky intra jde přejít na další, aby dvojklik nepřeskočil dvě stránky.")]
         public float introMinSecondsPerPage = 0.3f;
+        [Header("Hlídkování nepřátel: jak daleko od svého místa (dlaždice), jak rychle (nejvýš) a jak dlouho postávají (s)")]
+        public float patrolRadius = 1.8f;
+        public float patrolSpeed = 1.2f;
+        public float patrolPauseMin = 0.6f;
+        public float patrolPauseMax = 2.2f;
         public GameArt art;
         [Tooltip("Zvukové efekty a hudba. Sloty jsou prázdné, dokud nebudou soubory; prázdný slot se prostě nepřehraje.")]
         public AudioSlots audio = new AudioSlots();

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Věc, se kterou hráč mluví klávesou E (truhla, schody, studna, Martin…). Registr místo FindObjects.</summary>
+    /// <summary>Věc, se kterou hráč mluví klávesou F (truhla, schody, studna, Martin…). Registr místo FindObjects.</summary>
     public class Interactable : MonoBehaviour
     {
         public static readonly List<Interactable> All = new List<Interactable>();

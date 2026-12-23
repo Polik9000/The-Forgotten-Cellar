@@ -17,6 +17,7 @@ namespace TFC.Game
 
         public bool IsHidden => ambush == null || ambush.IsHidden;
         public override bool Committed => IsHidden;
+        public override bool Patrols => false;
 
         protected override void OnInit()
         {
@@ -24,7 +25,7 @@ namespace TFC.Game
             Body.Renderer.sprite = Body.Config.art.chestClosed;
             lid = gameObject.AddComponent<Interactable>();
             lid.radius = DungeonBootstrap.ChestReach;
-            lid.prompt = () => Loc.T("E: Open chest");
+            lid.prompt = () => Loc.T("F: Open chest");
             lid.onUse = Reveal;
         }
 

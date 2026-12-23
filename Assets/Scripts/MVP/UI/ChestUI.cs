@@ -118,7 +118,7 @@ namespace TFC.Game
         {
             var item = hovered != null ? hovered.Item : null;
             title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item))
-                : Loc.T("Chest: click an item to move it, or drag it.  E / Esc / Tab: close");
+                : Loc.T("Chest: click an item to move it, or drag it.  E / F / Esc: close");
         }
 
         /// <summary>Klik: předmět z truhly do prvního volného slotu batohu.</summary>
@@ -180,7 +180,7 @@ namespace TFC.Game
         private void Update()
         {
             if (!IsOpen) return;
-            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
+            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
             EnsureSubscribed();
             if (!dirty) return;
             dirty = false;

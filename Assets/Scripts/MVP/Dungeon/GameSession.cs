@@ -30,7 +30,7 @@ namespace TFC.Game
         private static bool uiOpen;
         private static int uiClosedFrame = -1;
         /// <summary>
-        /// Hráč neposlouchá klávesy: okno je otevřené, nebo se zavřelo v tomhle snímku. Bez toho by stejné stisknutí E nebo Tab
+        /// Hráč neposlouchá klávesy: okno je otevřené, nebo se zavřelo v tomhle snímku. Bez toho by stejné stisknutí E, F nebo Tab
         /// okno zavřelo a hned zase něco otevřelo, podle toho, která komponenta má Update dřív.
         /// </summary>
         public static bool UiBlocksInput => uiOpen || uiClosedFrame == Time.frameCount;

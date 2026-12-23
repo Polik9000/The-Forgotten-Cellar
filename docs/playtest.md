@@ -16,9 +16,9 @@ Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra umí �
 | Pohyb | W A S D nebo šipky |
 | Vzít věc z hotbaru do ruky | 1–4 nebo kolečko myši |
 | Použít, co držíš (zbraní udeřit, jídlo sníst, lektvar vypít) | levé tlačítko myši nebo mezerník |
-| Interakce (truhla, schody, studna, Martin, runotepec, cesta nahoru) | E |
-| Inventář | Tab (předměty jde přetahovat myší, klik je rychlé nasazení, najetí myší ukáže, co věc dělá) |
-| Truhla | E: nahoře je truhla, pod ní tvůj batoh a hotbar; klik přesune věc na druhou stranu, věci z vesnice jdou odložit jen tažením |
+| Interakce (truhla, schody, studna, Martin, runotepec, cesta nahoru) | F |
+| Inventář | E nebo Tab (předměty jde přetahovat myší, klik je rychlé nasazení, najetí myší ukáže, co věc dělá) |
+| Truhla | F: nahoře je truhla, pod ní tvůj batoh a hotbar; klik přesune věc na druhou stranu, věci z vesnice jdou odložit jen tažením |
 | Přeskočit intro | Přeskočit nebo Esc |
 | Posunout dlouhý seznam (Martin, runotepec) | kolečko myši |
 | Zavřít okno, pauza (tutoriál, nastavení, hlavní menu) | Esc |
@@ -29,7 +29,7 @@ Pravé tlačítko myši nic nedělá (úskok ani blok v této verzi nejsou).
 1. **Nová hra** → **výběr postavy** → intro → vesnice. Zloděj je rychlejší, rytíř víc vydrží. Ovládání najdeš i ve hře pod tlačítkem **Tutoriál**. U obchodníka Martina kup jídlo (chléb), dá se ti rovnou do hotbaru, a sestup do sklepa.
 2. **Patra 1–3:** projdi místnosti, otevírej truhly, bojuj. Na každém patře je ve startovní místnosti **cesta nahoru** (vrátíš se domů se vším, co neseš) a v nejvzdálenější místnosti **schody dolů**.
 3. **Studna** (bývá na patrech 2 a 6): pošli jí nahoru jeden předmět. Ve vesnici si ho pak vyzvedneš u studny.
-4. **Hlad:** ukazatel sytosti klesá, na nule ztrácíš životy. Jí se z ruky: vezmi jídlo z hotbaru (1–4) a klikni levým tlačítkem. Pak si zase vezmi zbraň. Když je hotbar plný, padá jídlo do batohu; v inventáři (Tab) ho klikem přesuneš.
+4. **Hlad:** ukazatel sytosti klesá, na nule ztrácíš životy. Jí se z ruky: vezmi jídlo z hotbaru (1–4) a klikni levým tlačítkem. Pak si zase vezmi zbraň. Když je hotbar plný, padá jídlo do batohu; v inventáři (E) ho klikem přesuneš. Když jsi zraněný a aspoň trochu sytý, pomalu se léčíš.
 5. **Matka pavouků** čeká za schody z patra 3 (vlastní aréna): zapřádá arénu pavučinami (zpomalí tě) a klade vajíčka (rozbij je, než se vylíhnou). Po její smrti se otevře **cesta dolů**. Kdo chce domů, sejde po ní a hned v první místnosti krypt najde cestu nahoru.
 6. **Elfí krypty (patra 5–7).** Jsou těžší než sklep, počítej s tím, že tam napoprvé umřeš. Čekají tam kostlivci, slizy, duch a hrobník a každý chce jiný postup. Zkus na ně přijít sám a zapiš si, co ti dalo zabrat.
 7. **Kostěný rytíř (patro 8).** Po smrti se složí zpátky, pokud mu v tom nezabráníš. Rozhlédni se po aréně.

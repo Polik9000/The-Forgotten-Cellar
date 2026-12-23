@@ -19,6 +19,13 @@ namespace TFC.Game
         [SerializeField] private List<ItemDefinition> finds = new List<ItemDefinition>();
         [SerializeField, Range(0f, 1f)] private float findChance;
 
+        [Tooltip("Kolik jídla smí v truhle být (0 = bez omezení).")]
+        [SerializeField] private int maxFood;
+        [Tooltip("Šance, že v truhle jídlo vůbec může být.")]
+        [SerializeField, Range(0f, 1f)] private float foodChance = 1f;
+
+        public int MaxFood => maxFood;
+        public float FoodChance => foodChance;
         public IReadOnlyList<ItemDefinition> Pool => pool;
         public int MinItems => minItems;
         public int MaxItems => maxItems;
@@ -29,6 +36,6 @@ namespace TFC.Game
         public float FindChance => findChance;
 
         public LootTable Create() =>
-            new LootTable(pool.Cast<IItem>().ToList(), minItems, maxItems, coinChance, coinMin, coinMax, finds.Cast<IItem>().ToList(), findChance);
+            new LootTable(pool.Cast<IItem>().ToList(), minItems, maxItems, coinChance, coinMin, coinMax, finds.Cast<IItem>().ToList(), findChance, maxFood, foodChance);
     }
 }

@@ -221,7 +221,7 @@ Vyvolávání jednotek (oživené sošky) a elitní nepřátelé s náhodnými v
 
 | Nepřítel | HP | Poškození | Zvláštnost | XP |
 |---|---|---|---|---|
-| Krysa | 5 | 2 | rychlá, ve smečkách | 2 |
+| Krysa | 5 | 2 | rychlá (o něco pomalejší než hráč), ve smečkách | 2 |
 | Netopýr | 4 | 1 | létá cik-cak | 2 |
 | Had | 8 | 2 + jed | schovaný, vyskočí | 4 |
 | Pes | 12 | 4 | rozběh | 5 |
@@ -233,7 +233,9 @@ Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 
 **Hráč:** 20 HP. Inventář 12 slotů, 3 sloty na výbavu (hlava, tělo, nohy), hotbar 4 sloty. Zbraň vlastní slot nemá: drží se v ruce z hotbaru jako v Minecraftu a levé tlačítko použije to, co hráč drží (zbraní udeří, jídlo sní, lektvar vypije). *(Rozhodl Tobias 22. 12. 2026.)*
 
-**Hlad:** ukazatel 100. Na 1. patře ubude 1 bod za 3 s (plný vydrží asi 5 minut), na každém dalším patře o 20 % rychleji. Na nule ztrácíš 1 HP za 2 s. Chléb z vesnice +40 (zabírá slot), suchar z truhly +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po dobu 5 s).
+**Hlad:** ukazatel 100. Na 1. patře ubude 1 bod za 3 s (plný vydrží asi 5 minut), na každém dalším patře o 20 % rychleji. Na nule ztrácíš 1 HP za 2 s. Dokud je sytost aspoň 30, zraněnému přibude 1 HP za 150 s (asi jedno za patro). Chléb z vesnice +40 (zabírá slot), suchar z truhly +15, syrové maso +15 s 20% šancí na otravu (1 HP/s po dobu 5 s).
+
+**Chování po prvním hraní (23. 12. 2026):** nepřítel, který nikoho nehoní, hlídkuje kolem svého místa. Ropucha jazykem hráče na 0,75 s omráčí.
 
 **Ekonomika**
 
@@ -245,6 +247,6 @@ Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 | Prodej běžné výbavy z kobky | 5 mincí |
 | Prodej vzácné výbavy z kobky | 20 mincí |
 
-Truhla: 1–2 předměty, 10% šance na 1–5 mincí.
+Truhla: 1–2 předměty, z toho nejvýš jedno jídlo (ve sklepě v 70 % truhel), 10% šance na 1–5 mincí. Když by zůstala prázdná, dá mince.
 
 **Skilly:** XP = XP nepřítele, hlouběji ×1,2 za patro. Boj na blízko +3 % poškození za level, Obrana +1 HP za level. Level 1–10, potřebné XP rostou o 10 % za level. Hráč bez grindu má u bosse zhruba level 3–4 a musí boss zvládnout. S grindem až na level 10 je boss výrazně snazší.

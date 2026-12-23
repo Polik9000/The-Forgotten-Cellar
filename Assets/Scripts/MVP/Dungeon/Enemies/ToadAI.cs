@@ -32,7 +32,8 @@ namespace TFC.Game
                 g.transform.position = transform.position + (Vector3)(dir * dist * 0.5f);
                 g.AddComponent<TimedVisual>().life = 0.25f;
                 Body.Player.Pull((Vector2)transform.position + dir * 0.9f);
-                GameSession.Say(Loc.T("The toad's tongue pulls you in!"));
+                Body.Player.Stun(Body.Config.status.TongueStunDuration);
+                GameSession.Say(Loc.T("The toad's tongue stuns you and pulls you in!"));
             }
             else if (tongue.Phase != TonguePhase.Windup)
             {

@@ -56,13 +56,13 @@ namespace TFC.Game
             well.AddComponent<YSort>();
             WellPoint = well.AddComponent<Interactable>();
             WellPoint.radius = 1.9f;
-            WellPoint.prompt = () => GameSession.State.WellItem != null ? Loc.F("E: Take {0} from the well", GameSession.Name(GameSession.State.WellItem)) : Loc.T("The well is empty");
+            WellPoint.prompt = () => GameSession.State.WellItem != null ? Loc.F("F: Take {0} from the well", GameSession.Name(GameSession.State.WellItem)) : Loc.T("The well is empty");
             WellPoint.onUse = () => CollectFromWell();
 
             var cellar = World.MakeSprite("CellarEntrance", art.cellarEntrance, new Vector3(8f, 5.0f, 0), -20);
             CellarEntrance = cellar.AddComponent<Interactable>();
             CellarEntrance.radius = 1.7f;
-            CellarEntrance.prompt = () => Loc.T("E: Descend into the cellar");
+            CellarEntrance.prompt = () => Loc.T("F: Descend into the cellar");
             CellarEntrance.onUse = Descend;
             ExitMarker.Create(config, cam, CellarEntrance, up: false, lift: 1.5f);
 
@@ -72,14 +72,14 @@ namespace TFC.Game
             martin.AddComponent<YSort>();
             MartinTalk = martin.AddComponent<Interactable>();
             MartinTalk.radius = 2.7f;
-            MartinTalk.prompt = () => Loc.T("E: Talk to Martin (shop)");
+            MartinTalk.prompt = () => Loc.T("F: Talk to Martin (shop)");
 
             // runotepec stojí za kamenným stolem mezi domem a lucernou
             var smith = World.MakeSprite("Runesmith", art.runesmith, RunesmithAt, 0);
             smith.AddComponent<YSort>();
             RunesmithTalk = smith.AddComponent<Interactable>();
             RunesmithTalk.radius = 1.9f;
-            RunesmithTalk.prompt = () => Loc.T("E: Talk to the runesmith");
+            RunesmithTalk.prompt = () => Loc.T("F: Talk to the runesmith");
             var table = new GameObject("RunesmithCollider") { layer = Mathf.Max(0, LayerMask.NameToLayer("walls")) };
             table.transform.position = RunesmithAt + new Vector3(0, -0.2f, 0);
             table.AddComponent<BoxCollider2D>().size = new Vector2(1.8f, 1.1f);

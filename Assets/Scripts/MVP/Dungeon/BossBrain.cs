@@ -17,6 +17,7 @@ namespace TFC.Game
         public bool IsDefeated { get; private set; }
         /// <summary>Boss ostatním neuhýbá.</summary>
         public override bool Committed => true;
+        public override bool Patrols => false;
 
         protected override void OnInit() => Body.Died += OnBossDied;
 

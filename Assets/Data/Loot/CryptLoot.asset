@@ -35,3 +35,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5f8740a036036c649a48494a74c39c9c, type: 2}
   - {fileID: 11400000, guid: 8fc082cb7d5a0e3469eacaa966fa9895, type: 2}
   findChance: 0.3
+  maxFood: 1
+  foodChance: 1

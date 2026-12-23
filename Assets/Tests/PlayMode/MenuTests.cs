@@ -87,17 +87,32 @@ namespace TFC.Tests.PlayMode
             yield return null;
         }
 
-        /// <summary>Menu si systémový kurzor schovávalo a hra ho nevrátila: v obchodě, inventáři a truhle nebylo vidět, kam se kliká.</summary>
+        /// <summary>Kurzor je vidět tam, kde se kliká (menu, okna). Při hraní je schovaný.</summary>
         [UnityTest]
-        public IEnumerator Cursor_IsVisibleInTheGameAfterTheMenu()
+        public IEnumerator Cursor_IsHiddenWhilePlaying_AndVisibleInWindows()
         {
             GameSession.NewGame(config);
             yield return Load(SceneNames.Menu);
+            Assert.IsTrue(Cursor.visible, "v menu není vidět kurzor");
             yield return Load(SceneNames.Village);
-            Assert.IsTrue(Cursor.visible, "ve vesnici není vidět kurzor");
+            Assert.IsFalse(Cursor.visible, "ve vesnici bez okna kurzor překáží");
+            var village = Object.FindAnyObjectByType<VillageBootstrap>();
+            village.Shop.Open();
+            yield return null;
+            Assert.IsTrue(Cursor.visible, "v obchodě není vidět kurzor");
+            village.Shop.Close();
+            yield return null;
+            Assert.IsFalse(Cursor.visible);
             GameSession.StartRun();
             yield return Load(SceneNames.Dungeon);
-            Assert.IsTrue(Cursor.visible, "v kobce není vidět kurzor");
+            Assert.IsFalse(Cursor.visible, "v kobce bez okna kurzor překáží");
+            var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
+            dungeon.Hud.OpenInventory();
+            yield return null;
+            Assert.IsTrue(Cursor.visible, "v inventáři není vidět kurzor");
+            dungeon.Hud.CloseInventory();
+            yield return Load(SceneNames.Menu);
+            Assert.IsTrue(Cursor.visible, "po návratu do menu kurzor zůstal schovaný");
         }
 
         /// <summary>Pozadí vesnice je přesně 16:9. V širším okně by po stranách byly černé pruhy.</summary>

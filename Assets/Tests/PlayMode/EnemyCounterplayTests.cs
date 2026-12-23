@@ -290,7 +290,7 @@ namespace TFC.Tests.PlayMode
             for (int i = 0; i < 30; i++) yield return null;
             Assert.IsTrue(ai.IsHidden);
             Assert.AreSame(cfg.art.chestClosed, mimic.Renderer.sprite);
-            Assert.AreEqual("E: Open chest", mimic.GetComponent<Interactable>().prompt());
+            Assert.AreEqual("F: Open chest", mimic.GetComponent<Interactable>().prompt());
             Assert.AreEqual(7.5f, mimic.transform.position.x - Origin.x, 1e-3f, "truhla se hýbe");
             if (hitFirst) mimic.TakeDamage(Hit, Origin);
             else player.GetComponent<Rigidbody2D>().position = (Vector2)mimic.transform.position + new Vector2(-1f, 0);

@@ -16,3 +16,5 @@ MonoBehaviour:
   secondsPerPoint: 3
   starvationInterval: 2
   starvationDamage: 1
+  regenInterval: 150
+  regenMinHunger: 30

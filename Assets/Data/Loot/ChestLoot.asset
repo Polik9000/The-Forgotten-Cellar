@@ -23,3 +23,5 @@ MonoBehaviour:
   coinMax: 5
   finds: []
   findChance: 0
+  maxFood: 1
+  foodChance: 0.7

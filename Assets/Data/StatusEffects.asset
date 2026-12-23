@@ -17,3 +17,4 @@ MonoBehaviour:
   poisonTickInterval: 1
   webSlowFactor: 0.5
   webSlowDuration: 2
+  tongueStunDuration: 0.75

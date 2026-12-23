@@ -120,16 +120,6 @@ namespace TFC.Tests
             Assert.AreEqual(9 * r.Looting.BetterItemPerLevel, s.LootLuck.BetterItem, 1e-5f);
         }
 
-        /// <summary>6a: hráč krysám neuteče, ani když má Chůzi na maximu (krysa 6, zloděj 5).</summary>
-        [Test]
-        public void EvenTheBestWalker_DoesNotOutrunARat()
-        {
-            var s = Cfg().CreateSkillSet();
-            s.Walking.Restore(10, 0);
-            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
-            foreach (var c in cfg.characters) Assert.Less(c.MoveSpeed * s.SpeedMultiplier, Enemy("Rat").Speed, c.Id);
-        }
-
         [Test]
         public void WalkingGrowsByDistance_LootingByChests_AndOnlyThose()
         {

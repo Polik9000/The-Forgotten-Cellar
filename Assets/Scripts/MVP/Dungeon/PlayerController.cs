@@ -13,6 +13,7 @@ namespace TFC.Game
         /// <summary>Délka úderu (s): tak dlouho je vidět seknutí a hráč míří zbraní na cíl, i když zrovna couvá.</summary>
         public const float SwingTime = 0.14f;
         public const float HurtInvulnerability = 0.5f;
+        private static readonly Color StunnedColor = new Color(1f, 0.95f, 0.4f);
 
         public IPlayerInput Input { get; set; }
         public bool InputEnabled { get; set; } = true;
@@ -103,6 +104,10 @@ namespace TFC.Game
 
         public void Pull(Vector2 target) { pullTarget = target; pullTimer = 0.25f; }
 
+        private readonly StunStatus stun = new StunStatus();
+        public bool IsStunned => stun.IsActive;
+        public void Stun(float seconds) => stun.Apply(seconds);
+
         /// <summary>Kdo hráči naposledy ubral HP (Id nepřítele, "hunger", "poison"); příčina smrti pro playtest log.</summary>
         public string LastDamageSource { get; private set; } = "unknown";
 
@@ -152,8 +157,13 @@ namespace TFC.Game
             sr.color = flash > 0 ? new Color(1f, 0.4f, 0.4f) : Color.white;
             if (invuln > 0 && flash <= 0) sr.color = new Color(1, 1, 1, (Mathf.FloorToInt(Time.time * 20) % 2 == 0) ? 0.5f : 1f);
 
+            stun.Tick(Time.deltaTime);
+            if (stun.IsActive && flash <= 0) sr.color = Mathf.FloorToInt(Time.time * 10) % 2 == 0 ? StunnedColor : Color.white;
+
             var cmd = Input != null ? Input.Poll() : default;
             if (!InputEnabled || GameSession.UiBlocksInput) cmd = new PlayerCommands { toggleInventory = cmd.toggleInventory };
+            // omráčený nechodí, neútočí a nic neotevře; inventář a výběr v hotbaru mu zůstanou
+            if (stun.IsActive) cmd = new PlayerCommands { toggleInventory = cmd.toggleInventory, hotbar = cmd.hotbar, hotbarStep = cmd.hotbarStep };
 
             NearestInteractable = Interactable.Nearest(transform.position);
 

@@ -148,13 +148,13 @@ Každý nepřítel je samostatná položka `[B2: 6 nepřátel sklepa + Matka pav
 Závisí na: 1, 5
 
 - [x] Spawnuje ve smečkách po 2–4.
-- [x] Je rychlejší než hráč (rychlost v assetu).
+- [x] Je rychlá, ale o něco pomalejší než hráč (4 vs. 5; po prvním hraní rozhodl Tobias 23. 12. 2026, dřív byla rychlejší).
 
 **Hotovo když:**
 - EditMode test: spawner dá krysy vždy ve skupině 2–4,
-- ruční test: hráč krysám neuteče a smečka po něm jde společně.
+- ruční test: od krys jde poodstoupit a smečka po hráči jde společně.
 
-Čeká na ruční test: hráč krysám neuteče a smečka po něm jde společně (rychlost krysy 6 vs. hráč 5; smečky jsou v jedné místnosti, ale společné chování smečky závisí na AI v Unity scéně).
+Čeká na ruční test: od krys jde poodstoupit a smečka po hráči jde společně (rychlost krysy 4 vs. hráč 5; smečky jsou v jedné místnosti, ale společné chování smečky závisí na AI v Unity scéně).
 
 ### 6b. Netopýr
 Závisí na: 1, 5

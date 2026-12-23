@@ -26,8 +26,12 @@ namespace TFC.Game
         private readonly Image[] invIcons = new Image[Inventory.BackpackSize];
         private readonly Image[] invHotbarIcons = new Image[Inventory.HotbarSize];
         private readonly Image[] gearIcons = new Image[Inventory.GearSize];
-        /// <summary>Podklad obsazeného gear slotu: zakryje siluetu, kterou má slot nakreslenou v rámu.</summary>
-        private readonly GameObject[] gearBacks = new GameObject[Inventory.GearSize];
+        /// <summary>
+        /// Překryv siluety, kterou má gear slot nakreslenou v rámu: prázdný slot ji jen ztlumí, aby nevypadala jako nasazená věc,
+        /// obsazený ji zakryje celou.
+        /// </summary>
+        private readonly Image[] gearBacks = new Image[Inventory.GearSize];
+        private static readonly Color EmptyGearFade = new Color(PixelUi.Paper.r, PixelUi.Paper.g, PixelUi.Paper.b, 0.7f);
         private TextMeshProUGUI invCoins, invStats;
         private ItemCard pointed, equipped;
         private static Sprite hotbarCrop;
@@ -186,7 +190,7 @@ namespace TFC.Game
             foreach (var (slot, x, y) in new[] { (GearSlot.Head, 105f, 22f), (GearSlot.Body, 105f, 39f), (GearSlot.Legs, 105f, 56f) })
             {
                 int i = (int)slot - 1;
-                gearBacks[i] = PixelUi.Fill(frame, x + 1, y + 1, GearBox - 2, GearBox - 2, PixelUi.Paper);
+                gearBacks[i] = PixelUi.Fill(frame, x + 1, y + 1, GearBox - 2, GearBox - 2, EmptyGearFade).GetComponent<Image>();
                 gearIcons[i] = PixelUi.Icon(frame, x, y, GearBox, GearBox);
                 var r = SlotRef.Gear(slot);
                 PixelUi.Slot(frame, x, y, GearBox, GearBox, r, -1, () => GameSession.State.Inventory.Get(r), s => MoveToFreeBackpack(r), OnSlotHover);
@@ -244,7 +248,7 @@ namespace TFC.Game
             if (item == null)
             {
                 pointed.Show(null, Loc.T("Point at an item to see what it does."));
-                equipped.Show(null, Loc.T("Click: equip or move\nDrag: put anywhere\nTab / Esc: close"));
+                equipped.Show(null, Loc.T("Click: equip or move\nDrag: put anywhere\nE / Esc: close"));
                 return;
             }
             pointed.Show(item, HudText.ItemDetails(item));
@@ -317,6 +321,8 @@ namespace TFC.Game
         private void Update()
         {
             if (player == null) return;
+            // kurzor je vidět jen v otevřeném okně; při hraní se míří pohybem, myš jen klikne
+            Cursor.visible = GameSession.UiOpen;
             var st = GameSession.Stats;
             // po smrti už stav hry patří vesnici (plné HP i hlad); pod nápisem YOU DIED má ale zůstat prázdný pruh
             float hp = player.IsDead ? 0 : Mathf.Max(0, GameSession.PlayerHp);
@@ -346,7 +352,7 @@ namespace TFC.Game
                 {
                     var worn = inv.Get(SlotRef.Gear((GearSlot)(g + 1)));
                     PixelUi.SetIcon(gearIcons[g], GameSession.Icon(worn));
-                    gearBacks[g].SetActive(worn != null);
+                    gearBacks[g].color = worn != null ? PixelUi.Paper : EmptyGearFade;
                 }
                 for (int h = 0; h < Inventory.HotbarSize; h++) PixelUi.SetIcon(invHotbarIcons[h], GameSession.Icon(inv.Get(SlotRef.Hotbar(h))));
                 if (invOpen) UpdateCompare();
