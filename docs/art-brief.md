@@ -1,5 +1,7 @@
 # Art brief: The Forgotten Cellar 2 (chybějící grafika pro MVP)
 
+> **Stav k 24. 12. 2026:** zadání je z doby MVP. Všechna místa už mají aspoň předběžnou grafiku ze skriptu (`tools/art/pixelart.js`), takže teď jde o překreslování, ne o doplňování. Prompt níž mluví o větvi `feature/mvp-cellar` a o jediné postavě, před použitím ho uprav.
+
 Tohle je zadání pro generátor obrázků. Připravila ho Claude Code po implementaci logiky MVP. Kód je hotový, ale většina nepřátel, předmětů, vesnice a dungeonových objektů nemá grafiku (v assetech je `sprite: {fileID: 0}` / `icon: {fileID: 0}`). Finální pixel art kreslí Tobias, tohle jsou návrhy a placeholdery, které se dají rovnou použít v editoru.
 
 Repo: `Polik9000/The-Forgotten-Cellar`, větev `feature/mvp-cellar`. Zdroj pravdy o hře: `docs/koncept-a-mvp.md` (část A vize, část B MVP). Seznam všeho, co chybí, je i v tomto souboru níže.

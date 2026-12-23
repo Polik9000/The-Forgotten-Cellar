@@ -291,13 +291,13 @@ namespace TFC.EditorTools
                 ("attackSpeed", 1), ("attackRange", 0.3f), ("chaseRange", 30), ("telegraphTime", 0.7f), ("chargeDuration", 0.8f), ("stunTime", 1.4f), ("idleTime", 1.4f), ("chargeSpeed", 9));
             var copy = CryptEnemy("Decoy", "decoy", "Decoy", EnemyBehavior.Lurker, ("maxHp", 1), ("dmg", 9), ("xp", 0), ("speed", 2.8f), ("scalesWithFloor", false),
                 ("attackSpeed", 1.6f), ("attackRange", 0.6f), ("chaseRange", 30), ("attackWindup", 0.6f), ("keepDistanceMax", 3), ("sprite", Sprite(EnemyArt + "Guildmaster.png")));
-            Teacher("Archmage", "archmage", "Archmage", EnemyBehavior.Archmage, "Characters/Mage", ("maxHp", 340), ("dmg", 13), ("speed", 1.9f), ("attackWindup", 0.6f), ("shotCooldown", 1.5f), ("shotSpeed", 8),
+            Teacher("Archmage", "archmage", "Archmage", EnemyBehavior.Archmage, "Characters/Mage", ("maxHp", 280), ("dmg", 13), ("speed", 1.9f), ("attackWindup", 0.6f), ("shotCooldown", 1.5f), ("shotSpeed", 8),
                 ("keepDistanceMin", 3), ("keepDistanceMax", 7), ("zoneRadius", 1.35f), ("zoneDelay", 1.1f), ("zoneCount", 5), ("zoneDamage", 1.1f), ("urnHp", 14), ("props", 2));
-            Teacher("Commander", "commander", "Commander", EnemyBehavior.Commander, "Characters/Knight", ("maxHp", 420), ("dmg", 17.5f), ("speed", 2.1f), ("attackSpeed", 1.2f), ("attackRange", 1.2f), ("bodyRadius", 0.8f),
+            Teacher("Commander", "commander", "Commander", EnemyBehavior.Commander, "Characters/Knight", ("maxHp", 370), ("dmg", 17.5f), ("speed", 2.1f), ("attackSpeed", 1.2f), ("attackRange", 1.2f), ("bodyRadius", 0.8f),
                 ("attackWindup", 0.65f), ("telegraphTime", 0.9f), ("chargeSpeed", 16), ("stunTime", 1.8f), ("shieldArc", 150), ("turnSpeed", 65), ("moveTime", 4), ("zoneRadius", 2.4f), ("zoneDelay", 1), ("zoneDamage", 1.05f));
-            Teacher("Huntmaster", "huntmaster", "Master Hunter", EnemyBehavior.Huntmaster, "Characters/Archer", ("maxHp", 330), ("dmg", 14), ("speed", 2.4f), ("attackWindup", 0.6f), ("shotCooldown", 1.3f), ("shotSpeed", 9),
+            Teacher("Huntmaster", "huntmaster", "Master Hunter", EnemyBehavior.Huntmaster, "Characters/Archer", ("maxHp", 330), ("dmg", 16), ("speed", 2.4f), ("attackWindup", 0.6f), ("shotCooldown", 1.3f), ("shotSpeed", 9),
                 ("keepDistanceMin", 3.5f), ("keepDistanceMax", 8), ("moveTime", 2.5f), ("props", 8), ("helper", dog), ("maxHelpers", 1));
-            Teacher("Guildmaster", "guildmaster", "Guild Master", EnemyBehavior.Guildmaster, "Player", ("maxHp", 430), ("dmg", 19), ("speed", 2.8f), ("attackSpeed", 1.2f), ("attackRange", 0.9f),
+            Teacher("Guildmaster", "guildmaster", "Guild Master", EnemyBehavior.Guildmaster, "Player", ("maxHp", 380), ("dmg", 19), ("speed", 2.8f), ("attackSpeed", 1.2f), ("attackRange", 0.9f),
                 ("attackWindup", 0.5f), ("telegraphTime", 0.75f), ("chargeSpeed", 14), ("stunTime", 1.4f), ("moveTime", 2.2f), ("zoneRadius", 1.4f), ("zoneDamage", 1.3f), ("helper", copy), ("maxHelpers", 2));
         }
 
@@ -305,7 +305,7 @@ namespace TFC.EditorTools
 
         private static void BuildDarkLord()
         {
-            CryptEnemy("DarkLord", "dark_lord", "The Dark Lord", EnemyBehavior.DarkLord, ("maxHp", 400), ("dmg", 14), ("xp", 200), ("scalesWithFloor", false), ("speed", 2), ("chaseRange", 30), ("bodyRadius", 0.7f),
+            CryptEnemy("DarkLord", "dark_lord", "The Dark Lord", EnemyBehavior.DarkLord, ("maxHp", 350), ("dmg", 13), ("xp", 200), ("scalesWithFloor", false), ("speed", 2), ("chaseRange", 30), ("bodyRadius", 0.7f),
                 ("attackWindup", 0.6f), ("shotCooldown", 1.4f), ("shotSpeed", 8), ("keepDistanceMin", 1.2f), ("keepDistanceMax", 6), ("moveRest", 2.5f), ("stunTime", 2.6f),
                 ("zoneRadius", 1.25f), ("zoneDelay", 0.95f), ("zoneDamage", 1));
             SummonDefinition Summon(string file, EnemyDefinition boss, float at, float hp, float dmg, string line) =>

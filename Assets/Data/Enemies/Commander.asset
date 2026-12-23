@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: commander
   displayName: Commander
-  maxHp: 420
+  maxHp: 370
   dmg: 17.5
   xp: 120
   speed: 2.1

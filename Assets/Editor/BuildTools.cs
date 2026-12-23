@@ -33,6 +33,7 @@ namespace TFC.EditorTools
         [MenuItem("TFC/Build/Android APK")]
         public static void BuildAndroid()
         {
+            UseVersionFromCommandLine();
             Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
             var android = UnityEditor.Build.NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, AndroidId);
@@ -58,8 +59,22 @@ namespace TFC.EditorTools
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Číslo verze z příkazové řádky (-tfcVersion 1.0.0, posílá ho .github/workflows/release.yml). Bez něj platí Project Settings.
+        /// </summary>
+        private static void UseVersionFromCommandLine()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int at = System.Array.IndexOf(args, "-tfcVersion");
+            if (at < 0 || at + 1 >= args.Length) return;
+            var v = System.Version.Parse(args[at + 1]);
+            PlayerSettings.bundleVersion = args[at + 1];
+            PlayerSettings.Android.bundleVersionCode = v.Major * 10000 + v.Minor * 100 + System.Math.Max(0, v.Build);
+        }
+
         public static BuildReport Build(bool development)
         {
+            UseVersionFromCommandLine();
             Directory.CreateDirectory(OutDir);
             var opts = new BuildPlayerOptions
             {
@@ -73,6 +88,7 @@ namespace TFC.EditorTools
             var s = report.summary;
             Debug.Log("[Build] " + s.result + " errors=" + s.totalErrors + " warnings=" + s.totalWarnings
                 + " size=" + s.totalSize + " time=" + s.totalTime + " -> " + opts.locationPathName);
+            if (Application.isBatchMode && s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
             if (Application.isBatchMode && s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
             return report;
         }

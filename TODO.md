@@ -528,7 +528,7 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.
 - [ ] Zvuky a hudba.
-- [ ] Přepsat `README.md` na nový koncept.
+- [x] Přepsat `README.md` na nový koncept. *(24. 12. 2026)*
 
 ## Kontrola pokrytí B2
 

@@ -248,6 +248,7 @@ namespace TFC.Tests.PlayMode
                     var it = inv.Get(SlotRef.Hotbar(i));
                     if (it != null && it.Type == ItemType.Food && it.PoisonChance < bestPoison) { best = i; bestPoison = it.PoisonChance; }
                 }
+                if (best < 0) best = FoodFromBackpack(inv);
                 if (best >= 0) { UseFromHotbar(best); return; }
             }
             if (GameSession.PlayerHp < GameSession.Stats.MaxHp * 0.5f)
@@ -258,6 +259,19 @@ namespace TFC.Tests.PlayMode
         }
 
         private static bool IsPotion(IItem it) => it != null && it.Type == ItemType.Consumable && it.HealAmount > 0;
+
+        /// <summary>Jídlo je jen v batohu: vezme si ho do volného slotu, nebo místo druhého lektvaru.</summary>
+        private static int FoodFromBackpack(Inventory inv)
+        {
+            int weapon = WeaponSlot(inv);
+            for (int b = 0; b < Inventory.BackpackSize; b++)
+            {
+                if (inv.Get(SlotRef.Backpack(b))?.Type != ItemType.Food) continue;
+                for (int h = Inventory.HotbarSize - 1; h >= 0; h--)
+                    if (h != weapon && inv.Move(SlotRef.Backpack(b), SlotRef.Hotbar(h))) return h;
+            }
+            return -1;
+        }
 
         /// <summary>Slot hotbaru s lektvarem. Když je jen v batohu, přehodí ho bot do hotbaru místo jídla, jako by to udělal hráč.</summary>
         private static int PotionInHotbar(Inventory inv)

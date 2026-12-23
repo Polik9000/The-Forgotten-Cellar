@@ -41,6 +41,7 @@ namespace TFC.Tests.PlayMode
         /// <summary>Před snímkem: doléčení (ukázka) a automatické screenshoty boje.</summary>
         private void ShowcaseBeforeFrame()
         {
+            PromoBeforeFrame();
             var p = P;
             if (!autoShots || p == null || p.IsDead || GameSession.State == null) return;
             if (GameSession.PlayerHp < GameSession.Stats.MaxHp * 0.4f)
@@ -744,7 +745,10 @@ namespace TFC.Tests.PlayMode
 
         public int Frames { get; private set; }
 
-        public ShowcaseCapture(string mp4Path, string shotDir, int width, int height, int fps)
+        /// <summary>Zvuk hry po snímcích (jen s withSound), stejně dlouhý jako obraz.</summary>
+        private readonly bool sound;
+
+        public ShowcaseCapture(string mp4Path, string shotDir, int width, int height, int fps, bool withSound = false)
         {
             this.shotDir = shotDir;
             rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
@@ -752,6 +756,16 @@ namespace TFC.Tests.PlayMode
             int.TryParse(Environment.GetEnvironmentVariable("TFC_FRAMES_EVERY"), out frameEvery);
             if (mp4Path == null) { frameEvery = 0; return; }
             if (frameEvery > 0) Directory.CreateDirectory(Path.Combine(shotDir, "frames"));
+            if (withSound)
+            {
+                sound = true;
+                var h264 = new H264EncoderAttributes { gopSize = (uint)fps, numConsecutiveBFrames = 0, profile = UnityEditor.VideoEncodingProfile.H264High };
+                encoder = new MediaEncoder(mp4Path,
+                    new VideoTrackEncoderAttributes(h264) { frameRate = new MediaRational(fps), width = (uint)width, height = (uint)height, includeAlpha = false, targetBitRate = 14000000 },
+                    new AudioTrackAttributes { sampleRate = new MediaRational(AudioSettings.outputSampleRate), channelCount = 2, language = "en" });
+                AudioRenderer.Start();
+                return;
+            }
             encoder = new MediaEncoder(mp4Path, new VideoTrackAttributes
             {
                 frameRate = new MediaRational(fps),
@@ -786,14 +800,35 @@ namespace TFC.Tests.PlayMode
             tex.Apply(false);
             RenderTexture.active = prev;
             encoder?.AddFrame(tex);
+            if (sound) Sound(true);
             if (frameEvery > 0 && Frames % frameEvery == 0)
                 File.WriteAllBytes(Path.Combine(shotDir, "frames", "f" + Frames.ToString("D5") + ".png"), tex.EncodeToPNG());
-            if (shotName != null) File.WriteAllBytes(Path.Combine(shotDir, shotName + ".png"), tex.EncodeToPNG());
+            if (shotName != null) File.WriteAllBytes(Path.Combine(shotDir, shotName + ".png"), Opaque());
             Frames++;
+        }
+
+        /// <summary>PNG bez průhlednosti, obchody ji v obrázcích nechtějí.</summary>
+        private byte[] Opaque()
+        {
+            var flat = new Texture2D(tex.width, tex.height, TextureFormat.RGB24, false);
+            flat.SetPixels32(tex.GetPixels32());
+            var png = flat.EncodeToPNG();
+            Object.DestroyImmediate(flat);
+            return png;
+        }
+
+        /// <summary>Vyzvedne zvuk jednoho snímku. Mimo záběr se zahodí, jinak by se proti obrazu posouval.</summary>
+        public void Sound(bool keep)
+        {
+            if (!sound) return;
+            int count = AudioRenderer.GetSampleCountForCaptureFrame() * 2;
+            using var samples = new Unity.Collections.NativeArray<float>(count, Unity.Collections.Allocator.Temp);
+            if (AudioRenderer.Render(samples) && keep) encoder.AddSamples(samples);
         }
 
         public void Dispose()
         {
+            if (sound) AudioRenderer.Stop();
             encoder?.Dispose();
             if (lastCam != null && lastCam.targetTexture == rt) lastCam.targetTexture = null;
             Object.DestroyImmediate(rt);

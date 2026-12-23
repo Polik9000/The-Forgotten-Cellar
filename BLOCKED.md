@@ -1,5 +1,34 @@
 # BLOCKED
 
+## Noc 2026-12-24 (větev `overnight/2026-12-24`): co čeká na tebe
+
+**Bez tebe to nešlo**
+1. **APK a test v emulátoru.** Unity nemá modul pro Android. Instalaci jsem spustil, ale okno Windows s žádostí o práva správce nikdo nepotvrdil (chyba 1223). Kód je připravený: dotykové ovládání, jen na šířku, `BuildTools.BuildAndroid`. APK se ale nikdy nesestavilo.
+   - Co udělat: Unity Hub → Installs → 6000.3.14f1 → Add modules → Android Build Support i s SDK/NDK a OpenJDK (asi 2,8 GB stažení, 10 GB na disku), nebo příkaz `"C:/Program Files/Unity Hub/Unity Hub.exe" -- --headless install-modules --version 6000.3.14f1 --module android --childModules` a potvrdit okno.
+   - Potom: `Unity.exe -batchmode -quit -projectPath . -buildTarget Android -executeMethod TFC.EditorTools.BuildTools.BuildAndroid`, výsledek je `Builds/Android/TheForgottenCellar2.apk`.
+2. **Smazání uložené hry pro čistý start.** V noci jsem ji nechal být, bez dozoru nic nemažu. Stačí New Game, nebo smazat `save.json` a `save.json.bak` v `%USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\`.
+
+**Před zveřejněním rozhodni** (postup je v `release/README.md`)
+
+3. **Hudba:** potřebuješ kamarádův souhlas a jméno do titulků. Ve hře zatím uvedený není. Doporučení: napsat mu a jméno přidat do hlavního menu i na stránku v obchodě.
+4. **Věk a účty:** itch.io chce 18 let nebo souhlas rodiče. U Microsoft Store jsem hranici neověřil.
+5. **Cena:** zdarma, dobrovolný příspěvek, nebo placená. Doporučení: zdarma na itch.io a nejdřív sbírat ohlasy.
+6. **Steam** stojí 100 USD za hru. Doporučení: počkat, jak se hra chytne jinde.
+7. **Statistiky Unity:** v ProjectSettings je `submitAnalytics: 1`, takže engine může posílat anonymní údaje o hardwaru. Možnosti: nechat a uvést v zásadách soukromí (návrh to tak má), nebo vypnout. Doporučení: vypnout, zásady pak budou jednodušší. Nesahal jsem na to, v souboru máš vlastní neuloženou změnu.
+8. **AI:** obchody se na ni ptají. Texty to přiznávají, doporučuju to tak nechat.
+
+**Kde se hra liší od konceptu** (nic z toho nebrání hraní)
+
+| Co říká koncept | Jak to je | Doporučení |
+|---|---|---|
+| A8: za mince se kupují i runy | runotepec je jen vkládá a vyndává | nechat, runy mají být z kobky |
+| A6: The Bone Throne jako vrstva | jediné patro s pánem zla | nechat |
+| A7: útok vesničanů | další výprava začne se 60 % životů, ve vesnici se nebojuje | nechat |
+| A2: cesta domů | z arén vede jen dolů, domů až z dalšího patra | nechat |
+| Runy v truhlách | až od krypt, ve sklepě nejsou | nechat |
+| A4: jména postav | rytíř a lukostřelec ho nemají | vymyslet, pole `displayName` v `Assets/Data/Characters` |
+| A6: arcimág ve 2. fázi kouzlí tvoje kouzla | umí jen tři z nich | nechat |
+
 ## Plná hra podle části A (větev `feature/plna-hra`, od 23. 12. 2026): co jsem zvolil
 Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 
@@ -48,14 +77,14 @@ Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu j
 2. **Cesta z arény sklepa vede jen dolů.** Po smrti Matky pavouků se otevře cesta do krypt. Kdo chce domů, sejde na patro 5 a hned v první místnosti najde cestu nahoru (A2, bod 4). Každá výprava začíná na patře 1, protože to tak říká A2, bod 2. Zadání „návrat k poslednímu patru“ jsem proto nečetl jako zkratku na poslední dosažené patro.
    - Možnosti: (a) nechat, (b) z arény otevřít obě cesty, (c) zkratka na patro 5 pro toho, kdo už Matku pavouků porazil (třeba za mince).
    - Doporučení: (a), a podle playtestu případně (c). Opakovat celý sklep může časem nudit.
-3. **Schopnosti na pravém tlačítku nejsou** (blok rytíře, úskok zloděje). Dokument si v tom odporuje: podle A4 je má třída od začátku, podle A8 se úskok a blok odemykají na levelu 10 u specialisty. Navíc je v TODO tvoje rozhodnutí, že pravé tlačítko do MVP nepatří.
+3. **Schopnosti na pravém tlačítku nejsou** *(vyřešeno 23. 12. 2026: jsou, start podle A4)* (blok rytíře, úskok zloděje). Dokument si v tom odporuje: podle A4 je má třída od začátku, podle A8 se úskok a blok odemykají na levelu 10 u specialisty. Navíc je v TODO tvoje rozhodnutí, že pravé tlačítko do MVP nepatří.
    - Možnosti: (a) od začátku podle A4, (b) až u specialisty podle A8, (c) slabá verze od začátku a silnější u specialisty.
    - Doporučení: (a). Třídy se teď liší jen čísly a tohle by z nich udělalo dva různé způsoby hraní.
 4. **Rytíř nemá jméno.** V A4 je „(doplní se)“, takže ve výběru je místo jména prázdno. Doplníš ho v `Assets/Data/Characters/Knight.asset`, pole `displayName`.
-5. **Mimika nejde předem poznat.** A6 říká, že ho prozradí Zlodějské oko, to je ale schopnost u specialisty (A8) a specialisté zatím nejsou. Teď vypadá i nabízí nápovědu přesně jako truhla, první kousnutí ale přijde až po 0,4 s.
+5. **Mimika nejde předem poznat.** *(vyřešeno: Zlodějské oko ho ukáže na mapě červeně)* A6 říká, že ho prozradí Zlodějské oko, to je ale schopnost u specialisty (A8) a specialisté zatím nejsou. Teď vypadá i nabízí nápovědu přesně jako truhla, první kousnutí ale přijde až po 0,4 s.
    - Možnosti: (a) nechat jako past, (b) drobný rozdíl v kresbě, (c) počkat na Zlodějské oko. Doporučení: (b), stačí o pixel jinak nakreslené víko.
 6. **Runy: co dokument neříká.** Oheň, Jed, Led a Krev jdou jen do zbraně, Kámen a Vítr jen do brnění. Padají až v kryptách, ve sklepě ne, aby zůstal podle B3. Runotepec runy neprodává, jen vkládá (5 mincí za stupeň) a vyndává (10 za stupeň, nebo zadarmo, když se runa zničí). Spojení tří je zadarmo. Martin za výbavu s runami platí stejně jako bez nich.
-7. **Stropy skillů, specialisté, podezření, pasti a odčarovač** (A5, A7, A8) nejsou. Skilly končí na levelu 10 a dál to nejde. Vesnice by na specialisty potřebovala víc než jednu obrazovku.
+7. **Stropy skillů, specialisté, podezření, pasti a odčarovač** *(vyřešeno 23. 12. 2026: všechno ve hře je)* (A5, A7, A8) nejsou. Skilly končí na levelu 10 a dál to nejde. Vesnice by na specialisty potřebovala víc než jednu obrazovku.
 
 **Předběžná čísla k odsouhlasení (nejsou v B3, všechna jsou v assetech)**
 

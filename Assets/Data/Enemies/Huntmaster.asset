@@ -15,7 +15,7 @@ MonoBehaviour:
   id: huntmaster
   displayName: Master Hunter
   maxHp: 330
-  dmg: 14
+  dmg: 16
   xp: 120
   speed: 2.4
   attackSpeed: 0
