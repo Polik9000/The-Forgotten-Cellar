@@ -92,6 +92,12 @@ namespace TFC.Core
             return true;
         }
 
+        /// <summary>Pes se za rozběhu zarazí o hráče: rozběh končí omráčením jako o zeď. Volá jen ten, kdo to tak chce (rytíř běží dál).</summary>
+        public void NotifyPlayerImpact()
+        {
+            if (Phase == ChargerPhase.Charge) Go(ChargerPhase.Stunned);
+        }
+
         /// <summary>Náraz do zdi za rozběhu: pes se omráčí hned.</summary>
         public void NotifyWallHit()
         {

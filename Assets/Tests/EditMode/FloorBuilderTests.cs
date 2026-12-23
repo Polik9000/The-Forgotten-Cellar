@@ -10,18 +10,28 @@ using UnityEngine;
 namespace TFC.Tests.EditMode
 {
     /// <summary>Stavba pater ze šablon (FloorBuilder), rozmístění nepřátel (EnemyPlacement) a boss aréna.</summary>
+    [TestFixture("cellar")]
+    [TestFixture("crypts")]
     public class FloorBuilderTests
     {
         private static readonly Doors[] Dirs = { Doors.North, Doors.East, Doors.South, Doors.West };
+        private readonly string layer;
         private GameConfig cfg;
         private RoomSet set;
+        /// <summary>Patra vrstvy bez bosse.</summary>
+        private int[] floors;
+
+        public FloorBuilderTests(string layer) { this.layer = layer; }
 
         [SetUp]
         public void SetUp()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
-            set = RoomTemplateTests.LoadSet();
+            var found = RoomTemplateTests.LoadLayer(layer);
+            set = found.Rooms;
+            floors = cfg.floors.Where(f => f.Layer == found && !f.IsBossFloor).Select(f => f.Floor).ToArray();
+            Assert.AreEqual(3, floors.Length, "vrstva má mít 3 patra");
         }
 
         [TearDown] public void TearDown() { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); }
@@ -37,10 +47,10 @@ namespace TFC.Tests.EditMode
         private static void Cleanup(BuiltFloor b) { if (b != null && b.Root != null) Object.DestroyImmediate(b.Root.gameObject); }
 
         [Test]
-        public void Build_ThirtySeedsFloors1To3_DoorsCorridorsStairsAndReachability()
+        public void Build_ThirtySeedsPerFloor_DoorsCorridorsStairsAndReachability()
         {
             for (int seed = 0; seed < 30; seed++)
-                for (int floor = 1; floor <= 3; floor++)
+                foreach (int floor in floors)
                 {
                     string tag = "seed " + seed + " patro " + floor;
                     var layout = Layout(seed, floor);
@@ -137,7 +147,7 @@ namespace TFC.Tests.EditMode
             // šablona s překážkami (Pillars má X ve vnitřku mimo střed)
             for (int seed = 0; seed < 30; seed++)
             {
-                var layout = Layout(seed, 1);
+                var layout = Layout(seed, floors[0]);
                 var b = FloorBuilder.Build(layout, set, null);
                 try
                 {
@@ -160,22 +170,23 @@ namespace TFC.Tests.EditMode
             var sigs = new HashSet<string>();
             for (int seed = 1; seed <= 3; seed++)
             {
-                var layout = Layout(seed, 1);
+                var layout = Layout(seed, floors[0]);
                 var b = FloorBuilder.Build(layout, set, null);
                 try { sigs.Add(layout.Signature() + "|" + b.Signature()); }
                 finally { Cleanup(b); }
             }
             Assert.AreEqual(3, sigs.Count);
             var layoutSigs = new HashSet<string>();
-            for (int seed = 1; seed <= 3; seed++) layoutSigs.Add(Layout(seed, 1).Signature());
+            for (int seed = 1; seed <= 3; seed++) layoutSigs.Add(Layout(seed, floors[0]).Signature());
             Assert.AreEqual(3, layoutSigs.Count, "Signature() musí být pro tři seedy různá");
         }
 
         [Test]
-        public void EnemyPlacement_ThirtySeedsFloors1To3_OnPassableCellsInsideOwnRoom()
+        public void EnemyPlacement_ThirtySeedsPerFloor_OnPassableCellsInsideOwnRoom()
         {
+            var mimics = new HashSet<string>(cfg.floors.SelectMany(f => f.EnemyPool).Where(d => d.Behavior == EnemyBehavior.Mimic).Select(d => d.Id));
             for (int seed = 0; seed < 30; seed++)
-                for (int floor = 1; floor <= 3; floor++)
+                foreach (int floor in floors)
                 {
                     string tag = "seed " + seed + " patro " + floor;
                     var layout = Layout(seed, floor);
@@ -183,7 +194,7 @@ namespace TFC.Tests.EditMode
                     try
                     {
                         var plan = EnemySpawnPlanner.Plan(layout, cfg.FloorFor(floor).ToSpec(), new System.Random(seed));
-                        var placed = EnemyPlacement.Place(plan, b, new System.Random(seed + 7));
+                        var placed = EnemyPlacement.Place(plan, b, new System.Random(seed + 7), mimics.Contains);
                         Assert.AreEqual(plan.Count, placed.Count, tag);
                         Assert.That(placed.Count, Is.InRange(6, 10), tag);
                         var packRoom = new Dictionary<int, int>();
@@ -195,11 +206,16 @@ namespace TFC.Tests.EditMode
                             Assert.IsTrue(ri.Interior.Contains(pos), tag + " nepřítel mimo Interior " + pos);
                             if (packRoom.TryGetValue(entry.PackId, out int rid)) Assert.AreEqual(rid, entry.RoomId, tag + " smečka v různých místnostech");
                             else packRoom[entry.PackId] = entry.RoomId;
+                            if (mimics.Contains(entry.EnemyId))
+                            {
+                                CollectionAssert.Contains(ri.AnchorPositions(RoomAnchorKind.ChestSpawn), pos, tag + " mimik nestojí na místě truhly");
+                                continue;
+                            }
                             float nearest = ri.AnchorPositions(RoomAnchorKind.EnemySpawn).Min(a => Vector2.Distance(a, pos));
                             Assert.LessOrEqual(nearest, EnemyPlacement.PackSpread + 1e-3f, tag + " nepřítel daleko od kotvy");
                         }
                         // různé smečky v jedné místnosti berou různé kotvy, dokud jsou volné
-                        foreach (var grp in placed.GroupBy(p => p.entry.RoomId))
+                        foreach (var grp in placed.Where(p => !mimics.Contains(p.entry.EnemyId)).GroupBy(p => p.entry.RoomId))
                         {
                             var packs = grp.GroupBy(p => p.entry.PackId).ToList();
                             int anchors = b.Rooms[grp.Key].AnchorPositions(RoomAnchorKind.EnemySpawn).Count;

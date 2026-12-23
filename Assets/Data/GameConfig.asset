@@ -12,28 +12,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 643e5de469674533af6ef3d6c35bc240, type: 3}
   m_Name: GameConfig
   m_EditorClassIdentifier: TFC.Game::TFC.Game.GameConfig
-  player: {fileID: 11400000, guid: 46b166e224c34817a42bd24372db67bc, type: 2}
+  characters:
+  - {fileID: 11400000, guid: 46b166e224c34817a42bd24372db67bc, type: 2}
+  - {fileID: 11400000, guid: 4b44f99a40b0e5549b0641e37855c3a2, type: 2}
   hunger: {fileID: 11400000, guid: f8cf2758eceb47f4b72b61dd54f718ca, type: 2}
   skills: {fileID: 11400000, guid: 91c45bb3fc7645b9aa48baa38f46539b, type: 2}
   status: {fileID: 11400000, guid: c46296ec642647dab3ac9f3a8296c5b4, type: 2}
   shop: {fileID: 11400000, guid: 88ebde1d5587487f9aa1fa829667b65a, type: 2}
   catalog: {fileID: 11400000, guid: adda7332f6e74265b8d399401a2eb424, type: 2}
+  runes: {fileID: 11400000, guid: 00e72e7fb4093194ca011b25140bf3a2, type: 2}
   floors:
   - {fileID: 11400000, guid: ae994387cb2345e19841479c50b974aa, type: 2}
   - {fileID: 11400000, guid: 244bdd5b87304a3c944c2e655e28bd64, type: 2}
   - {fileID: 11400000, guid: d92e0e2489f64e8d8f9cf94094eb131b, type: 2}
   - {fileID: 11400000, guid: 99fe54b3aefc41b0b137cc443ed280da, type: 2}
-  chestLoot: {fileID: 11400000, guid: daf74fd435cb452c90b4d6961aeeeeed, type: 2}
-  startingWeapon: {fileID: 11400000, guid: 87580e933fb647fa8a8af7650586f242, type: 2}
+  - {fileID: 11400000, guid: 62e8923047e07ce4187b161bcac7115c, type: 2}
+  - {fileID: 11400000, guid: c85d5da810ef2fd41b28defcd06d8cc0, type: 2}
+  - {fileID: 11400000, guid: cb55dc8c70246234d82df17b3457d4b7, type: 2}
+  - {fileID: 11400000, guid: 388106e94c7303a4fb0ab99b845befdd, type: 2}
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
   startingCoins: 10
+  alertMemory: 2.5
+  patrolSpeed: 1.2
+  patrolPauseMin: 0.6
+  patrolPauseMax: 2.2
   deathToVillageSeconds: 2.5
   newGameConfirmSeconds: 3
   introMinSecondsPerPage: 0.3
   art:
-    player: {fileID: -5513050994037168576, guid: b30530f773042ae4c89e12318e22ebf2, type: 3}
-    playerLeft: {fileID: -168421969075237668, guid: 22d8747072b830140b18c456df8d5330, type: 3}
     slash: {fileID: 21300000, guid: c9bb06567f85f6c43a290f4981cc4648, type: 3}
     pixel: {fileID: 21300000, guid: 1aac034658fafd045bec40a87e213335, type: 3}
     exitArrow: {fileID: 21300000, guid: e0968c98e50c3444f9c6163f08476b56, type: 3}
@@ -46,15 +53,23 @@ MonoBehaviour:
     webZone: {fileID: 21300000, guid: a7a189813c5c0f74e8e3d11593322963, type: 3}
     telegraphMark: {fileID: 21300000, guid: c3969249c338ce54eafb931ea3391b3d, type: 3}
     tongue: {fileID: 21300000, guid: 048a793b6f6aca344a1832dcca75d245, type: 3}
+    skeletonShield: {fileID: 21300000, guid: 1f21c3cb55ac05140bc12d87402f85fd, type: 3}
+    arrow: {fileID: 21300000, guid: 5891d634bfb5975429ec204fb4b43bbe, type: 3}
+    bones: {fileID: 21300000, guid: 68d68cc0e46f3e14db26886833deacd1, type: 3}
+    urn: {fileID: 21300000, guid: a8f86004e7e402f40bf604191926e09b, type: 3}
+    urnBroken: {fileID: 21300000, guid: 872b654c4808b05409856682edb4c1c2, type: 3}
     villageBackground: {fileID: 21300000, guid: 0ccaac1d380aef14e98cb69b74b7e0b9, type: 3}
     villageWell: {fileID: 21300000, guid: 6bc7bbbcc4fb8764ca901375fbe58c91, type: 3}
     cellarEntrance: {fileID: 21300000, guid: 352105b0b99dcd74a988e228a5d7546b, type: 3}
     martin: {fileID: 21300000, guid: f6ada644c83b9a142ba0bf2cdc918e84, type: 3}
+    runesmith: {fileID: 21300000, guid: 61cbf20d3466f1d43a65de2030b778b7, type: 3}
     stallFront: {fileID: 21300000, guid: a790680068a2c0c4c9b252a148a99aad, type: 3}
     shopPanel: {fileID: 21300000, guid: 32fc5e5fa230b0b428cd3bdd88583b63, type: 3}
     hungerIcon: {fileID: 21300000, guid: d82622ccf1c052c46873a1d01959c4c7, type: 3}
     skillMelee: {fileID: 21300000, guid: 3612b161465b6ee41ba9aec1cb8a06bd, type: 3}
     skillDefense: {fileID: 21300000, guid: db9fd6034a0c0de40b8508c7a7ac2b4c, type: 3}
+    skillWalking: {fileID: 21300000, guid: e65c6ff345ff16848a3386a71a6133e6, type: 3}
+    skillLooting: {fileID: 21300000, guid: 9e6d51d4d94588d47b1cf72bce2e7648, type: 3}
     statusPoison: {fileID: 21300000, guid: b20dcb5d391907e4fa9a38b44fa09782, type: 3}
     statusSlow: {fileID: 21300000, guid: 91b2946463557f64782c11a4cad62080, type: 3}
     hotbar: {fileID: 3547523828866080421, guid: bdfd1960c1e90a248a4a4c95732c9be8, type: 3}
@@ -118,4 +133,3 @@ MonoBehaviour:
   - {fileID: 4223792738519884795, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}
   - {fileID: -7191912071608726148, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}
   - {fileID: -7183272955628622245, guid: 2e2aafbef36c73d4e8290c0728cfd655, type: 3}
-  rooms: {fileID: 11400000, guid: 3ae8cd7ce9cd6b44b8eb6c1b2407edf4, type: 2}

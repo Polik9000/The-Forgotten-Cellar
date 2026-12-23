@@ -45,7 +45,7 @@ namespace TFC.Tests
             Assert.IsFalse(GameSession.State.IsOnRun);
             Assert.AreEqual(10, GameSession.State.Coins);
             Assert.IsFalse(GameSession.State.Inventory.AllItems().Any(i => i.Id == cap.Id));
-            Assert.AreSame(config.startingWeapon, GameSession.State.Inventory.HeldWeapon);
+            Assert.AreSame(config.characters[0].StartingItems[0], GameSession.State.Inventory.HeldWeapon);
             Assert.AreEqual(GameSession.Stats.MaxHp, GameSession.PlayerHp, 1e-4, "ve vesnici s plným HP");
             Assert.AreEqual(SaveReason.Died, GameSession.LastSave);
 

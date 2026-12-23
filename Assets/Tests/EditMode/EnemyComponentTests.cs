@@ -12,14 +12,14 @@ namespace TFC.Tests
         private static EnemyDefinition[] NonBossEnemies() =>
             AssetDatabase.FindAssets("t:EnemyDefinition", new[] { "Assets/Data/Enemies" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(g)))
-                .Where(d => d != null && d.Behavior != EnemyBehavior.Boss)
+                .Where(d => d != null && !d.IsBoss)
                 .ToArray();
 
         [Test]
         public void EveryNonBossEnemy_HasPrefabWithControllerAndMatchingBrain()
         {
             var defs = NonBossEnemies();
-            Assert.AreEqual(7, defs.Length); // 6 nepřátel z B3 + Spiderling bosse
+            Assert.AreEqual(14, defs.Length); // sklep: 6 z B3 + pavouče bosse; krypty: 6 z A6 + malý sliz
             foreach (var def in defs)
             {
                 Assert.IsNotNull(def.Prefab, "Chybí prefab u " + def.Id);
@@ -42,6 +42,7 @@ namespace TFC.Tests
             Assert.AreEqual(typeof(SpiderAI), EnemyBrain.TypeFor(EnemyBehavior.Ranged));
             Assert.AreEqual(typeof(ToadAI), EnemyBrain.TypeFor(EnemyBehavior.Puller));
             Assert.AreEqual(typeof(BossAI), EnemyBrain.TypeFor(EnemyBehavior.Boss));
+            foreach (EnemyBehavior b in System.Enum.GetValues(typeof(EnemyBehavior))) Assert.IsNotNull(EnemyBrain.TypeFor(b), b + " nemá mozek");
         }
 
         [Test]

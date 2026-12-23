@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TFC.Core;
 using UnityEngine;
 
@@ -10,8 +11,12 @@ namespace TFC.Game
         public static GameConfig Config { get; private set; }
         public static GameState State { get; private set; }
         public static Shop Shop { get; private set; }
+        public static Runesmith Runesmith { get; private set; }
+        public static RuneRules RuneRules { get; private set; }
         public static HungerMeter Hunger { get; private set; }
         public static PlayerStats Stats { get; private set; }
+        /// <summary>Za koho se hraje.</summary>
+        public static PlayerDefinition Character { get; private set; }
         public static PoisonStatus Poison { get; private set; }
         public static SlowStatus Slow { get; private set; }
         public static System.Random Rng { get; private set; }
@@ -25,7 +30,7 @@ namespace TFC.Game
         private static bool uiOpen;
         private static int uiClosedFrame = -1;
         /// <summary>
-        /// Hráč neposlouchá klávesy: okno je otevřené, nebo se zavřelo v tomhle snímku. Bez toho by stejné stisknutí E nebo Tab
+        /// Hráč neposlouchá klávesy: okno je otevřené, nebo se zavřelo v tomhle snímku. Bez toho by stejné stisknutí E, F nebo Tab
         /// okno zavřelo a hned zase něco otevřelo, podle toho, která komponenta má Update dřív.
         /// </summary>
         public static bool UiBlocksInput => uiOpen || uiClosedFrame == Time.frameCount;
@@ -96,10 +101,16 @@ namespace TFC.Game
             }
         }
 
-        /// <summary>New Game v menu: nový stav (počáteční mince a dýka) a hned se uloží, intro ještě neviděno.</summary>
-        public static void NewGame(GameConfig config)
+        /// <summary>
+        /// New Game v menu: nový stav (počáteční mince a výbava postavy) a hned se uloží, intro ještě neviděno.
+        /// Bez vybrané postavy (testy, scéna spuštěná přímo v editoru) platí výchozí.
+        /// </summary>
+        public static void NewGame(GameConfig config, PlayerDefinition character = null)
         {
-            SetState(config, GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, config.startingWeapon));
+            if (character == null) character = config.characters[0];
+            var state = GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, character.StartingItems.ToArray<IItem>());
+            state.CharacterId = character.Id;
+            SetState(config, state);
             AutoSave.Save(State, SaveReason.NewGame);
         }
 
@@ -132,10 +143,13 @@ namespace TFC.Game
             Config = config;
             State = state;
             Shop = config.shop.CreateShop();
+            RuneRules = config.runes.CreateRules();
+            Runesmith = new Runesmith(config.runes.InsertPrice, config.runes.ExtractPrice, config.catalog.Find);
             Hunger = config.hunger.Create();
             Poison = config.status.CreatePoison();
             Slow = config.status.CreateWebSlow();
-            Stats = new PlayerStats(config.player.MaxHp, State.Inventory, State.Skills);
+            Character = config.CharacterFor(State.CharacterId);
+            Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
             Rng = new System.Random(NextRunSeed != 0 ? NextRunSeed : Environment.TickCount);
             PlayerHp = Stats.MaxHp;
             UiOpen = false;
@@ -151,7 +165,7 @@ namespace TFC.Game
         public static void StartRun()
         {
             int seed = NextRunSeed != 0 ? NextRunSeed : Rng.Next(1, int.MaxValue);
-            AutoSave.StartRun(State, seed);
+            AutoSave.StartRun(State, seed, Config.Plan());
             Hunger.Refill();
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
@@ -184,11 +198,23 @@ namespace TFC.Game
             return lost;
         }
 
-        /// <summary>Schody dolů (uloží). Vrací false na bossově patře.</summary>
+        /// <summary>Schody dolů (uloží). Vrací false na posledním patře a u živého bosse.</summary>
         public static bool Descend() => AutoSave.Descend(State);
 
         public static TradeResult Buy(IItem item) => AutoSave.Buy(Shop, State, item);
         public static TradeResult Sell(SlotRef slot) => AutoSave.Sell(Shop, State, slot);
+
+        public static RuneResult InsertRune(SlotRef item, SlotRef rune)
+        {
+            var what = State.Inventory.Get(rune);
+            var res = AutoSave.Runes(State, () => Runesmith.Insert(State, item, rune));
+            if (res == RuneResult.Ok) GameEvents.RaiseRuneInserted(State.Inventory.Get(item).Id, what.Id);
+            return res;
+        }
+
+        public static RuneResult RemoveRune(SlotRef item, int index, bool keep) => AutoSave.Runes(State, () => Runesmith.Remove(State, item, index, keep));
+        public static RuneResult MergeRunes(Rune rune) => AutoSave.Runes(State, () => Runesmith.Merge(State, rune));
+
         public static TradeResult CollectFromWell()
         {
             var item = State.WellItem;
@@ -205,18 +231,30 @@ namespace TFC.Game
             return res;
         }
 
-        /// <summary>Jména skillů: klíče do překladu (HudText je přeloží).</summary>
-        public const string MeleeName = "Melee";
-        public const string DefenseName = "Defense";
+        /// <summary>Skill právě postoupil: hláška a událost pro log a zvuk.</summary>
+        private static void AnnounceLevel(SkillId skill)
+        {
+            int level = State.Skills[skill].Level;
+            Say(HudText.LevelUp(skill, level));
+            GameEvents.RaiseSkillLevelUp(skill.ToString().ToLowerInvariant(), level);
+        }
 
         /// <summary>Hráč zabil nepřítele: XP do Boje na blízko (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
         public static void AwardKill(float enemyXp, int floor)
         {
-            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0)
-            {
-                Say(HudText.LevelUp(MeleeName, State.Skills.Melee.Level));
-                GameEvents.RaiseSkillLevelUp("melee", State.Skills.Melee.Level);
-            }
+            if (State.Skills.OnEnemyKilled(enemyXp, floor) > 0) AnnounceLevel(SkillId.Melee);
+        }
+
+        /// <summary>Hráč ušel kus kobky po svých: XP do Chůze. Ve vesnici ne, tam by šlo chodit donekonečna bez hladu.</summary>
+        public static void AwardWalk(float tiles)
+        {
+            if (State.IsOnRun && State.Skills.OnWalked(tiles) > 0) AnnounceLevel(SkillId.Walking);
+        }
+
+        /// <summary>Hráč poprvé otevřel truhlu: XP do Lootění.</summary>
+        public static void AwardChest()
+        {
+            if (State.Skills.OnChestOpened() > 0) AnnounceLevel(SkillId.Looting);
         }
 
         /// <summary>
@@ -228,9 +266,11 @@ namespace TFC.Game
             float maxBefore = Stats.MaxHp;
             if (State.Skills.OnPlayerHit() <= 0) return;
             if (PlayerHp > 0) PlayerHp += Stats.MaxHp - maxBefore;
-            Say(HudText.LevelUp(DefenseName, State.Skills.Defense.Level));
-            GameEvents.RaiseSkillLevelUp("defense", State.Skills.Defense.Level);
+            AnnounceLevel(SkillId.Defense);
         }
+
+        /// <summary>Zásah zbraní s runou Krve hráče vyléčí.</summary>
+        public static void HealByHit() => PlayerHp = Mathf.Min(Stats.MaxHp, PlayerHp + Stats.Runes.HealPerHit);
 
         /// <summary>
         /// Odchod z pauzy do hlavního menu: uloží se stejně jako při vypnutí hry, takže odchod uprostřed výpravy se při Continue
@@ -280,7 +320,9 @@ namespace TFC.Game
             return false;
         }
 
-        public static string Name(IItem item) => (item as ItemDefinition) != null ? ((ItemDefinition)item).DisplayName : item.Id;
-        public static Sprite Icon(IItem item) => (item as ItemDefinition)?.Icon;
+        /// <summary>Asset předmětu, i když jsou v něm runy.</summary>
+        private static ItemDefinition Definition(IItem item) => RunedItem.Plain(item) as ItemDefinition;
+        public static string Name(IItem item) => Definition(item) != null ? Definition(item).DisplayName : item.Id;
+        public static Sprite Icon(IItem item) => Definition(item)?.Icon;
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Věc, se kterou hráč mluví klávesou E (truhla, schody, studna, Martin…). Registr místo FindObjects.</summary>
+    /// <summary>Věc, se kterou hráč mluví klávesou F (truhla, schody, studna, Martin…). Registr místo FindObjects.</summary>
     public class Interactable : MonoBehaviour
     {
         public static readonly List<Interactable> All = new List<Interactable>();
@@ -15,7 +15,7 @@ namespace TFC.Game
         public Action onUse;
         public bool enabledForUse = true;
         /// <summary>Jen pro truhly: zbylý obsah (kvůli testům a botovi), jinak null.</summary>
-        public Func<List<ItemDefinition>> openContents;
+        public Func<List<IItem>> openContents;
 
         private void OnEnable() { All.Add(this); }
         private void OnDisable() { All.Remove(this); }
@@ -58,37 +58,6 @@ namespace TFC.Game
             if (item == null) return;
             if (GameSession.State.Inventory.TryTake(item)) { GameSession.Say(Loc.F("Picked up {0}", item.DisplayName)); Destroy(gameObject); }
             else if (age >= nextFullNotice) { nextFullNotice = age + FullNoticeEvery; GameSession.Say(Loc.T("Your backpack is full.")); }
-        }
-    }
-
-    /// <summary>Střela pavouka (pavučina). Letí rovně, při zásahu zpomalí hráče. Zeď ani překážka ji nepustí, dá se za ni schovat.</summary>
-    public class WebProjectile : MonoBehaviour
-    {
-        public Vector2 velocity;
-        public PlayerController player;
-        public Rect bounds;
-        private float life = 4f;
-
-        private void Update()
-        {
-            if (!Step(Time.deltaTime)) Destroy(gameObject);
-        }
-
-        /// <summary>Posune střelu o jeden krok. Vrací false, když skončila (zásah, zeď, okraj místnosti, čas).</summary>
-        public bool Step(float dt)
-        {
-            Vector2 from = transform.position;
-            Vector2 p = from + velocity * dt;
-            transform.position = p;
-            life -= dt;
-            if (life <= 0 || !bounds.Contains(p) || LineOfSight.Blocked(from, p)) return false;
-            if (player != null && Vector2.Distance(p, player.transform.position) < 0.55f)
-            {
-                GameSession.Slow.Apply();
-                GameSession.Say(Loc.T("Webbed! You are slowed."));
-                return false;
-            }
-            return true;
         }
     }
 }

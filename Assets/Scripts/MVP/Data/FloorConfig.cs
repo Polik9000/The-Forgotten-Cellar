@@ -4,11 +4,13 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Konfigurace jednoho patra Sklepa (pool nepřátel, počty, hlad, studna, truhly).</summary>
+    /// <summary>Konfigurace jednoho patra (vrstva, pool nepřátel, počty, hlad, studna, truhly).</summary>
     [CreateAssetMenu(menuName = "TFC/Floor Config", fileName = "NewFloor")]
     public class FloorConfig : ScriptableObject
     {
         [SerializeField] private int floor = 1;
+        [Tooltip("Vrstva kobky: určuje místnosti a obsah truhel.")]
+        [SerializeField] private LayerConfig layer;
         [SerializeField] private bool isBossFloor;
         [SerializeField] private List<EnemyDefinition> enemyPool = new List<EnemyDefinition>();
         [SerializeField] private int minEnemies = 6;
@@ -18,6 +20,7 @@ namespace TFC.Game
         [SerializeField] private int chestCount = 2;
 
         public int Floor => floor;
+        public LayerConfig Layer => layer;
         public bool IsBossFloor => isBossFloor;
         public IReadOnlyList<EnemyDefinition> EnemyPool => enemyPool;
         public int MinEnemies => minEnemies;
@@ -30,7 +33,7 @@ namespace TFC.Game
         public FloorSpec ToSpec()
         {
             var pool = new List<SpawnOption>();
-            foreach (var e in enemyPool) pool.Add(new SpawnOption(e.Id, e.PackMin, e.PackMax));
+            foreach (var e in enemyPool) pool.Add(e.ToSpawnOption());
             return new FloorSpec(floor, isBossFloor, pool, minEnemies, maxEnemies, hungerMultiplier, hasWell, chestCount);
         }
     }

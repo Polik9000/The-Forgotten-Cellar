@@ -108,7 +108,7 @@ namespace TFC.Game
         private void Update()
         {
             if (!IsOpen) return;
-            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E))) { Close(); return; }
+            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
             var inv = GameSession.State.Inventory;
             for (int i = 0; i < packIcons.Length; i++)
             {

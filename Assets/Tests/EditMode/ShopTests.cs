@@ -125,11 +125,30 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void Sell_DungeonFood_IsRejected()
+        public void Sell_DungeonFood_GivesOneCoin()
         {
             var state = TestState.New();
             state.Inventory.TryAdd(TestState.Item("Rusk"));
+            state.Inventory.TryAdd(TestState.Item("RawMeat"));
+            Assert.AreEqual(TradeResult.Ok, NewShop().TrySell(state, SlotRef.Backpack(0)));
+            Assert.AreEqual(TradeResult.Ok, NewShop().TrySell(state, SlotRef.Backpack(1)));
+            Assert.AreEqual(2, state.Coins);
+        }
+
+        [Test]
+        public void Sell_VillageBread_IsRejected()
+        {
+            var state = TestState.New();
+            state.Inventory.TryAdd(TestState.Item("Bread"));
             Assert.AreEqual(TradeResult.NotSellable, NewShop().TrySell(state, SlotRef.Backpack(0)));
+        }
+
+        /// <summary>Martinova čapka a kalhoty nesmí bránit hůř než ty zadarmo ze sklepa.</summary>
+        [Test]
+        public void VillageCapAndTrousers_DefendMoreThanStealthOnes()
+        {
+            Assert.Greater(TestState.Item("LeatherCap").Defense, TestState.Item("CapOfStealth").Defense);
+            Assert.Greater(TestState.Item("PatchedTrousers").Defense, TestState.Item("PantsOfStealth").Defense);
         }
 
         [Test]

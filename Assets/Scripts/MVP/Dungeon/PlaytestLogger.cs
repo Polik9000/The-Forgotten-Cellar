@@ -117,7 +117,13 @@ namespace TFC.Game
             GameEvents.WellCollected += OnWellCollected;
             GameEvents.SkillLevelUp += OnSkillUp;
             GameEvents.ChestOpened += OnChest;
+            GameEvents.RuneInserted += OnRuneInserted;
+            GameEvents.EnemyRevived += OnEnemyRevived;
+            GameEvents.MimicRevealed += OnMimic;
             GameEvents.BossEngaged += OnBossEngaged;
+            GameEvents.BossCollapsed += OnBossCollapsed;
+            GameEvents.BossReassembled += OnBossReassembled;
+            GameEvents.UrnBroken += OnUrnBroken;
             GameEvents.BossDefeated += OnBossDefeated;
         }
 
@@ -134,12 +140,26 @@ namespace TFC.Game
             GameEvents.WellCollected -= OnWellCollected;
             GameEvents.SkillLevelUp -= OnSkillUp;
             GameEvents.ChestOpened -= OnChest;
+            GameEvents.RuneInserted -= OnRuneInserted;
+            GameEvents.EnemyRevived -= OnEnemyRevived;
+            GameEvents.MimicRevealed -= OnMimic;
             GameEvents.BossEngaged -= OnBossEngaged;
+            GameEvents.BossCollapsed -= OnBossCollapsed;
+            GameEvents.BossReassembled -= OnBossReassembled;
+            GameEvents.UrnBroken -= OnUrnBroken;
             GameEvents.BossDefeated -= OnBossDefeated;
         }
 
-        private static void OnRunStarted(int seed) => Append(Journal.RunStart(Now, seed));
-        private static void OnFloorEntered(int floor, bool boss) => Append(Journal.FloorEnter(Now, floor, boss));
+        private static string Character => GameSession.Character != null ? GameSession.Character.Id : null;
+
+        private static string LayerOf(int floor)
+        {
+            var cfg = GameSession.Config != null ? GameSession.Config.FloorFor(floor) : null;
+            return cfg != null && cfg.Layer != null ? cfg.Layer.Id : null;
+        }
+
+        private static void OnRunStarted(int seed) => Append(Journal.RunStart(Now, seed, Character));
+        private static void OnFloorEntered(int floor, bool boss) => Append(Journal.FloorEnter(Now, floor, boss, LayerOf(floor)));
         private static void OnDescended(int from) => Append(Journal.Descend(Now));
         private static void OnReturned(int floor) => Append(Journal.Return(Now, floor, Melee, Defense));
         private static void OnDied(int floor, int room, Vector2 pos, string cause) => Append(Journal.Death(Now, floor, room, pos.x, pos.y, cause, MaxHp, Melee, Defense));
@@ -149,6 +169,12 @@ namespace TFC.Game
         private static void OnWellCollected(string item) => Append(Journal.WellCollect(Now, item));
         private static void OnSkillUp(string skill, int level) => Append(Journal.SkillUp(Now, skill, level));
         private static void OnChest(int floor) => Append(Journal.Chest(Now, floor));
+        private static void OnRuneInserted(string item, string rune) => Append(Journal.RuneInserted(Now, item, rune));
+        private static void OnEnemyRevived(string enemy) => Append(Journal.EnemyRevived(Now, enemy));
+        private static void OnMimic(int floor) => Append(Journal.Mimic(Now, floor));
+        private static void OnBossCollapsed() => Append(Journal.BossCollapsed(Now));
+        private static void OnBossReassembled() => Append(Journal.BossReassembled(Now));
+        private static void OnUrnBroken() => Append(Journal.UrnBroken(Now));
         private static void OnBossEngaged() => Append(Journal.BossEngaged(Now, Melee, Defense, GameSession.PlayerHp));
         private static void OnBossDefeated(float fightSeconds) => Append(Journal.BossDefeated(Now, fightSeconds, GameSession.PlayerHp, Melee, Defense));
     }

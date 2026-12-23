@@ -1,3 +1,4 @@
+using TFC.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,7 +15,7 @@ namespace TFC.Game
         private static readonly Color Fill = new Color(0.75f, 0.12f, 0.12f, 1f);
 
         private EnemyController boss;
-        private BossAI ai;
+        private BossBrain ai;
         private Canvas canvas;
         private Image fill;
 
@@ -22,7 +23,7 @@ namespace TFC.Game
         {
             var canvas = UiKit.MakeCanvas("BossBarCanvas", cam, 3900);
             var bar = canvas.gameObject.AddComponent<BossHealthBar>();
-            bar.canvas = canvas; bar.boss = boss; bar.ai = boss.Brain as BossAI;
+            bar.canvas = canvas; bar.boss = boss; bar.ai = boss.Brain as BossBrain;
 
             var top = new Vector2(0.5f, 1f);
             UiKit.Text("BossName", canvas.transform, config.font, boss.Definition.DisplayName, 18, Color.white, top, new Vector2(0, NameTop), new Vector2(BarWidth, 24), TextAlignmentOptions.Center, new Vector2(0.5f, 1f));
@@ -37,8 +38,7 @@ namespace TFC.Game
             // zničený boss (Unity null) = po smrti, pruh zmizí
             if (boss == null) { Destroy(canvas.gameObject); return; }
             canvas.enabled = ai == null || ai.HasEngaged;
-            float max = boss.Definition.MaxHpOnFloor(boss.Floor);
-            float ratio = max > 0 ? Mathf.Clamp01(boss.Hp / max) : 0f;
+            float ratio = HudText.Fill(boss.Hp, boss.MaxHp);
             fill.rectTransform.sizeDelta = new Vector2((BarWidth - 2 * Border) * ratio, BarHeight - 2 * Border);
         }
     }

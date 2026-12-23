@@ -19,7 +19,7 @@ namespace TFC.Game
             bob += dt * 6f;
             var def = Body.Definition;
             bat.Tick(dt);
-            if (bat.Phase == BatPhase.Flying && (Body.Dist <= def.ChaseRange || !Body.PlayerInRoom))
+            if (bat.Phase == BatPhase.Flying && (Body.Dist <= def.ChaseRange || !Body.CanFollow))
             {
                 // cik-cak: hlavní směr k hráči stočený o ±40°, k tomu lehké houpání
                 Vector2 dir = Quaternion.Euler(0, 0, 40f * bat.ZigZagSign) * (Vector3)Body.PathDir;

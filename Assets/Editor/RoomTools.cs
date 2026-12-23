@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using TFC.Core;
 using TFC.Game;
 using UnityEditor;
@@ -9,9 +8,9 @@ using UnityEngine.Tilemaps;
 namespace TFC.EditorTools
 {
     /// <summary>
-    /// Generuje šablony místností (prefaby v Assets/Prefabs/Rooms), RoomSet a přiřazuje ho do GameConfig.
+    /// Generuje šablony místností (prefaby v Assets/Prefabs/Rooms) a sadu místností (RoomSet) pro každou vrstvu kobky.
     /// Existující prefab se nepřepisuje (Tobias ho může upravovat), přepsání všeho je samostatná položka menu.
-    /// Z příkazové řádky: -executeMethod TFC.EditorTools.RoomTools.BuildRoomTemplates
+    /// Z příkazové řádky: -executeMethod TFC.EditorTools.RoomTools.BuildRoomTemplates (sklep) nebo RoomTools.BuildCryptRooms (krypty)
     /// </summary>
     public static class RoomTools
     {
@@ -21,11 +20,13 @@ namespace TFC.EditorTools
         /// <summary>Kamenný sloup (překážky uvnitř místností). RuleTile si vybere kraj podle sousedů, takže jde i malovat ručně v Tile Palette.</summary>
         public const string StoneBlockPath = DataDir + "/StoneBlock.asset";
         public const string RoomSetPath = DataDir + "/RoomSet.asset";
-        private const string ConfigPath = "Assets/Data/GameConfig.asset";
+        private const string CryptDataDir = DataDir + "/Crypts";
+        public const string CryptSetPath = CryptDataDir + "/CryptRoomSet.asset";
 
         /// <summary>
         /// Rozvržení vnitřku, první řádek textu je nahoře (y = výška - 2), první sloupec je x = 1.
-        /// . podlaha, X sloup, e EnemySpawn, c ChestSpawn, u WayUp, d StairsDown, w Well, p PlayerEntry, B BossSpawn.
+        /// . podlaha, X sloup, e EnemySpawn, c ChestSpawn, u WayUp, d StairsDown, w Well, p PlayerEntry, B BossSpawn, U Urn,
+        /// číslice = ozdoba na podlaze (1 kořeny, 2 mech, 3 náhrobek, 4 prasklina), jen v kryptách.
         /// Sloupy nesou strop, proto stojí vždy souměrně zleva doprava i shora dolů (hlídá test). Prostřední řádek a sloupec
         /// jsou volné kvůli dveřím a kolem studny musí být volno 3×3.
         /// </summary>
@@ -95,63 +96,146 @@ namespace TFC.EditorTools
             "e.......u.......e",
         };
 
+        /// <summary>The Elven Crypts: sloupy jsou stejně jako ve sklepě souměrné, k tomu hrobky a ozdoby na podlaze.</summary>
+        private static readonly (string prefab, string[] rows)[] Crypts =
+        {
+            // chrámová loď: dvě řady sloupů
+            ("Crypt_Nave", new[]
+            {
+                "c..1.2..e",
+                ".X.X.X.X.",
+                "..2......",
+                "u.w.....d",
+                "......1..",
+                ".X.X.X.X.",
+                "e.2..e..c",
+            }),
+            // čtyři sarkofágy
+            ("Crypt_Tombs", new[]
+            {
+                "e...2...c",
+                ".XX...XX.",
+                "....w....",
+                "u.......d",
+                "...3.3.1.",
+                ".XX...XX.",
+                "c..e.1..e",
+            }),
+            // zarostlá zahrada v kruhu sloupů
+            ("Crypt_Garden", new[]
+            {
+                "c.X.1.X.e",
+                "X......2X",
+                "..w..1...",
+                "u.....2.d",
+                ".1....e..",
+                "X2......X",
+                "e.X.2.X.c",
+            }),
+            // kostnice: čtyři zalomené zídky, uprostřed volno
+            ("Crypt_Ossuary", new[]
+            {
+                "e...4...c",
+                ".XX...XX.",
+                ".X..w..X.",
+                "u..4....d",
+                ".X..e..X.",
+                ".XX...XX.",
+                "c.2.1...e",
+            }),
+        };
+
+        /// <summary>Aréna Kostěného rytíře: urna stojí v jednom z rohů, sloupy jsou úkryt i past pro jeho rozběh.</summary>
+        private static readonly string[] CryptArenaRows =
+        {
+            "U..2....1.....2.U",
+            "........B........",
+            "...X...X.X...X...",
+            "..1...........2..",
+            ".X..3..4....3..X.",
+            ".................",
+            ".X..3......43..X.",
+            "..2...........1..",
+            "...X...X.X...X...",
+            "........p........",
+            "U.1.....u.....2.U",
+        };
+
         [MenuItem("TFC/Dungeon/Build room templates")]
-        public static void BuildRoomTemplates() => Build(false);
+        public static void BuildRoomTemplates() => BuildCellar(false);
 
         [MenuItem("TFC/Dungeon/Rebuild room templates (overwrite)")]
-        public static void RebuildRoomTemplates() => Build(true);
+        public static void RebuildRoomTemplates() => BuildCellar(true);
 
-        private static void Build(bool overwrite)
+        [MenuItem("TFC/Dungeon/Build crypt rooms")]
+        public static void BuildCryptRooms() => BuildCrypts(false);
+
+        [MenuItem("TFC/Dungeon/Rebuild crypt rooms (overwrite)")]
+        public static void RebuildCryptRooms() => BuildCrypts(true);
+
+        private static void BuildCellar(bool overwrite)
         {
-            EnsureFolder("Assets/Data");
             EnsureFolder(DataDir);
-            EnsureFolder("Assets/Prefabs");
-            EnsureFolder(PrefabDir);
-
             var tiles = LoadTiles();
-            var wallTile = EnsureWallTile(tiles);
-            var stone = EnsureStoneBlock();
+            Build(RoomSetPath, Normal, ArenaPrefab, ArenaRows, tiles, EnsureWallTile(tiles), EnsureBlock(StoneBlockPath, ArtTools.StoneBlockPng), null, overwrite);
+        }
+
+        private static void BuildCrypts(bool overwrite)
+        {
+            EnsureFolder(CryptDataDir);
+            var tiles = EnsureTiles(ArtTools.CryptTilesPng, "CryptTile", TileIdx.Count);
+            var decor = EnsureTiles(ArtTools.CryptDecorPng, "CryptDecor", 4);
+            var wallTile = AssetDatabase.LoadAssetAtPath<Tile>(WallTilePath); // tma kolem místností je všude stejná
+            Build(CryptSetPath, Crypts, "Crypt_BossArena", CryptArenaRows, tiles, wallTile, EnsureBlock(CryptDataDir + "/CryptPillar.asset", ArtTools.CryptPillarPng), decor, overwrite);
+        }
+
+        private static void Build(string setPath, (string prefab, string[] rows)[] rooms, string arenaPrefab, string[] arenaRows,
+            TileBase[] tiles, TileBase wallTile, TileBase pillar, TileBase[] decor, bool overwrite)
+        {
+            EnsureFolder(PrefabDir);
             AssetDatabase.SaveAssets();
 
-            var normalPaths = new string[Normal.Length];
-            for (int i = 0; i < Normal.Length; i++)
+            var normalPaths = new string[rooms.Length];
+            for (int i = 0; i < rooms.Length; i++)
             {
-                normalPaths[i] = PrefabDir + "/" + Normal[i].prefab + ".prefab";
-                SavePrefab(normalPaths[i], Normal[i].prefab, new Vector2Int(World.RoomW, World.RoomH), false, Normal[i].rows, tiles, stone, overwrite);
+                normalPaths[i] = PrefabDir + "/" + rooms[i].prefab + ".prefab";
+                SavePrefab(normalPaths[i], rooms[i].prefab, new Vector2Int(World.RoomW, World.RoomH), false, rooms[i].rows, tiles, pillar, decor, overwrite);
             }
-            var arenaPath = PrefabDir + "/" + ArenaPrefab + ".prefab";
-            SavePrefab(arenaPath, ArenaPrefab, ArenaSize, true, ArenaRows, tiles, stone, overwrite);
+            var arenaPath = PrefabDir + "/" + arenaPrefab + ".prefab";
+            SavePrefab(arenaPath, arenaPrefab, ArenaSize, true, arenaRows, tiles, pillar, decor, overwrite);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            var set = AssetDatabase.LoadAssetAtPath<RoomSet>(RoomSetPath);
-            if (set == null) { set = ScriptableObject.CreateInstance<RoomSet>(); AssetDatabase.CreateAsset(set, RoomSetPath); }
+            var set = AssetDatabase.LoadAssetAtPath<RoomSet>(setPath);
+            if (set == null) { set = ScriptableObject.CreateInstance<RoomSet>(); AssetDatabase.CreateAsset(set, setPath); }
             set.templates = new RoomTemplate[normalPaths.Length];
             for (int i = 0; i < normalPaths.Length; i++) set.templates[i] = AssetDatabase.LoadAssetAtPath<GameObject>(normalPaths[i]).GetComponent<RoomTemplate>();
             set.bossArena = AssetDatabase.LoadAssetAtPath<GameObject>(arenaPath).GetComponent<RoomTemplate>();
             set.tiles = tiles;
             set.wallTile = wallTile;
             EditorUtility.SetDirty(set);
-
-            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
-            if (cfg != null)
-            {
-                var so = new SerializedObject(cfg);
-                so.FindProperty("rooms").objectReferenceValue = set;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(cfg);
-            }
-            else Debug.LogError("[RoomTools] chybí " + ConfigPath);
-
             AssetDatabase.SaveAssets();
-            Debug.Log("[RoomTools] hotovo: " + Normal.Length + " šablon + aréna, overwrite=" + overwrite);
+            Debug.Log("[RoomTools] hotovo: " + setPath + ", " + rooms.Length + " šablon + aréna, overwrite=" + overwrite);
         }
 
-        private static void EnsureFolder(string path)
+        private static void EnsureFolder(string path) => AssetKit.EnsureFolder(path);
+
+        /// <summary>Dlaždice z rozřezaného listu, číslo v názvu = pořadí v listu.</summary>
+        private static TileBase[] EnsureTiles(string sheet, string name, int count)
         {
-            if (AssetDatabase.IsValidFolder(path)) return;
-            var parent = Path.GetDirectoryName(path).Replace('\\', '/');
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+            var sprites = ArtTools.ImportSheet(sheet);
+            var tiles = new TileBase[count];
+            for (int i = 0; i < count; i++)
+            {
+                string path = CryptDataDir + "/" + name + "_" + i + ".asset";
+                var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
+                if (tile == null) { tile = ScriptableObject.CreateInstance<Tile>(); AssetDatabase.CreateAsset(tile, path); }
+                tile.sprite = sprites[i];
+                tile.colliderType = Tile.ColliderType.None;
+                EditorUtility.SetDirty(tile);
+                tiles[i] = tile;
+            }
+            return tiles;
         }
 
         private static TileBase[] LoadTiles()
@@ -181,17 +265,17 @@ namespace TFC.EditorTools
         }
 
         /// <summary>
-        /// RuleTile z listu StoneBlock.png (4×4 dlaždice, uspořádání popisuje stoneBlock v tools/art/pixelart.js): pravidlo pro
-        /// každou kombinaci sousedů nahoře, vpravo, dole a vlevo. Kolize na celou buňku jako dřív u tmavé dlaždice.
+        /// RuleTile sloupu z listu 4×4 dlaždic (uspořádání popisuje stoneBlock v tools/art/pixelart.js): pravidlo pro každou kombinaci
+        /// sousedů nahoře, vpravo, dole a vlevo. Kolize na celou buňku jako dřív u tmavé dlaždice.
         /// </summary>
-        private static RuleTile EnsureStoneBlock()
+        private static RuleTile EnsureBlock(string assetPath, string sheet)
         {
-            var sprites = ArtTools.ImportSheet(ArtTools.StoneBlockPng);
-            var tile = AssetDatabase.LoadAssetAtPath<RuleTile>(StoneBlockPath);
+            var sprites = ArtTools.ImportSheet(sheet);
+            var tile = AssetDatabase.LoadAssetAtPath<RuleTile>(assetPath);
             if (tile == null)
             {
                 tile = ScriptableObject.CreateInstance<RuleTile>();
-                AssetDatabase.CreateAsset(tile, StoneBlockPath);
+                AssetDatabase.CreateAsset(tile, assetPath);
             }
             const int This = RuleTile.TilingRuleOutput.Neighbor.This, Not = RuleTile.TilingRuleOutput.Neighbor.NotThis;
             tile.m_DefaultSprite = sprites[15];
@@ -215,16 +299,16 @@ namespace TFC.EditorTools
             return tile;
         }
 
-        private static void SavePrefab(string path, string name, Vector2Int size, bool arena, string[] rows, TileBase[] tiles, TileBase obstacleTile, bool overwrite)
+        private static void SavePrefab(string path, string name, Vector2Int size, bool arena, string[] rows, TileBase[] tiles, TileBase obstacleTile, TileBase[] decor, bool overwrite)
         {
             if (!overwrite && AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) return;
-            var go = BuildTemplateObject(name, size, arena, rows, tiles, obstacleTile);
+            var go = BuildTemplateObject(name, size, arena, rows, tiles, obstacleTile, decor);
             try { PrefabUtility.SaveAsPrefabAsset(go, path); }
             finally { Object.DestroyImmediate(go); }
         }
 
-        /// <summary>Sestaví šablonu jako objekt ve scéně (kořen s RoomTemplate, Grid s podlahou a překážkami, PatrolArea, kotvy).</summary>
-        public static GameObject BuildTemplateObject(string name, Vector2Int size, bool arena, string[] rows, TileBase[] tiles, TileBase obstacleTile)
+        /// <summary>Sestaví šablonu jako objekt ve scéně (kořen s RoomTemplate, Grid s podlahou, ozdobami a překážkami, PatrolArea, kotvy).</summary>
+        public static GameObject BuildTemplateObject(string name, Vector2Int size, bool arena, string[] rows, TileBase[] tiles, TileBase obstacleTile, TileBase[] decor = null)
         {
             if (rows.Length != size.y - 2) Debug.LogError("[RoomTools] " + name + ": rozvržení má " + rows.Length + " řádků, čekáno " + (size.y - 2));
             int walls = LayerMask.NameToLayer("walls");
@@ -244,6 +328,15 @@ namespace TFC.EditorTools
             floorGo.transform.SetParent(grid.transform, false);
             var floor = floorGo.AddComponent<Tilemap>();
             floorGo.AddComponent<TilemapRenderer>().sortingOrder = -100;
+
+            Tilemap decorMap = null;
+            if (decor != null)
+            {
+                var decorGo = new GameObject("Decor");
+                decorGo.transform.SetParent(grid.transform, false);
+                decorMap = decorGo.AddComponent<Tilemap>();
+                decorGo.AddComponent<TilemapRenderer>().sortingOrder = -99;
+            }
 
             var obstacleGo = new GameObject("Obstacles");
             obstacleGo.transform.SetParent(grid.transform, false);
@@ -274,6 +367,7 @@ namespace TFC.EditorTools
                     char ch = rows[r][c];
                     if (ch == 'X') { obstacles.SetTile(new Vector3Int(x, y, 0), obstacleTile); continue; }
                     if (ch == '.') continue;
+                    if (decor != null && ch >= '1' && ch - '1' < decor.Length) { decorMap.SetTile(new Vector3Int(x, y, 0), decor[ch - '1']); continue; }
                     if (!TryKind(ch, out var kind)) { Debug.LogError("[RoomTools] " + name + ": neznámý znak '" + ch + "'"); continue; }
                     var a = new GameObject("Anchor_" + kind);
                     a.transform.SetParent(root.transform, false);
@@ -310,6 +404,7 @@ namespace TFC.EditorTools
                 case 'w': kind = RoomAnchorKind.Well; return true;
                 case 'p': kind = RoomAnchorKind.PlayerEntry; return true;
                 case 'B': kind = RoomAnchorKind.BossSpawn; return true;
+                case 'U': kind = RoomAnchorKind.Urn; return true;
                 default: kind = default; return false;
             }
         }

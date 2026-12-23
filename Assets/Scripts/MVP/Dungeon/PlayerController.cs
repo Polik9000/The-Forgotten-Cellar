@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Hráč (Kryštof): pohyb, použití věci v ruce (útok, jídlo, lektvar), interakce. Vstup přes IPlayerInput.</summary>
+    /// <summary>Hráč: pohyb, použití věci v ruce (útok, jídlo, lektvar), interakce. Vzhled a rychlost určuje postava. Vstup přes IPlayerInput.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerController : MonoBehaviour
     {
@@ -13,6 +13,7 @@ namespace TFC.Game
         /// <summary>Délka úderu (s): tak dlouho je vidět seknutí a hráč míří zbraní na cíl, i když zrovna couvá.</summary>
         public const float SwingTime = 0.14f;
         public const float HurtInvulnerability = 0.5f;
+        private static readonly Color StunnedColor = new Color(1f, 0.95f, 0.4f);
 
         public IPlayerInput Input { get; set; }
         public bool InputEnabled { get; set; } = true;
@@ -36,8 +37,9 @@ namespace TFC.Game
         private Sprite spriteRight, spriteLeft;
         private float bodyScale, bodyWidthUnits;
         private float attackCd, invuln, animT, flash, pullTimer;
-        private Vector2 pullTarget;
+        private Vector2 pullTarget, lastPosition;
         private GameArt art;
+        private PlayerDefinition character;
 
         public SpriteRenderer Renderer => sr;
         public bool FacesLeft => sr.sprite == spriteLeft && spriteLeft != spriteRight;
@@ -59,20 +61,21 @@ namespace TFC.Game
             col.offset = Vector2.zero;
             var pc = go.AddComponent<PlayerController>();
             pc.art = art;
+            pc.character = GameSession.Character != null ? GameSession.Character : config.characters[0];
             pc.Input = input;
             pc.rb = rb;
-            pc.BuildBody(art);
+            pc.BuildBody();
             var ys = go.AddComponent<YSort>();
             ys.anchor = go.transform;
             HeldItemView.Create(pc);
             return pc;
         }
 
-        /// <summary>Sprite zloděje je potomek: pivot spritu je vlevo dole, proto se posouvá o půl šířky a o výšku nohou.</summary>
-        private void BuildBody(GameArt a)
+        /// <summary>Sprite postavy je potomek posunutý podle pivotu tak, aby stála nohama na zemi a středem šířky na kořeni.</summary>
+        private void BuildBody()
         {
-            spriteRight = a.player;
-            spriteLeft = a.playerLeft != null ? a.playerLeft : a.player;
+            spriteRight = character.SpriteRight;
+            spriteLeft = character.SpriteLeft;
             var bg = new GameObject("Body");
             body = bg.transform;
             body.SetParent(transform, false);
@@ -100,6 +103,10 @@ namespace TFC.Game
         }
 
         public void Pull(Vector2 target) { pullTarget = target; pullTimer = 0.25f; }
+
+        private readonly StunStatus stun = new StunStatus();
+        public bool IsStunned => stun.IsActive;
+        public void Stun(float seconds) => stun.Apply(seconds);
 
         /// <summary>Kdo hráči naposledy ubral HP (Id nepřítele, "hunger", "poison"); příčina smrti pro playtest log.</summary>
         public string LastDamageSource { get; private set; } = "unknown";
@@ -150,14 +157,23 @@ namespace TFC.Game
             sr.color = flash > 0 ? new Color(1f, 0.4f, 0.4f) : Color.white;
             if (invuln > 0 && flash <= 0) sr.color = new Color(1, 1, 1, (Mathf.FloorToInt(Time.time * 20) % 2 == 0) ? 0.5f : 1f);
 
+            stun.Tick(Time.deltaTime);
+            if (stun.IsActive && flash <= 0) sr.color = Mathf.FloorToInt(Time.time * 10) % 2 == 0 ? StunnedColor : Color.white;
+
             var cmd = Input != null ? Input.Poll() : default;
             if (!InputEnabled || GameSession.UiBlocksInput) cmd = new PlayerCommands { toggleInventory = cmd.toggleInventory };
+            // omráčený nechodí, neútočí a nic neotevře; inventář a výběr v hotbaru mu zůstanou
+            if (stun.IsActive) cmd = new PlayerCommands { toggleInventory = cmd.toggleInventory, hotbar = cmd.hotbar, hotbarStep = cmd.hotbarStep };
 
             NearestInteractable = Interactable.Nearest(transform.position);
 
             Vector2 mv = Vector2.ClampMagnitude(cmd.move, 1f);
             if (mv.sqrMagnitude > 0.01f && SinceAttack >= SwingTime) Facing = mv.normalized;
-            float speed = GameSession.Config.player.MoveSpeed * GameSession.Slow.SpeedMultiplier;
+            float speed = character.MoveSpeed * GameSession.State.Skills.SpeedMultiplier * (1f + GameSession.Stats.Runes.Speed) * GameSession.Slow.SpeedMultiplier;
+            // skutečně ujitá dráha: kdo jde proti zdi nebo ho táhne ropucha, nic se nenaučí
+            Vector2 here = transform.position;
+            if (pullTimer <= 0 && mv.sqrMagnitude > 0.01f) GameSession.AwardWalk(Mathf.Min(Vector2.Distance(here, lastPosition), speed * Time.deltaTime));
+            lastPosition = here;
             if (pullTimer > 0)
             {
                 pullTimer -= Time.deltaTime;
@@ -212,12 +228,15 @@ namespace TFC.Game
                 if (Mathf.Abs(Facing.x) > 0.1f) sr.sprite = Facing.x < 0 ? spriteLeft : spriteRight;
             }
             float dmg = GameSession.Stats.HitDamage;
+            var runes = GameSession.Stats.Runes;
+            bool hurtSomebody = false;
             foreach (var e in Hittables.Copy())
             {
                 if (!e.CanBeHit) continue;
                 Vector2 to = e.Position - transform.position;
-                if (to.magnitude <= AttackReach + e.ExtraReach && Vector2.Dot(to.normalized, Facing) > -0.2f) e.TakeDamage(dmg, transform.position);
+                if (to.magnitude <= AttackReach + e.ExtraReach && Vector2.Dot(to.normalized, Facing) > -0.2f) hurtSomebody |= e.TakeDamage(dmg, transform.position, false, runes);
             }
+            if (hurtSomebody) GameSession.HealByHit();
             var fx = World.MakeSprite("Slash", art.slash, transform.position + (Vector3)(Facing * 0.9f) + Vector3.up * 0.5f, 2000, null);
             fx.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(Facing.y, Facing.x) * Mathf.Rad2Deg - 90f);
             fx.AddComponent<TimedVisual>().life = SwingTime;

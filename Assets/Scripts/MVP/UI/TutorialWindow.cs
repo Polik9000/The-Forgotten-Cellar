@@ -44,12 +44,14 @@ namespace TFC.Game
             Use(8, "dagger", Loc.Key("hit"));
             Use(54, "bread", Loc.Key("eat"));
             Use(100, "healing_potion", Loc.Key("drink"));
-            Keys(91, 11, "E");
-            Say(91, Loc.Key("Chest, well, stairs, Martin"));
-            Keys(108, 20, "Tab");
-            Say(108, Loc.Key("Inventory, put armor on"));
-            Keys(125, 20, "Esc");
-            Say(125, Loc.Key("Close a window, pause"));
+            Keys(90, 11, "F");
+            Say(90, Loc.Key("Chest, well, stairs, Martin"));
+            Keys(103, 20, "E", "Tab");
+            Say(103, Loc.Key("Inventory, put armor on"));
+            Keys(116, 11, "M");
+            Say(116, Loc.Key("Map of the floor"));
+            Keys(129, 20, "Esc");
+            Say(129, Loc.Key("Close a window, pause"));
 
             Picture(art.hungerIcon, RuleX, 20, 15, 15);
             Rule(20, 15, Loc.Key("Your hunger bar drops.\nAt zero you lose health, so eat."));

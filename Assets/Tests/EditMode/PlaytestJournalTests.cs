@@ -42,6 +42,21 @@ namespace TFC.Tests
             Assert.AreEqual("[05:00.0] floor_enter floor=4 boss=true", j.FloorEnter(300f, 4, true)[0]);
         }
 
+        /// <summary>Rozšíření za MVP: třída, vrstva a události krypt. Bez hodnoty zůstává řádek stejný jako dřív.</summary>
+        [Test]
+        public void ExpansionLines_CarryCharacterLayerAndCryptEvents()
+        {
+            var j = new PlaytestJournal();
+            Assert.AreEqual("[00:10.0] run_start seed=7 character=knight", j.RunStart(10f, 7, "knight")[0]);
+            Assert.AreEqual("[00:11.0] floor_enter floor=5 boss=false layer=crypts", j.FloorEnter(11f, 5, false, "crypts")[0]);
+            Assert.AreEqual("[00:12.0] enemy_revived enemy=skeleton_soldier", j.EnemyRevived(12f, "skeleton_soldier")[0]);
+            Assert.AreEqual("[00:13.0] mimic floor=7", j.Mimic(13f, 7)[0]);
+            Assert.AreEqual("[00:14.0] boss_collapsed", j.BossCollapsed(14f)[0]);
+            Assert.AreEqual("[00:15.0] boss_reassembled", j.BossReassembled(15f)[0]);
+            Assert.AreEqual("[00:16.0] urn_broken", j.UrnBroken(16f)[0]);
+            Assert.AreEqual("[00:17.0] rune_insert item=elven_blade rune=rune_fire1", j.RuneInserted(17f, "elven_blade", "rune_fire1")[0]);
+        }
+
         [Test]
         public void Descend_ComputesFloorSeconds()
         {

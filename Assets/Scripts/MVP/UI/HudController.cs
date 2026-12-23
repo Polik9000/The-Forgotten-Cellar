@@ -16,7 +16,7 @@ namespace TFC.Game
         private Canvas canvas;
         private RectTransform hpFill, hungerFill;
         private TextMeshProUGUI hpText, hungerText, coinsText, locationText, promptText, messageText, deathText;
-        private SkillRowUi meleeRow, defenseRow;
+        private readonly SkillRowUi[] skillRows = new SkillRowUi[SkillSet.All.Length];
         private Image hungerFillImg;
         private Image poisonIcon, slowIcon;
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
@@ -26,8 +26,12 @@ namespace TFC.Game
         private readonly Image[] invIcons = new Image[Inventory.BackpackSize];
         private readonly Image[] invHotbarIcons = new Image[Inventory.HotbarSize];
         private readonly Image[] gearIcons = new Image[Inventory.GearSize];
-        /// <summary>Podklad obsazeného gear slotu: zakryje siluetu, kterou má slot nakreslenou v rámu.</summary>
-        private readonly GameObject[] gearBacks = new GameObject[Inventory.GearSize];
+        /// <summary>
+        /// Překryv siluety, kterou má gear slot nakreslenou v rámu: prázdný slot ji jen ztlumí, aby nevypadala jako nasazená věc,
+        /// obsazený ji zakryje celou.
+        /// </summary>
+        private readonly Image[] gearBacks = new Image[Inventory.GearSize];
+        private static readonly Color EmptyGearFade = new Color(PixelUi.Paper.r, PixelUi.Paper.g, PixelUi.Paper.b, 0.7f);
         private TextMeshProUGUI invCoins, invStats;
         private ItemCard pointed, equipped;
         private static Sprite hotbarCrop;
@@ -67,8 +71,8 @@ namespace TFC.Game
             // panel skillů (TODO 12): level a XP do dalšího levelu, pod hladem; s otevřeným oknem se schová, aby nelezl zpod něj
             var skills = UiKit.Rect("Skills", canvas.transform, tl, tl, tl, Vector2.zero, Vector2.zero);
             skillRoot = skills.gameObject;
-            meleeRow = SkillRow(GameSession.MeleeName, skills, f, art.skillMelee, -54);
-            defenseRow = SkillRow(GameSession.DefenseName, skills, f, art.skillDefense, -74);
+            var icons = new[] { art.skillMelee, art.skillDefense, art.skillWalking, art.skillLooting }; // pořadí jako SkillId
+            foreach (var id in SkillSet.All) skillRows[(int)id] = SkillRow(id.ToString(), skills, f, icons[(int)id], -54 - 20 * (int)id);
 
             coinsText = UiKit.Text("Coins", canvas.transform, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-12, -10), new Vector2(220, 20), TextAlignmentOptions.TopRight);
             locationText = UiKit.Text("Location", canvas.transform, f, "", 14, Color.white, tr, new Vector2(-12, -32), new Vector2(220, 18), TextAlignmentOptions.TopRight);
@@ -105,9 +109,9 @@ namespace TFC.Game
             return row;
         }
 
-        private static void UpdateRow(SkillRowUi row, string name, SkillProgress p)
+        private static void UpdateRow(SkillRowUi row, SkillId id, SkillProgress p)
         {
-            row.level.text = HudText.SkillLevel(name, p);
+            row.level.text = HudText.SkillLevel(id, p);
             row.fill.sizeDelta = new Vector2(SkillBarWidth * HudText.SkillFill(p), 6);
             row.xp.text = HudText.SkillXp(p);
         }
@@ -186,7 +190,7 @@ namespace TFC.Game
             foreach (var (slot, x, y) in new[] { (GearSlot.Head, 105f, 22f), (GearSlot.Body, 105f, 39f), (GearSlot.Legs, 105f, 56f) })
             {
                 int i = (int)slot - 1;
-                gearBacks[i] = PixelUi.Fill(frame, x + 1, y + 1, GearBox - 2, GearBox - 2, PixelUi.Paper);
+                gearBacks[i] = PixelUi.Fill(frame, x + 1, y + 1, GearBox - 2, GearBox - 2, EmptyGearFade).GetComponent<Image>();
                 gearIcons[i] = PixelUi.Icon(frame, x, y, GearBox, GearBox);
                 var r = SlotRef.Gear(slot);
                 PixelUi.Slot(frame, x, y, GearBox, GearBox, r, -1, () => GameSession.State.Inventory.Get(r), s => MoveToFreeBackpack(r), OnSlotHover);
@@ -214,6 +218,7 @@ namespace TFC.Game
             var item = inv.Get(SlotRef.Backpack(index));
             if (item == null) return;
             if (item.GearSlot != GearSlot.None) { inv.Equip(index); return; }
+            if (item.Rune.HasValue) { GameSession.Say(Loc.T("The runesmith in the village can set this rune.")); return; }
             for (int h = 0; h < Inventory.HotbarSize; h++)
                 if (inv.Get(SlotRef.Hotbar(h)) == null && inv.Move(SlotRef.Backpack(index), SlotRef.Hotbar(h))) return;
             GameSession.Say(Loc.T("Your hotbar is full."));
@@ -243,7 +248,7 @@ namespace TFC.Game
             if (item == null)
             {
                 pointed.Show(null, Loc.T("Point at an item to see what it does."));
-                equipped.Show(null, Loc.T("Click: equip or move\nDrag: put anywhere\nTab / Esc: close"));
+                equipped.Show(null, Loc.T("Click: equip or move\nDrag: put anywhere\nE / Esc: close"));
                 return;
             }
             pointed.Show(item, HudText.ItemDetails(item));
@@ -316,6 +321,8 @@ namespace TFC.Game
         private void Update()
         {
             if (player == null) return;
+            // kurzor je vidět jen v otevřeném okně; při hraní se míří pohybem, myš jen klikne
+            Cursor.visible = GameSession.UiOpen;
             var st = GameSession.Stats;
             // po smrti už stav hry patří vesnici (plné HP i hlad); pod nápisem YOU DIED má ale zůstat prázdný pruh
             float hp = player.IsDead ? 0 : Mathf.Max(0, GameSession.PlayerHp);
@@ -325,8 +332,7 @@ namespace TFC.Game
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             var sk = GameSession.State.Skills;
-            UpdateRow(meleeRow, GameSession.MeleeName, sk.Melee);
-            UpdateRow(defenseRow, GameSession.DefenseName, sk.Defense);
+            foreach (var id in SkillSet.All) UpdateRow(skillRows[(int)id], id, sk[id]);
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);
             locationText.text = location();
 
@@ -346,7 +352,7 @@ namespace TFC.Game
                 {
                     var worn = inv.Get(SlotRef.Gear((GearSlot)(g + 1)));
                     PixelUi.SetIcon(gearIcons[g], GameSession.Icon(worn));
-                    gearBacks[g].SetActive(worn != null);
+                    gearBacks[g].color = worn != null ? PixelUi.Paper : EmptyGearFade;
                 }
                 for (int h = 0; h < Inventory.HotbarSize; h++) PixelUi.SetIcon(invHotbarIcons[h], GameSession.Icon(inv.Get(SlotRef.Hotbar(h))));
                 if (invOpen) UpdateCompare();
@@ -362,7 +368,7 @@ namespace TFC.Game
 
             if (!invOpen) return;
             invCoins.text = Loc.F("Coins {0}", GameSession.State.Coins);
-            invStats.text = HudText.StatsColumn(st, sk, GameSession.MeleeName, GameSession.DefenseName);
+            invStats.text = HudText.StatsColumn(st, sk);
             if (Input.GetKeyDown(KeyCode.Escape)) CloseInventory();
         }
     }

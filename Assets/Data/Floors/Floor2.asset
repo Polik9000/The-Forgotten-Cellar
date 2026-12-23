@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Floor2
   m_EditorClassIdentifier: 
   floor: 2
+  layer: {fileID: 11400000, guid: 4acdf27a6a9636043a13435114ea4691, type: 2}
   isBossFloor: 0
   enemyPool:
   - {fileID: 11400000, guid: 06d1f387d931422ba576f8dfb90990fa, type: 2}

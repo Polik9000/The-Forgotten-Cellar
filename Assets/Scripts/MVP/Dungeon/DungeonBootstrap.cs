@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 namespace TFC.Game
 {
     /// <summary>
-    /// Sestaví patro Sklepa za běhu: z FloorLayout a šablon místností (prefaby v GameConfig.rooms) přes FloorBuilder,
+    /// Sestaví patro kobky za běhu: z FloorLayout a šablon místností jeho vrstvy (LayerConfig.Rooms) přes FloorBuilder,
     /// nebo na bossově patře jednu arénu. Nepřátelé, truhly, studna a schody leží na kotvách šablon. Kamera plynule sleduje hráče.
     /// Jeden objekt ve scéně Dungeon.
     /// </summary>
@@ -26,6 +26,8 @@ namespace TFC.Game
         public int CurrentRoomId { get; private set; } = -1;
         public FloorConfig FloorCfg { get; private set; }
         public HudController Hud { get; private set; }
+        /// <summary>Mapa patra; v aréně bosse (jedna místnost) není.</summary>
+        public MiniMap Map { get; private set; }
         public ChestUI ChestPanel { get; private set; }
         public WellUI WellPanel { get; private set; }
         public PauseMenu Pause { get; private set; }
@@ -33,14 +35,19 @@ namespace TFC.Game
         public List<EnemyController> Enemies { get; } = new List<EnemyController>();
         public List<Interactable> Chests { get; } = new List<Interactable>();
         public Interactable Well { get; private set; }
+        /// <summary>Cesta domů; v aréně jen na posledním patře kobky.</summary>
         public Interactable WayUp { get; private set; }
+        /// <summary>Cesta hlouběji; v aréně jen když pod ní je další vrstva.</summary>
         public Interactable StairsDown { get; private set; }
         public BossHealthBar BossBar { get; private set; }
         public bool Built { get; private set; }
 
+        /// <summary>Z jaké dálky jde otevřít truhla (dlaždice).</summary>
+        public const float ChestReach = 1.4f;
         private const float CameraOrtho = 7f;
         private const float CameraSmooth = 8f;
-        private readonly Dictionary<string, bool> doneFlags = new Dictionary<string, bool>();
+        private readonly List<Vector2> chestSpotsTaken = new List<Vector2>();
+        private RoomSet Rooms => FloorCfg.Layer.Rooms;
 
         private void Start()
         {
@@ -57,7 +64,7 @@ namespace TFC.Game
             if (!GameSession.State.IsOnRun) GameSession.StartRun();
             var run = GameSession.State.Run;
             FloorCfg = config.FloorFor(run.Floor);
-            if (config.rooms == null) { Debug.LogError("[DungeonBootstrap] GameConfig.rooms není vyplněno (TFC/Dungeon/Build room templates)."); return; }
+            if (FloorCfg == null || FloorCfg.Layer == null || Rooms == null) { Debug.LogError("[DungeonBootstrap] Patro " + run.Floor + " nemá vrstvu nebo její místnosti (TFC/Dungeon/Build layers)."); return; }
             IsBossArena = run.IsBossFloor;
 
             Cam = World.EnsureCamera(CameraOrtho);
@@ -66,15 +73,15 @@ namespace TFC.Game
             Vector2 startPos;
             if (IsBossArena)
             {
-                Floor = FloorBuilder.BuildArena(config.rooms, null);
+                Floor = FloorBuilder.BuildArena(Rooms, null);
                 var entries = Floor.Rooms[0].AnchorPositions(RoomAnchorKind.PlayerEntry);
                 startPos = entries.Count > 0 ? entries[0] : Floor.Rooms[0].Interior.center;
                 CurrentRoomId = 0;
             }
             else
             {
-                Layout = FloorGenerator.Generate(run.CurrentFloorSeed, templateCount: config.rooms.templates.Length, hasWell: FloorCfg.HasWell);
-                Floor = FloorBuilder.Build(Layout, config.rooms, null);
+                Layout = FloorGenerator.Generate(run.CurrentFloorSeed, templateCount: Rooms.templates.Length, hasWell: FloorCfg.HasWell);
+                Floor = FloorBuilder.Build(Layout, Rooms, null);
                 // střed místnosti leží na středním kříži, který je v každé šabloně volný
                 startPos = World.RoomCenter(Layout.Start.Pos);
             }
@@ -92,7 +99,8 @@ namespace TFC.Game
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
-            Hud.Init(config, Cam, Player, () => Loc.F("Floor {0}", run.Floor));
+            Hud.Init(config, Cam, Player, () => Loc.F("{0}, floor {1}", FloorCfg.Layer.DisplayName, run.Floor));
+            if (!IsBossArena) Map = MiniMap.Create(Hud.Canvas.transform, this);
             ChestPanel = ChestUI.Create(config, Cam);
             WellPanel = WellUI.Create(config, Cam, SendToWell);
             Pause = PauseMenu.Create(config, Cam, Player);
@@ -110,28 +118,33 @@ namespace TFC.Game
             var byId = new Dictionary<string, EnemyDefinition>();
             foreach (var d in FloorCfg.EnemyPool) byId[d.Id] = d;
             var plan = EnemySpawnPlanner.Plan(Layout, FloorCfg.ToSpec(), rng);
-            var placed = EnemyPlacement.Place(plan, Floor, new System.Random(run.CurrentFloorSeed + 3));
+            var placed = EnemyPlacement.Place(plan, Floor, new System.Random(run.CurrentFloorSeed + 3), id => byId[id].Behavior == EnemyBehavior.Mimic);
+            var roam = RoomArea.ForFloor(Floor, Layout.Start.Id);
             int n = 0;
             foreach (var (entry, pos) in placed)
             {
                 var room = Floor.Rooms[entry.RoomId];
                 var def = byId[entry.EnemyId];
                 var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Area, pos, Player, run.CurrentFloorSeed + n++);
+                e.Dungeon = this;
+                e.Roam = roam;
                 Enemies.Add(e);
+                if (def.Behavior == EnemyBehavior.Mimic) chestSpotsTaken.Add(pos);
             }
         }
 
-        /// <summary>Bossovo patro: Matka pavouků z poolu patra se postaví na kotvu BossSpawn a dostane pruh HP.</summary>
+        /// <summary>Bossovo patro: boss z poolu patra se postaví na kotvu BossSpawn a dostane pruh HP.</summary>
         private void SpawnBoss(RunState run)
         {
             EnemyDefinition def = null;
-            foreach (var d in FloorCfg.EnemyPool) if (d != null && d.Behavior == EnemyBehavior.Boss) { def = d; break; }
+            foreach (var d in FloorCfg.EnemyPool) if (d != null && d.IsBoss) { def = d; break; }
             if (def == null) { Debug.LogError("[DungeonBootstrap] Pool bossova patra neobsahuje bosse."); return; }
             var room = Floor.Rooms[0];
             var e = EnemyController.Create(config, def, run.Floor, 0, room.Area, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
+            e.Dungeon = this;
             Enemies.Add(e);
-            if (e.Brain is BossAI ai) ai.Setup(this);
-            else Debug.LogError("[DungeonBootstrap] Boss nemá mozek BossAI.");
+            if (e.Brain is BossBrain ai) ai.Setup(this);
+            else Debug.LogError("[DungeonBootstrap] Boss " + def.Id + " nemá mozek BossBrain.");
             BossBar = BossHealthBar.Create(config, Cam, e);
         }
 
@@ -142,7 +155,7 @@ namespace TFC.Game
             var spots = new List<Vector2>();
             foreach (var r in Layout.Rooms)
                 if (!r.IsStart) spots.AddRange(Floor.Rooms[r.Id].AnchorPositions(RoomAnchorKind.ChestSpawn));
-            var table = config.chestLoot.Create();
+            spots.RemoveAll(chestSpotsTaken.Contains); // tam stojí mimik
             for (int i = 0; i < FloorCfg.ChestCount && spots.Count > 0; i++)
             {
                 int pick = rng.Next(spots.Count);
@@ -152,9 +165,9 @@ namespace TFC.Game
                 go.AddComponent<YSort>();
                 var it = go.AddComponent<Interactable>();
                 var sr = go.GetComponent<SpriteRenderer>();
-                List<ItemDefinition> contents = null;
-                it.radius = 1.4f;
-                it.prompt = () => contents == null || contents.Count > 0 ? Loc.T("E: Open chest") : null;
+                List<IItem> contents = null;
+                it.radius = ChestReach;
+                it.prompt = () => contents == null || contents.Count > 0 ? Loc.T("F: Open chest") : null;
                 it.onUse = () =>
                 {
                     if (contents == null)
@@ -162,9 +175,9 @@ namespace TFC.Game
                         // první otevření: vylosuje se obsah, mince jdou hned hráči, předměty zůstanou v truhle
                         sr.sprite = config.art.chestOpen;
                         GameEvents.RaiseChestOpened(run.Floor);
-                        var loot = table.Roll(GameSession.Rng, AlreadyHaveGear);
-                        contents = new List<ItemDefinition>();
-                        foreach (var item in loot.Items) { contents.Add((ItemDefinition)item); run.MarkGearFound(item); }
+                        var loot = RollChest();
+                        GameSession.AwardChest();
+                        contents = new List<IItem>(loot.Items);
                         if (loot.Coins > 0) { GameSession.State.Coins += loot.Coins; GameSession.Say(Loc.F("Chest: {0} coins", loot.Coins)); }
                     }
                     if (contents.Count > 0) ChestPanel.Open(contents);
@@ -173,6 +186,29 @@ namespace TFC.Game
                 it.openContents = () => contents;
                 Chests.Add(it);
             }
+        }
+
+        /// <summary>Vylosuje obsah jedné truhly téhle vrstvy a zapamatuje si, jaká výbava už v téhle výpravě padla.</summary>
+        private LootResult RollChest()
+        {
+            var loot = FloorCfg.Layer.ChestLoot.Create().Roll(GameSession.Rng, AlreadyHaveGear, GameSession.State.Skills.LootLuck);
+            foreach (var item in loot.Items) GameSession.State.Run.MarkGearFound(item);
+            return loot;
+        }
+
+        /// <summary>Obsah truhly vysypaný na zem (mimik).</summary>
+        public void DropChestLoot(Vector2 at)
+        {
+            var loot = RollChest();
+            int n = 0;
+            foreach (var item in loot.Items) MakePickup(at + new Vector2(0.5f * n++, 0f), item as ItemDefinition, 0);
+            if (loot.Coins > 0) MakePickup(at + new Vector2(0.5f * n, 0f), null, loot.Coins);
+        }
+
+        private void MakePickup(Vector2 at, ItemDefinition item, int coins)
+        {
+            var p = World.MakeSprite("Drop", item != null ? item.Icon : config.art.coin, at, 5).AddComponent<Pickup>();
+            p.item = item; p.coins = coins; p.player = Player;
         }
 
         /// <summary>Interakce na dlaždici schodů (vizuál je dlaždice v podlaze, tady je jen bod pro klávesu E).</summary>
@@ -206,19 +242,15 @@ namespace TFC.Game
 
         private void SpawnFeatures()
         {
-            // Cesta nahoru: ve startovní místnosti, v aréně na kotvě WayUp (zavřená, dokud nepadne boss)
-            var wayUpRoom = IsBossArena ? Floor.Rooms[0] : Floor.Rooms[Layout.Start.Id];
-            WayUp = MakeStairs("WayUp", AnchorOrCenter(wayUpRoom, RoomAnchorKind.WayUp));
-            WayUp.prompt = () => Loc.T("E: Climb up to the village");
-            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say(Loc.T("You climb back up.")); LeaveTo(SceneNames.Village); };
-            // v aréně šipka ukazuje cestu i z kraje obrazovky: boss umírá jinde, než jsou schody
-            ExitMarker.Create(config, Cam, WayUp, up: true, guide: IsBossArena);
-            if (IsBossArena) { WayUp.enabledForUse = false; return; }
-
-            StairsDown = MakeStairs("StairsDown", AnchorOrCenter(Floor.Rooms[Layout.StairsDown.Id], RoomAnchorKind.StairsDown));
-            StairsDown.prompt = () => Loc.T("E: Descend");
-            StairsDown.onUse = Descend;
-            ExitMarker.Create(config, Cam, StairsDown, up: false);
+            if (IsBossArena)
+            {
+                // jediný východ z arény: pod posledním bossem už nic není, jinak vede do další vrstvy. Otevře ho až smrt bosse.
+                var exit = GameSession.State.Run.IsLastFloor ? MakeWayUp(Floor.Rooms[0], guide: true) : MakeStairsDown(Floor.Rooms[0], RoomAnchorKind.WayUp, guide: true);
+                exit.enabledForUse = false;
+                return;
+            }
+            MakeWayUp(Floor.Rooms[Layout.Start.Id], guide: false);
+            MakeStairsDown(Floor.Rooms[Layout.StairsDown.Id], RoomAnchorKind.StairsDown, guide: false);
 
             if (Layout.WellRoom != null)
             {
@@ -226,22 +258,40 @@ namespace TFC.Game
                 w.AddComponent<YSort>();
                 Well = w.AddComponent<Interactable>();
                 Well.radius = 2.0f;
-                Well.prompt = () => GameSession.State.WellUsedThisRun ? Loc.T("The well is spent") : Loc.T("E: Use the well");
+                Well.prompt = () => GameSession.State.WellUsedThisRun ? Loc.T("The well is spent") : Loc.T("F: Use the well");
                 Well.onUse = UseWell;
             }
         }
 
-        /// <summary>
-        /// Boss padl: na kotvě WayUp v aréně se položí dlaždice schodů a cesta nahoru se otevře.
-        /// Volá ji BossAI po smrti bosse.
-        /// </summary>
-        public void OnBossDefeated()
+        /// <param name="guide">Šipka ukazuje cestu i z kraje obrazovky: boss umírá jinde, než jsou schody.</param>
+        private Interactable MakeWayUp(RoomInstance room, bool guide)
         {
-            if (!IsBossArena || WayUp == null || Floor == null) return;
+            WayUp = MakeStairs("WayUp", AnchorOrCenter(room, RoomAnchorKind.WayUp));
+            WayUp.prompt = () => Loc.T("F: Climb up to the village");
+            WayUp.onUse = () => { GameSession.ReturnToVillage(); GameSession.Say(Loc.T("You climb back up.")); LeaveTo(SceneNames.Village); };
+            ExitMarker.Create(config, Cam, WayUp, up: true, guide: guide);
+            return WayUp;
+        }
+
+        private Interactable MakeStairsDown(RoomInstance room, RoomAnchorKind anchor, bool guide)
+        {
+            StairsDown = MakeStairs("StairsDown", AnchorOrCenter(room, anchor));
+            StairsDown.prompt = () => Loc.T("F: Descend");
+            StairsDown.onUse = Descend;
+            ExitMarker.Create(config, Cam, StairsDown, up: false, guide: guide);
+            return StairsDown;
+        }
+
+        /// <summary>Boss padl: v aréně se objeví schody a otevřou se. Vrací větu, kudy se jde dál. Volá ji BossBrain.</summary>
+        public string OnBossDefeated()
+        {
+            bool up = WayUp != null;
+            GameSession.State.Run.DefeatBoss();
             var room = Floor.Rooms[0];
             foreach (var c in room.AnchorCells(RoomAnchorKind.WayUp))
-                room.Template.floor.SetTile(new Vector3Int(c.x, c.y, 0), config.rooms.tiles[TileIdx.StairsUp]);
-            WayUp.enabledForUse = true; // hlášku „cesta nahoru je otevřená“ říká BossAI
+                room.Template.floor.SetTile(new Vector3Int(c.x, c.y, 0), Rooms.tiles[up ? TileIdx.StairsUp : TileIdx.StairsDown]);
+            (up ? WayUp : StairsDown).enabledForUse = true;
+            return up ? Loc.T("The way up is open.") : Loc.T("The way down is open.");
         }
 
         /// <summary>E u studny: otevře menu s výběrem předmětu (jednou za výpravu, jeden předmět).</summary>
@@ -274,11 +324,11 @@ namespace TFC.Game
         public void Descend()
         {
             var run = GameSession.State.Run;
-            if (run.Floor >= 2 && config.FloorFor(run.Floor + 1) == null) { GameSession.Say(Loc.T("The way down is sealed.")); return; }
             int fromFloor = run.Floor;
             if (!GameSession.Descend()) return;
             GameEvents.RaiseDescended(fromFloor);
-            GameSession.Say(Loc.F("You descend to floor {0}", run.Floor));
+            var next = config.FloorFor(run.Floor).Layer;
+            GameSession.Say(next != FloorCfg.Layer ? Loc.F("You enter a new part of the dungeon: {0}", next.DisplayName) : Loc.F("You descend to floor {0}", run.Floor));
             LeaveTo(SceneNames.Dungeon);
         }
 
@@ -332,7 +382,8 @@ namespace TFC.Game
             if (room == null || !World.InsideRoom(p, gp)) return;
             if (room.Id == CurrentRoomId) return;
             CurrentRoomId = room.Id;
-            foreach (var e in Enemies) if (e != null) e.Active = e.RoomId == CurrentRoomId;
+            // kdo už hráče honí nebo je mimo domov (a duch), běží dál i po odchodu hráče jinam
+            foreach (var e in Enemies) if (e != null) e.Active = e.RoomId == CurrentRoomId || (e.Active && (e.Brain.StaysActive || e.IsAlerted || !e.AtHome));
         }
 
         /// <summary>Kamera plynule sleduje hráče (jako ve scéně Hra), nepřeskakuje po místnostech.</summary>
@@ -354,8 +405,10 @@ namespace TFC.Game
             UpdateCurrentRoom();
             if (Player.IsDead) return;
             // hlad a jed
-            float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier);
+            float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.State.Skills.HungerMultiplier);
             if (starve > 0) Player.HurtTrue(starve, "hunger");
+            int regen = GameSession.Hunger.Regen(Time.deltaTime, GameSession.PlayerHp < GameSession.Stats.MaxHp);
+            if (regen > 0) GameSession.PlayerHp = Mathf.Min(GameSession.Stats.MaxHp, GameSession.PlayerHp + regen);
             if (GameSession.Poison.IsActive) { float d = GameSession.Poison.Tick(Time.deltaTime); if (d > 0) Player.HurtTrue(d, "poison"); }
             GameSession.Slow.Tick(Time.deltaTime);
         }

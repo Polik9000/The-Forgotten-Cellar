@@ -17,7 +17,13 @@ namespace TFC.Game
         public double meleeXp;
         public int defenseLevel = 1;
         public double defenseXp;
+        public int walkingLevel = 1;
+        public double walkingXp;
+        public int lootingLevel = 1;
+        public double lootingXp;
         public bool introSeen;
+        /// <summary>Id postavy. Starší save ho nemá (""), tehdy byl jen zloděj.</summary>
+        public string character = "";
         /// <summary>Hra se uložila během výpravy (po dalším spuštění se vyhodnotí jako smrt).</summary>
         public bool inRun;
     }

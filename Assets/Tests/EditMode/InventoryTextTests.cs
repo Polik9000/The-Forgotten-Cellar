@@ -14,7 +14,7 @@ namespace TFC.Tests
 
         [Test]
         public void ItemDetails_CellarGear_WarnsThatDeathTakesIt() =>
-            Assert.AreEqual("Gear (Head)\nDefense 1\nLost if you die", HudText.ItemDetails(TestState.Item("CapOfStealth")));
+            Assert.AreEqual("Gear (Head)\nDefense 1\nFree rune slots: 1\nLost if you die", HudText.ItemDetails(TestState.Item("CapOfStealth")));
 
         [Test]
         public void ItemDetails_RawMeat_WarnsAboutPoison() =>
@@ -43,8 +43,9 @@ namespace TFC.Tests
             Thread.CurrentThread.CurrentCulture = new CultureInfo("cs-CZ");
             try
             {
-                var text = HudText.StatsColumn(new PlayerStats(20, s.Inventory, s.Skills), s.Skills, "Melee", "Defense");
-                Assert.AreEqual("Max HP 22\nDefense 0\nDamage 2.18\n\nMelee Lv 4\nXP 0.0/13.3\n\nDefense Lv 3\nXP 0.0/12.1", text);
+                var text = HudText.StatsColumn(new PlayerStats(20, s.Inventory, s.Skills), s.Skills);
+                Assert.AreEqual("Max HP 22\nDefense 0\nDamage 2.18\n\nMelee Lv 4\nXP 0.0/13.3\n\nDefense Lv 3\nXP 0.0/12.1"
+                    + "\n\nWalking Lv 1\nXP 0.0/10.0\n\nLooting Lv 1\nXP 0.0/10.0", text);
             }
             finally { Thread.CurrentThread.CurrentCulture = before; }
         }
@@ -56,7 +57,7 @@ namespace TFC.Tests
             var stats = new PlayerStats(20, s.Inventory, s.Skills);
             Assert.AreEqual(0f, stats.AttackDamage);
             Assert.AreEqual(PlayerStats.UnarmedDamage, stats.HitDamage);
-            StringAssert.Contains("Damage 1 (fists)\n", HudText.StatsColumn(stats, s.Skills, "Melee", "Defense"));
+            StringAssert.Contains("Damage 1 (fists)\n", HudText.StatsColumn(stats, s.Skills));
         }
     }
 }

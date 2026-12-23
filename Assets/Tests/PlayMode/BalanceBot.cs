@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using NUnit.Framework;
 using TFC.Core;
@@ -29,7 +30,8 @@ namespace TFC.Tests.PlayMode
 
     /// <summary>
     /// Balanční bot (bod 8 noci): bez nahrávání, herní čas běží po snímcích (captureFramerate 30), v -nographics je to rychlé.
-    /// BossFight: skilly × taktika × seedy proti Matce pavouků s holou dýkou. FullRun: celá výprava vesnice → patra 1–3 → boss → zpět.
+    /// BossFight: skilly × taktika × seedy proti Matce pavouků s holou dýkou. BossFightWithPotions: totéž bez uhýbání, ale s lektvary.
+    /// FullRun: celá výprava vesnice → patra 1–3 → boss → zpět; bot koupí 2 chleby a za zbytek mincí lektvary.
     /// Špatné vyvážení je výsledek (řádky [balance]), ne selhání testu; test spadne jen na výjimce ve hře nebo zaseknutí scény.
     /// Bot nepoužívá žádné cheat-léčení. Výstup: log řádky "[balance] ..." a Temp/balance-results.md (markdown tabulky, append).
     /// </summary>
@@ -46,7 +48,18 @@ namespace TFC.Tests.PlayMode
         public enum ExploreMode { Path, All }
         public static readonly ExploreMode[] Modes = { ExploreMode.Path, ExploreMode.All };
         public static readonly BossTactic[] Tactics = { BossTactic.Trade, BossTactic.Dodge };
-        public static readonly int[] Seeds = { 1, 2, 3, 4, 5 };
+        /// <summary>Výchozí seedy 1–5. Proměnná TFC_SEEDS (např. 6-15) spustí jiné: ověření, že se úprava nevyladila jen na těch pěti.</summary>
+        public static readonly int[] Seeds = SeedsToRun();
+
+        private static int[] SeedsToRun()
+        {
+            var range = (System.Environment.GetEnvironmentVariable("TFC_SEEDS") ?? "1-5").Split('-');
+            int from = int.Parse(range[0]), to = int.Parse(range[range.Length - 1]);
+            return System.Linq.Enumerable.Range(from, to - from + 1).ToArray();
+        }
+
+        /// <summary>Kolik lektvarů si hráč přinese k bossovi (víc než tři se do hotbaru vedle zbraně nevejde).</summary>
+        public static readonly int[] PotionCounts = { 1, 2, 3 };
 
         // ---------------- stav jednoho běhu ----------------
         private GameConfig config;
@@ -59,7 +72,7 @@ namespace TFC.Tests.PlayMode
         private bool dead;
         private int hitsTaken;
         private string lastCause = "none";
-        private int nextUseFrame, lastUseFrame;
+        private int nextUseFrame, lastUseFrame, potionsUsed;
         private float lastDmg, lastDef, prevHp;
         private bool prevStarving, prevPoison;
 
@@ -120,7 +133,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(config, "Chybí " + ConfigPath);
             input = new ScriptedInput();
             nav = new BotNav(input);
-            frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0; lastUseFrame = -1;
+            frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0; lastUseFrame = -1; potionsUsed = 0;
             GameSession.Saves = null; // bot nesmí číst ani přepsat hráčův save
         }
 
@@ -136,6 +149,8 @@ namespace TFC.Tests.PlayMode
         {
             GameSession.NextRunSeed = seed;
             GameSession.Init(cfg, true);
+            // za koho bot hraje: proměnná TFC_CHARACTER (např. knight), jinak první postava, tedy zloděj
+            GameSession.NewGame(cfg, cfg.CharacterFor(System.Environment.GetEnvironmentVariable("TFC_CHARACTER")));
             GameSession.State.Skills.Melee.Restore(level, 0);
             GameSession.State.Skills.Defense.Restore(level, 0);
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
@@ -220,12 +235,34 @@ namespace TFC.Tests.PlayMode
             }
             if (GameSession.PlayerHp < GameSession.Stats.MaxHp * 0.5f)
             {
-                for (int i = 0; i < Inventory.HotbarSize; i++)
+                int potion = PotionInHotbar(inv);
+                if (potion >= 0) { potionsUsed++; UseFromHotbar(potion); }
+            }
+        }
+
+        private static bool IsPotion(IItem it) => it != null && it.Type == ItemType.Consumable && it.HealAmount > 0;
+
+        /// <summary>Slot hotbaru s lektvarem. Když je jen v batohu, přehodí ho bot do hotbaru místo jídla, jako by to udělal hráč.</summary>
+        private static int PotionInHotbar(Inventory inv)
+        {
+            for (int i = 0; i < Inventory.HotbarSize; i++) if (IsPotion(inv.Get(SlotRef.Hotbar(i)))) return i;
+            for (int b = 0; b < Inventory.BackpackSize; b++)
+            {
+                if (!IsPotion(inv.Get(SlotRef.Backpack(b)))) continue;
+                for (int h = 0; h < Inventory.HotbarSize; h++)
                 {
-                    var it = inv.Get(SlotRef.Hotbar(i));
-                    if (it != null && it.Type == ItemType.Consumable && it.HealAmount > 0) { UseFromHotbar(i); return; }
+                    var there = inv.Get(SlotRef.Hotbar(h));
+                    if ((there == null || there.Type == ItemType.Food) && inv.Move(SlotRef.Backpack(b), SlotRef.Hotbar(h))) return h;
                 }
             }
+            return -1;
+        }
+
+        private static int PotionsCarried()
+        {
+            int n = 0;
+            foreach (var it in GameSession.State.Inventory.AllItems()) if (IsPotion(it)) n++;
+            return n;
         }
 
         /// <summary>Vezme věc z hotbaru do ruky a použije ji (sní, vypije).</summary>
@@ -335,7 +372,7 @@ namespace TFC.Tests.PlayMode
                 EnemyController target = null; float best = float.MaxValue;
                 foreach (var e in EnemyController.All)
                 {
-                    if (e == null || !e.Active || e.RoomId != roomId) continue;
+                    if (e == null || !e.Active || (e.RoomId != roomId && !e.Brain.StaysActive)) continue;
                     float d = Vector2.Distance(pos, e.transform.position);
                     if (d < best) { best = d; target = e; }
                 }
@@ -392,23 +429,32 @@ namespace TFC.Tests.PlayMode
             return away;
         }
 
+        /// <summary>Kolmo k ose rozběhu, na tu stranu, kde je víc místa.</summary>
+        private Vector2 SideStep(Vector2 pos, Vector2 from)
+        {
+            var side = Rotate((pos - from).normalized, 90f);
+            int Free(Vector2 d) { int n = 0; while (n < 6 && dg.Floor.Passable.Contains(BotNav.CellOf(pos + d * (0.7f * (n + 1))))) n++; return n; }
+            return Free(side) >= Free(-side) ? side : -side;
+        }
+
         private static EnemyController FindBoss()
         {
             foreach (var e in EnemyController.All)
-                if (e != null && e.Definition != null && e.Definition.Behavior == EnemyBehavior.Boss) return e;
+                if (e != null && e.Definition != null && e.Definition.IsBoss) return e;
             return null;
         }
 
         /// <summary>
         /// Souboj s bossem v aréně. Trade: stojí u bosse a bije. Dodge: při nápřahu (OwnsColor) ustoupí z dosahu a po úderu se vrací.
-        /// Vajíčka a malí pavouci se bijí, když jsou blíž než boss. Konec: smrt, smrt bosse, 300 s od začátku boje (nebo globální limit).
+        /// Vajíčka, malí pavouci a urna se bijí, když jsou blíž než boss. Rozběhu Kostěného rytíře Dodge ukročí stranou a za jeho rozpadu
+        /// jde rozbít urnu. Konec: smrt, smrt bosse, 300 s od začátku boje (nebo globální limit).
         /// </summary>
         private IEnumerator BossFightRoutine(BossTactic tactic, BossResult res)
         {
             var boss = FindBoss();
             Assert.IsNotNull(boss, "V aréně chybí boss");
-            var ai = boss.Brain as BossAI;
-            Assert.IsNotNull(ai, "Boss nemá BossAI");
+            var ai = boss.Brain as BossBrain;
+            Assert.IsNotNull(ai, "Boss nemá BossBrain");
             var spiderlingDef = boss.Definition.Spiderling;
             var seen = new HashSet<int>();
             int startFrame = frame, engagedFrame = -1, hitsAtStart = hitsTaken;
@@ -439,7 +485,19 @@ namespace TFC.Tests.PlayMode
                         if (d < best) { best = d; tpos = h.Position; haveTarget = true; }
                     }
 
-                    if (tactic == BossTactic.Dodge && ai.OwnsColor && dBoss < bossReach + 0.4f)
+                    var knight = ai as BoneKnightAI;
+                    bool inPieces = knight != null && knight.Phase == BoneRevivalPhase.Collapsed;
+                    if (tactic == BossTactic.Dodge && inPieces && knight.Urn.CanBeHit)
+                    {
+                        if (Vector2.Distance(pos, knight.Urn.Position) > 1.3f) nav.Step(dg.Floor.Passable, pos, knight.Urn.Position, 1.2f, Dt);
+                        else { input.Move = Vector2.zero; nav.Reset(); }
+                    }
+                    else if (tactic == BossTactic.Dodge && knight != null && (knight.ChargePhase == ChargerPhase.Telegraph || knight.ChargePhase == ChargerPhase.Charge))
+                    {
+                        input.Move = SideStep(pos, bpos);
+                        nav.Reset();
+                    }
+                    else if (tactic == BossTactic.Dodge && (knight != null ? knight.IsWindingUp : ai.OwnsColor) && dBoss < bossReach + 0.4f)
                     {
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();
@@ -485,6 +543,112 @@ namespace TFC.Tests.PlayMode
                 + " fight_s=" + F1(res.FightS) + " hp_left=" + HpText(res) + " eggs_hatched=" + res.EggsHatched + " hits_taken=" + res.HitsTaken;
             Emit(line, "Boss fights", "melee|defense|tactic|seed|result|fight_s|hp_left|eggs_hatched|hits_taken",
                 level + "|" + level + "|" + tactic + "|" + seed + "|" + res.Result + "|" + F1(res.FightS) + "|" + HpText(res) + "|" + res.EggsHatched + "|" + res.HitsTaken);
+        }
+
+        /// <summary>
+        /// Kontrola k úpravám vyvážení: lektvary nesmí z bosse udělat souboj, který jde jen odstát. Dýka, bez uhýbání, N lektvarů v hotbaru.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator BossFightWithPotions(
+            [ValueSource(nameof(RunSkillLevels))] int level,
+            [ValueSource(nameof(PotionCounts))] int potions,
+            [ValueSource(nameof(Seeds))] int seed)
+        {
+            NewGame(config, seed, level);
+            var potion = config.catalog.Find("healing_potion");
+            for (int i = 0; i < potions; i++) Assert.IsTrue(GameSession.State.Inventory.TryTake(potion));
+            GameSession.StartRun();
+            for (int i = 0; i < 3; i++) Assert.IsTrue(GameSession.Descend());
+            yield return LoadDungeon();
+            var res = new BossResult();
+            yield return BossFightRoutine(BossTactic.Trade, res);
+            Emit("boss_potions melee=" + level + " potions=" + potions + " seed=" + seed + " result=" + res.Result + " fight_s=" + F1(res.FightS) + " hp_left=" + HpText(res) + " potions_used=" + potionsUsed,
+                "Boss fights with potions (Trade)", "melee|potions|seed|result|fight_s|hp_left|potions_used",
+                level + "|" + potions + "|" + seed + "|" + res.Result + "|" + F1(res.FightS) + "|" + HpText(res) + "|" + potionsUsed);
+        }
+
+        // ---------------- c) The Elven Crypts ----------------
+
+        /// <summary>S čím hráč do krypt přijde. Cellar = co našel cestou, Village = nakoupená výbava po několika výpravách.</summary>
+        public enum CryptKit { Cellar, Village }
+        public static readonly CryptKit[] Kits = { CryptKit.Cellar, CryptKit.Village };
+
+        private static readonly Dictionary<CryptKit, (int level, string[] items)> KitItems = new Dictionary<CryptKit, (int, string[])>
+        {
+            [CryptKit.Cellar] = (5, new[] { "cap_of_stealth", "pants_of_stealth", "bread", "healing_potion" }),
+            [CryptKit.Village] = (8, new[] { "hand_axe", "leather_cap", "patched_vest", "patched_trousers", "bread", "healing_potion", "healing_potion" }),
+        };
+
+        private void GiveKit(CryptKit kit)
+        {
+            foreach (var id in KitItems[kit].items) Assert.IsTrue(GameSession.State.Inventory.TryTake(config.catalog.Find(id)), id);
+            AutoEquipAndStock();
+        }
+
+        private void DescendTo(int floor)
+        {
+            while (GameSession.State.Run.Floor < floor) { GameSession.State.Run.DefeatBoss(); Assert.IsTrue(GameSession.Descend()); }
+        }
+
+        /// <summary>
+        /// Krypty od patra 5 až po Kostěného rytíře (všechny místnosti a truhly), s plnými životy a danou výbavou. Měří, jestli je druhá vrstva
+        /// těžší než sklep, ale s lepší výbavou se do ní dá pustit. Běžným nepřátelům bot neuhýbá, takže čísla jsou pesimistická.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator CryptRun([ValueSource(nameof(Seeds))] int seed, [ValueSource(nameof(Kits))] CryptKit kit)
+        {
+            NewGame(config, seed, KitItems[kit].level);
+            GiveKit(kit);
+            GameSession.StartRun();
+            DescendTo(5);
+            yield return LoadDungeon();
+            capFrame = frame + Mathf.RoundToInt(RunTimeoutS * Fps);
+            string result = null;
+            int floor = 5;
+            for (; result == null; floor++)
+            {
+                int from = frame;
+                var st = new FloorStats();
+                if (dg.IsBossArena)
+                {
+                    var br = new BossResult();
+                    yield return BossFightRoutine(BossTactic.Dodge, br);
+                    result = br.Result;
+                }
+                else yield return ExploreFloor(st, ExploreMode.All);
+                st.Kills = CountKills();
+                Emit("crypt seed=" + seed + " kit=" + kit + " floor=" + floor + " floor_s=" + F1((frame - from) * Dt) + " hp_end=" + F1(dead ? 0f : GameSession.PlayerHp) + " kills=" + st.Kills + " chests=" + st.Chests,
+                    "Crypt floors", "seed|kit|floor|floor_s|hp_end|max_hp|kills|chests|damage|defense",
+                    seed + "|" + kit + "|" + floor + "|" + F1((frame - from) * Dt) + "|" + F1(dead ? 0f : GameSession.PlayerHp) + "|" + F1(GameSession.Stats.MaxHp) + "|" + st.Kills + "|" + st.Chests + "|" + F1(lastDmg) + "|" + F1(lastDef));
+                if (dead) { result = "death"; break; }
+                if (frame >= capFrame) { result = "timeout"; break; }
+                if (result != null) break;
+                bool left = false;
+                yield return UseExit(dg.StairsDown, ok => left = ok);
+                if (!left) { result = dead ? "death" : "stuck"; break; }
+                yield return null;
+                yield return WaitDungeon();
+            }
+            string cause = result == "death" ? lastCause : "none";
+            Emit("crypt_end seed=" + seed + " kit=" + kit + " result=" + result + " floor=" + floor + " death_cause=" + cause + " potions_used=" + potionsUsed,
+                "Crypt results", "seed|kit|result|last_floor|death_cause|potions_used", seed + "|" + kit + "|" + result + "|" + floor + "|" + cause + "|" + potionsUsed);
+        }
+
+        /// <summary>Jen Kostěný rytíř s výbavou z krypt: porazit ho jde, ale jen s uhýbáním (stejná podmínka jako u Matky pavouků).</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator BoneKnightFight([ValueSource(nameof(Tactics))] BossTactic tactic, [ValueSource(nameof(Seeds))] int seed)
+        {
+            NewGame(config, seed, 6);
+            foreach (var id in new[] { "elven_blade", "elven_helm", "elven_mail", "elven_greaves" }) Assert.IsTrue(GameSession.State.Inventory.TryTake(config.catalog.Find(id)), id);
+            AutoEquipAndStock();
+            GameSession.StartRun();
+            DescendTo(8);
+            yield return LoadDungeon();
+            var res = new BossResult();
+            yield return BossFightRoutine(tactic, res);
+            Emit("bone_knight tactic=" + tactic + " seed=" + seed + " result=" + res.Result + " fight_s=" + F1(res.FightS) + " hp_left=" + HpText(res) + " hits_taken=" + res.HitsTaken,
+                "Bone Knight (elven gear, skills 6)", "tactic|seed|result|fight_s|hp_left|hits_taken",
+                tactic + "|" + seed + "|" + res.Result + "|" + F1(res.FightS) + "|" + HpText(res) + "|" + res.HitsTaken);
         }
 
         // ---------------- b) FullRun ----------------
@@ -561,6 +725,22 @@ namespace TFC.Tests.PlayMode
             yield return Goto(dg.StairsDown.transform.position, dg.StairsDown.radius * 0.6f, 40f);
         }
 
+        /// <summary>Dojde ke schodům a použije je (na tři pokusy). Hlásí true, když se scéna opravdu změnila.</summary>
+        private IEnumerator UseExit(Interactable stairs, System.Action<bool> done)
+        {
+            var old = dg;
+            bool left = false;
+            yield return Goto(stairs.transform.position, stairs.radius * 0.6f, 40f);
+            for (int attempt = 0; attempt < 3 && !left && !Stop; attempt++)
+            {
+                input.Interact();
+                yield return Tick();
+                yield return WaitSceneChange(old, ok => left = ok);
+                if (!left) yield return Goto(stairs.transform.position, 0.3f, 4f);
+            }
+            done(left);
+        }
+
         /// <summary>Počká, až se dosavadní scéna kobky zruší (načetla se jiná) a pak postaví novou. Vrací false, když se scéna nezměnila.</summary>
         private IEnumerator WaitSceneChange(DungeonBootstrap old, System.Action<bool> done)
         {
@@ -576,7 +756,8 @@ namespace TFC.Tests.PlayMode
         public IEnumerator FullRun(
             [ValueSource(nameof(Seeds))] int seed,
             [ValueSource(nameof(RunSkillLevels))] int level,
-            [ValueSource(nameof(Modes))] ExploreMode mode)
+            [ValueSource(nameof(Modes))] ExploreMode mode,
+            [ValueSource(nameof(Tactics))] BossTactic tactic)
         {
             // ---- vesnice ----
             yield return SceneManager.LoadSceneAsync("Village");
@@ -584,11 +765,11 @@ namespace TFC.Tests.PlayMode
             for (int i = 0; i < 100 && (village == null || !village.Built); i++) { yield return null; village = Object.FindAnyObjectByType<VillageBootstrap>(); }
             Assert.IsNotNull(village, "Ve scéně Village chybí VillageBootstrap");
             NewGame(village.Config, seed, level);
-            ItemDefinition bread = null;
-            foreach (var s in village.Config.shop.Stock) if (s.Id == "bread") bread = s;
-            Assert.IsNotNull(bread, "Obchod nemá chleba");
+            var bread = village.Config.catalog.Find("bread");
+            var potion = village.Config.catalog.Find("healing_potion");
             GameSession.Buy(bread);
             GameSession.Buy(bread);
+            while (GameSession.Buy(potion) == TradeResult.Ok) { }
             AutoEquipAndStock(); // chleba do hotbaru
             village.CellarEntrance.onUse();
             yield return null;
@@ -597,7 +778,8 @@ namespace TFC.Tests.PlayMode
             int runStart = frame;
             capFrame = frame + Mathf.RoundToInt(RunTimeoutS * Fps);
             string result = null; int floorsDone = 0; float bossS = 0f;
-            string lvl = level.ToString();
+            int potionsAtBoss = -1; float hpAtBoss = 0f;
+            string lvl = level.ToString(), kind = mode + ", boss " + tactic;
 
             for (int floor = 1; floor <= 4 && result == null; floor++)
             {
@@ -610,15 +792,16 @@ namespace TFC.Tests.PlayMode
                 else
                 {
                     br = new BossResult();
-                    yield return BossFightRoutine(BossTactic.Dodge, br);
+                    potionsAtBoss = PotionsCarried(); hpAtBoss = GameSession.PlayerHp;
+                    yield return BossFightRoutine(tactic, br);
                     bossS = br.FightS;
                 }
 
                 st.Kills = CountKills();
                 float hpEnd = dead ? 0f : GameSession.PlayerHp;
                 float floorS = (frame - floorStart) * Dt;
-                Emit("run seed=" + seed + " melee=" + lvl + " floor=" + floor + " floor_s=" + F1(floorS) + " hp_end=" + F1(hpEnd) + " kills=" + st.Kills + " chests=" + st.Chests + " mode=" + mode,
-                    "Floors (" + mode + ")", "seed|melee|floor|floor_s|hp_end|kills|chests",
+                Emit("run seed=" + seed + " melee=" + lvl + " floor=" + floor + " floor_s=" + F1(floorS) + " hp_end=" + F1(hpEnd) + " kills=" + st.Kills + " chests=" + st.Chests + " mode=" + kind,
+                    "Floors (" + kind + ")", "seed|melee|floor|floor_s|hp_end|kills|chests",
                     seed + "|" + lvl + "|" + floor + "|" + F1(floorS) + "|" + F1(hpEnd) + "|" + st.Kills + "|" + st.Chests);
                 floorsDone = floor;
 
@@ -627,16 +810,10 @@ namespace TFC.Tests.PlayMode
                 if (bossFloor)
                 {
                     if (br.Result != "win") { result = br.Result == "death" ? "death" : "timeout"; break; }
-                    // cesta nahoru je otevřená: vesnice
-                    var wayUp = dg.WayUp;
-                    yield return Goto(wayUp.transform.position, 0.8f, 30f);
+                    // z arény vede cesta dolů, domů se jde hned z první místnosti krypt
                     bool left = false;
-                    for (int attempt = 0; attempt < 3 && !left && !Stop; attempt++)
-                    {
-                        input.Interact();
-                        yield return WaitSceneChange(dg, ok => left = ok);
-                        if (!left) yield return Goto(wayUp.transform.position, 0.3f, 4f);
-                    }
+                    yield return UseExit(dg.StairsDown, ok => left = ok);
+                    if (left) { yield return null; yield return WaitDungeon(); left = false; yield return UseExit(dg.WayUp, ok => left = ok); }
                     if (Stop && !left) { result = dead ? "death" : "timeout"; break; }
                     result = left ? "win" : "stuck";
                     if (left) { yield return null; yield return null; Assert.IsNotNull(Object.FindAnyObjectByType<VillageBootstrap>(), "Po cestě nahoru se nenačetla vesnice"); }
@@ -644,14 +821,8 @@ namespace TFC.Tests.PlayMode
                 }
 
                 // sestup
-                var old = dg;
                 bool descended = false;
-                for (int attempt = 0; attempt < 3 && !descended && !Stop; attempt++)
-                {
-                    input.Interact();
-                    yield return WaitSceneChange(old, ok => descended = ok);
-                    if (!descended) yield return Goto(old.StairsDown.transform.position, 0.3f, 4f);
-                }
+                yield return UseExit(dg.StairsDown, ok => descended = ok);
                 if (!descended) { result = dead ? "death" : (frame >= capFrame ? "timeout" : "stuck"); break; }
                 yield return null;
                 yield return WaitDungeon();
@@ -659,10 +830,12 @@ namespace TFC.Tests.PlayMode
 
             float totalS = (frame - runStart) * Dt;
             string cause = result == "death" ? lastCause : "none";
-            Emit("run_end seed=" + seed + " melee=" + lvl + " result=" + result + " floors=" + floorsDone + " total_s=" + F1(totalS) + " death_cause=" + cause + " boss_s=" + F1(bossS) + " mode=" + mode,
-                "Run results (" + mode + ")", "seed|melee|result|floors|total_s|death_cause|boss_s",
-                seed + "|" + lvl + "|" + result + "|" + floorsDone + "|" + F1(totalS) + "|" + cause + "|" + F1(bossS));
-            Debug.Log("[balance] nav seed=" + seed + " melee=" + lvl + " replans=" + nav.Replans + " stuck_events=" + nav.StuckEvents + " gear_dmg=" + F1(lastDmg) + " gear_def=" + F1(lastDef) + " mode=" + mode);
+            Emit("run_end seed=" + seed + " melee=" + lvl + " result=" + result + " floors=" + floorsDone + " total_s=" + F1(totalS) + " death_cause=" + cause + " boss_s=" + F1(bossS)
+                + " potions_used=" + potionsUsed + " hp_at_boss=" + F1(hpAtBoss) + " potions_at_boss=" + potionsAtBoss + " mode=" + kind,
+                "Run results (" + kind + ")", "seed|melee|result|floors|total_s|death_cause|boss_s|potions_used|hp_at_boss|potions_at_boss",
+                seed + "|" + lvl + "|" + result + "|" + floorsDone + "|" + F1(totalS) + "|" + cause + "|" + F1(bossS)
+                + "|" + potionsUsed + "|" + (potionsAtBoss < 0 ? "-" : F1(hpAtBoss)) + "|" + (potionsAtBoss < 0 ? "-" : potionsAtBoss.ToString()));
+            Debug.Log("[balance] nav seed=" + seed + " melee=" + lvl + " replans=" + nav.Replans + " stuck_events=" + nav.StuckEvents + " gear_dmg=" + F1(lastDmg) + " gear_def=" + F1(lastDef) + " mode=" + kind);
         }
     }
 }

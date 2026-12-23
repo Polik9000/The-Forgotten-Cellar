@@ -17,7 +17,7 @@ MonoBehaviour:
   maxHp: 5
   dmg: 2
   xp: 2
-  speed: 6
+  speed: 4
   attackSpeed: 1
   attackRange: 0.2
   chaseRange: 7.5
@@ -26,7 +26,12 @@ MonoBehaviour:
   prefab: {fileID: 8526820131416749874, guid: bde9bf623c0e52f44a086c8a114f8c18, type: 3}
   packMin: 2
   packMax: 4
-  meatDropChance: 0.25
+  meatDropChance: 0.12
+  bodyRadius: 0.55
+  scalesWithFloor: 1
+  maxPerFloor: 0
+  companions: []
+  leavesBones: 0
   flightMin: 0
   flightMax: 0
   pauseMin: 0
@@ -37,13 +42,37 @@ MonoBehaviour:
   stunTime: 0
   idleTime: 0
   chargeSpeed: 0
+  aimLockTime: 0.35
+  chargeDistance: 2.5
   keepDistanceMin: 0
   keepDistanceMax: 0
   shotCooldown: 0
+  shotSpeed: 6
   tongueRange: 0
+  tongueMinRange: 1.5
   tongueWindup: 0
   tongueCooldown: 0
   webInterval: 0
   eggInterval: 0
   eggHatchTime: 0
   maxEggs: 0
+  attackWindup: 0
+  maxWebZones: 0
+  webZoneRadius: 0
+  spiderling: {fileID: 0}
+  eggSprite: {fileID: 0}
+  eggCrackingSprite: {fileID: 0}
+  eggCrackTime: 2
+  shieldHp: 0
+  shieldArc: 140
+  turnSpeed: 90
+  splitInto: {fileID: 0}
+  splitCount: 2
+  etherealDamage: 0.5
+  solidTime: 1
+  ambushRange: 1.2
+  reviveRange: 2.5
+  reviveTime: 2
+  reviveCooldown: 4
+  reviveHpFraction: 0.5
+  urnHp: 0

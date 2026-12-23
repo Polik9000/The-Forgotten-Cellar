@@ -1,15 +1,61 @@
 # BLOCKED
 
+## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)
+Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu jsem zvolil výchozí řešení a jde změnit.
+
+1. **Vyvážení sklepa: rozhodni, jestli chceš v truhlách lektvary.** V datech nezůstala žádná úprava, protože žádná spolehlivě nesplnila obě tvoje podmínky (výprava aspoň 3 z 5, boss ne bez uhýbání). Bot s dýkou tedy sklep pořád skoro neprojde.
+   - Málo lektvarů nepomůže a hodně jich nechá hráče bosse odstát (kdo si donese aspoň 4, vyhrál bez uhýbání v 11 z 12 případů).
+   - Nejblíž byla varianta „lektvar +7 HP, dvakrát suchar, 20 startovních mincí“: s uhýbáním 9 z 15 a 11 z 15, bez uhýbání 0 z 30. Na původních seedech 1–5 ale jen 2 z 5 na skillu 3.
+   - O truhlu víc na patrech 1 a 2 k tomu pomůže ještě víc (13 z 15 a 14 z 15), ale bosse pak jde odstát v 5 výpravách z 30.
+   - Doporučení: tuhle variantu (bez truhel navíc) zapnout. Bot běžným nepřátelům neuhýbá, takže člověku půjde sklep líp. Nezbyl čas změřit ještě „truhly 3/3/3 a třikrát suchar“, která by mohla splnit obojí. Stačí v `ChestLoot.asset` přidat do poolu `DustyPotion` a ještě jednou `Rusk`, v `GameConfig.asset` nastavit `startingCoins` na 20.
+   - Data: `docs/balance-bot-2026-12-22.md`, běh 4.
+2. **Cesta z arény sklepa vede jen dolů.** Po smrti Matky pavouků se otevře cesta do krypt. Kdo chce domů, sejde na patro 5 a hned v první místnosti najde cestu nahoru (A2, bod 4). Každá výprava začíná na patře 1, protože to tak říká A2, bod 2. Zadání „návrat k poslednímu patru“ jsem proto nečetl jako zkratku na poslední dosažené patro.
+   - Možnosti: (a) nechat, (b) z arény otevřít obě cesty, (c) zkratka na patro 5 pro toho, kdo už Matku pavouků porazil (třeba za mince).
+   - Doporučení: (a), a podle playtestu případně (c). Opakovat celý sklep může časem nudit.
+3. **Schopnosti na pravém tlačítku nejsou** (blok rytíře, úskok zloděje). Dokument si v tom odporuje: podle A4 je má třída od začátku, podle A8 se úskok a blok odemykají na levelu 10 u specialisty. Navíc je v TODO tvoje rozhodnutí, že pravé tlačítko do MVP nepatří.
+   - Možnosti: (a) od začátku podle A4, (b) až u specialisty podle A8, (c) slabá verze od začátku a silnější u specialisty.
+   - Doporučení: (a). Třídy se teď liší jen čísly a tohle by z nich udělalo dva různé způsoby hraní.
+4. **Rytíř nemá jméno.** V A4 je „(doplní se)“, takže ve výběru je místo jména prázdno. Doplníš ho v `Assets/Data/Characters/Knight.asset`, pole `displayName`.
+5. **Mimika nejde předem poznat.** A6 říká, že ho prozradí Zlodějské oko, to je ale schopnost u specialisty (A8) a specialisté zatím nejsou. Teď vypadá i nabízí nápovědu přesně jako truhla, první kousnutí ale přijde až po 0,4 s.
+   - Možnosti: (a) nechat jako past, (b) drobný rozdíl v kresbě, (c) počkat na Zlodějské oko. Doporučení: (b), stačí o pixel jinak nakreslené víko.
+6. **Runy: co dokument neříká.** Oheň, Jed, Led a Krev jdou jen do zbraně, Kámen a Vítr jen do brnění. Padají až v kryptách, ve sklepě ne, aby zůstal podle B3. Runotepec runy neprodává, jen vkládá (5 mincí za stupeň) a vyndává (10 za stupeň, nebo zadarmo, když se runa zničí). Spojení tří je zadarmo. Martin za výbavu s runami platí stejně jako bez nich.
+7. **Stropy skillů, specialisté, podezření, pasti a odčarovač** (A5, A7, A8) nejsou. Skilly končí na levelu 10 a dál to nejde. Vesnice by na specialisty potřebovala víc než jednu obrazovku.
+
+**Předběžná čísla k odsouhlasení (nejsou v B3, všechna jsou v assetech)**
+
+| Co | Čísla | Kde |
+|---|---|---|
+| Rytíř | 24 HP, obrana 1, rychlost 4,25 (zloděj 5), Starý meč s poškozením 2 | `Characters/Knight.asset`, `Items/OldSword.asset` |
+| Kostlivec voják | 8 HP, 3 poškození, 5 XP; štít 4 HP kryje 140°, otáčí se 90° za sekundu | `Enemies/SkeletonSoldier.asset` |
+| Kostlivec lučištník | 5 HP, 2,5 poškození, 5 XP; natahuje 0,7 s, šíp letí 9 dlaždic za sekundu | `Enemies/SkeletonArcher.asset` |
+| Sliz a malý sliz | 7 HP, 2 poškození, 3 XP; rozdělí se na dva po 3 HP, 1 poškození, 1 XP | `Enemies/Slime.asset`, `SmallSlime.asset` |
+| Duch | 6 HP, 3 poškození, 6 XP; nehmotného zraní zbraň na 50 %, po útoku je 1 s hmotný | `Enemies/Ghost.asset` |
+| Hrobník | 7 HP, 2 poškození, 7 XP; nejvýš jeden na patře, oživuje 2 s, kostlivec vstane s 50 % HP a už za něj nejsou XP | `Enemies/Gravedigger.asset` |
+| Mimik | 11 HP, 4 poškození, 8 XP; nejvýš jeden na patře | `Enemies/Mimic.asset` |
+| Kostěný rytíř | 260 HP, 12 poškození, 80 XP, neškáluje se; složí se za 6 s s 50 % HP, urna 8 HP | `Enemies/BoneKnight.asset` |
+| Patra 5–8 | hlad ×1,8 / 1,9 / 2,0 / 2,1, studna na patře 6, 3 truhly na patro | `Floors/` |
+| Kořist krypt | čepel 4 (vzácná), přilba 2, zbroj 3 (vzácná), holenice 2, elfí chléb +30 sytosti, Zaprášený lektvar +7 HP; chléb má v poolu váhu 3, lektvar 2, výbava po 1 | `Items/Elven*.asset`, `Items/DustyPotion.asset`, `Loot/CryptLoot.asset` |
+| Sloty na runy | elfí čepel a zbroj 3, přilba a holenice 2; výbava Stealth, vesta a sekyrka 1; ostatní 0 | `Items/` |
+| Runy (stupeň 1/2/3) | Oheň 2/4/7 HP za sekundu po 3 s, Jed 1/2/3,5 po 8 s, Led 20/35/50 % na 2 s, Krev +0,2/0,4/0,7 HP za zásah, Kámen +1/2/3 obrany, Vítr +4/8/14 % rychlosti; 30 % truhel krypt má runu navíc | `RuneConfig.asset`, `Loot/CryptLoot.asset` |
+| Chůze | za level +1 % rychlosti a o 2 % pomalejší hlad; 0,04 XP za dlaždici | `SkillConfig.asset` |
+| Lootění | za level +4 % šance na předmět navíc a +4 % na lepší; 5 XP za truhlu | `SkillConfig.asset` |
+
+Nepřátelé krypt (kromě bosse) sílí o 20 % za patro stejně jako ve sklepě, takže voják má na patře 5 asi 16,6 HP a 6,2 poškození.
+
+**Předběžná grafika** (rytíř, celé krypty, runotepec, elfí výbava, runy, ikony skillů) je vypsaná v `docs/art-brief.md`, část F. Tvoje hotové věci jsem neměnil.
+
+**Zvuk:** sloty zůstaly prázdné a beze změny. Nové události (runa, urna, složení bosse) vlastní zvukový slot nemají.
+
 ## Revize 2026-12-22 po Tobiasově zpětné vazbě: co čeká na tebe
 Tvoje tři připomínky (Martin na pultu, truhla, „díry“ v podlaze) a chyby, které našla revize s agenty, jsou opravené. Níže je jen to, co je tvoje rozhodnutí. Seřazeno podle důležitosti.
 
-1. **Kobka zatím nemá čím odměnit.** Pravidlo A3 říká, že vesnická výbava je slabší, ale teď je to naopak: z truhel padají jen čepice a kalhoty Stealth (obrana 1 a 1), u Martina koupíš vestu s obranou 2 a sekeru s poškozením 3. **Vzácný předmět neexistuje žádný**, takže výkup za 20 mincí z B3 nemůže nastat. Za celou výpravu si vyneseš nejvýš dva kusy po 5 mincích. Přitom „hlouběji, nebo domů“ stojí právě na kořisti.
+1. **Sklep zatím nemá čím odměnit.** *(Krypty už ano: elfí výbava včetně dvou vzácných kusů, výkup za 20 mincí tedy nastat může. Sklep je beze změny, návrh níže platí dál.)* Pravidlo A3 říká, že vesnická výbava je slabší, ale teď je to naopak: z truhel padají jen čepice a kalhoty Stealth (obrana 1 a 1), u Martina koupíš vestu s obranou 2 a sekeru s poškozením 3. **Vzácný předmět neexistuje žádný**, takže výkup za 20 mincí z B3 nemůže nastat. Za celou výpravu si vyneseš nejvýš dva kusy po 5 mincích. Přitom „hlouběji, nebo domů“ stojí právě na kořisti.
    - Návrh (jen data, čísla k odsouhlasení): čepice a kalhoty Stealth obrana 2; jeden vzácný kus výbavy na tělo (obrana 3) a jedna vzácná zbraň (poškození 4), oba jen z truhel. Jména a sprity jsou na tobě.
-2. **Vyvážení pater 2–3** (data v `docs/balance-bot-2026-12-22.md`, běh 3). Po opravě pohybu bot dohrál 2 z 20 výprav, běžným nepřátelům ale pořád neuhýbá. Nejčastěji umírá na hada a jed (kousnutí 2 + 5 HP z 22). Zkusil jsem varianty: s lektvarem v truhlách došel o kousek dál (53 pater místo 49), s obranou 2 u výbavy z kobky poprvé vyhrál (2 z 20). Na 5 seedech jsou to náznaky, ne důkaz. Doporučení: nejdřív bod 1, pak playtest.
+2. ~~Vyvážení pater 2–3~~ Změřeno znovu, viz bod 1 v rozšíření nahoře. Původní text: (data v `docs/balance-bot-2026-12-22.md`, běh 3). Po opravě pohybu bot dohrál 2 z 20 výprav, běžným nepřátelům ale pořád neuhýbá. Nejčastěji umírá na hada a jed (kousnutí 2 + 5 HP z 22). Zkusil jsem varianty: s lektvarem v truhlách došel o kousek dál (53 pater místo 49), s obranou 2 u výbavy z kobky poprvé vyhrál (2 z 20). Na 5 seedech jsou to náznaky, ne důkaz. Doporučení: nejdřív bod 1, pak playtest.
 3. ~~V nové hře není menu na Esc.~~ Přidáno 2026-12-22 (Pokračovat, Tutoriál, Nastavení, Hlavní menu). Odchod do menu uprostřed výpravy se počítá jako smrt, stejně jako vypnutí hry, a chce druhé kliknutí. **K potvrzení.**
 4. **Nepřátelé splývají s tmavou podlahou**, hlavně krysa a pavouk. Jsou to tvoje sprity a tvůj styl, takže jsem je nechal. Možnosti: světlo kolem hráče (lucerna), nebo světlejší obrys spritů.
 5. **Levely skillů u bosse.** Kdo jde rovnou ke schodům, má u bosse Melee kolem levelu 4, jak chce B3. Kdo vybije všechny místnosti, má 7–9. Zatím bych nic neměnil; ladicí log levely zapisuje, playtest ukáže, co je běžné.
-6. **Čísla mimo assety.** V kódu zůstávají konstanty, které nejsou v B3: dosah hráče 1,7, pauza útoku 0,4 s, nesmrtelnost po zásahu 0,5 s, přitažení ropuchou (14 dlaždic/s, 0,25 s), rychlost pavučiny 6, výpad hada (3× rychlost, 0,25 s). Pokud je chceš ladit v Inspectoru, přesunu je.
+6. **Čísla mimo assety.** V kódu zůstávají konstanty, které nejsou v B3: dosah hráče 1,7, pauza útoku 0,4 s, nesmrtelnost po zásahu 0,5 s, přitažení ropuchou (14 dlaždic/s, 0,25 s), výpad hada (3× rychlost, 0,25 s), první rána bosse a lučištníka po začátku boje (0,6 a 0,8 s), první kousnutí mimika (0,4 s). Rychlost pavučiny je od rozšíření v `Spider.asset` (`shotSpeed`). Pokud je chceš ladit v Inspectoru, přesunu je.
 
 **Změny chování, o kterých máš vědět**
 - **Nepřátelé jsou nebezpečnější než dřív.** Dřív se sekali o rohy (krysa se ke hráči nedostala ve 29–57 % případů podle místnosti) a na okrajové dlaždice nesměli vůbec. Teď si cestu najdou. Když hráč uteče do chodby, vrátí se na své místo.

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08317fbb140baae4fab542ee96640ff6, type: 3}
+  m_Name: RuneConfig
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.RuneConfig
+  fireDamagePerSecond:
+  - 2
+  - 4
+  - 7
+  fireSeconds: 3
+  poisonDamagePerSecond:
+  - 1
+  - 2
+  - 3.5
+  poisonSeconds: 8
+  iceSlow:
+  - 0.2
+  - 0.35
+  - 0.5
+  iceSeconds: 2
+  iceMaxSlow: 0.6
+  bloodHealPerHit:
+  - 0.2
+  - 0.4
+  - 0.7
+  stoneDefense:
+  - 1
+  - 2
+  - 3
+  windSpeed:
+  - 0.04
+  - 0.08
+  - 0.14
+  insertPrice: 5
+  extractPrice: 10

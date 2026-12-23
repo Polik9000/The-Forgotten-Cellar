@@ -2,8 +2,11 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>K čemu slouží kotva v šabloně místnosti.</summary>
-    public enum RoomAnchorKind { EnemySpawn, ChestSpawn, WayUp, StairsDown, Well, PlayerEntry, BossSpawn }
+    /// <summary>
+    /// K čemu slouží kotva v šabloně místnosti. V aréně bosse je WayUp jediný východ, ať vede nahoru, nebo do další vrstvy.
+    /// Hodnoty jsou uložené v prefabech, nové se přidávají na konec.
+    /// </summary>
+    public enum RoomAnchorKind { EnemySpawn, ChestSpawn, WayUp, StairsDown, Well, PlayerEntry, BossSpawn, Urn }
 
     /// <summary>
     /// Kotva v šabloně místnosti: bod, kam FloorBuilder / DungeonBootstrap postaví nepřítele, truhlu, schody, studnu nebo hráče.

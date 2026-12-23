@@ -14,7 +14,8 @@ namespace TFC.Game
         public const float PackSpread = 0.7f;
         private const int OffsetTries = 16;
 
-        public static List<(SpawnEntry entry, Vector2 pos)> Place(IReadOnlyList<SpawnEntry> plan, BuiltFloor floor, System.Random rng)
+        /// <param name="standsAsChest">Kdo (Id) nestojí na kotvě nepřátel, ale na místě truhly (mimik). Null = nikdo.</param>
+        public static List<(SpawnEntry entry, Vector2 pos)> Place(IReadOnlyList<SpawnEntry> plan, BuiltFloor floor, System.Random rng, System.Predicate<string> standsAsChest = null)
         {
             var result = new List<(SpawnEntry, Vector2)>();
             var packAnchor = new Dictionary<int, Vector2>();
@@ -24,6 +25,14 @@ namespace TFC.Game
             foreach (var entry in plan)
             {
                 var room = floor.Rooms[entry.RoomId];
+                if (standsAsChest != null && standsAsChest(entry.EnemyId))
+                {
+                    var spots = room.AnchorPositions(RoomAnchorKind.ChestSpawn).FindAll(p => !taken.Contains(p));
+                    var spot = spots.Count > 0 ? spots[rng.Next(spots.Count)] : room.Interior.center;
+                    taken.Add(spot);
+                    result.Add((entry, spot));
+                    continue;
+                }
                 bool first = !packAnchor.TryGetValue(entry.PackId, out var anchor);
                 if (first)
                 {

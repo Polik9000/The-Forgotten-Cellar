@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4dde9246c7d470c986938556d2ed4c7, type: 3}
+  m_Name: Knight
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.PlayerDefinition
+  id: knight
+  displayName: 
+  className: Knight
+  description: Lasts longer in a fight, but walks slower. Starts with an old sword.
+  maxHp: 24
+  moveSpeed: 4.25
+  baseDefense: 1
+  spriteRight: {fileID: 21300000, guid: c38c664bd6f797a4798b02e29698e2e2, type: 3}
+  spriteLeft: {fileID: 21300000, guid: c869913dd25bbe3488ec2d8a610c2813, type: 3}
+  startingItems:
+  - {fileID: 11400000, guid: 935a9e0325d60f64aaf1a77a2dd4da58, type: 2}
+  introFirstPage: 'Your commander never taught you much. How to hold a sword, how
+    to take a blow, how to march until you drop.
+
+
+    On your last day, he pressed
+    an old map into your hand.'

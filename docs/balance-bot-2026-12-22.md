@@ -8,7 +8,60 @@ Výstup PlayMode testu `TFC.Tests.PlayMode.BalanceBot` (`Assets/Tests/PlayMode/B
 
 Shrnutí a doporučení: OVERNIGHT-REPORT.md a BLOCKED.md (sekce „Vyvážení“).
 
-Soubor obsahuje tři běhy. **Platí běh 3** (po opravě pohybu nepřátel, commit `ba8a8f5`). Běhy 1 a 2 jsou starší: nepřátelé se v nich sekali o rohy překážek, takže boj byl lehčí, než měl být. Rozdíly mezi 1 a 2 jsou šum z fyziky a časování (boss s uhýbáním 4/5 vs. 5/5).
+Soubor obsahuje čtyři běhy. **Platí běh 4** (úpravy dat, níže). Běhy 1–3 jsou měření před úpravami.
+
+# Běh 4: pomůže lektvar v truhlách, víc mincí nebo víc masa?
+Zadání: úpravu nechat, jen když celá výprava projde aspoň u 3 z 5 seedů a boss pořád nejde vyhrát bez uhýbání. Čísla z B3 se neměnila, jen data (`ChestLoot.asset`, `GameConfig.asset`, `DustyPotion.asset`, `Floor1–3.asset`). Zloděj s dýkou projde **všechny místnosti a truhly**. „Uhýbá“ a „stojí“ se týká jen bosse, běžným nepřátelům bot neuhýbá nikdy.
+
+**V datech sklepa nezůstala žádná úprava. Každá zkoušená varianta porušila aspoň jednu podmínku, takže truhly, mince i drop masa jsou jako dřív.**
+
+## Kolo 1: seedy 1–5
+| Úprava | uhýbá, skilly 3 / 4 | stojí, skilly 3 / 4 |
+|---|---|---|
+| beze změny | 0/5, 0/5 | 0/5, 0/5 |
+| 20 startovních mincí | 0/5, 0/5 | 0/5, 0/5 |
+| maso padá dvakrát častěji (50 %) | 0/5, 0/5 | 0/5, 0/5 |
+| lektvar léčí 10 | 3/5, 3/5 | **1/5** |
+| lektvar léčí 10, 20 mincí | 4/5, 4/5 | **1/5** |
+| dvakrát lektvar 10, 20 mincí | 5/5, 5/5 | **1/5** |
+| lektvar 8, 20 mincí | 4/5, 4/5 | **1/5** |
+| lektvar 7, 20 mincí | 3/5, 4/5 | 0/5, 0/5 |
+| lektvar 6, 20 mincí | 2/5, 4/5 | 0/5, 0/5 |
+| lektvar 5, 20 mincí | 1/5, 2/5 | 0/5, 0/5 |
+| lektvar 5, 6, 7 nebo 8, 10 mincí | 1/5, 1/5 | 0/5, 0/5 |
+| lektvar 9, 10 mincí | 1/5, 2/5 | **1/5** |
+
+„Lektvar“ je nový Zaprášený lektvar v poolu truhel, který má stejnou váhu jako suchar, čepice a kalhoty.
+
+## Kolo 2: ověření na nových seedech 6–15
+Varianta „lektvar 7, 20 mincí“ byla vybraná z 14 zkoušených na stejných pěti seedech, proto jsem ji ověřil na jiných.
+
+| Úprava | uhýbá, skilly 3 / 4 | stojí, skilly 3 / 4 |
+|---|---|---|
+| beze změny | 0/10, 1/10 | 0/10, 0/10 |
+| lektvar 7, 20 mincí | 10/10, 10/10 | **3/10, 3/10** |
+
+Podmínka tedy neplatila: kdo si k bossovi donese aspoň 4 lektvary, vyhraje i bez uhýbání (11 z 12 takových výprav, s 0–3 lektvary 0 z 38).
+
+## Kolo 3: vzácnější lektvar, seedy 1–15
+| Úprava | uhýbá, skilly 3 / 4 | z toho seedy 1–5 | stojí, skilly 3 / 4 |
+|---|---|---|---|
+| lektvar 7, dvakrát suchar, 20 mincí | 9/15, 11/15 | 2/5, 3/5 | 0/15, 0/15 |
+| lektvar 8, dvakrát suchar, 20 mincí | 10/15, 12/15 | 2/5, 3/5 | **1/15, 1/15** |
+| lektvar 7, dvakrát suchar, 20 mincí, truhly 3/3/3 | 13/15, 14/15 | 4/5, 4/5 | **2/15, 3/15** |
+
+Truhly 3/3/3 znamenají o jednu truhlu víc na patrech 1 a 2 (jinak 2/2/3). Výpravy totiž umírají na patře 2 bez jediného nalezeného lektvaru.
+
+## Další měření (finální kód před runami, seedy 1–5)
+- **Matka pavouků, jen dýka:** uhýbá 15/15, stojí 0/15, stojí a má 1–3 léčivé lektvary 0/30.
+- **Kostěný rytíř, elfí výbava, skilly 6:** uhýbá 5/5, stojí 0/5.
+- **Elfí krypty od patra 5 po bosse:** s věcmi nalezenými ve sklepě (skilly 5) 1/5, s nakoupenou vesnickou výbavou (skilly 8) 5/5. Od té doby truhly krypt dávají víc jídla a lektvarů a navíc runy, takže teď by měly být spíš o něco lehčí. Znovu změřené to není.
+
+## Co z toho plyne
+- Startovní mince nesmí dosáhnout 25. Za 25 si hráč koupí vestu s obranou 2, a s výbavou Stealth by pak bosse nejspíš odstál (odhad z čísel, neměřeno).
+- Větší drop masa nepomohl: v takhle krátkých výpravách bota hlad nezabíjí.
+
+Běhy 1–3 (před rozšířením): platí z nich běh 3 (po opravě pohybu nepřátel, commit `ba8a8f5`). Běhy 1 a 2 jsou starší: nepřátelé se v nich sekali o rohy překážek, takže boj byl lehčí, než měl být. Rozdíly mezi 1 a 2 jsou šum z fyziky a časování (boss s uhýbáním 4/5 vs. 5/5).
 
 # Shrnutí běhu 3
 | Souboj s bossem (5 seedů) | uhýbá | jen stojí a bije |

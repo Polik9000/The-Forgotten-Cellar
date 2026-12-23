@@ -51,17 +51,30 @@ namespace TFC.Tests.PlayMode
             var button = Object.FindObjectsByType<Button>(FindObjectsSortMode.None)
                 .SingleOrDefault(b => b.GetComponentInChildren<TMP_Text>() is TMP_Text t && t.text == label);
             Assert.IsNotNull(button, "na obrazovce není tlačítko „" + label + "“, jsou tam: " + string.Join(", ", Labels()));
-            var rt = (RectTransform)button.transform;
-            var canvas = button.GetComponentInParent<Canvas>().rootCanvas;
-            var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-            var at = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center)) };
-            var hits = new List<RaycastResult>();
-            EventSystem.current.RaycastAll(at, hits);
+            var hits = Under(button, out var at);
             Assert.IsNotEmpty(hits, "„" + label + "“: v místě tlačítka " + at.position + " kliknutí nic nezachytí");
             Assert.AreSame(button, hits[0].gameObject.GetComponentInParent<Button>(), "„" + label + "“ zakrývá " + hits[0].gameObject.name);
             ExecuteEvents.Execute(button.gameObject, at, ExecuteEvents.pointerClickHandler);
             yield return null;
             yield return null;
+        }
+
+        /// <summary>Co leží pod myší uprostřed tlačítka, odshora.</summary>
+        private static List<RaycastResult> Under(Button button, out PointerEventData at)
+        {
+            var rt = (RectTransform)button.transform;
+            var canvas = button.GetComponentInParent<Canvas>().rootCanvas;
+            var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            at = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center)) };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(at, hits);
+            return hits;
+        }
+
+        private static bool CanClick(Button button)
+        {
+            var hits = Under(button, out _);
+            return hits.Count > 0 && hits[0].gameObject.GetComponentInParent<Button>() == button;
         }
 
         private static IEnumerable<string> Labels() =>
@@ -74,17 +87,32 @@ namespace TFC.Tests.PlayMode
             yield return null;
         }
 
-        /// <summary>Menu si systémový kurzor schovávalo a hra ho nevrátila: v obchodě, inventáři a truhle nebylo vidět, kam se kliká.</summary>
+        /// <summary>Kurzor je vidět tam, kde se kliká (menu, okna). Při hraní je schovaný.</summary>
         [UnityTest]
-        public IEnumerator Cursor_IsVisibleInTheGameAfterTheMenu()
+        public IEnumerator Cursor_IsHiddenWhilePlaying_AndVisibleInWindows()
         {
             GameSession.NewGame(config);
             yield return Load(SceneNames.Menu);
+            Assert.IsTrue(Cursor.visible, "v menu není vidět kurzor");
             yield return Load(SceneNames.Village);
-            Assert.IsTrue(Cursor.visible, "ve vesnici není vidět kurzor");
+            Assert.IsFalse(Cursor.visible, "ve vesnici bez okna kurzor překáží");
+            var village = Object.FindAnyObjectByType<VillageBootstrap>();
+            village.Shop.Open();
+            yield return null;
+            Assert.IsTrue(Cursor.visible, "v obchodě není vidět kurzor");
+            village.Shop.Close();
+            yield return null;
+            Assert.IsFalse(Cursor.visible);
             GameSession.StartRun();
             yield return Load(SceneNames.Dungeon);
-            Assert.IsTrue(Cursor.visible, "v kobce není vidět kurzor");
+            Assert.IsFalse(Cursor.visible, "v kobce bez okna kurzor překáží");
+            var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
+            dungeon.Hud.OpenInventory();
+            yield return null;
+            Assert.IsTrue(Cursor.visible, "v inventáři není vidět kurzor");
+            dungeon.Hud.CloseInventory();
+            yield return Load(SceneNames.Menu);
+            Assert.IsTrue(Cursor.visible, "po návratu do menu kurzor zůstal schovaný");
         }
 
         /// <summary>Pozadí vesnice je přesně 16:9. V širším okně by po stranách byly černé pruhy.</summary>
@@ -142,6 +170,97 @@ namespace TFC.Tests.PlayMode
                 GameSettings.SetVolume(before);
                 if (!hadVolume) PlayerPrefs.DeleteKey("Volume");
             }
+        }
+
+        /// <summary>Výběr postavy: Zpět nic nezačne, kliknutí na třídu začne hru za ni.</summary>
+        [UnityTest]
+        public IEnumerator NewGame_LetsThePlayerChooseACharacter()
+        {
+            yield return Load(SceneNames.Menu);
+            var menu = Object.FindAnyObjectByType<MainMenuController>();
+            yield return Click("New Game");
+            Assert.IsTrue(menu.Characters.IsOpen);
+            yield return Click("Back");
+            Assert.IsFalse(menu.Characters.IsOpen);
+            Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name);
+            yield return Click("New Game");
+            yield return Click("Knight");
+            yield return null;
+            Assert.AreEqual(SceneNames.Intro, SceneManager.GetActiveScene().name);
+            Assert.AreEqual("knight", GameSession.Character.Id);
+        }
+
+        /// <summary>
+        /// Plný batoh výbavy z krypt se do seznamu nevejde: řádky pod okrajem nesmí jít trefit poslepu, kolečkem se k nim ale dojede.
+        /// Krátký seznam posuvník nemá.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LongLists_InShopAndRunesmith_ScrollWithTheWheel()
+        {
+            GameSession.NewGame(config);
+            yield return Load(SceneNames.Village);
+            var village = Object.FindAnyObjectByType<VillageBootstrap>();
+            village.Shop.Open();
+            yield return CheckList("SellList", scrolls: false);
+            yield return CheckList("BuyList", scrolls: false);
+            village.Shop.Close();
+
+            for (int i = 0; i < Inventory.BackpackSize; i++) Assert.IsTrue(GameSession.State.Inventory.TryPlace(SlotRef.Backpack(i), config.catalog.Find("elven_mail")));
+            village.Shop.Open();
+            yield return CheckList("SellList", scrolls: true);
+            village.Shop.Close();
+            village.RunePanel.Open();
+            yield return CheckList("Items", scrolls: true);
+            village.RunePanel.Close();
+        }
+
+        private static IEnumerator CheckList(string name, bool scrolls)
+        {
+            yield return null;
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var list = Object.FindObjectsByType<ScrollRect>(FindObjectsSortMode.None).Single(s => s.name == name);
+            Assert.AreEqual(scrolls, list.verticalScrollbar.gameObject.activeInHierarchy, name + ": posuvník");
+            var buttons = list.content.GetComponentsInChildren<Button>();
+            if (!scrolls) { Assert.IsTrue(buttons.All(CanClick), name + ": všechno má být vidět"); yield break; }
+            Assert.AreEqual(Inventory.BackpackSize, buttons.Length);
+            Assert.IsTrue(CanClick(buttons[0]), name + ": první řádek");
+            Assert.IsFalse(CanClick(buttons.Last()), name + ": řádek pod okrajem okna nejde trefit");
+            for (int i = 0; i < buttons.Length; i++)
+                list.OnScroll(new PointerEventData(EventSystem.current) { scrollDelta = new Vector2(0, -1) });
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(CanClick(buttons.Last()), name + ": po dojetí dolů je vidět poslední řádek");
+            Assert.IsFalse(CanClick(buttons[0]));
+        }
+
+        /// <summary>Runotepec myší: vybrat zbraň, vložit runu za mince, zničit ji až na druhé kliknutí.</summary>
+        [UnityTest]
+        public IEnumerator Runesmith_InsertsAndDestroysARune()
+        {
+            GameSession.NewGame(config);
+            GameSession.State.Coins = 30;
+            var inv = GameSession.State.Inventory;
+            Assert.IsTrue(inv.TryPlace(SlotRef.Hotbar(1), config.catalog.Find("elven_blade")));
+            Assert.IsTrue(inv.TryAdd(config.catalog.Find("rune_fire1")));
+            yield return Load(SceneNames.Village);
+            var village = Object.FindAnyObjectByType<VillageBootstrap>();
+            village.RunesmithTalk.onUse();
+            Assert.IsTrue(village.RunePanel.IsOpen);
+            yield return Click("Choose");
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return Click("Insert 5");
+            Assert.AreEqual(25, GameSession.State.Coins);
+            Assert.AreEqual(new Rune(RuneKind.Fire), inv.Get(SlotRef.Hotbar(1)).Runes.Single());
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return Click("Destroy");
+            Assert.AreEqual(1, inv.Get(SlotRef.Hotbar(1)).Runes.Count, "jedno kliknutí runu zničit nesmí");
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return Click("Really?");
+            Assert.AreEqual(0, inv.Get(SlotRef.Hotbar(1)).Runes.Count);
+            yield return Click("Close (Esc)");
+            Assert.IsFalse(village.RunePanel.IsOpen);
+            Assert.IsFalse(GameSession.UiOpen);
         }
 
         /// <summary>Pauza zastaví svět i hráče, projde se z ní do nastavení a zpátky a po zavření hra běží dál.</summary>
@@ -211,6 +330,7 @@ namespace TFC.Tests.PlayMode
             var menu = Object.FindAnyObjectByType<MainMenuController>();
             menu.Tutorial.Open();
             menu.Settings.Open();
+            menu.Characters.Open();
             AssertNoEnglish("menu", "English");
             GameSession.NewGame(config);
             yield return Load(SceneNames.Intro);
@@ -221,6 +341,12 @@ namespace TFC.Tests.PlayMode
             yield return null;
             AssertNoEnglish("obchod");
             village.Shop.Close();
+            GameSession.State.Inventory.TryAdd(config.catalog.Find("elven_mail"));
+            GameSession.State.Inventory.TryAdd(config.catalog.Find("rune_stone1"));
+            village.RunePanel.Open();
+            yield return null;
+            AssertNoEnglish("runotepec");
+            village.RunePanel.Close();
             village.Hud.OpenInventory();
             yield return null;
             AssertNoEnglish("inventář");
@@ -228,7 +354,7 @@ namespace TFC.Tests.PlayMode
             GameSession.StartRun();
             yield return Load(SceneNames.Dungeon);
             var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
-            dungeon.ChestPanel.Open(new List<ItemDefinition> { config.catalog.Find("rusk") });
+            dungeon.ChestPanel.Open(new List<IItem> { config.catalog.Find("rusk") });
             yield return null;
             AssertNoEnglish("truhla");
             dungeon.ChestPanel.Close();
@@ -236,6 +362,11 @@ namespace TFC.Tests.PlayMode
             dungeon.Pause.Open();
             yield return null;
             AssertNoEnglish("pauza v kobce");
+            Time.timeScale = 1f;
+            for (int i = 1; i < 5; i++) { GameSession.State.Run.DefeatBoss(); GameSession.Descend(); }
+            GameSession.UiOpen = false;
+            yield return Load(SceneNames.Dungeon);
+            AssertNoEnglish("krypty");
         }
 
         private static void AssertNoEnglish(string where, params string[] allowed)

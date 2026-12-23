@@ -7,9 +7,6 @@ namespace TFC.Game
     [System.Serializable]
     public class GameArt
     {
-        /// <summary>Tobiasův zloděj otočený doprava / doleva (Assets/Textury/zlodej).</summary>
-        public Sprite player;
-        public Sprite playerLeft;
         public Sprite slash;
         public Sprite pixel;
         /// <summary>Šipka nad schody (bílá, míří dolů; hra ji obarví a otočí).</summary>
@@ -23,16 +20,25 @@ namespace TFC.Game
         public Sprite webZone;
         public Sprite telegraphMark;
         public Sprite tongue;
+        /// <summary>The Elven Crypts: štít kostlivce (shora, hrana doprava), šíp (hrot doprava), kosti po kostlivci, urna bosse.</summary>
+        public Sprite skeletonShield;
+        public Sprite arrow;
+        public Sprite bones;
+        public Sprite urn;
+        public Sprite urnBroken;
         public Sprite villageBackground;
         public Sprite villageWell;
         public Sprite cellarEntrance;
         public Sprite martin;
+        public Sprite runesmith;
         /// <summary>Plachta, stín, pult a zboží stánku; kreslí se přes Martina.</summary>
         public Sprite stallFront;
         public Sprite shopPanel;
         public Sprite hungerIcon;
         public Sprite skillMelee;
         public Sprite skillDefense;
+        public Sprite skillWalking;
+        public Sprite skillLooting;
         public Sprite statusPoison;
         public Sprite statusSlow;
         public Sprite hotbar;
@@ -65,15 +71,16 @@ namespace TFC.Game
     [CreateAssetMenu(menuName = "TFC/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
     {
-        public PlayerDefinition player;
+        [Tooltip("Hratelné postavy v pořadí, v jakém je ukáže výběr. První je výchozí (i pro starší uložené hry).")]
+        public PlayerDefinition[] characters;
         public HungerConfig hunger;
         public SkillConfig skills;
         public StatusEffectConfig status;
         public ShopConfig shop;
         public ItemCatalog catalog;
+        public RuneConfig runes;
+        [Tooltip("Všechna patra kobky za sebou. Vrstvu (místnosti, truhly) má každé patro ve svém assetu.")]
         public FloorConfig[] floors;
-        public LootTableDefinition chestLoot;
-        public ItemDefinition startingWeapon;
         public ItemDefinition rawMeat;
         public TMP_FontAsset font;
         [Tooltip("Placeholder: počáteční mince nových her (v docs není číslo).")]
@@ -84,6 +91,11 @@ namespace TFC.Game
         public float newGameConfirmSeconds = 3f;
         [Tooltip("Placeholder: za jak dlouho (s) po zobrazení stránky intra jde přejít na další, aby dvojklik nepřeskočil dvě stránky.")]
         public float introMinSecondsPerPage = 0.3f;
+        [Header("Hlídkování: jak rychle nepřítel chodí (nejvýš), jak dlouho postává (s) a jak dlouho si pamatuje hráče, kterého nevidí")]
+        public float alertMemory = 2.5f;
+        public float patrolSpeed = 1.2f;
+        public float patrolPauseMin = 0.6f;
+        public float patrolPauseMax = 2.2f;
         public GameArt art;
         [Tooltip("Zvukové efekty a hudba. Sloty jsou prázdné, dokud nebudou soubory; prázdný slot se prostě nepřehraje.")]
         public AudioSlots audio = new AudioSlots();
@@ -91,8 +103,27 @@ namespace TFC.Game
         public TFC.Core.PlaytestLogMode playtestLog = TFC.Core.PlaytestLogMode.DevelopmentOnly;
         [Tooltip("Dlaždice z Tobiasovy tilemapy (Assets/Tilemaps/netilemap_cesta-rozborena 1.png), index = číslo v názvu spritu. Viz TileIdx.")]
         public Sprite[] dungeonTiles;
-        [Tooltip("Šablony místností (prefaby), boss aréna a dlaždice pro stavbu pater. Vytváří TFC/Dungeon/Build room templates.")]
-        public RoomSet rooms;
+
+        /// <summary>Postava podle id z uložené hry. Neznámé nebo chybějící id = výchozí postava.</summary>
+        public PlayerDefinition CharacterFor(string id)
+        {
+            foreach (var c in characters) if (c != null && c.Id == id) return c;
+            return characters[0];
+        }
+
+        /// <summary>Počet pater a bossova patra podle assetů pater.</summary>
+        public TFC.Core.DungeonPlan Plan()
+        {
+            int last = 1;
+            var bosses = new System.Collections.Generic.List<int>();
+            foreach (var f in floors)
+            {
+                if (f == null) continue;
+                last = Mathf.Max(last, f.Floor);
+                if (f.IsBossFloor) bosses.Add(f.Floor);
+            }
+            return new TFC.Core.DungeonPlan(last, bosses.ToArray());
+        }
 
         public FloorConfig FloorFor(int floor)
         {

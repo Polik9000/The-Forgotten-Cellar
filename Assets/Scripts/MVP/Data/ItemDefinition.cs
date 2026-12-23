@@ -20,10 +20,15 @@ namespace TFC.Game
         [SerializeField] private float damage;
         [SerializeField] private float defense;
         [SerializeField] private float poisonChance;
+        [Tooltip("Kolik run se do zbraně nebo brnění vejde (0–3).")]
+        [SerializeField, Range(0, 3)] private int runeSlots;
+        [Header("Jen pro typ Rune")]
+        [SerializeField] private RuneKind runeKind;
+        [SerializeField, Range(1, Core.Rune.MaxTier)] private int runeTier = 1;
 
         public string Id => id;
-        /// <summary>Jméno v jazyce hry (v assetu je anglicky, čeština v CzechTexts).</summary>
-        public string DisplayName => Loc.T(displayName);
+        /// <summary>Jméno v jazyce hry (v assetu je anglicky, čeština v CzechTexts); u run i se stupněm.</summary>
+        public string DisplayName => Rune is Rune r ? HudText.RuneName(r) : Loc.T(displayName);
         public Sprite Icon => icon;
         public ItemType Type => type;
         public GearSlot GearSlot => gearSlot;
@@ -35,5 +40,7 @@ namespace TFC.Game
         public float Damage => damage;
         public float Defense => defense;
         public float PoisonChance => poisonChance;
+        public int RuneSlots => runeSlots;
+        public Rune? Rune => type == ItemType.Rune ? new Rune(runeKind, runeTier) : (Rune?)null;
     }
 }

@@ -31,23 +31,35 @@ namespace TFC.Game
         /// <summary>True, když nepřítel právě dělá něco, do čeho mu ostatní nemají strkat (rozběh, nápřah, výpad, úkryt).</summary>
         public virtual bool Committed => false;
 
-        /// <summary>Přidá mozek podle chování. Boss má BossAI.</summary>
+        /// <summary>Kdo o hráči neví, chodí po místnosti. Ne nástraha (schovaný had, mimik) ani boss.</summary>
+        public virtual bool Patrols => true;
+
+        /// <summary>Krok hlídky daným směrem (voják se za chůzí otáčí i se štítem).</summary>
+        public virtual void OnPatrol(Vector2 dir, float dt) { }
+
+        /// <summary>Duch prochází překážkami i zdmi.</summary>
+        public virtual bool PassesWalls => false;
+
+        /// <summary>True, když nepřítel hráče pronásleduje dál, i když hráč odejde z jeho místnosti (duch).</summary>
+        public virtual bool StaysActive => false;
+
+        /// <summary>Kolik ze zásahu projde na tělo (štít, nehmotnost). <paramref name="from"/> je místo, odkud rána přišla.</summary>
+        public virtual float FilterDamage(float damage, Vector2 from, bool magic) => damage;
+
+        /// <summary>Došly mu životy. True = přesto neumírá (Kostěný rytíř se jen rozpadl).</summary>
+        public virtual bool SurvivesZeroHp() => false;
+
+        /// <summary>Volá se při smrti, než objekt zmizí (sliz se rozdělí, z mimika něco vypadne).</summary>
+        public virtual void OnDeath() { }
+
+        /// <summary>Přidá mozek podle chování.</summary>
         public static EnemyBrain AddFor(GameObject go, EnemyBehavior b)
         {
-            switch (b)
-            {
-                case EnemyBehavior.Pack: return go.AddComponent<RatAI>();
-                case EnemyBehavior.Erratic: return go.AddComponent<BatAI>();
-                case EnemyBehavior.Ambusher: return go.AddComponent<SnakeAI>();
-                case EnemyBehavior.Charger: return go.AddComponent<DogAI>();
-                case EnemyBehavior.Ranged: return go.AddComponent<SpiderAI>();
-                case EnemyBehavior.Puller: return go.AddComponent<ToadAI>();
-                case EnemyBehavior.Boss: return go.AddComponent<BossAI>();
-                default: return null;
-            }
+            var type = TypeFor(b);
+            return type != null ? (EnemyBrain)go.AddComponent(type) : null;
         }
 
-        /// <summary>Typ mozku pro dané chování (testy, editor).</summary>
+        /// <summary>Typ mozku pro dané chování.</summary>
         public static System.Type TypeFor(EnemyBehavior b)
         {
             switch (b)
@@ -59,6 +71,13 @@ namespace TFC.Game
                 case EnemyBehavior.Ranged: return typeof(SpiderAI);
                 case EnemyBehavior.Puller: return typeof(ToadAI);
                 case EnemyBehavior.Boss: return typeof(BossAI);
+                case EnemyBehavior.Shielded: return typeof(SoldierAI);
+                case EnemyBehavior.Archer: return typeof(ArcherAI);
+                case EnemyBehavior.Splitter: return typeof(SlimeAI);
+                case EnemyBehavior.Phaser: return typeof(GhostAI);
+                case EnemyBehavior.Reviver: return typeof(GravediggerAI);
+                case EnemyBehavior.Mimic: return typeof(MimicAI);
+                case EnemyBehavior.BoneKnight: return typeof(BoneKnightAI);
                 default: return null;
             }
         }

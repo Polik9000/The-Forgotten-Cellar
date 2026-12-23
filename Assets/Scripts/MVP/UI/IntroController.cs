@@ -30,7 +30,7 @@ namespace TFC.Game
             GameCursor.Show(config);
             // scéna spuštěná přímo v editoru (ne z menu): načte uloženou hru, nebo začne novou
             GameSession.Init(config);
-            Sequence = new IntroSequence(IntroSequence.DefaultPages);
+            Sequence = new IntroSequence(IntroSequence.PagesFor(GameSession.Character.IntroFirstPage));
 
             var cam = World.EnsureCamera(5f);
             var canvas = UiKit.MakeCanvas("IntroCanvas", cam, 100);

@@ -10,21 +10,42 @@ namespace TFC.Core
     {
         private readonly Inventory inventory;
         private readonly SkillSet skills;
+        private readonly RuneRules runeRules;
+        private RuneEffects runes;
+        private bool runesDirty = true;
 
         public float BaseMaxHp { get; }
+        /// <summary>Obrana třídy, kterou má hráč i bez výbavy (rytíř).</summary>
+        public float BaseDefense { get; }
 
-        public PlayerStats(float baseMaxHp, Inventory inventory, SkillSet skills)
+        /// <param name="runeRules">Síla run; bez ní runy nic nedělají.</param>
+        public PlayerStats(float baseMaxHp, Inventory inventory, SkillSet skills, float baseDefense = 0f, RuneRules runeRules = null)
         {
             if (baseMaxHp <= 0) throw new ArgumentOutOfRangeException(nameof(baseMaxHp));
+            if (baseDefense < 0) throw new ArgumentOutOfRangeException(nameof(baseDefense));
             BaseMaxHp = baseMaxHp;
+            BaseDefense = baseDefense;
             this.inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
             this.skills = skills ?? throw new ArgumentNullException(nameof(skills));
+            this.runeRules = runeRules;
+            inventory.Changed += () => runesDirty = true;
+        }
+
+        /// <summary>Účinky run ve zbrani v ruce a v nasazeném brnění. Přepočítají se jen po změně inventáře.</summary>
+        public RuneEffects Runes
+        {
+            get
+            {
+                if (runesDirty && runeRules != null) runes = RuneEffects.Of(inventory.UsedItems(), runeRules);
+                runesDirty = false;
+                return runes;
+            }
         }
 
         public float MaxHp => BaseMaxHp + skills.MaxHpBonus;
 
-        /// <summary>Součet obrany z nasazené výbavy.</summary>
-        public float Defense => inventory.TotalDefense;
+        /// <summary>Obrana třídy, nasazené výbavy a run Kamene dohromady.</summary>
+        public float Defense => BaseDefense + inventory.TotalDefense + Runes.Defense;
 
         public bool HoldsWeapon => inventory.HeldWeapon != null;
 

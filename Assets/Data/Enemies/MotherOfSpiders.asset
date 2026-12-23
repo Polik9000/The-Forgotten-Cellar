@@ -29,6 +29,9 @@ MonoBehaviour:
   meatDropChance: 0
   bodyRadius: 1
   scalesWithFloor: 0
+  maxPerFloor: 0
+  companions: []
+  leavesBones: 0
   flightMin: 0
   flightMax: 0
   pauseMin: 0
@@ -39,10 +42,14 @@ MonoBehaviour:
   stunTime: 0
   idleTime: 0
   chargeSpeed: 0
+  aimLockTime: 0.35
+  chargeDistance: 2.5
   keepDistanceMin: 0
   keepDistanceMax: 0
   shotCooldown: 0
+  shotSpeed: 6
   tongueRange: 0
+  tongueMinRange: 1.5
   tongueWindup: 0
   tongueCooldown: 0
   webInterval: 10
@@ -56,3 +63,16 @@ MonoBehaviour:
   eggSprite: {fileID: 21300000, guid: feadf678d7b064b4a8da9e574a87fcd6, type: 3}
   eggCrackingSprite: {fileID: 21300000, guid: 667d5beeeb7ab8b47af6184f92e460d7, type: 3}
   eggCrackTime: 2
+  shieldHp: 0
+  shieldArc: 140
+  turnSpeed: 90
+  splitInto: {fileID: 0}
+  splitCount: 2
+  etherealDamage: 0.5
+  solidTime: 1
+  ambushRange: 1.2
+  reviveRange: 2.5
+  reviveTime: 2
+  reviveCooldown: 4
+  reviveHpFraction: 0.5
+  urnHp: 0

@@ -48,14 +48,15 @@ namespace TFC.Game
             }
         }
 
-        public void TakeDamage(float dmg, Vector2 from)
+        public bool TakeDamage(float dmg, Vector2 from, bool magic = false, RuneEffects runes = default)
         {
-            if (egg == null || !egg.Break()) return;
+            if (egg == null || !egg.Break()) return false;
             var fx = World.MakeSprite("EggBurst", sr.sprite, transform.position, 1500);
             fx.transform.localScale *= 1.5f;
             fx.GetComponent<SpriteRenderer>().color = new Color(1f, 0.95f, 0.6f);
             fx.AddComponent<TimedVisual>().life = 0.25f;
             Destroy(gameObject);
+            return true;
         }
 
         /// <summary>Boss padl: vajíčko zmizí a nic se z něj nevylíhne, ani kdyby mělo právě v tomhle snímku.</summary>

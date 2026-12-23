@@ -30,8 +30,8 @@ namespace TFC.Game
             var c = new PlayerCommands();
             c.move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
             c.attack = Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
-            c.interact = Input.GetKeyDown(KeyCode.E);
-            c.toggleInventory = Input.GetKeyDown(KeyCode.Tab);
+            c.interact = Input.GetKeyDown(KeyCode.F);
+            c.toggleInventory = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Tab);
             if (Input.GetKeyDown(KeyCode.Alpha1)) c.hotbar = 1;
             else if (Input.GetKeyDown(KeyCode.Alpha2)) c.hotbar = 2;
             else if (Input.GetKeyDown(KeyCode.Alpha3)) c.hotbar = 3;

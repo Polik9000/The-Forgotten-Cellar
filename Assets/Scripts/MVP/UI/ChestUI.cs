@@ -23,7 +23,7 @@ namespace TFC.Game
         private readonly Image[] chestIcons = new Image[Capacity];
         private readonly Image[] packIcons = new Image[Inventory.BackpackSize];
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
-        private List<ItemDefinition> contents = new List<ItemDefinition>();
+        private List<IItem> contents = new List<IItem>();
         private Inventory subscribedInv;
         private UiSlot hovered;
         private bool dirty = true;
@@ -69,7 +69,7 @@ namespace TFC.Game
             PixelUi.Slot(frame, x, y, Cell, Cell, r, -1, () => GameSession.State.Inventory.Get(r), s => Deposit(r), OnSlotHover);
         }
 
-        public void Open(List<ItemDefinition> items)
+        public void Open(List<IItem> items)
         {
             contents = items;
             openedFrame = Time.frameCount;
@@ -118,7 +118,7 @@ namespace TFC.Game
         {
             var item = hovered != null ? hovered.Item : null;
             title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item))
-                : Loc.T("Chest: click an item to move it, or drag it.  E / Esc / Tab: close");
+                : Loc.T("Chest: click an item to move it, or drag it.  E / F / Esc: close");
         }
 
         /// <summary>Klik: předmět z truhly do prvního volného slotu batohu.</summary>
@@ -130,7 +130,7 @@ namespace TFC.Game
             dirty = true;
             if (res == TransferResult.BackpackFull) { GameSession.Say(Loc.T("Your backpack is full.")); return false; }
             if (res != TransferResult.Ok) return false;
-            GameSession.Say(Loc.F("Took {0}", item.DisplayName));
+            GameSession.Say(Loc.F("Took {0}", GameSession.Name(item)));
             return true;
         }
 
@@ -142,7 +142,7 @@ namespace TFC.Game
             var res = ChestTransfer.TakeTo(contents, index, GameSession.State.Inventory, target);
             dirty = true;
             if (res == TransferResult.Ok) return true;
-            GameSession.Say(Loc.F("{0} does not fit there.", item.DisplayName));
+            GameSession.Say(Loc.F("{0} does not fit there.", GameSession.Name(item)));
             return false;
         }
 
@@ -180,12 +180,12 @@ namespace TFC.Game
         private void Update()
         {
             if (!IsOpen) return;
-            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
+            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
             EnsureSubscribed();
             if (!dirty) return;
             dirty = false;
             var inv = GameSession.State.Inventory;
-            for (int i = 0; i < chestIcons.Length; i++) PixelUi.SetIcon(chestIcons[i], i < contents.Count ? contents[i].Icon : null);
+            for (int i = 0; i < chestIcons.Length; i++) PixelUi.SetIcon(chestIcons[i], i < contents.Count ? GameSession.Icon(contents[i]) : null);
             for (int i = 0; i < packIcons.Length; i++) PixelUi.SetIcon(packIcons[i], GameSession.Icon(inv.Get(SlotRef.Backpack(i))));
             for (int i = 0; i < hotbarIcons.Length; i++) PixelUi.SetIcon(hotbarIcons[i], GameSession.Icon(inv.Get(SlotRef.Hotbar(i))));
             UpdateTitle();

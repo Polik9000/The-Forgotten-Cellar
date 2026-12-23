@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace TFC.Core
@@ -6,20 +5,21 @@ namespace TFC.Core
     /// <summary>Stav jedné výpravy: aktuální patro a seed. Po návratu nebo smrti se zahodí.</summary>
     public class RunState
     {
-        public const int DefaultBossFloor = 4;
-
         public int Seed { get; }
+        public DungeonPlan Plan { get; }
         public int Floor { get; private set; } = 1;
-        public int BossFloor { get; }
+        /// <summary>Boss na aktuálním patře už padl.</summary>
+        public bool BossDefeated { get; private set; }
 
-        public RunState(int seed, int bossFloor = DefaultBossFloor)
+        /// <param name="plan">Patra kobky; bez něj jen sklep (<see cref="DungeonPlan.CellarOnly"/>).</param>
+        public RunState(int seed, DungeonPlan plan = null)
         {
-            if (bossFloor < 2) throw new ArgumentOutOfRangeException(nameof(bossFloor));
             Seed = seed;
-            BossFloor = bossFloor;
+            Plan = plan ?? DungeonPlan.CellarOnly;
         }
 
-        public bool IsBossFloor => Floor == BossFloor;
+        public bool IsBossFloor => Plan.IsBossFloor(Floor);
+        public bool IsLastFloor => Floor >= Plan.LastFloor;
 
         private readonly HashSet<string> foundGear = new HashSet<string>();
 
@@ -33,11 +33,15 @@ namespace TFC.Core
 
         public int CurrentFloorSeed => FloorSeed(Floor);
 
-        /// <summary>Sestup po schodech. Z bossova patra už se níž nejde (vrací false).</summary>
+        /// <summary>Boss aktuálního patra padl. Mimo bossovo patro nedělá nic.</summary>
+        public void DefeatBoss() { if (IsBossFloor) BossDefeated = true; }
+
+        /// <summary>Sestup po schodech. Z posledního patra se níž nejde a z bossova až po jeho smrti (vrací false).</summary>
         public bool Descend()
         {
-            if (IsBossFloor) return false;
+            if (IsLastFloor || (IsBossFloor && !BossDefeated)) return false;
             Floor++;
+            BossDefeated = false;
             return true;
         }
     }

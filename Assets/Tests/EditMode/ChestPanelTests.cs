@@ -56,7 +56,7 @@ namespace TFC.Tests.EditMode
         public void ClickMovesItemsBothWays()
         {
             var cap = TestState.Item("CapOfStealth");
-            var contents = new List<ItemDefinition> { cap };
+            var contents = new List<IItem> { cap };
             chest.Open(contents);
             Assert.IsTrue(chest.Take(0));
             Assert.AreSame(cap, GameSession.State.Inventory.Get(SlotRef.Backpack(0)));
@@ -71,7 +71,7 @@ namespace TFC.Tests.EditMode
         public void ClickDoesNotDepositVillageItems_DragDoes()
         {
             var bread = TestState.Item("Bread");
-            var contents = new List<ItemDefinition> { TestState.Item("Rusk") };
+            var contents = new List<IItem> { TestState.Item("Rusk") };
             GameSession.State.Inventory.TryPlace(SlotRef.Hotbar(1), bread); // v prvním slotu je dýka
             chest.Open(contents);
             Assert.IsFalse(chest.Deposit(SlotRef.Hotbar(1)));
@@ -94,7 +94,7 @@ namespace TFC.Tests.EditMode
                 return it;
             }
             var emptyChest = Make(0.5f, null);
-            var stairs = Make(1f, "E: Descend");
+            var stairs = Make(1f, "F: Descend");
             try { Assert.AreSame(stairs, Interactable.Nearest(Vector2.zero)); }
             finally { Interactable.All.Remove(emptyChest); Interactable.All.Remove(stairs); }
         }
@@ -121,7 +121,7 @@ namespace TFC.Tests.EditMode
         [Test]
         public void UiBlocksInput_StaysOnInTheFrameTheWindowCloses()
         {
-            chest.Open(new List<ItemDefinition> { TestState.Item("Rusk") });
+            chest.Open(new List<IItem> { TestState.Item("Rusk") });
             Assert.IsTrue(GameSession.UiBlocksInput);
             chest.Close();
             Assert.IsFalse(GameSession.UiOpen);

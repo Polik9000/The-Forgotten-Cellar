@@ -41,6 +41,8 @@ namespace TFC.Tests
             s.WellItem = TestState.Item("CapOfStealth");
             s.Skills.Melee.Restore(4, 3.5);
             s.Skills.Defense.Restore(2, 0.5);
+            s.Skills.Walking.Restore(5, 1.25);
+            s.Skills.Looting.Restore(3, 2.0);
             s.IntroSeen = true;
 
             var r = RoundTrip(s, out bool loaded);
@@ -57,6 +59,10 @@ namespace TFC.Tests
             Assert.AreEqual(3.5, r.Skills.Melee.XpIntoLevel, 1e-6);
             Assert.AreEqual(2, r.Skills.Defense.Level);
             Assert.AreEqual(0.5, r.Skills.Defense.XpIntoLevel, 1e-6);
+            Assert.AreEqual(5, r.Skills.Walking.Level);
+            Assert.AreEqual(1.25, r.Skills.Walking.XpIntoLevel, 1e-6);
+            Assert.AreEqual(3, r.Skills.Looting.Level);
+            Assert.AreEqual(2.0, r.Skills.Looting.XpIntoLevel, 1e-6);
             Assert.IsTrue(r.IntroSeen);
             Assert.IsFalse(r.IsOnRun);
         }
@@ -72,6 +78,8 @@ namespace TFC.Tests
             Assert.AreEqual("leather_cap", s.Inventory.Get(SlotRef.Gear(GearSlot.Head)).Id);
             Assert.AreEqual("bread", s.Inventory.Get(SlotRef.Hotbar(0)).Id);
             Assert.AreEqual("dagger", s.Inventory.Get(SlotRef.Hotbar(1)).Id);
+            Assert.AreEqual(1, s.Skills.Walking.Level, "Chůze a Lootění tehdy nebyly");
+            Assert.AreEqual(1, s.Skills.Looting.Level);
         }
 
         [Test]

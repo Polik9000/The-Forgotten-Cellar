@@ -7,51 +7,41 @@ namespace TFC.Game
 {
     /// <summary>
     /// Matka pavouků (Boss): pomalu jde k hráči, útočí s nápřahem (Core BossAttack, hráč může uhnout),
-    /// zapřádá arénu pavučinami a klade vajíčka (Core BossScheduler). Po smrti uklidí arénu a otevře cestu nahoru.
+    /// zapřádá arénu pavučinami a klade vajíčka (Core BossScheduler). Po smrti pavučiny, vajíčka i malí pavouci zmizí.
     /// Čísla jsou v EnemyDefinition assetu.
     /// </summary>
-    public class BossAI : EnemyBrain
+    public class BossAI : BossBrain
     {
         /// <summary>Prodleva před prvním úderem po začátku boje (s), stejně jako u ostatních nepřátel.</summary>
         private const float FirstAttackDelay = 0.6f;
-        /// <summary>Rezerva k dosahu útoku, stejná jako u kontaktního útoku ostatních nepřátel.</summary>
-        private const float ReachPadding = 0.35f;
         private const float WebNearPlayerRadius = 2.5f;
         /// <summary>Jak daleko od svého těla se před hráčem zastaví. Blíž by si na něj vlezla a hráč by v ní nebyl vidět.</summary>
         private const float StandOff = 0.7f;
         private const float EggSpawnMin = 1.2f, EggSpawnMax = 2.4f;
         private const int PlacementTries = 16;
-        private static readonly Color WindupColor = new Color(1f, 0.2f, 0.2f);
 
         private BossAttack attack;
         private BossScheduler scheduler;
-        private DungeonBootstrap arena;
         private readonly List<WebZone> webs = new List<WebZone>();
         private readonly List<SpiderEggObject> eggs = new List<SpiderEggObject>();
         private readonly List<EnemyController> spiderlings = new List<EnemyController>();
         private readonly List<Vector2Int> cells = new List<Vector2Int>();
         private bool webNearPlayerNext = true;
-        private float fightTime;
 
-        /// <summary>Boj začal (hráč bosse viděl).</summary>
-        public bool HasEngaged { get; private set; }
-        public bool IsDefeated { get; private set; }
         public override bool OwnsColor => attack != null && attack.Phase == BossAttackPhase.Windup;
-        /// <summary>Matka malým pavoukům neuhýbá.</summary>
-        public override bool Committed => true;
+        protected override string DefeatText => Loc.T("The Mother of Spiders is dead.");
 
         protected override void OnInit()
         {
+            base.OnInit();
             var def = Body.Definition;
             attack = new BossAttack(def.AttackWindup, def.AttackSpeed, FirstAttackDelay);
             scheduler = new BossScheduler(def.Boss);
-            Body.Died += OnBossDied;
         }
 
-        /// <summary>Volá DungeonBootstrap po vytvoření bosse: aréna kvůli průchozím buňkám, seznamu nepřátel a otevření schodů.</summary>
-        public void Setup(DungeonBootstrap arena)
+        public override void Setup(DungeonBootstrap arena)
         {
-            this.arena = arena;
+            base.Setup(arena);
             cells.Clear();
             if (arena == null || arena.Floor == null) return;
             var interior = arena.Floor.Rooms[0].Interior;
@@ -60,30 +50,19 @@ namespace TFC.Game
             cells.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y)); // deterministické pro stejný seed
         }
 
-        public override void Tick(float dt)
+        protected override void Fight(float dt)
         {
-            if (IsDefeated) return;
             var def = Body.Definition;
-            if (!HasEngaged)
-            {
-                if (Body.Dist > def.ChaseRange || LineOfSight.Blocked(transform.position, Body.Player.transform.position)) return;
-                HasEngaged = true;
-                GameEvents.RaiseBossEngaged(); // první snímek, kdy je boss aktivní a hráč ho vidí
-            }
-            fightTime += dt;
-
-            float reach = Body.Radius + def.AttackRange + ReachPadding;
             bool windingUp = attack.Phase == BossAttackPhase.Windup;
             if (!windingUp && Body.Dist > Body.Radius + StandOff) Body.Approach(dt, def.Speed);
 
-            if (attack.Tick(dt, Body.Dist <= reach))
+            if (attack.Tick(dt, Body.InReach))
             {
                 // úder přišel po nápřahu: zasáhne, jen když je hráč pořád na dosah
                 Body.Renderer.color = Color.white;
-                if (Body.Dist <= reach) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
+                if (Body.InReach) Body.Player.Hurt(def.DmgOnFloor(Body.Floor), def.Id);
             }
-            else if (attack.Phase == BossAttackPhase.Windup)
-                Body.Renderer.color = Color.Lerp(Color.white, WindupColor, attack.WindupProgress);
+            else ShowWindup(attack);
 
             var action = scheduler.Tick(dt, out _); // vylíhnutí řeší SpiderEggObject podle stavu vajíčka
             if ((action & BossAction.SpinWeb) != 0) SpinWeb();
@@ -107,7 +86,7 @@ namespace TFC.Game
         {
             var egg = scheduler.Eggs[scheduler.Eggs.Count - 1];
             if (!TryPointAround(transform.position, EggSpawnMin, EggSpawnMax, out var pos)) pos = transform.position;
-            var obj = SpiderEggObject.Create(arena, Body.Definition, Body.Floor, egg, pos, Body.Rng.Next(), OnSpiderlingHatched);
+            var obj = SpiderEggObject.Create(Arena, Body.Definition, Body.Floor, egg, pos, Body.Rng.Next(), OnSpiderlingHatched);
             eggs.RemoveAll(e => e == null);
             eggs.Add(obj);
         }
@@ -141,19 +120,14 @@ namespace TFC.Game
         }
 
         private bool IsFree(Vector2 p) =>
-            Body.Bounds.Contains(p) && (arena == null || arena.Floor == null || arena.Floor.IsPassable(p));
+            Body.Bounds.Contains(p) && (Arena == null || Arena.Floor == null || Arena.Floor.IsPassable(p));
 
-        private void OnBossDied(EnemyController boss)
+        protected override void CleanUp()
         {
-            if (IsDefeated) return;
-            IsDefeated = true;
             foreach (var w in webs) if (w != null) Destroy(w.gameObject);
             foreach (var e in eggs) if (e != null) e.Discard();
             foreach (var s in spiderlings) if (s != null) Destroy(s.gameObject); // zmizí bez XP a dropu
             webs.Clear(); eggs.Clear(); spiderlings.Clear();
-            GameSession.Say(Loc.T("The Mother of Spiders is dead. The way up is open."));
-            if (arena != null) arena.OnBossDefeated();
-            GameEvents.RaiseBossDefeated(fightTime); // délka boje v sekundách
         }
     }
 }

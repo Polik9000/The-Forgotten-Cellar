@@ -29,9 +29,9 @@ namespace TFC.Tests.EditMode
         [TearDown] public void TearDown() { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); }
 
         [Test]
-        public void Rat_ReachesThePlayer_FromEverySpawnToEveryCell([Values(0, 1, 2, 3)] int template)
+        public void Rat_ReachesThePlayer_FromEverySpawnToEveryCell([Values("cellar", "crypts")] string layer, [Values(0, 1, 2, 3)] int template)
         {
-            var inst = Object.Instantiate(cfg.rooms.templates[template]);
+            var inst = Object.Instantiate(RoomTemplateTests.LoadLayer(layer).Rooms.templates[template]);
             var room = new RoomInstance(0, null, inst, Vector2.zero);
             var rat = cfg.floors[0].EnemyPool.First(d => d.Behavior == EnemyBehavior.Pack);
             float reach = rat.BodyRadius + rat.AttackRange + 0.35f;
@@ -65,7 +65,7 @@ namespace TFC.Tests.EditMode
         [Test]
         public void PlayerInTheCorridor_EnemyGoesHome()
         {
-            var inst = Object.Instantiate(cfg.rooms.templates[0]);
+            var inst = Object.Instantiate(RoomTemplateTests.LoadLayer("cellar").Rooms.templates[0]);
             var room = new RoomInstance(0, null, inst, Vector2.zero);
             var rat = cfg.floors[0].EnemyPool.First(d => d.Behavior == EnemyBehavior.Pack);
             var home = new Vector2(8.5f, 2.5f);

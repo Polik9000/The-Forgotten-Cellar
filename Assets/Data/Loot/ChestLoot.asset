@@ -18,6 +18,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a2328f831f8a45f9acb3676cd1276f34, type: 2}
   minItems: 1
   maxItems: 2
-  coinChance: 0.1
-  coinMin: 1
-  coinMax: 5
+  coinChance: 0.4
+  coinMin: 2
+  coinMax: 6
+  finds: []
+  findChance: 0
+  maxFood: 1
+  foodChance: 0.5

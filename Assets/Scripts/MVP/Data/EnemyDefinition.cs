@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using TFC.Core;
 using UnityEngine;
 
@@ -27,6 +29,12 @@ namespace TFC.Game
         [SerializeField] private float bodyRadius = 0.55f;
         [Tooltip("Škálovat HP, poškození a XP podle patra (B3: x1,2 za patro). Boss a jeho pavouci ne.")]
         [SerializeField] private bool scalesWithFloor = true;
+        [Tooltip("Kolik jich na patře smí být nejvýš (0 = bez omezení).")]
+        [SerializeField] private int maxPerFloor;
+        [Tooltip("Přijde jen do místnosti, kde už je některý z těchto nepřátel (hrobník ke kostlivcům). Prázdné = kamkoli.")]
+        [SerializeField] private EnemyDefinition[] companions = new EnemyDefinition[0];
+        [Tooltip("Po smrti po něm zůstanou kosti, které umí hrobník oživit.")]
+        [SerializeField] private bool leavesBones;
 
         [Header("Netopýr: let a pauzy (s)")]
         [SerializeField] private float flightMin;
@@ -46,10 +54,12 @@ namespace TFC.Game
         [Tooltip("Blíž než takhle (dlaždice) sám k hráči nechodí, aby měl místo na rozběh.")]
         [SerializeField] private float chargeDistance = 2.5f;
 
-        [Header("Pavouk: odstup a střelba")]
+        [Header("Pavouk a lučištník: odstup a střelba")]
         [SerializeField] private float keepDistanceMin;
         [SerializeField] private float keepDistanceMax;
         [SerializeField] private float shotCooldown;
+        [Tooltip("Rychlost střely (dlaždice/s).")]
+        [SerializeField] private float shotSpeed = 6f;
 
         [Header("Ropucha: jazyk")]
         [SerializeField] private float tongueRange;
@@ -64,8 +74,8 @@ namespace TFC.Game
         [SerializeField] private float eggHatchTime;
         [SerializeField] private int maxEggs;
 
-        [Header("Boss: nápřah, pavučiny, vajíčka a malí pavouci")]
-        [Tooltip("Nápřah útoku (s): boss se zbarví a udeří až po něm, hráč může uhnout.")]
+        [Header("Nápřah (bossové a nepřátelé krypt), pavučiny, vajíčka a malí pavouci")]
+        [Tooltip("Nápřah útoku (s): nepřítel se zbarví a udeří nebo vystřelí až po něm, hráč může uhnout.")]
         [SerializeField] private float attackWindup;
         [SerializeField] private int maxWebZones;
         [SerializeField] private float webZoneRadius;
@@ -75,6 +85,38 @@ namespace TFC.Game
         [SerializeField] private Sprite eggCrackingSprite;
         [Tooltip("Posledních N sekund před vylíhnutím má vajíčko prasklý sprite.")]
         [SerializeField] private float eggCrackTime = 2f;
+
+        [Header("Kostlivec voják: štít")]
+        [SerializeField] private float shieldHp;
+        [Tooltip("Celá šířka krytí před ním (stupně).")]
+        [SerializeField] private float shieldArc = 140f;
+        [Tooltip("Jak rychle se otáčí (stupně/s). Hráč ho musí stihnout oběhnout.")]
+        [SerializeField] private float turnSpeed = 90f;
+
+        [Header("Sliz: rozdělení")]
+        [SerializeField] private EnemyDefinition splitInto;
+        [SerializeField] private int splitCount = 2;
+
+        [Header("Duch: nehmotnost")]
+        [Tooltip("Podíl poškození, který nehmotnému ubere zbraň.")]
+        [SerializeField, Range(0f, 1f)] private float etherealDamage = 0.5f;
+        [Tooltip("Jak dlouho po úderu zůstane hmotný (s).")]
+        [SerializeField] private float solidTime = 1f;
+
+        [Header("Mimik: úkryt")]
+        [Tooltip("Na jakou vzdálenost se odhalí (dlaždice).")]
+        [SerializeField] private float ambushRange = 1.2f;
+
+        [Header("Hrobník a Kostěný rytíř: vstávání z kostí")]
+        [Tooltip("Hrobník: z jaké dálky kosti zaříkává (dlaždice).")]
+        [SerializeField] private float reviveRange = 2.5f;
+        [Tooltip("Hrobník: jak dlouho zaříkává. Kostěný rytíř: za jak dlouho se složí zpátky (s).")]
+        [SerializeField] private float reviveTime = 2f;
+        [SerializeField] private float reviveCooldown = 4f;
+        [Tooltip("S jakou částí životů oživený vstane.")]
+        [SerializeField, Range(0.05f, 1f)] private float reviveHpFraction = 0.5f;
+        [Tooltip("Životy urny na kraji arény (Kostěný rytíř).")]
+        [SerializeField] private float urnHp;
 
         public string Id => id;
         public string DisplayName => Loc.T(displayName);
@@ -97,6 +139,11 @@ namespace TFC.Game
         public float MeatDropChance => meatDropChance;
         public float BodyRadius => bodyRadius;
         public bool ScalesWithFloor => scalesWithFloor;
+        /// <summary>Boss vrstvy: má vlastní arénu a pruh životů.</summary>
+        public bool IsBoss => behavior == EnemyBehavior.Boss || behavior == EnemyBehavior.BoneKnight;
+        public int MaxPerFloor => maxPerFloor;
+        public IReadOnlyList<EnemyDefinition> Companions => companions;
+        public bool LeavesBones => leavesBones;
 
         public float FlightMin => flightMin;
         public float FlightMax => flightMax;
@@ -115,6 +162,7 @@ namespace TFC.Game
         public float KeepDistanceMin => keepDistanceMin;
         public float KeepDistanceMax => keepDistanceMax;
         public float ShotCooldown => shotCooldown;
+        public float ShotSpeed => shotSpeed;
 
         public float TongueRange => tongueRange;
         public float TongueMinRange => tongueMinRange;
@@ -132,6 +180,19 @@ namespace TFC.Game
         public Sprite EggSprite => eggSprite;
         public Sprite EggCrackingSprite => eggCrackingSprite;
         public float EggCrackTime => eggCrackTime;
+        public float ShieldHp => shieldHp;
+        public float ShieldArc => shieldArc;
+        public float TurnSpeed => turnSpeed;
+        public EnemyDefinition SplitInto => splitInto;
+        public int SplitCount => splitCount;
+        public float EtherealDamage => etherealDamage;
+        public float SolidTime => solidTime;
+        public float AmbushRange => ambushRange;
+        public float ReviveRange => reviveRange;
+        public float ReviveTime => reviveTime;
+        public float ReviveCooldown => reviveCooldown;
+        public float ReviveHpFraction => reviveHpFraction;
+        public float UrnHp => urnHp;
         public BossParams Boss => new BossParams(webInterval, eggInterval, eggHatchTime, maxEggs);
         public TongueAttack CreateTongue() => new TongueAttack(tongueRange, tongueWindup, tongueCooldown);
         public KiteBehavior CreateKite() => new KiteBehavior(keepDistanceMin, keepDistanceMax, shotCooldown);
@@ -141,6 +202,13 @@ namespace TFC.Game
 
         /// <summary>Parametry letu netopýra (platné jen pro assety s vyplněnými časy).</summary>
         public BatFlightParams BatFlight => new BatFlightParams(flightMin, flightMax, pauseMin, pauseMax, zigZagInterval);
+
+        /// <summary>Štít kostlivce vojáka na daném patře (škáluje se jako životy).</summary>
+        public ShieldGuard CreateShield(int floor, float facing) =>
+            new ShieldGuard(scalesWithFloor ? EnemyScaling.Scale(shieldHp, floor) : shieldHp, shieldArc, turnSpeed, facing);
+
+        /// <summary>Pravidla pro plánovač (<see cref="EnemySpawnPlanner"/>).</summary>
+        public SpawnOption ToSpawnOption() => new SpawnOption(id, packMin, packMax, maxPerFloor, companions.Where(c => c != null).Select(c => c.id).ToList());
 
         public float MaxHpOnFloor(int floor) => scalesWithFloor ? EnemyScaling.Scale(maxHp, floor) : maxHp;
         public float DmgOnFloor(int floor) => scalesWithFloor ? EnemyScaling.Scale(dmg, floor) : dmg;

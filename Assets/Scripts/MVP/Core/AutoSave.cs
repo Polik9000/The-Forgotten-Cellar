@@ -11,6 +11,7 @@ namespace TFC.Core
         Bought,
         Sold,
         WellCollected,
+        RunesChanged,
         ReturnedToVillage,
         Died,
         RunStarted,
@@ -65,14 +66,22 @@ namespace TFC.Core
             return r;
         }
 
-        public RunState StartRun(GameState state, int seed)
+        /// <summary>Práce runotepce (vložit, vyndat, spojit). Uloží se jen, když se povedla.</summary>
+        public RuneResult Runes(GameState state, Func<RuneResult> work)
         {
-            var run = RunFlow.StartRun(state, seed);
+            var r = work();
+            if (r == RuneResult.Ok) Save(state, SaveReason.RunesChanged);
+            return r;
+        }
+
+        public RunState StartRun(GameState state, int seed, DungeonPlan plan = null)
+        {
+            var run = RunFlow.StartRun(state, seed, plan);
             Save(state, SaveReason.RunStarted);
             return run;
         }
 
-        /// <summary>Schody dolů. Vrací false mimo výpravu a na bossově patře (pak se nic neukládá).</summary>
+        /// <summary>Schody dolů. Vrací false mimo výpravu, na posledním patře a u živého bosse (pak se nic neukládá).</summary>
         public bool Descend(GameState state)
         {
             if (!state.IsOnRun || !state.Run.Descend()) return false;
