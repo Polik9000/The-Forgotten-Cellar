@@ -1,6 +1,6 @@
 # Příspěvky
 
-Nic z toho nebylo zveřejněné. `[ODKAZ]` a `[AUTOR HUDBY]` doplň. Na Redditu si předem přečti pravidla subredditu o vlastní propagaci.
+Nic z toho nebylo zveřejněné. `[ODKAZ]` a jméno autora hudby doplň. Na Redditu si předem přečti pravidla subredditu o vlastní propagaci.
 
 ## Česky, krátce (Instagram, Discord, Facebook)
 Moje hra je skoro hotová. The Forgotten Cellar je pixelartová roguelite o sklepě, ze kterého se špatně vrací. Čtyři postavy, třináct pater a pokaždé stejná otázka: jít hlouběji, nebo domů? Je zdarma a hledám lidi, co ji zkusí rozbít. [ODKAZ]
@@ -19,7 +19,7 @@ The Forgotten Cellar is a pixel-art extraction roguelite: 4 classes, 13 floors, 
 
 You go down for loot, and only what you carry out is yours. If you die, dungeon items are gone, but coins, village gear and skill levels stay. There's one well on some floors that sends an item home, so you keep deciding what's worth saving.
 
-Four classes, 13 floors, a village that gets suspicious when you look too rich. It's free. The code and part of the art were made with AI help; the music is by [AUTOR HUDBY].
+Four classes, 13 floors, a village that gets suspicious when you look too rich. It's free. The code and part of the art were made with AI help; the music is by Martin Lednický.
 
 I'd love to know two things: did you want to go down again after dying, and where did it feel unfair? [ODKAZ]
 
@@ -29,4 +29,4 @@ The first version is here: four classes, four layers, six skills and a final bos
 
 ## Video (YouTube)
 **Title:** The Forgotten Cellar – Trailer
-**Description:** Go deeper, or go home? A pixel-art extraction roguelite for Windows. Play it: [ODKAZ] Music: [AUTOR HUDBY]
+**Description:** Go deeper, or go home? A pixel-art extraction roguelite for Windows. Play it: [ODKAZ] Music: Martin Lednický

@@ -63,6 +63,9 @@ namespace TFC.Game
         private Image fade;
         private SpriteRenderer[] furnitureArt;
 
+        /// <summary>Telefon hru na pozadí ukončí bez varování.</summary>
+        private void OnApplicationPause(bool paused) { if (paused && Built) GameSession.AutoSave.Save(GameSession.State, SaveReason.Quit); }
+
         private void Start()
         {
             if (InputSource == null) InputSource = UiInput.ForPlayer();

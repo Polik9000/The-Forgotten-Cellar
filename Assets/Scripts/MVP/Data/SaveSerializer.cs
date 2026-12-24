@@ -66,6 +66,9 @@ namespace TFC.Game
                 d.runFloor = s.Run.Floor;
                 d.runHp = s.Suspended.Hp;
                 d.runHunger = s.Suspended.Hunger;
+                d.runMana = s.Suspended.Mana;
+                d.midFloor = s.Suspended.Progress != null;
+                if (d.midFloor) d.floor = s.Suspended.Progress;
                 d.wellUsed = s.WellUsedThisRun;
                 d.gearFound = new List<string>(s.Run.GearFound).ToArray();
             }
@@ -81,7 +84,7 @@ namespace TFC.Game
 
         /// <summary>
         /// Načte stav z JSON. Při chybě (null, prázdný, poškozený JSON, špatná verze) vrátí nový stav.
-        /// Pokud byla hra uložená během výpravy, vyhodnotí se jako smrt (<see cref="RunFlow.ApplyDeath"/>).
+        /// Rozehraná výprava pokračuje; když v saveu její stav není, vyhodnotí se jako smrt (<see cref="RunFlow.ApplyDeath"/>).
         /// Neznámé id předmětů se přeskočí.
         /// </summary>
         public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave) =>
@@ -142,9 +145,9 @@ namespace TFC.Game
                 {
                     s.Run = RunState.Resume(d.runSeed, plan, d.runFloor, d.gearFound);
                     s.WellUsedThisRun = d.wellUsed;
-                    s.Suspended = new SuspendedRun(d.runHp, d.runHunger);
+                    s.Suspended = new SuspendedRun(d.runFloor, d.runHp, d.runHunger, d.runMana, d.midFloor ? d.floor : null);
                 }
-                else if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
+                else if (d.inRun) lost = RunFlow.ApplyDeath(s); // save ze starší verze: stav výpravy v něm není
                 loadedFromSave = true;
                 return s;
             }
@@ -204,8 +207,7 @@ namespace TFC.Game
         public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost, DungeonPlan plan = null)
         {
             var state = SaveSerializer.FromJson(Read(Path), catalog, skills, out loadedFromSave, out lost, plan);
-            // záloha je starší: odložená výprava z ní by se dala rozehrát podruhé
-            return loadedFromSave ? state : SaveSerializer.FromJson(Read(BackupPath), catalog, skills, out loadedFromSave, out lost);
+            return loadedFromSave ? state : SaveSerializer.FromJson(Read(BackupPath), catalog, skills, out loadedFromSave, out lost, plan);
         }
 
         private const int ReadAttempts = 5, RetryMs = 60;

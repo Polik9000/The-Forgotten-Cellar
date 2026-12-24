@@ -78,6 +78,7 @@ namespace TFC.Game
             if (file == null) return;
             try
             {
+                if (state == State) RememberRun();
                 file.Write(state);
                 LastSave = reason;
             }
@@ -125,7 +126,7 @@ namespace TFC.Game
         }
 
         /// <summary>
-        /// Continue v menu: načte uloženou hru. Uložení během výpravy se při načtení vyhodnotí jako smrt (SaveSerializer).
+        /// Continue v menu: načte uloženou hru. Rozehraná výprava pokračuje tam, kde hráč skončil.
         /// Vrací false, když save chybí nebo je nečitelný; pak začne nová hra. Zamčený soubor vyhodí výjimku a nic se nezmění.
         /// </summary>
         public static bool Continue(GameConfig config)
@@ -150,23 +151,40 @@ namespace TFC.Game
             return true;
         }
 
-        /// <summary>
-        /// „Uložit a odejít“ na začátku patra. Stav zůstane odložený, i když se pak zapisuje znovu při vypnutí hry.
-        /// </summary>
-        public static void SuspendRun()
+        /// <summary>Stav rozehraného patra. Dodává ho scéna kobky, dokud stojí; null = patro teprve začíná nebo žádné není.</summary>
+        public static Func<FloorProgress> FloorSnapshot { get; set; }
+
+        /// <summary>Doplní do stavu, kde hráč ve výpravě právě je. V menu po odchodu z kobky zůstane poslední známý stav.</summary>
+        private static void RememberRun()
         {
-            State.Suspended = new SuspendedRun(PlayerHp, Hunger.Value);
-            AutoSave.Save(State, SaveReason.Suspended);
-            UiOpen = false;
+            if (!State.IsOnRun) { State.Suspended = null; return; }
+            var progress = FloorSnapshot?.Invoke();
+            if (progress != null || State.Suspended == null || State.Suspended.Floor != State.Run.Floor)
+                State.Suspended = new SuspendedRun(State.Run.Floor, PlayerHp, Hunger.Value, Mana.Value, progress);
         }
 
-        /// <summary>Pokračování odložené výpravy. Save se hned přepíše na běžnou výpravu: další odchod už se počítá jako smrt.</summary>
+        private static FloorProgress unfinished;
+        /// <summary>Rozehrané patro z uložené hry. Vydá se jen jednou, další patro už začíná od schodů.</summary>
+        public static FloorProgress TakeUnfinishedFloor()
+        {
+            var p = unfinished;
+            unfinished = null;
+            return p;
+        }
+
+        /// <summary>Pokračování rozehrané výpravy: životy, hlad a mana hned, patro si vyzvedne scéna kobky.</summary>
         private static void Resume()
         {
-            PlayerHp = Mathf.Min(Stats.MaxHp + Village.Effect(State, Repair.Bed), State.Suspended.Hp);
-            Hunger.Restore(State.Suspended.Hunger);
-            State.Suspended = null;
-            AutoSave.Save(State, SaveReason.Resumed);
+            var at = State.Suspended;
+            PlayerHp = Mathf.Min(Stats.MaxHp + Village.Effect(State, Repair.Bed), at.Hp);
+            Hunger.Restore(at.Hunger);
+            if (at.Mana >= 0) Mana.Restore(at.Mana);
+            unfinished = at.Progress;
+            if (unfinished != null)
+            {
+                StolenItem = ItemCode.Decode(unfinished.stolen, Config.catalog.Find);
+                returning = StolenItem != null;
+            }
             Say(Loc.F("You are back on floor {0}.", State.Run.Floor));
             GameEvents.RaiseRunResumed(State.Run.Floor);
         }
@@ -186,6 +204,8 @@ namespace TFC.Game
             Poison = config.status.CreatePoison();
             Slow = config.status.CreateWebSlow();
             curse = 0f;
+            unfinished = null;
+            StolenItem = null;
             Character = config.CharacterFor(State.CharacterId);
             Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
             Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
@@ -198,7 +218,7 @@ namespace TFC.Game
             if (!quitHooked)
             {
                 quitHooked = true;
-                // Odchod ze hry (i konec Play módu v editoru): uložit. Během výpravy se to při načtení počítá jako smrt.
+                // Odchod ze hry (i konec Play módu v editoru): uložit i s rozehraným patrem.
                 Application.quitting += () => { if (State != null) AutoSave.Save(State, SaveReason.Quit); };
             }
         }
@@ -501,8 +521,7 @@ namespace TFC.Game
         }
 
         /// <summary>
-        /// Odchod z pauzy do hlavního menu: uloží se stejně jako při vypnutí hry, takže odchod uprostřed výpravy se při Continue
-        /// vyhodnotí jako smrt.
+        /// Odchod z pauzy do hlavního menu: uloží se stejně jako při vypnutí hry, takže Continue pokračuje odsud.
         /// </summary>
         public static void LeaveToMenu()
         {

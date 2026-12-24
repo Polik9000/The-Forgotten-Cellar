@@ -423,7 +423,9 @@ namespace TFC.Tests.PlayMode
             if (string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Application.temporaryCachePath, "showcase");
             Directory.CreateDirectory(outDir);
             autoShots = false; pendingShot = null;
-            showcase = new ShowcaseCapture(null, outDir, ShowcaseW, ShowcaseH, Fps);
+            bool phone = Environment.GetEnvironmentVariable("TFC_TOUCH") == "1"; // dotykové ovládání a displej telefonu 20,6 : 9
+            UiInput.Setup(phone);
+            showcase = new ShowcaseCapture(null, outDir, phone ? 1650 : ShowcaseW, ShowcaseH, Fps);
             try
             {
                 // ---------- Menu ----------
@@ -719,6 +721,7 @@ namespace TFC.Tests.PlayMode
             finally
             {
                 RestoreLanguage();
+                UiInput.Setup();
                 showcase.Dispose();
                 showcase = null;
                 autoShots = true;

@@ -29,6 +29,6 @@ Every descent is a bet. What you carry out is yours to keep and sell. If you die
 
 **Search terms / tags:** roguelite, extraction, pixel art, dungeon crawler, top-down, action, singleplayer
 
-**Credits:** Music by [AUTOR HUDBY].
+**Credits:** Music by Martin Lednický.
 
 **AI disclosure:** Code, part of the graphics, generated sound effects and texts were made with the help of generative AI (Claude Code). The music and part of the art are human-made.

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.AbilityDefinition
   id: ThiefsEye
   displayName: Thief's Eye
-  description: Unopened chests show on the map.
+  description: Unopened chests show on the map. A red mark is a mimic.
   icon: {fileID: 21300000, guid: b51426ee276bbc7468c1bffeaba8b89e, type: 3}
   kind: 0
   skill: 3

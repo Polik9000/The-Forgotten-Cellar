@@ -51,14 +51,19 @@ namespace TFC.Game
         public bool introSeen;
         /// <summary>Id postavy. Starší save ho nemá (""), tehdy byl jen zloděj.</summary>
         public string character = "";
-        /// <summary>Hra se uložila během výpravy (po dalším spuštění se vyhodnotí jako smrt).</summary>
+        /// <summary>Hra se uložila během výpravy. Bez `suspended` (starší save) se po načtení počítá jako smrt.</summary>
         public bool inRun;
-        /// <summary>Výprava odložená na začátku patra: po načtení pokračuje, místo aby se počítala jako smrt.</summary>
+        /// <summary>Save nese stav výpravy, takže po načtení pokračuje.</summary>
         public bool suspended;
         public int runSeed;
         public int runFloor;
         public float runHp;
         public float runHunger;
+        /// <summary>Mana; −1 = starší save, bude plná.</summary>
+        public float runMana = -1f;
+        /// <summary>Patro je rozehrané a jeho stav je ve `floor`; jinak se začne u schodů.</summary>
+        public bool midFloor;
+        public TFC.Core.FloorProgress floor = new TFC.Core.FloorProgress();
         public bool wellUsed;
         public string[] gearFound = new string[0];
     }

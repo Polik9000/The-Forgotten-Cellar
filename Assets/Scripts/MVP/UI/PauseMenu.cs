@@ -1,5 +1,4 @@
 using TFC.Core;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -19,14 +18,14 @@ namespace TFC.Game
         public SettingsWindow Settings { get; private set; }
         public TutorialWindow Tutorial { get; private set; }
 
-        /// <param name="canSuspend">Jde výpravu právě teď odložit? Null = vesnice, tam tlačítko není.</param>
-        public static PauseMenu Create(GameConfig cfg, Camera cam, PlayerController player, System.Func<bool> canSuspend = null)
+        /// <param name="inDungeon">V kobce tlačítko říká, že se výprava uloží.</param>
+        public static PauseMenu Create(GameConfig cfg, Camera cam, PlayerController player, bool inDungeon = false)
         {
             var menu = new GameObject("PauseMenu").AddComponent<PauseMenu>();
             menu.player = player;
             var canvas = UiKit.MakeCanvas("PauseCanvas", cam, 5500);
             canvas.transform.SetParent(menu.transform, false);
-            menu.window = PauseWindow.Create(cfg, canvas.transform, canSuspend);
+            menu.window = PauseWindow.Create(cfg, canvas.transform, inDungeon);
             menu.Settings = SettingsWindow.Create(cfg, canvas.transform);
             menu.Tutorial = TutorialWindow.Create(cfg, canvas.transform);
             menu.window.Closed += menu.Resume;
@@ -65,81 +64,35 @@ namespace TFC.Game
         }
     }
 
-    /// <summary>
-    /// Okno pauzy, v kobce navíc s odložením výpravy. Odchod do hlavního menu uprostřed výpravy znamená podle pravidel smrt (věci z kobky zmizí),
-    /// proto tam chce druhé kliknutí.
-    /// </summary>
+    /// <summary>Okno pauzy. Odchod do hlavního menu hru uloží, v kobce i s rozehraným patrem.</summary>
     public class PauseWindow : MenuWindow
     {
         private const float Width = 104, ButtonWidth = 88, ButtonHeight = 14, Pitch = 17;
-        /// <summary>Potvrzení platí až po chvilce (s), aby výpravu nezahodil obyčejný dvojklik.</summary>
-        private const float ConfirmDelay = 0.4f;
 
         private GameConfig config;
-        private TMP_Text leaveLabel, suspendLabel;
-        private System.Func<bool> canSuspend;
-        private float confirmFrom = -1f;
 
         public event System.Action SettingsChosen, TutorialChosen;
         public Button LeaveButton { get; private set; }
-        /// <summary>„Uložit a odejít“, jen v kobce.</summary>
-        public Button SuspendButton { get; private set; }
 
-        public static PauseWindow Create(GameConfig cfg, Transform canvas, System.Func<bool> canSuspend)
+        public static PauseWindow Create(GameConfig cfg, Transform canvas, bool inDungeon)
         {
             var w = Create<PauseWindow>("Pause", canvas);
             w.config = cfg;
-            w.canSuspend = canSuspend;
-            int rows = canSuspend != null ? 5 : 4;
+            const int rows = 4;
             var frame = PixelUi.Panel("Frame", w.transform, Width, HeaderHeight + rows * Pitch + 9);
             Header(frame, cfg.font, 1, Width - 2, Loc.Key("Paused"));
             w.AddButton(frame, 0, Loc.Key("Continue"), w.Close);
             w.AddButton(frame, 1, Loc.Key("Tutorial"), () => w.TutorialChosen?.Invoke());
             w.AddButton(frame, 2, Loc.Key("Settings"), () => w.SettingsChosen?.Invoke());
-            if (canSuspend != null)
-            {
-                w.SuspendButton = w.AddButton(frame, 3, SuspendKey, w.Suspend);
-                w.suspendLabel = w.SuspendButton.GetComponentInChildren<TMP_Text>(true);
-            }
-            w.LeaveButton = w.AddButton(frame, rows - 1, LeaveKey, w.Leave);
-            w.leaveLabel = w.LeaveButton.GetComponentInChildren<TMP_Text>(true);
+            w.LeaveButton = w.AddButton(frame, 3, inDungeon ? Loc.Key("Save and quit") : Loc.Key("Main menu"), Leave);
             return w;
         }
-
-        private static readonly string LeaveKey = Loc.Key("Main menu"), SuspendKey = Loc.Key("Save and quit"), TooLateKey = Loc.Key("Saves at floor start");
 
         private Button AddButton(Transform frame, int index, string label, System.Action onClick) =>
             PixelUi.Button(frame, config.font, (Width - ButtonWidth) / 2, HeaderHeight + 6 + index * Pitch, ButtonWidth, ButtonHeight, label, TextSize, onClick);
 
-        public override void Open()
+        private static void Leave()
         {
-            base.Open();
-            confirmFrom = -1f;
-            leaveLabel.Localize(LeaveKey);
-            if (SuspendButton == null) return;
-            // proč to nejde, musí být vidět rovnou na tlačítku
-            bool can = canSuspend();
-            SuspendButton.interactable = can;
-            suspendLabel.Localize(can ? SuspendKey : TooLateKey);
-            suspendLabel.color = can ? leaveLabel.color : PixelUi.Paper; // tmavé písmo by na ztmaveném tlačítku nebylo vidět
-        }
-
-        private void Suspend()
-        {
-            if (!canSuspend()) return;
-            GameSession.SuspendRun();
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneNames.Menu);
-        }
-
-        private void Leave()
-        {
-            float now = Time.unscaledTime;
-            if (GameSession.State.IsOnRun)
-            {
-                if (confirmFrom < 0) { confirmFrom = now + ConfirmDelay; leaveLabel.Localize("Lose the loot?"); return; }
-                if (now < confirmFrom) return;
-            }
             GameSession.LeaveToMenu();
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneNames.Menu);

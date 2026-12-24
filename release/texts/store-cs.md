@@ -20,6 +20,6 @@ Každý sestup je sázka. Co vyneseš, je tvoje a můžeš to prodat. Když umř
 
 **Ovládání:** klávesnice a myš.
 
-**Hudba:** [AUTOR HUDBY]
+**Hudba:** Martin Lednický
 
 **Použití AI:** Kód, část grafiky, zvukové efekty a texty vznikly s pomocí generativní AI (Claude Code). Hudba a část grafiky jsou od lidí.

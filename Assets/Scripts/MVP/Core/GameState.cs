@@ -27,7 +27,7 @@ namespace TFC.Core
         public bool WellUsedThisRun { get; set; }
 
         /// <summary>
-        /// Hráč výpravu odložil na začátku patra. Jednorázové: po načtení se zruší a save se hned přepíše, aby se k témuž místu nešlo vracet.
+        /// Poslední zapsaný stav rozehrané výpravy. Obnovuje se při každém uložení, takže po vypnutí hry se pokračuje odtud.
         /// </summary>
         public SuspendedRun Suspended { get; set; }
 

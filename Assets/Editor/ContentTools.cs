@@ -109,7 +109,7 @@ namespace TFC.EditorTools
             A(AbilityId.LayTrap, "Lay Trap", "A snare that wounds and holds the first one to step in.", AbilityKind.Press, SkillId.Ranged, SpecialistId.Archer, 5, 25, false, 0, 5, 2, 2, 2);
             A(AbilityId.PoisonArrows, "Poison Arrows", "Some of your arrows are poisoned.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 7, 30, false, 0, 0, 0.35f, 0, 0.3f);
             A(AbilityId.DoubleShot, "Double Shot", "Sometimes you loose two arrows at once.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 8, 35, false, 0, 0, 0.25f, 0, 0);
-            A(AbilityId.SecondSpell, "Second Spell", "Keep a second spell ready on the Q key.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 10, 30, true, 0, 0, 1, 0, 0);
+            A(AbilityId.SecondSpell, "Second Spell", "Keep a second spell ready on its own button.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 10, 30, true, 0, 0, 1, 0, 0);
             A(AbilityId.ChargedSpell, "Charged Spell", "After a pause, your next spell is much stronger.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 20, 110, true, 0, 0, 0.6f, 4, 0);
             A(AbilityId.Cooking, "Cooking", "Raw meat is cooked before you eat it. It never makes you sick.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 2, 15, false, 2, 0, 1, 0, 0);
             A(AbilityId.Fireball, "Fireball", "Explodes and sets monsters on fire.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 20, false, 5, 1, 1.8f, 0.25f, 7);

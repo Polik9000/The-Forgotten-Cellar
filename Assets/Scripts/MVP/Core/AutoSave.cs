@@ -21,16 +21,15 @@ namespace TFC.Core
         FloorChanged,
         WellSent,
         Quit,
-        Suspended,
-        Resumed,
+        /// <summary>Průběžně během patra a při odložení hry na pozadí.</summary>
+        Progress,
     }
 
     /// <summary>
     /// Herní akce, po kterých se ukládá (TODO 13): návrat do vesnice, smrt, každý nákup a prodej, vyzvednutí ze studny,
     /// a během výpravy sestup, další patro a poslání studnou. Zápis dělá předaný delegát (v Unity SaveFile, v testech záznam).
     /// Odmítnutá akce (málo mincí, plný batoh…) nic neuloží.
-    /// Uložení během výpravy má Run != null, takže se při dalším načtení vyhodnotí jako smrt (odchod ze hry = smrt);
-    /// díky průběžnému ukládání přitom zůstanou mince, levely skillů a předmět poslaný studnou.
+    /// Uložení během výpravy s sebou nese rozehrané patro (<see cref="SuspendedRun"/>), takže se po vypnutí hry pokračuje tam, kde hráč skončil.
     /// </summary>
     public sealed class AutoSave
     {

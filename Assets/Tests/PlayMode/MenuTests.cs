@@ -301,44 +301,99 @@ namespace TFC.Tests.PlayMode
             Assert.IsTrue(village.Pause.IsOpen);
         }
 
-        /// <summary>Odchod do menu uprostřed výpravy znamená smrt podle pravidel, jedno kliknutí ho nesmí spustit.</summary>
+        /// <summary>Z kobky do menu a zpátky: mrtvý nepřítel zůstane mrtvý, truhla vybraná, věci na zemi a hráč na svém místě.</summary>
         [UnityTest]
-        public IEnumerator Pause_LeavingTheCellarNeedsASecondClick()
+        public IEnumerator Pause_SavesTheFloorInProgress_AndContinueReturnsToIt()
         {
-            GameSession.NewGame(config);
-            GameSession.StartRun();
-            yield return Load(SceneNames.Dungeon);
-            Object.FindAnyObjectByType<DungeonBootstrap>().Pause.Open();
-            yield return Click("Main menu");
-            Assert.AreEqual(SceneNames.Dungeon, SceneManager.GetActiveScene().name);
-            yield return new WaitForSecondsRealtime(0.6f);
-            yield return Click("Lose the loot?");
-            yield return null;
-            Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name);
-            Assert.AreEqual(1f, Time.timeScale);
+            string path = System.IO.Path.Combine(Application.temporaryCachePath, "tfc_floor_test.json");
+            GameSession.Saves = new SaveFile(path);
+            try
+            {
+                GameSession.NewGame(config);
+                GameSession.FinishIntro();
+                GameSession.NextRunSeed = 4;
+                GameSession.StartRun();
+                yield return Load(SceneNames.Dungeon);
+                var d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                d.Player.Invulnerable = true;
+                int enemies = d.Enemies.Count, chests = d.Chests.Count;
+                d.Enemies[0].Kill();
+                var hurt = d.Enemies[1];
+                hurt.TakeDamage(1f, Vector2.zero);
+                float hp = hurt.Hp;
+                yield return null;
+                d.Chests[0].onUse();
+                d.ChestPanel.Close();
+                int left = d.Chests[0].openContents().Count, coins = GameSession.State.Coins;
+                yield return null;
+                var room = d.Floor.Rooms.Values.First(r => r.Id != d.Layout.Start.Id);
+                d.Player.transform.position = World.RoomCenter(room.Node.Pos);
+                yield return null;
+                yield return null;
+                Vector2 at = d.Player.transform.position;
+                d.Pause.Open();
+                yield return Click("Save and quit");
+                yield return null;
+                Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name);
+                Assert.AreEqual(1f, Time.timeScale);
+
+                Assert.IsTrue(GameSession.Continue(config));
+                yield return Load(SceneNames.Dungeon);
+                d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                Assert.AreEqual(enemies - 1, d.Enemies.Count, "zabitý nepřítel ožil");
+                Assert.AreEqual(hp, d.Enemies[0].Hp, 1e-3f, "zraněný nepřítel se uzdravil");
+                Assert.AreEqual(chests, d.Chests.Count);
+                Assert.AreEqual(left, d.Chests[0].openContents().Count, "truhla se znovu naplnila");
+                Assert.IsNull(d.Chests[1].openContents(), "neotevřená truhla musí zůstat zavřená");
+                Assert.AreEqual(coins, GameSession.State.Coins);
+                Assert.Less(Vector2.Distance(at, d.Player.transform.position), 0.6f);
+                Assert.IsTrue(d.Map.Memory.IsVisited(room.Id));
+            }
+            finally
+            {
+                GameSession.Saves = null;
+                GameSession.NextRunSeed = 0;
+                foreach (var f in new[] { path, path + ".bak" }) if (System.IO.File.Exists(f)) System.IO.File.Delete(f);
+            }
         }
 
-        /// <summary>„Uložit a odejít“ jde jen ve startovní místnosti, než ji hráč opustí.</summary>
+        /// <summary>Tobiasův případ z telefonu: boss padl, hra spadla do pozadí. Po návratu zůstane mrtvý a cesta dolů otevřená.</summary>
         [UnityTest]
-        public IEnumerator Pause_SavesTheRunOnlyAtTheFloorStart()
+        public IEnumerator DefeatedBoss_StaysDefeatedAfterContinue()
         {
-            GameSession.NewGame(config);
-            GameSession.StartRun();
-            yield return Load(SceneNames.Dungeon);
-            var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
-            dungeon.Pause.Open();
-            yield return null;
-            Assert.IsTrue(dungeon.Pause.Window.SuspendButton.interactable);
-            dungeon.Pause.Window.Close();
-            var start = dungeon.Player.transform.position;
-            var other = dungeon.Floor.Rooms.Values.First(r => r.Id != dungeon.Layout.Start.Id);
-            dungeon.Player.Invulnerable = true;
-            dungeon.Player.transform.position = other.Interior.center;
-            yield return null;
-            yield return null;
-            dungeon.Player.transform.position = start;
-            yield return null;
-            Assert.IsFalse(dungeon.CanSuspend, "patro už je rozehrané");
+            string path = System.IO.Path.Combine(Application.temporaryCachePath, "tfc_boss_test.json");
+            GameSession.Saves = new SaveFile(path);
+            try
+            {
+                GameSession.NewGame(config);
+                GameSession.FinishIntro();
+                GameSession.StartRun();
+                while (!GameSession.State.Run.IsBossFloor) Assert.IsTrue(GameSession.Descend());
+                int floor = GameSession.State.Run.Floor;
+                yield return Load(SceneNames.Dungeon);
+                var d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                d.Player.Invulnerable = true;
+                d.Enemies[0].TakeDamage(100000f, Vector2.zero);
+                yield return null;
+                Assert.IsTrue(GameSession.State.Run.BossDefeated);
+                d.SendMessage("OnApplicationPause", true);
+                Assert.IsTrue(d.Pause.IsOpen, "po návratu do hry má čekat pauza");
+                Time.timeScale = 1f;
+
+                Assert.IsTrue(GameSession.Continue(config)); // jako po zabití hry systémem
+                yield return Load(SceneNames.Dungeon);
+                d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                Assert.AreEqual(floor, GameSession.State.Run.Floor);
+                Assert.IsTrue(GameSession.State.Run.BossDefeated);
+                Assert.IsEmpty(d.Enemies);
+                Assert.IsTrue(d.StairsDown.enabledForUse);
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                GameSession.Saves = null;
+                foreach (var f in new[] { path, path + ".bak" }) if (System.IO.File.Exists(f)) System.IO.File.Delete(f);
+            }
         }
 
         /// <summary>

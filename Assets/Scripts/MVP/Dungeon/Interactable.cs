@@ -40,12 +40,16 @@ namespace TFC.Game
     /// <summary>Sebratelný předmět nebo mince na zemi (maso z nepřátel, přebytek z truhly).</summary>
     public class Pickup : MonoBehaviour
     {
+        public static readonly List<Pickup> All = new List<Pickup>();
         private const float FullNoticeEvery = 3f;
 
         public ItemDefinition item;
         public int coins;
         public PlayerController player;
         private float age, nextFullNotice;
+
+        private void OnEnable() { All.Add(this); }
+        private void OnDisable() { All.Remove(this); }
 
         private void Update()
         {

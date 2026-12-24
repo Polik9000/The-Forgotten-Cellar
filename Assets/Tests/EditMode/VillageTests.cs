@@ -101,7 +101,7 @@ namespace TFC.Tests
             state.Village.PlainClothes = true;
             RunFlow.StartRun(state, 1);
             var loaded = SaveSerializer.FromJson(SaveSerializer.ToJson(state), Config.catalog, Config.skills, out _, out var lost);
-            Assert.IsNotNull(lost, "odchod z výpravy = smrt");
+            Assert.IsNotNull(lost, "bez stavu výpravy se save počítá jako smrt");
             Assert.AreEqual("elven_helm", loaded.Village.Storage.Single().Id);
             Assert.AreEqual(1, loaded.Village.Level(Repair.Storage));
             Assert.AreEqual(42f, loaded.Village.Suspicion);

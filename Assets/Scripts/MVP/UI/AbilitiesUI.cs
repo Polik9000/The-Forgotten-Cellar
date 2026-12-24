@@ -91,7 +91,7 @@ namespace TFC.Game
         }
 
         /// <summary>Přehled toho, co hráč umí.</summary>
-        public void Open() => Show(null, Loc.T("Click where you want the ability."));
+        public void Open() => Show(null, Loc.T("Choose a button for the ability."));
 
         /// <summary>Učení u specialisty.</summary>
         public void OpenTeacher(SpecialistId id) => Show(id, id == SpecialistId.Priest ? Loc.T("A gift to the temple lowers suspicion.") : Loc.T("Skills grow by use. At level 10 and 20 they need a teacher."));
@@ -156,6 +156,10 @@ namespace TFC.Game
             // nejdřív to, co se dá dát na tlačítko
             var shown = teacher.HasValue ? config.skills.Abilities.Where(a => a.Teacher == teacher.Value).OrderBy(a => a.Skill).ThenBy(a => a.RequiredLevel)
                 : config.skills.Abilities.Where(a => book.Has(a.Id)).OrderBy(a => a.Kind == AbilityKind.Passive);
+            bool second = !teacher.HasValue && shown.Any(a => a.Kind != AbilityKind.Passive && book.CanEquip(1, a));
+            // na telefonu nejsou klávesy, tlačítka se jmenují podle místa na displeji (TouchControls)
+            string first = UiInput.Touch ? Loc.T("Lower button") : Loc.T("Right button"), other = UiInput.Touch ? Loc.T("Upper button") : "Q";
+            float otherWidth = UiInput.Touch ? 130 : 50;
             foreach (var ability in shown)
             {
                 var a = ability;
@@ -164,8 +168,8 @@ namespace TFC.Game
                 else if (a.Kind == AbilityKind.Passive) UiKit.Text("Passive", list, config.font, Loc.T("Always on"), 11, Muted, new Vector2(1, 1), new Vector2(-6, y - 16), new Vector2(140, 16), TextAlignmentOptions.TopRight, new Vector2(1, 1));
                 else
                 {
-                    if (book.CanEquip(1, a)) Button(y, 0, 50, "Q", book.Slot(1) == a.Id ? Accent : Calm, () => Equip(1, a));
-                    Button(y, 56, 130, Loc.T("Right button"), book.Slot(0) == a.Id ? Accent : Calm, () => Equip(0, a));
+                    if (book.CanEquip(1, a)) Button(y, 0, otherWidth, other, book.Slot(1) == a.Id ? Accent : Calm, () => Equip(1, a));
+                    Button(y, second ? otherWidth + 6 : 0, 130, first, book.Slot(0) == a.Id ? Accent : Calm, () => Equip(0, a));
                 }
                 y -= RowHeight;
             }

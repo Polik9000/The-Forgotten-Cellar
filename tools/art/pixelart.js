@@ -711,9 +711,13 @@ function dirt(c, x, y, w, h) {
   for (let i = 0; i < h; i++) for (const e of [x, x + w - 1]) if (rnd() < 0.45) c.px(e, y + i, '#4B4A2C');
   return c;
 }
+/** Dlažba. Vzor je ukotvený k celému obrázku a barva kamene plyne z jeho místa, takže na sebe ulice navazují beze švu, ať se kreslí v jakémkoli pořadí. */
 function cobbles(c, x, y, w, h) {
-  c.rect(x, y, w, h, '#4A4438');
-  for (let r = 0; r * 6 < h; r++) for (let i = (r % 2) * -4; i < w; i += 8) { const a = Math.max(0, i), b = Math.min(w, i + 7); if (b > a) c.rect(x + a, y + r * 6, b - a, Math.min(5, h - r * 6), ['#6B6353', '#635B4C', '#726A59'][Math.floor(rnd() * 3)]); }
+  for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) {
+    const r = Math.floor(b / 6), shift = a + (r & 1) * 4, i = Math.floor(shift / 8);
+    const gap = b % 6 === 5 || shift % 8 === 7, k = Math.imul(i * 73856093 ^ r * 19349663, 2654435761) >>> 0;
+    c.px(a, b, gap ? '#4A4438' : ['#6B6353', '#635B4C', '#726A59'][(k >>> 16) % 3]);
+  }
   return c;
 }
 function tree(c, x, y) { c.ellipse(x, y + 1, 9, 4, '#27311E').rect(x - 1, y - 5, 3, 6, '#3A2A1A').ellipse(x, y - 12, 8, 8, '#1E2D1C').ellipse(x - 1, y - 13, 7, 7, '#2A3D25').ellipse(x - 3, y - 16, 3, 3, '#3A5230'); return c; }

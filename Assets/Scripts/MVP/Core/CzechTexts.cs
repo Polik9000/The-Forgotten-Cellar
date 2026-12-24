@@ -26,7 +26,6 @@ namespace TFC.Core
             { "Window", "Okno" },
             { "Paused", "Pauza" },
             { "Main menu", "Hlavní menu" },
-            { "Lose the loot?", "Přijít o kořist?" },
 
             // ---------- výběr postavy ----------
             { "Choose your character", "Vyber postavu" },
@@ -266,7 +265,6 @@ namespace TFC.Core
 
             // ---------- plná hra (část A) ----------
             { "Save and quit", "Uložit a odejít" },
-            { "Saves at floor start", "Jen na začátku patra" },
             { "You are back on floor {0}.", "Jsi zpátky na patře {0}." },
             { "LIMIT", "STROP" },
             { "Ranged", "Střelba" },
@@ -285,7 +283,7 @@ namespace TFC.Core
             { "Bowman", "Lukostřelec" },
             { "Village mage", "Vesnický mág" },
             { "Priest", "Kněz" },
-            { "Click where you want the ability.", "Klikni, kam chceš schopnost dát." },
+            { "Choose a button for the ability.", "Vyber schopnosti tlačítko." },
             { "Skills grow by use. At level 10 and 20 they need a teacher.", "Skilly rostou používáním. Na úrovni 10 a 20 potřebují učitele." },
             { "Learned {0}. {1} can grow further.", "Naučeno: {0}. {1} může růst dál." },
             { "Learned {0}.", "Naučeno: {0}." },
@@ -294,6 +292,9 @@ namespace TFC.Core
             { "Your abilities", "Tvoje schopnosti" },
             { "Always on", "Platí pořád" },
             { "Right button", "Pravé tlačítko" },
+            { "Lower button", "Dolní tlačítko" },
+            { "Upper button", "Horní tlačítko" },
+            { "Music: Martin Lednický", "Hudba: Martin Lednický" },
             { "You know no abilities yet. The specialists in the village teach them.", "Zatím nic neumíš. Učí to specialisté ve vesnici." },
             { "Known", "Umíš" },
             { "{0} level {1}", "{0} úr. {1}" },
@@ -330,7 +331,7 @@ namespace TFC.Core
             { "Light Foot", "Lehká noha" },
             { "Webs and frost slow you much less.", "Pavučiny a mráz tě zpomalí mnohem méně." },
             { "Thief's Eye", "Zlodějské oko" },
-            { "Unopened chests show on the map. A red mark is a mimic.", "Mapa ukáže neotevřené truhly." },
+            { "Unopened chests show on the map. A red mark is a mimic.", "Mapa ukáže neotevřené truhly. Červená značka je mimik." },
             { "Lucky Hand", "Šťastná ruka" },
             { "Chests often hold one more item.", "V truhlách bývá o předmět víc." },
             { "Butcher", "Řezník" },
@@ -362,7 +363,7 @@ namespace TFC.Core
             { "Double Shot", "Dvojitý výstřel" },
             { "Sometimes you loose two arrows at once.", "Někdy vystřelíš dva šípy naráz." },
             { "Second Spell", "Druhé kouzlo" },
-            { "Keep a second spell ready on the Q key.", "Na klávese Q můžeš mít druhé kouzlo." },
+            { "Keep a second spell ready on its own button.", "Druhé kouzlo můžeš mít na vlastním tlačítku." },
             { "Charged Spell", "Nabité kouzlo" },
             { "After a pause, your next spell is much stronger.", "Po chvíli bez kouzlení je další kouzlo mnohem silnější." },
             { "Cooking", "Vaření" },

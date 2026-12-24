@@ -1,10 +1,65 @@
+using System;
+
 namespace TFC.Core
 {
-    /// <summary>Výprava odložená na začátku patra („Uložit a odejít“): co se po načtení vrátí kromě patra a seedu.</summary>
+    /// <summary>Rozehraná výprava: co se po načtení vrátí kromě patra a seedu.</summary>
     public sealed class SuspendedRun
     {
+        public int Floor { get; }
         public float Hp { get; }
         public float Hunger { get; }
-        public SuspendedRun(float hp, float hunger) { Hp = hp; Hunger = hunger; }
+        public float Mana { get; }
+        /// <summary>Co hráč na patře stihl. Null = patro teprve začíná.</summary>
+        public FloorProgress Progress { get; }
+
+        public SuspendedRun(int floor, float hp, float hunger, float mana, FloorProgress progress = null)
+        {
+            Floor = floor; Hp = hp; Hunger = hunger; Mana = mana; Progress = progress;
+        }
+    }
+
+    /// <summary>
+    /// Rozehrané patro. Místnosti, truhly i nepřátelé vzniknou ze seedu vždycky stejně, takže stačí zapsat, čím se od začátku liší:
+    /// kdo ještě žije, které truhly jsou otevřené a co leží na zemi. Veřejná pole kvůli JSON.
+    /// </summary>
+    [Serializable]
+    public sealed class FloorProgress
+    {
+        public float x, y;
+        /// <summary>Navštívené místnosti (mapa).</summary>
+        public int[] rooms = new int[0];
+        public EnemyProgress[] enemies = new EnemyProgress[0];
+        public ChestProgress[] chests = new ChestProgress[0];
+        public DropProgress[] drops = new DropProgress[0];
+        public bool bossDefeated;
+        /// <summary>Věc, kterou má zrovna u sebe zloděj (ItemCode).</summary>
+        public string stolen = "";
+    }
+
+    [Serializable]
+    public sealed class EnemyProgress
+    {
+        /// <summary>Kolikátý nepřítel patra to je; −1 = přibyl až během hry (menší sliz, oživený kostlivec).</summary>
+        public int index;
+        public string id = "";
+        public int room;
+        public float x, y, hp;
+        public bool revived;
+    }
+
+    [Serializable]
+    public sealed class ChestProgress
+    {
+        public bool opened;
+        public string[] items = new string[0];
+    }
+
+    [Serializable]
+    public sealed class DropProgress
+    {
+        /// <summary>Id předmětu, "" = mince.</summary>
+        public string item = "";
+        public int coins;
+        public float x, y;
     }
 }

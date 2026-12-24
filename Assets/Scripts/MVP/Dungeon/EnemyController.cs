@@ -45,6 +45,16 @@ namespace TFC.Game
         public float Damage => (ownDamage ?? Definition.DmgOnFloor(Floor)) * GameSession.Difficulty.EnemyDamage;
         /// <summary>Oživil ho hrobník: podruhé už za něj XP ani maso nejsou, jinak by šlo donekonečna sbírat.</summary>
         public bool Revived { get; private set; }
+        /// <summary>Kolikátý nepřítel patra to je (pořadí ze seedu, kvůli uložené hře); −1 = přibyl až během hry.</summary>
+        public int SpawnIndex { get; set; } = -1;
+        /// <summary>Vrátí nepřítele do stavu z uložené hry.</summary>
+        public void Restore(Vector2 at, float hp, bool revived)
+        {
+            // schovaný mimik se tváří jako truhla, uprostřed chodby by vypadal divně
+            if (Definition.Behavior != EnemyBehavior.Mimic) transform.position = new Vector3(at.x, at.y, transform.position.z);
+            Hp = Mathf.Clamp(hp, 0.1f, MaxHp);
+            Revived = revived;
+        }
         /// <summary>Patro, do kterého patří (null v testech bez scény).</summary>
         public DungeonBootstrap Dungeon { get; set; }
         public bool Active { get; set; }

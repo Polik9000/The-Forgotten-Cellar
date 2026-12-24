@@ -49,6 +49,8 @@ namespace TFC.Game
             AudioManager.Ensure(config, MusicMood.Menu);
             GameCursor.Show(config);
             var windows = UiKit.MakeCanvas("MenuWindows", null, 10);
+            var corner = new Vector2(1, 0);
+            UiKit.Text("MusicCredit", windows.transform, config.font, "", 12, PixelUi.Bone, corner, new Vector2(-14, 12), new Vector2(400, 18), TextAlignmentOptions.BottomRight).Localize(Loc.Key("Music: Martin Lednický"));
             Tutorial = TutorialWindow.Create(config, windows.transform);
             Settings = SettingsWindow.Create(config, windows.transform);
             Characters = CharacterWindow.Create(config, windows.transform, StartNewGame);

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.AbilityDefinition
   id: SecondSpell
   displayName: Second Spell
-  description: Keep a second spell ready on the Q key.
+  description: Keep a second spell ready on its own button.
   icon: {fileID: 21300000, guid: 843daf4ea4f81ed47ade6fa828f1b414, type: 3}
   kind: 0
   skill: 5
