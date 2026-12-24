@@ -1,4 +1,4 @@
-# Art brief: The Forgotten Cellar 2 (chybějící grafika pro MVP)
+# Art brief: The Forgotten Cellar (chybějící grafika pro MVP)
 
 > **Stav k 24. 12. 2026:** zadání je z doby MVP. Všechna místa už mají aspoň předběžnou grafiku ze skriptu (`tools/art/pixelart.js`), takže teď jde o překreslování, ne o doplňování. Prompt níž mluví o větvi `feature/mvp-cellar` a o jediné postavě, před použitím ho uprav.
 
@@ -10,7 +10,7 @@ Repo: `Polik9000/The-Forgotten-Cellar`, větev `feature/mvp-cellar`. Zdroj pravd
 
 ## PROMPT (zkopírovat do ChatGPT)
 
-You are a pixel-art game artist. I am making **The Forgotten Cellar 2**, a 2D top-down pixel-art extraction roguelite (Unity 2D). The player is a thief called Kryštof who goes down into a dark cellar, fights small monsters, loots chests, gets hungry, and goes back up to a village to trade. The mood is dark, damp, slightly comic. The game is in English.
+You are a pixel-art game artist. I am making **The Forgotten Cellar**, a 2D top-down pixel-art extraction roguelite (Unity 2D). The player is a thief called Kryštof who goes down into a dark cellar, fights small monsters, loots chests, gets hungry, and goes back up to a village to trade. The mood is dark, damp, slightly comic. The game is in English.
 
 Please draw the missing sprites listed below. You have access to the GitHub repo `Polik9000/The-Forgotten-Cellar` (branch `feature/mvp-cellar`). Read `docs/art-brief.md` and `docs/koncept-a-mvp.md` there, and look at the existing art for the style before you draw anything:
 

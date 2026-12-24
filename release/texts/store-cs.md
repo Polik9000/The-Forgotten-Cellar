@@ -1,6 +1,6 @@
 # Stránka v obchodě (česky)
 
-**Název:** The Forgotten Cellar 2
+**Název:** The Forgotten Cellar
 
 **Krátký popis:** Pixelartová extraction roguelite. Jít hlouběji pro lepší kořist, nebo domů, dokud to jde?
 

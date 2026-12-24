@@ -433,7 +433,7 @@ namespace TFC.Game
             promptText.text = GameSession.UiOpen ? "" : pr ?? "";
             bool fresh = Time.unscaledTime - GameSession.LastMessageTime < 3f;
             messageText.text = fresh ? GameSession.LastMessage : "";
-            bool talking = Time.unscaledTime - GameSession.LastSpeechTime < SpeechTime;
+            bool talking = !string.IsNullOrEmpty(GameSession.LastSpeech) && Time.unscaledTime - GameSession.LastSpeechTime < SpeechTime;
             speechBack.gameObject.SetActive(talking);
             if (talking) speechText.text = GameSession.LastSpeech;
 

@@ -1,4 +1,4 @@
-# TODO: MVP The Forgotten Cellar 2
+# TODO: MVP The Forgotten Cellar
 
 Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabulka B2, čísla B3). Časový limit MVP je 6 týdnů.
 

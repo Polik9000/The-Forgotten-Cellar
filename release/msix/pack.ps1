@@ -7,7 +7,7 @@ param(
   [Parameter(Mandatory)][string]$IdentityName,
   [Parameter(Mandatory)][string]$Publisher,
   [Parameter(Mandatory)][string]$PublisherName,
-  [string]$DisplayName = 'The Forgotten Cellar 2',
+  [string]$DisplayName = 'The Forgotten Cellar',
   [string]$Build = 'Builds/Windows',
   [string]$OutDir = 'Builds/Msix',
   # cesta k makeappx.exe; prázdná = nejnovější z Windows SDK

@@ -63,3 +63,9 @@ Staví na #8. Dokončuje poslední bod plné hry (vyvážení) a připravuje vyd
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 https://claude.ai/code/session_01Q3Y6Pj2XjWsrvyw6ZwCz9b
+
+## Doplněk 24. 12. dopoledne
+
+- Trailer ukazuje při změně postavy její jméno. Název je všude v propagaci a textech jen **The Forgotten Cellar**, bez dvojky.
+- Hra už neukazuje prázdný panel řeči, když není co říct (`HudController`). EditMode 630/630, vybrané PlayMode testy 19/19, Windows build obnovený.
+- Zkušební APK je na GitHubu jako koncept release „The Forgotten Cellar – Android test“. Vidí ho jen lidé s právem zápisu do repozitáře. Je to build z 11:16, bez opravy panelu.

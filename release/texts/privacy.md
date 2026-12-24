@@ -1,4 +1,4 @@
-# Privacy policy: The Forgotten Cellar 2
+# Privacy policy: The Forgotten Cellar
 
 *Návrh. Před vyvěšením doplň kontakt a rozhodni o statistikách Unity (viz `BLOCKED.md`).*
 

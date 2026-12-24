@@ -1,6 +1,6 @@
 # Store page (English)
 
-**Title:** The Forgotten Cellar 2
+**Title:** The Forgotten Cellar
 
 **Short description:** A pixel-art extraction roguelite. Go deeper for better loot, or go home while you still can.
 

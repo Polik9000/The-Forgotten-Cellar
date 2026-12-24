@@ -34,7 +34,7 @@ Windows u nepodepsané hry ukáže varování a zapnuté Smart App Control ji za
 
 ## B. Microsoft Store
 1. Registrace jednotlivce: <https://storedeveloper.microsoft.com> (doklad a selfie).
-2. V Partner Center založ novou hru typu **MSIX** a rezervuj název `The Forgotten Cellar 2`.
+2. V Partner Center založ novou hru typu **MSIX** a rezervuj název `The Forgotten Cellar`.
 3. V **Product identity** najdeš tři hodnoty, které patří do proměnných na GitHubu: `Package/Identity/Name` → `MSIX_IDENTITY_NAME`, `Package/Identity/Publisher` → `MSIX_PUBLISHER`, `PublisherDisplayName` → `MSIX_PUBLISHER_NAME`.
 4. Spusť workflow s verzí aspoň `1.0.0` a stáhni balíček `.msix`. Jde to i doma: `release/msix/pack.ps1` (potřebuje Windows SDK).
 5. První odeslání je ruční: balíček, texty, obrázky, dotazník na věk (IARC), zásady soukromí (`texts/privacy.md` je potřeba někam vyvěsit, stačí veřejná stránka na GitHubu).

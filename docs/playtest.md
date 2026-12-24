@@ -1,6 +1,6 @@
 # Playtest: návod pro testery
 
-Testuješ **The Forgotten Cellar 2**, pixel-art extraction roguelite. Hra umí česky i anglicky, jazyk se přepíná v menu **Nastavení**. Jedna výprava k prvnímu bossovi (patro 4) má trvat **12–15 minut**. Chceme hlavně zjistit, jestli tě baví smyčka „jít hlouběji, nebo se vrátit domů“ a jestli po smrti nebo návratu **sám chceš jít znovu dolů**.
+Testuješ **The Forgotten Cellar**, pixel-art extraction roguelite. Hra umí česky i anglicky, jazyk se přepíná v menu **Nastavení**. Jedna výprava k prvnímu bossovi (patro 4) má trvat **12–15 minut**. Chceme hlavně zjistit, jestli tě baví smyčka „jít hlouběji, nebo se vrátit domů“ a jestli po smrti nebo návratu **sám chceš jít znovu dolů**.
 
 ## 1. Spuštění
 1. Rozbal ZIP, který ti poslal Tobias, kamkoli (třeba na plochu). Hra nepotřebuje instalaci ani Unity.

@@ -60,7 +60,7 @@ namespace TFC.Tests.PlayMode
             GameSession.StartRun();
             DescendTo(floor);
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
-            GameSession.Say("");
+            GameSession.Say(""); GameSession.Speak(null);
             yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
             yield return WaitDungeon();
             capFrame = int.MaxValue;
@@ -73,7 +73,7 @@ namespace TFC.Tests.PlayMode
             GameSession.NewGame(config, config.CharacterFor(who), Difficulty.Medium);
             GameSession.State.IntroSeen = true;
             GameSession.State.Coins = 63;
-            GameSession.Say(""); // hláška z minulého záběru
+            GameSession.Say(""); GameSession.Speak(null); // hláška z minulého záběru
             yield return SceneManager.LoadSceneAsync(SceneNames.Village);
             yield return WaitVillage(v => promoVillage = v);
             for (int i = 0; i < 20; i++) yield return null;
@@ -115,11 +115,28 @@ namespace TFC.Tests.PlayMode
 
         private int promoShotFrame = -1;
         private string promoShot;
-        private void StartShot(string name, float after) { promoShot = name; promoShotFrame = frame + Mathf.RoundToInt(after * Fps); }
+        private string promoClass;
+        private int captionEnd = -1;
+        private const float CaptionSeconds = 2.2f;
+
+        /// <summary>Začátek záběru. Při změně postavy ukáže její jméno; screenshot se vyfotí, až když zmizí.</summary>
+        private void StartShot(string name, float after)
+        {
+            if (promoClass != null)
+            {
+                Card(promoClass, 40, false, null, -174); // pod řečí postav, nad hotbarem
+                promoClass = null;
+                captionEnd = frame + Mathf.RoundToInt(CaptionSeconds * Fps);
+                after = Mathf.Max(after, CaptionSeconds + 0.2f);
+            }
+            promoShot = name;
+            promoShotFrame = frame + Mathf.RoundToInt(after * Fps);
+        }
 
         /// <summary>Volá se před každým snímkem (ShowcaseBeforeFrame).</summary>
         private void PromoBeforeFrame()
         {
+            if (captionEnd >= 0 && frame >= captionEnd) { Card(null, 0, false); captionEnd = -1; }
             if (promoShot == null || frame < promoShotFrame) return;
             pendingShot = promoShot;
             promoShot = null;
@@ -160,6 +177,7 @@ namespace TFC.Tests.PlayMode
             {
                 yield return OffCamera(Village("thief"));
                 yield return CardFor("You inherited a house.", 2f);
+                promoClass = "Thief";
                 StartShot("shot-7-yard", 0.5f);
                 yield return VillageWalk(promoVillage.Player, (Vector2)promoVillage.Player.transform.position + new Vector2(0, 2f), 0.2f, 2.6f);
                 yield return Idle(1.4f);
@@ -181,20 +199,24 @@ namespace TFC.Tests.PlayMode
                 yield return Boss(4f, 5f, "shot-3-mother-of-spiders");
 
                 yield return OffCamera(StartAs("archer", 3, 8, "elven", 7));
+                promoClass = "Archer";
                 yield return Fight(Crowd(), 4f, "shot-4-crypts");
                 yield return OffCamera(StartAs("knight", 1, 8, "elven", 8));
+                promoClass = "Knight";
                 yield return Boss(5f, 4.5f, "shot-5-bone-knight");
 
                 yield return OffCamera(StartAs("mage", 2, 12, "shadow", 11));
+                promoClass = "Mage";
                 yield return Fight(Crowd(), 4.5f, "shot-6-chapel");
                 yield return OffCamera(StartAs("mage", 1, 14, "shadow", 12));
                 yield return Boss(6f, 4f, "shot-8-archmage");
 
                 yield return CardFor("Die, and the cellar\nkeeps what you found.", 2.4f);
                 yield return OffCamera(StartAs("knight", 1, 18, "shadow", 13));
+                promoClass = "Knight";
                 yield return Boss(5f, 6f, "shot-9-dark-lord");
 
-                Card("The Forgotten Cellar 2", 54, true, "Four classes. Thirteen floors. One way home.");
+                Card("The Forgotten Cellar", 54, true, "Four classes. Thirteen floors. One way home.");
                 yield return Idle(4f);
                 Card(null, 0, false);
                 Assert.Greater(showcase.Frames, 30 * Fps, "trailer je moc krátký");
@@ -239,7 +261,7 @@ namespace TFC.Tests.PlayMode
         {
             autoShots = false;
             Loc.Set(Language.English);
-            const string title = "The\nForgotten\nCellar 2";
+            const string title = "The\nForgotten\nCellar";
             try
             {
                 yield return StartAs("knight", 1, 18, "shadow", 13);
@@ -253,12 +275,12 @@ namespace TFC.Tests.PlayMode
                 yield return null;
                 Vector2 wide = at + new Vector2(-1.4f, 0.1f);
                 yield return Art("hero-3840x2160", 3840, 2160, wide, 2.7f);
-                yield return Art("cover-1920x1080", 1920, 1080, wide + new Vector2(0, -0.6f), 3.1f, "The Forgotten Cellar 2", 62, -190);
-                yield return Art("itch-630x500", 630, 500, wide + new Vector2(0, -0.5f), 3.1f, "The Forgotten\nCellar 2", 66, -200);
+                yield return Art("cover-1920x1080", 1920, 1080, wide + new Vector2(0, -0.6f), 3.1f, "The Forgotten Cellar", 62, -190);
+                yield return Art("itch-630x500", 630, 500, wide + new Vector2(0, -0.5f), 3.1f, "The Forgotten\nCellar", 66, -200);
                 dg.Player.transform.position = at + new Vector2(-1.7f, -2.4f);
                 yield return null;
                 yield return Art("poster-1440x2160", 1440, 2160, at + new Vector2(-0.6f, -1.9f), 4.7f, title, 78, -260);
-                yield return Art("box-2160x2160", 2160, 2160, at + new Vector2(-0.6f, -1.2f), 3.9f, "The Forgotten\nCellar 2", 68, -240);
+                yield return Art("box-2160x2160", 2160, 2160, at + new Vector2(-0.6f, -1.2f), 3.9f, "The Forgotten\nCellar", 68, -240);
                 yield return Village("thief");
                 promoVillage.GoToVillage();
                 promoVillage.Player.Place(ToStall(promoVillage) + new Vector2(0, -1.5f));
