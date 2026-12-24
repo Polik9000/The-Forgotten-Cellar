@@ -361,7 +361,7 @@ namespace TFC.Tests.PlayMode
 
         /// <summary>Hra odešla na pozadí uprostřed souboje s bossem: ten nesmí mít po návratu zase plné životy, hráč je taky nemá.</summary>
         [UnityTest]
-        public IEnumerator UnfinishedBoss_KeepsHisWounds_AndPauseReplacesTheInventory()
+        public IEnumerator UnfinishedBoss_KeepsHisWounds_AndPauseReplacesTheInventory([Values(4, 8)] int floor)
         {
             string path = System.IO.Path.Combine(Application.temporaryCachePath, "tfc_wounded_test.json");
             GameSession.Saves = new SaveFile(path);
@@ -370,12 +370,14 @@ namespace TFC.Tests.PlayMode
                 GameSession.NewGame(config);
                 GameSession.FinishIntro();
                 GameSession.StartRun();
-                while (!GameSession.State.Run.IsBossFloor) Assert.IsTrue(GameSession.Descend());
+                while (GameSession.State.Run.Floor < floor) { GameSession.State.Run.DefeatBoss(); Assert.IsTrue(GameSession.Descend()); }
                 yield return Load(SceneNames.Dungeon);
                 var d = Object.FindAnyObjectByType<DungeonBootstrap>();
                 d.Player.Invulnerable = true;
-                d.Enemies[0].TakeDamage(d.Enemies[0].MaxHp * 0.6f, Vector2.zero);
-                float hp = d.Enemies[0].Hp;
+                // kostěný rytíř (patro 8) se po poslední ráně jen rozpadne a zase vstane
+                d.Enemies[0].TakeDamage(d.Enemies[0].MaxHp * (floor == 8 ? 50f : 0.6f), Vector2.zero);
+                float hp = Mathf.Max(d.Enemies[0].Hp, 0.1f);
+                Assert.IsFalse(GameSession.State.Run.BossDefeated);
                 d.Hud.OpenInventory();
                 d.SendMessage("OnApplicationPause", true);
                 Assert.IsTrue(d.Pause.IsOpen, "po návratu by hra běžela za otevřeným batohem");

@@ -177,8 +177,8 @@ namespace TFC.Game
             p.drops = Pickup.All.Select(d => new DropProgress { item = d.item != null ? d.item.Id : "", coins = d.coins, x = d.transform.position.x, y = d.transform.position.y }).ToArray();
             if (IsBossArena)
             {
-                // boss začne na svém místě, ale s životy, které mu zbyly; pomocníci a vajíčka zmizí
-                p.enemies = Enemies.Where(e => e != null && e.Hp > 0 && e.Definition.IsBoss && e.SpawnIndex == 0).Select(e => new EnemyProgress { index = 0, id = e.Definition.Id, hp = e.Hp }).ToArray();
+                // boss začne na svém místě, ale s životy, které mu zbyly; pomocníci a vajíčka zmizí. Rozpadlý kostěný rytíř má nulu a žije dál.
+                p.enemies = Enemies.Where(e => e != null && e.Definition.IsBoss && e.SpawnIndex == 0).Select(e => new EnemyProgress { index = 0, id = e.Definition.Id, hp = e.Hp }).ToArray();
                 return p;
             }
             p.rooms = Layout.Rooms.Where(r => Map.Memory.IsVisited(r.Id)).Select(r => r.Id).ToArray();

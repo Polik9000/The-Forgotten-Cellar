@@ -66,7 +66,8 @@ namespace TFC.Game
         /// <summary>Výška tlačítka v okně. Na telefonu vyšší, aby se dalo trefit prstem.</summary>
         public static float ButtonHeight => UiInput.Touch ? 40f : 30f;
         /// <summary>Horní pruh okna s nadpisem a odstup od okrajů a mezi tlačítky.</summary>
-        public const float Header = 62f, Margin = 20f, Gap = 12f;
+        public static float Header => UiInput.Touch ? 78f : 62f;
+        public const float Margin = 20f, Gap = 12f;
         /// <summary>O kolik je dotyková plocha tlačítka větší než jeho obrázek.</summary>
         private const float TouchReach = 5f;
 
