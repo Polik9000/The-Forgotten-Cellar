@@ -15,7 +15,7 @@ Všechno je jen připravené. Nic se nikam nenahrálo a workflow ještě nikdy n
 Podmínky se mění, před registrací si je u obchodu přečti znovu.
 
 ## Než cokoli zveřejníš
-- [ ] Souhlas kamaráda s použitím hudby a jméno, pod jakým chce být uvedený (zatím není ve hře ani v textech, místo je označené `[AUTOR HUDBY]`).
+- [ ] Jméno nebo přezdívka autora hudby. Souhlas s použitím už je (24. 12. 2026), v textech je zatím místo označené `[AUTOR HUDBY]`.
 - [ ] Rozhodnout cenu. Doporučuju zdarma, na itch.io s dobrovolným příspěvkem.
 - [ ] Věk: pokud ti není 18, založ účty s rodičem. U Microsoft Store jsem nejnižší věk neověřil.
 - [ ] Přiznat použití AI (viz níže).

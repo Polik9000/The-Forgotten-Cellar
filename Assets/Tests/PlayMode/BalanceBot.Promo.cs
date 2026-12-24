@@ -115,28 +115,11 @@ namespace TFC.Tests.PlayMode
 
         private int promoShotFrame = -1;
         private string promoShot;
-        private string promoClass;
-        private int captionEnd = -1;
-        private const float CaptionSeconds = 2.2f;
-
-        /// <summary>Začátek záběru. Při změně postavy ukáže její jméno; screenshot se vyfotí, až když zmizí.</summary>
-        private void StartShot(string name, float after)
-        {
-            if (promoClass != null)
-            {
-                Card(promoClass, 40, false, null, -174); // pod řečí postav, nad hotbarem
-                promoClass = null;
-                captionEnd = frame + Mathf.RoundToInt(CaptionSeconds * Fps);
-                after = Mathf.Max(after, CaptionSeconds + 0.2f);
-            }
-            promoShot = name;
-            promoShotFrame = frame + Mathf.RoundToInt(after * Fps);
-        }
+        private void StartShot(string name, float after) { promoShot = name; promoShotFrame = frame + Mathf.RoundToInt(after * Fps); }
 
         /// <summary>Volá se před každým snímkem (ShowcaseBeforeFrame).</summary>
         private void PromoBeforeFrame()
         {
-            if (captionEnd >= 0 && frame >= captionEnd) { Card(null, 0, false); captionEnd = -1; }
             if (promoShot == null || frame < promoShotFrame) return;
             pendingShot = promoShot;
             promoShot = null;
@@ -145,7 +128,6 @@ namespace TFC.Tests.PlayMode
         /// <summary>Titulek přes celou obrazovku.</summary>
         private void Card(string text, float size, bool black, string small = null, float y = 0)
         {
-            captionEnd = -1; // časovač popisku postavy nesmí smazat další titulek
             if (promoCard != null) Object.DestroyImmediate(promoCard.gameObject);
             if (text == null) return;
             promoCard = UiKit.MakeCanvas("PromoCard", Camera.main, 9000);
@@ -158,9 +140,10 @@ namespace TFC.Tests.PlayMode
             }
         }
 
-        private IEnumerator CardFor(string text, float seconds)
+        private IEnumerator CardFor(string text, float seconds, float size = 34)
         {
-            Card(text, 34, true);
+            GameSession.PlayerHp = GameSession.Stats.MaxHp; // pod titulkem běží dál minulý souboj
+            Card(text, size, true);
             yield return Idle(seconds);
             Card(null, 0, false);
         }
@@ -178,14 +161,14 @@ namespace TFC.Tests.PlayMode
             {
                 yield return OffCamera(Village("thief"));
                 yield return CardFor("You inherited a house.", 2f);
-                promoClass = "Thief";
                 StartShot("shot-7-yard", 0.5f);
                 yield return VillageWalk(promoVillage.Player, (Vector2)promoVillage.Player.transform.position + new Vector2(0, 2f), 0.2f, 2.6f);
-                yield return Idle(2.2f);
+                yield return Idle(1.4f);
                 yield return CardFor("And everything beneath it.", 2.5f);
 
                 yield return OffCamera(StartAs("thief", 4, 6, null, 3));
                 yield return Fight(Crowd(), 5f, "shot-1-cellar");
+                yield return CardFor("Go deeper, or go home?", 2.2f);
 
                 yield return OffCamera(Village("thief"));
                 promoVillage.GoToVillage();
@@ -195,26 +178,25 @@ namespace TFC.Tests.PlayMode
                 yield return VillageWalk(promoVillage.Player, ToStall(promoVillage), 0.3f, 4f);
                 yield return Idle(1.2f);
 
-                yield return CardFor("Go deeper, or go home?", 2.2f);
+                yield return CardFor("Thief", 1.6f, 54);
                 yield return OffCamera(StartAs("thief", 2, 6, null, 4));
                 yield return Boss(4f, 5f, "shot-3-mother-of-spiders");
 
+                yield return CardFor("Archer", 1.6f, 54);
                 yield return OffCamera(StartAs("archer", 3, 8, "elven", 7));
-                promoClass = "Archer";
                 yield return Fight(Crowd(), 4f, "shot-4-crypts");
+                yield return CardFor("Knight", 1.6f, 54);
                 yield return OffCamera(StartAs("knight", 1, 8, "elven", 8));
-                promoClass = "Knight";
                 yield return Boss(5f, 4.5f, "shot-5-bone-knight");
 
+                yield return CardFor("Mage", 1.6f, 54);
                 yield return OffCamera(StartAs("mage", 2, 12, "shadow", 11));
-                promoClass = "Mage";
                 yield return Fight(Crowd(), 4.5f, "shot-6-chapel");
                 yield return OffCamera(StartAs("mage", 1, 14, "shadow", 12));
                 yield return Boss(6f, 4f, "shot-8-archmage");
 
                 yield return CardFor("Die, and the cellar\nkeeps what you found.", 2.4f);
                 yield return OffCamera(StartAs("knight", 1, 18, "shadow", 13));
-                promoClass = "Knight";
                 yield return Boss(5f, 6f, "shot-9-dark-lord");
 
                 Card("The Forgotten Cellar", 54, true, "Four classes. Thirteen floors. One way home.");

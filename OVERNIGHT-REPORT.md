@@ -41,7 +41,7 @@ Tvoje vlastní změny v `ProjectSettings.asset` a `The-Forgotten-Cellar.slnx` js
 **Neověřené:** workflow na GitHubu nikdy neběžel, zkontrolovaný je jen zápis YAML. Hard nikdo nedohrál.
 
 ## 3. Otevřená rozhodnutí
-Všechna jsou v `BLOCKED.md`, první sekce, i s doporučením. Nejdůležitější před zveřejněním: souhlas a jméno autora hudby, cena a statistiky Unity.
+Všechna jsou v `BLOCKED.md`, první sekce, i s doporučením. Nejdůležitější před zveřejněním: jméno autora hudby (souhlas už je), cena a statistiky Unity.
 
 ## 4. Co můžeš udělat jen ty
 1. Založit účty na itch.io a v Microsoft Partner Center.
@@ -66,6 +66,6 @@ https://claude.ai/code/session_01Q3Y6Pj2XjWsrvyw6ZwCz9b
 
 ## Doplněk 24. 12. dopoledne
 
-- Trailer ukazuje při změně postavy její jméno. Název je všude v propagaci a textech jen **The Forgotten Cellar**, bez dvojky.
+- Trailer uvádí každou postavu černým titulkem před jejím soubojem. Název je všude v propagaci a textech jen **The Forgotten Cellar**, bez dvojky.
 - Hra už neukazuje prázdný panel řeči, když není co říct (`HudController`). EditMode 630/630, vybrané PlayMode testy 19/19, Windows build obnovený.
 - Zkušební APK je na GitHubu jako koncept release „The Forgotten Cellar – Android test“. Vidí ho jen lidé s právem zápisu do repozitáře. Je to build z 11:16, bez opravy panelu.

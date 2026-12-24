@@ -12,7 +12,7 @@
 
 **Před zveřejněním rozhodni** (postup je v `release/README.md`)
 
-3. **Hudba:** potřebuješ kamarádův souhlas a jméno do titulků. Ve hře zatím uvedený není. Doporučení: napsat mu a jméno přidat do hlavního menu i na stránku v obchodě.
+3. **Hudba:** kamarád s použitím souhlasí, udělal ji pro hru na požádání (potvrzeno 24. 12. 2026). Zbývá jen jméno nebo přezdívka do titulků, ve hře zatím uvedený není.
 4. **Věk a účty:** itch.io chce 18 let nebo souhlas rodiče. U Microsoft Store jsem hranici neověřil.
 5. **Cena:** zdarma, dobrovolný příspěvek, nebo placená. Doporučení: zdarma na itch.io a nejdřív sbírat ohlasy.
 6. **Steam** stojí 100 USD za hru. Doporučení: počkat, jak se hra chytne jinde.
