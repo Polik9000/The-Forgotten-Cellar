@@ -1,61 +1,65 @@
-# OVERNIGHT-REPORT: rozšíření za MVP, 22. 12. 2026
+# OVERNIGHT-REPORT: vyvážení, mobil a příprava vydání, 24. 12. 2026
 
-Větev `overnight/2026-12-22-expansion` (z `feature/cestina-nastaveni-sloupy`, PR #6), draft PR tamtéž, nic není mergnuté. Report z předchozí noci je v historii gitu.
+Větev `overnight/2026-12-24` (z `feature/plna-hra`), jen lokální commity. Nic se nepushlo, nemergnulo ani nikde nezveřejnilo. Zpráva z minulé noci je v historii gitu.
 
 **Výsledek**
-- **TODO.md:** 81 → **110** odškrtnutých bodů, otevřených zbývá 6 (3 v položce 15 a 3 mimo kritickou cestu potřebují lidi).
-- **EditMode testy:** 448 → **536 / 536**, 0× `error CS`.
-- **PlayMode testy** (smyčka hry, menu, nepřátelé): **37 / 37**.
-- Běh skončil dřív než po 8 hodinách, protože Tobias potřeboval vypnout počítač.
+- **Vyvážení je hotové:** na Medium dohraje hru každá třída a stát u bosse nestačí. Měřil to bot, ne člověk.
+- **Mobil:** APK je hotové (65 MB, `Builds/Android/TheForgottenCellar2.apk`), jen na šířku, a běží v emulátoru. Na opravdovém telefonu ho ještě nikdo nezkoušel.
+- **Koncept:** žádná celá část A1–A9 nechybí, pár menších věcí jsem doplnil. Na GitHubu nejsou žádná issues.
+- **Vydání:** workflow, balíček pro Microsoft Store, texty, obrázky a trailer jsou připravené. Začni v `release/README.md`.
+- **Steam se platí** (100 USD za hru), takže pro něj nic připravené není. itch.io a Microsoft Store jsou zdarma.
 
-## 1. Hotovo
-1. **Vyvážení sklepa.** Změřil jsem 17 úprav a **žádnou nenechal**: každá porušila aspoň jednu z tvých dvou podmínek. První kandidát na seedech 1–5 prošel, ale na nových seedech porazil bosse bez uhýbání ve 3 z 10 výprav. Nejbližší variantu a doporučení najdeš v `BLOCKED.md`, bod 1.
-2. **Rychlost střely pavouka** je v `Spider.asset` (`shotSpeed`). Při kontrole vyšlo najevo, že v souboru chyběla a hodnota žila jen v kódu, stejně jako čísla nových skillů. Doplnil jsem je a přidal test, který to hlídá u všech datových assetů. Zvukové sloty jsou beze změny.
-3. **Rytíř:** výběr postavy po New Game, vlastní asset, Starý meč, vlastní první stránka intra, předběžný sprite.
-4. **The Elven Crypts:** patra 5–7, šest nepřátel (kostlivec voják a lučištník, sliz, duch, hrobník, mimik), 4 šablony místností a aréna, boss Kostěný rytíř na patře 8. Z arény Matky pavouků vede cesta dolů, domů se jde ze startovní místnosti každého patra.
-5. **Postup z A8:** skilly Chůze a Lootění, šest druhů run ve třech stupních a runotepec ve vesnici.
-6. **Grafika** je předběžná, seznam je v `docs/art-brief.md`, část F. Zloděj, Martin, UI rámy, tilemapa, místnosti sklepa ani scény se nezměnily (ověřeno porovnáním s výchozí větví).
-7. **Ladicí log a `docs/playtest.md`** popisují nové události.
+## 1. Změněné soubory
+| Oblast | Kde |
+|---|---|
+| Dotykové ovládání | `Assets/Scripts/MVP/UI/TouchControls.cs`, `Core/KeyHints.cs`, ikony `Assets/Textury/UI/Touch_*.png` |
+| Buildy | `Assets/Editor/BuildTools.cs` (APK, OpenGL ES místo Vulkanu, se kterým hra v emulátoru padala, verze z příkazové řádky, chyba buildu vrátí kód 1) |
+| Vyvážení | `Assets/Data/Enemies`, `Floors`, `TrapConfig.asset`, `Assets/Editor/ContentTools.cs` |
+| Doplnění podle konceptu | skill Obrana přidává obranu, netopýři chodí po víc kusech, Zlodějské oko ukáže mimika na mapě, opravený text deníku |
+| Bot a nahrávání | `Assets/Tests/PlayMode/BalanceBot*.cs` (nový `BalanceBot.Promo.cs`) |
+| Vydání | `.github/workflows/release.yml`, `release/` |
+| Dokumentace | `README.md` (přepsaný na dvojku), `docs/balance-bot-2026-12-24.md`, `docs/playtest.md`, `docs/art-brief.md`, `BLOCKED.md`, `TODO.md` |
 
-Cestou opravené chyby:
-- Nepřítel, kterého v jednom snímku dorazila rána a hoření, umřel dvakrát (dvojí XP a kořist).
-- Dlouhý seznam u Martina přetékal z okna, teď se posouvá kolečkem.
-- Po návratu z výběru postavy zůstal na tlačítku nápis „Přepsat hru?“.
+**Mimo repozitář:** v Unity přibyl modul Android (po tvém potvrzení). V emulátoru zůstala nainstalovaná hra.
+
+Tvoje vlastní změny v `ProjectSettings.asset` a `The-Forgotten-Cellar.slnx` jsem necommitoval. `CLAUDE.md` pořád tvrdí, že README je zastaralé; nesahal jsem na to, tu větu můžeš smazat.
 
 ## 2. Jak bylo ověřeno
-Unity 6000.3.14f1, batch mód:
-- `Unity.exe -batchmode -nographics -projectPath . -runTests -testPlatform EditMode`: 536 / 536.
-- Totéž s `-testPlatform PlayMode` a filtrem `GameLoopSmokeTest;MenuTests;EnemyCounterplayTests`: 37 / 37.
-- Vyvážení měřil `BalanceBot`, čísla jsou v `docs/balance-bot-2026-12-22.md`, běh 4.
-- Vzhled obrazovek jsem prošel na snímcích ze hry (výběr postavy, krypty, nepřátelé, runotepec, inventář).
-- **Windows build:** Development build prošel (`Succeeded, errors=0`) a leží v `Builds/Windows`, takže ho spustí zástupce na ploše. Otisk `TheForgottenCellar2.exe` je stejný jako předtím. Hru z buildu jsem nespouštěl.
+| Kontrola | Výsledek |
+|---|---|
+| EditMode (`-runTests -testPlatform EditMode`) | 630 / 630 |
+| PlayMode, všechny třídy `*Tests` | 80 / 80 |
+| `GameLoopSmokeTest` | 4 / 4 |
+| Kampaně bota na Medium | 13 ze 13 dohráno (zloděj, rytíř, mág 3 ze 3, lukostřelec 4 ze 4) |
+| Kampaně na Easy / Hard | 8 z 8 / 0 ze 7, bot tam došel na patro 12–13 |
+| Stání u bosse | 0 výher ze 100, s uhýbáním 100 ze 100 |
+| Windows build | prošel, `TheForgottenCellar2.exe` má stejný otisk jako dřív |
+| Balíček MSIX | zabalil se lokálně se zkušebními údaji, do Store se neposílal |
+| Trailer | 49 s, 1920×1080, zvuk v každé vteřině; `Builds/Promo/trailer.mp4` (není v gitu) |
+| Android | emulátor Pixel 7, Android 16: menu, výběr postavy, intro, dvorek, vesnice, barák, inventář, sestup do sklepa, útok, kouzlo, pauza a návrat z pozadí fungují, žádná chyba v logu, 289 MB paměti. **Nezkoušel jsem** souboj s nepřítelem, truhlu ani plynulost |
+
+**Neověřené:** workflow na GitHubu nikdy neběžel, zkontrolovaný je jen zápis YAML. Hard nikdo nedohrál.
 
 ## 3. Otevřená rozhodnutí
-Všechna jsou v `BLOCKED.md`, první sekce, i s možnostmi a doporučením. Nejdůležitější:
-1. vyvážení sklepa (bod 1),
-2. z arény sklepa vede cesta jen dolů (bod 2),
-3. schopnosti na pravém tlačítku, tedy blok a úskok (bod 3).
+Všechna jsou v `BLOCKED.md`, první sekce, i s doporučením. Nejdůležitější před zveřejněním: souhlas a jméno autora hudby, cena a statistiky Unity.
 
-## 4. Čeká na ruční test v Play módu
-1. **Výběr postavy:** obě třídy myší, rytíř je pomalejší, ale víc vydrží.
-2. **Krypty:** jestli každý nepřítel nutí hrát jinak a jestli je poznat, co dělá (štít, natažený luk, zhmotnění ducha, zaříkávání hrobníka).
-3. **Kostěný rytíř:** jestli hráč sám pochopí, k čemu je urna.
-4. **Runy:** jestli je jejich účinek v boji vidět a jestli je okno runotepce srozumitelné.
-5. **Skilly Chůze a Lootění:** jestli rostou přiměřeně rychle.
+## 4. Co můžeš udělat jen ty
+1. Založit účty na itch.io a v Microsoft Partner Center.
+2. Vložit licenci Unity a klíče do nastavení GitHubu (seznam v `release/README.md`).
+3. Pushnout větev a otevřít PR (text níž).
+4. Smazat uloženou hru, jestli chceš čistý start. Nesmazal jsem ji, bez dozoru nic nemažu.
+5. Doinstalovat v Unity Hubu Android SDK a OpenJDK, jestli chceš stavět další APK (`BLOCKED.md`, bod 1).
+6. **Zahrát si:** dům a vesnice, tma v kapli, souboj s učitelem a s pánem zla, příběh, hlasitost hudby, obtížnosti a hlavně dotykové ovládání na opravdovém telefonu.
 
-Nejrychlejší cesta do krypt je porazit Matku pavouků. Zkratka pro testování ve hře není.
+## Text pro PR
+**Název:** Závěrečné vyvážení, dotykové ovládání a příprava vydání
 
-## 5. Co může udělat jen Tobias
-- Playtest s lidmi podle `docs/playtest.md`.
-- Odsouhlasit předběžná čísla (tabulka v `BLOCKED.md`).
-- Předělat předběžnou grafiku a vymyslet rytíři jméno.
-- Zkontrolovat draft PR a rozhodnout o sloučení (#5, pak #6, pak tenhle).
+Staví na #8. Dokončuje poslední bod plné hry (vyvážení) a připravuje vydání.
+- Každá třída dohraje Medium, stát u bosse nestačí (`docs/balance-bot-2026-12-24.md`)
+- Dotykové ovládání a build pro Android, jen na šířku
+- Ručně spouštěný workflow: testy, Windows ZIP, MSIX, volitelně APK a itch.io
+- Texty, obrázky a trailer pro obchody, návod v `release/README.md`
 
-## 6. Změněné soubory
-Proti `feature/cestina-nastaveni-sloupy`:
-- **Pravidla (`TFC.Core`):** `DungeonPlan`, `RunState`, `EnemySpawnPlanner`, `ShieldGuard`, `GhostForm`, `ReviveRitual`, `BoneRevival`, `SkillSet`, `LootLuck`, `LootTable`, `Rune`, `RuneEffects`, `Runesmith`, `PlaytestJournal`, `CzechTexts`.
-- **Hra:** `BossBrain`, `BoneKnightAI`, mozky šesti nepřátel, `EnemyController`, `DungeonBootstrap`, `GameSession`, `CharacterWindow`, `RunesmithUI`, `ShopUI`, `UiKit`, `HudController`, `VillageBootstrap`.
-- **Data:** `Assets/Data/{Characters,Layers,Enemies,Floors,Items,Loot}`, `RuneConfig.asset`, `SkillConfig.asset`, `GameConfig.asset`.
-- **Nástroje v editoru:** `ContentTools`, `AssetKit`, `RoomTools`, `ArtTools`; grafika `tools/art/pixelart.js`.
-- **Testy:** `CharacterTests`, `CryptAssetTests`, `CryptMechanicsTests`, `RuneTests`, `DataAssetTests` a rozšířené stávající, `BalanceBot`.
-- **Dokumenty:** `TODO.md`, `BLOCKED.md`, `PROGRESS.md`, `docs/playtest.md`, `docs/art-brief.md`, `docs/balance-bot-2026-12-22.md`.
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01Q3Y6Pj2XjWsrvyw6ZwCz9b
