@@ -31,6 +31,13 @@
 | A4: jména postav | rytíř a lukostřelec ho nemají | vymyslet, pole `displayName` v `Assets/Data/Characters` |
 | A6: arcimág ve 2. fázi kouzlí tvoje kouzla | umí jen tři z nich | nechat |
 
+### Drobnosti z revize 24. 12., které zůstaly
+- **Schody do sklepa** jsou vidět hlavně díky šipce, samotné splývají s podlahou.
+- **Rytíř a lukostřelec nemají jméno**, na rozdíl od zloděje a mága. Jména musíš dodat ty.
+- **Kolemjdoucí ve vesnici** můžou na chvíli zakrýt hráče.
+- **Mezery mezi tlačítky hlavní nabídky** jsou ve scéně, ruční úprava scény je na tobě.
+- **Pokračování v kobce** si nepamatuje zapálené pochodně, kosti a rozbité štíty.
+
 ## Plná hra podle části A (větev `feature/plna-hra`, od 23. 12. 2026): co jsem zvolil
 Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 

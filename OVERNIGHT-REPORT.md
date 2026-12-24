@@ -35,7 +35,7 @@ Tvoje vlastní změny v `ProjectSettings.asset` a `The-Forgotten-Cellar.slnx` js
 | Stání u bosse | 0 výher ze 100, s uhýbáním 100 ze 100 |
 | Windows build | prošel, `TheForgottenCellar2.exe` má stejný otisk jako dřív |
 | Balíček MSIX | zabalil se lokálně se zkušebními údaji, do Store se neposílal |
-| Trailer | 49 s, 1920×1080, zvuk v každé vteřině; `Builds/Promo/trailer.mp4` (není v gitu) |
+| Trailer | 55 s, 1920×1080, zvuk v každé vteřině; `Builds/Promo/trailer.mp4` (není v gitu) |
 | Android | emulátor Pixel 7, Android 16: menu, výběr postavy, intro, dvorek, vesnice, barák, inventář, sestup do sklepa, útok, kouzlo, pauza a návrat z pozadí fungují, žádná chyba v logu, 289 MB paměti. **Nezkoušel jsem** souboj s nepřítelem, truhlu ani plynulost |
 
 **Neověřené:** workflow na GitHubu nikdy neběžel, zkontrolovaný je jen zápis YAML. Hard nikdo nedohrál.
@@ -66,6 +66,6 @@ https://claude.ai/code/session_01Q3Y6Pj2XjWsrvyw6ZwCz9b
 
 ## Doplněk 24. 12. dopoledne
 
-- Trailer uvádí každou postavu černým titulkem před jejím soubojem. Název je všude v propagaci a textech jen **The Forgotten Cellar**, bez dvojky.
+- Trailer uvádí každou postavu šikmým barevným pruhem s velkou postavou a jménem. Název je všude v propagaci a textech jen **The Forgotten Cellar**, bez dvojky.
 - Hra už neukazuje prázdný panel řeči, když není co říct (`HudController`). EditMode 630/630, vybrané PlayMode testy 19/19, Windows build obnovený.
 - Zkušební APK je na GitHubu jako koncept release „The Forgotten Cellar – Android test“. Vidí ho jen lidé s právem zápisu do repozitáře. Je to build z 11:16, bez opravy panelu.
