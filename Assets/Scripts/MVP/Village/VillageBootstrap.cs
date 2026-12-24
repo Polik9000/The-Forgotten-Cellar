@@ -79,6 +79,7 @@ namespace TFC.Game
             GameCursor.Show(config);
             GameSession.Init(config);
             if (GameSession.State.IsOnRun) GameSession.ReturnToVillage();
+            GameSession.ClearStatuses(); // než se vesnice načetla, mohla hráče ve sklepě ještě chytit pavučina
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
             GameSession.UiOpen = false;
             cam = World.EnsureCamera(ViewHeight / 2f);

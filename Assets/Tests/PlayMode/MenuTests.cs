@@ -303,7 +303,7 @@ namespace TFC.Tests.PlayMode
 
         /// <summary>Z kobky do menu a zpátky: mrtvý nepřítel zůstane mrtvý, truhla vybraná, věci na zemi a hráč na svém místě.</summary>
         [UnityTest]
-        public IEnumerator Pause_SavesTheFloorInProgress_AndContinueReturnsToIt()
+        public IEnumerator Pause_SavesTheFloorInProgress_AndContinueReturnsToIt([Values(false, true)] bool byTheWall)
         {
             string path = System.IO.Path.Combine(Application.temporaryCachePath, "tfc_floor_test.json");
             GameSession.Saves = new SaveFile(path);
@@ -328,7 +328,8 @@ namespace TFC.Tests.PlayMode
                 int left = d.Chests[0].openContents().Count, coins = GameSession.State.Coins;
                 yield return null;
                 var room = d.Floor.Rooms.Values.First(r => r.Id != d.Layout.Start.Id);
-                d.Player.transform.position = World.RoomCenter(room.Node.Pos);
+                // těsně u zdi je řada dlaždic, po které se chodí, i když ji hra nebere jako volnou podlahu
+                d.Player.Place(byTheWall ? new Vector2(room.Interior.xMax + 0.6f, room.Interior.yMin + 0.5f) : (Vector2)World.RoomCenter(room.Node.Pos));
                 yield return null;
                 yield return null;
                 Vector2 at = d.Player.transform.position;

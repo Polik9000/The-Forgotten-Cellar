@@ -259,7 +259,7 @@ namespace TFC.Game
         }
 
         /// <summary>Doma jed ani pavučina nepůsobí (vesnice je netiká), proto se po návratu a smrti zruší.</summary>
-        private static void ClearStatuses()
+        public static void ClearStatuses()
         {
             StolenItem = null;
             curse = 0f;

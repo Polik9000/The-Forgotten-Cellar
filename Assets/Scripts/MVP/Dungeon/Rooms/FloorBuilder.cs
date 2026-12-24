@@ -70,6 +70,13 @@ namespace TFC.Game
         public static Vector2Int CellOf(Vector2 worldPos) => new Vector2Int(Mathf.FloorToInt(worldPos.x), Mathf.FloorToInt(worldPos.y));
         public bool IsPassable(Vector2 worldPos) => Passable.Contains(CellOf(worldPos));
 
+        /// <summary>Může tu stát hráč? Na rozdíl od <see cref="IsPassable"/> i na okrajové řadě dlaždic podél zdi.</summary>
+        public bool CanStand(Vector2 worldPos)
+        {
+            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (IsPassable(worldPos + new Vector2(dx, dy))) return true;
+            return false;
+        }
+
         /// <summary>Otisk postaveného patra (dlaždice podlahy a chodeb), pro porovnání v testech.</summary>
         public string Signature()
         {

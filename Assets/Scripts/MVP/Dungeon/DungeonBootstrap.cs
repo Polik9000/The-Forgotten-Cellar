@@ -216,10 +216,10 @@ namespace TFC.Game
                     return;
                 }
                 OpenArenaExit();
-                if (Floor.IsPassable(at)) Player.transform.position = at;
+                if (Floor.CanStand(at)) Player.Place(at);
                 return;
             }
-            if (Floor.IsPassable(at)) Player.transform.position = at;
+            if (Floor.CanStand(at)) Player.Place(at);
             foreach (var e in Enemies.ToList())
             {
                 var was = System.Array.Find(p.enemies, x => x.index == e.SpawnIndex && x.id == e.Definition.Id);
