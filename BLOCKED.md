@@ -3,7 +3,7 @@
 ## Noc 2026-12-24 (větev `overnight/2026-12-24`): co čeká na tebe
 
 **Bez tebe to nešlo**
-1. **APK a test v emulátoru.** Unity nemá modul pro Android. Instalaci jsem spustil, ale okno Windows s žádostí o práva správce nikdo nepotvrdil (chyba 1223). Kód je připravený: dotykové ovládání, jen na šířku, `BuildTools.BuildAndroid`. APK se ale nikdy nesestavilo.
+1. **APK a test v emulátoru.** Unity nemá modul pro Android. Instalace běží od 24. 12. ráno, stav je v OVERNIGHT-REPORT.md. Kód je připravený: dotykové ovládání, jen na šířku, `BuildTools.BuildAndroid`. APK se ale nikdy nesestavilo.
    - Co udělat: Unity Hub → Installs → 6000.3.14f1 → Add modules → Android Build Support i s SDK/NDK a OpenJDK (asi 2,8 GB stažení, 10 GB na disku), nebo příkaz `"C:/Program Files/Unity Hub/Unity Hub.exe" -- --headless install-modules --version 6000.3.14f1 --module android --childModules` a potvrdit okno.
    - Potom: `Unity.exe -batchmode -quit -projectPath . -buildTarget Android -executeMethod TFC.EditorTools.BuildTools.BuildAndroid`, výsledek je `Builds/Android/TheForgottenCellar2.apk`.
 2. **Smazání uložené hry pro čistý start.** V noci jsem ji nechal být, bez dozoru nic nemažu. Stačí New Game, nebo smazat `save.json` a `save.json.bak` v `%USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\`.
@@ -50,9 +50,9 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Stínová kaple (patra 9–12):** od patra 9 roste síla nepřátel o 8 % za patro místo 20 % (`DifficultyConfig.deepFrom/deepMultiplier`), jinak by na patře 12 byli skoro osmkrát silnější než na začátku. Hlad tam ubývá 2,2–2,5×, studna je na patře 10.
 - **Tma:** hráč vidí 3,2 dlaždice kolem sebe, s lucernou (Martin, 30 mincí, stačí ji nosit) nebo s kouzlem Světlo 5. Pochodně hoří asi dvě z pěti, ostatní jde zapálit klávesou F. V aréně učitele tma není.
 - **Slabiny nepřátel kaple jsou bonus, ne podmínka:** golema zraní každá rána aspoň z 35 %, těžký úder a led víc. Stín jde trefit všude, kam hráč vidí, na silném světle dostává 1,5×.
-- **Učitelé:** 330–430 HP, dvě fáze, mezi obyčejnými ranami střídají zvláštní útoky. Arcimág ve druhé fázi kouzlí jen to, co hráč umí (jinak ohnivou kouli). Ukradená věc se vrátí zásahem, smrtí šéfa cechu i smrtí hráče.
+- **Učitelé:** 280–380 HP *(sníženo 24. 12. 2026)*, dvě fáze, mezi obyčejnými ranami střídají zvláštní útoky. Arcimág ve druhé fázi kouzlí jen to, co hráč umí (jinak ohnivou kouli). Ukradená věc se vrátí zásahem, smrtí šéfa cechu i smrtí hráče.
 - **Měření botem (výbava z kaple, skilly 11, jen začáteční schopnosti, Medium):** kdo jen stojí a bije, s žádným učitelem nevyhraje (0 z 26), kdo uhýbá, vyhraje skoro vždycky (25 z 26).
-- **Kostěný trůn (patro 13):** jen aréna s pánem zla, 400 HP. Prsten při příchodu zahojí rány a doplní manu, protože se tam jde rovnou od učitele (koncept to neuvádí).
+- **Kostěný trůn (patro 13):** jen aréna s pánem zla, 350 HP *(24. 12. 2026, dřív 400)*. Prsten při příchodu zahojí rány a doplní manu, protože se tam jde rovnou od učitele (koncept to neuvádí).
 - **Vyvolaní bossové** mají 70, 85 a 100 HP a vlastní sílu (`Assets/Data/Summons`). Matka pavouků umí všechno, Kostěný rytíř nemá urnu a podruhé nevstane, učitel nemá druhou fázi. Pán zla se přes každého doléčí nejvýš o 10 % svých životů.
 - **Propast** stojí 4 životy bez ohledu na obranu a prsten vrátí hráče na nejbližší pevné místo, rovnou nezabíjí. Úskokem se dá přeskočit. Mosty mezi ostrůvky se přesouvají po 9 s a vždycky se dá dojít všude.
 - **Měření botem (výbava z kaple, skilly 12, čtyři lektvary, Medium):** kdo stojí a bije, nevyhraje (0 z 24), kdo uhýbá, vyhraje 23 z 24. Nejtěžší to má zloděj.
@@ -62,7 +62,7 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Hudba** je od Tobiasova kamaráda: základ a melodie, 32 s, které se dají hrát přes sebe. V menu hraje jen základ, v intru se přidá melodie, ve vesnici je melodie s tichým základem, v kobce tišší základ a u bosse obojí naplno. Poměry a rychlost přelévání jsou v `GameConfig` → `audio`. Další skladby: přepsat `Assets/Hudba/Zaklad.wav` a `Melodie.wav` stejně dlouhými soubory. *(Zbývá: jméno autora do titulků a jeho souhlas, až se hra bude zveřejňovat.)*
 - **Zvuky** (`Assets/Zvuky`) jsou předběžné ze skriptu `tools/audio/sfx.js`, stačí je přepsat vlastním WAV stejného jména.
 - **Vesnice:** dovnitř se chodí jen do hráčova baráku. Ostatní stojí před svým domem, jinak by byl nákup po každé výpravě samé přecházení. Po nové hře se začíná na cestě, po návratu, smrti a Continue doma. Domy kreslí `tools/art/pixelart.js`, polohy domů, věcí a trasy obyvatel jsou v `TownLayout`.
-- **Kamenný golem** má míň životů a tenčí kůži (11 HP, brnění 0,35, rána 3,6). S původními čísly na něj slabší zbraň potřebovala kolem 40 zásahů a měl na svědomí víc než půlku smrtí botů.
+- *(Zrušeno 24. 12. 2026: chyba byla v botovi, který neuměl utéct z dopadu. Golem má zase 14 HP, brnění 0,6 a ránu 4,4.)* **Kamenný golem** má míň životů a tenčí kůži (11 HP, brnění 0,35, rána 3,6). S původními čísly na něj slabší zbraň potřebovala kolem 40 zásahů a měl na svědomí víc než půlku smrtí botů.
 - **Prsten zahojí rány po každém bossovi** (vstup do krypt, kaple a trůnní síně, `healsOnEntry` ve vrstvě). Koncept to neuvádí; bez toho se boti do kaple dostávali polomrtví a skoro nikdo hru nedohrál.
 
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)

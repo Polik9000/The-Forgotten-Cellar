@@ -520,7 +520,7 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 - [x] Komiksové intro, deníky, rozhovory se specialisty, konec. *(hotovo 23. 12. 2026)*
 
 ## 32. Zvuky a závěrečné vyvážení
-- [ ] Zvuky ze skriptu. Každá třída na Medium dohraje bez grindu, stát u bosse nestačí.
+- [x] Zvuky ze skriptu. Každá třída na Medium dohraje bez grindu, stát u bosse nestačí. *(24. 12. 2026, měřeno botem: `docs/balance-bot-2026-12-24.md`; obtížnost pro člověka vyzkouší uživatel)*
 
 ## 33. Opravdová vesnice `[A7]`
 - [x] Dvorek podle náčrtu (cesta, plot, pěšina, studna, barák), vnitřek baráku se vstupem do sklepa a vesnice s domy a cedulemi. *(hotovo 23. 12. 2026, `VillageWalkTests` celou cestu projde)*

@@ -49,7 +49,7 @@ Windows u nepodepsané hry ukáže varování a zapnuté Smart App Control ji za
 | Snímky 1920×1080 | `screenshots/` |
 
 ## C. GitHub Action
-`.github/workflows/release.yml` se spouští jen ručně: **Actions → Release → Run workflow**. Tlačítko se objeví až po mergi do `main`.
+`.github/workflows/release.yml` se spouští jen ručně: **Actions → Vydání → Run workflow**. Tlačítko se objeví až po mergi do `main`.
 Pustí testy, sestaví Windows verzi a udělá ZIP. MSIX přidá, když jsou vyplněné proměnné. APK a nahrání na itch.io jsou volitelné.
 
 **Settings → Secrets and variables → Actions:**

@@ -844,15 +844,19 @@ namespace TFC.Tests.PlayMode
         /// <summary>Dojde ke schodům a použije je (na tři pokusy). Hlásí true, když se scéna opravdu změnila.</summary>
         private IEnumerator UseExit(Interactable stairs, System.Action<bool> done)
         {
-            Assert.IsNotNull(stairs, "Chybí schody: patro " + GameSession.State.Run?.Floor + ", aréna " + dg.IsBossArena + ", mrtvý " + dead + ", snímek " + frame);
+            // propadlo ho shodilo o patro níž už při průzkumu: scéna je jiná, staré schody zmizely i s ní
+            if (dg == null && !dead) { done(true); yield break; }
+            Assert.IsTrue(stairs != null, "Chybí schody: patro " + GameSession.State.Run?.Floor + ", aréna " + dg.IsBossArena + ", mrtvý " + dead + ", snímek " + frame);
             var old = dg;
             bool left = false;
             yield return Goto(stairs.transform.position, stairs.radius * 0.6f, 40f);
             for (int attempt = 0; attempt < 3 && !left && !Stop; attempt++)
             {
+                if (old == null) { left = true; break; }
                 input.Interact();
                 yield return Tick();
                 yield return WaitSceneChange(old, ok => left = ok);
+                if (old == null) left = true; // scéna se vyměnila těsně po čekání (třeba propadlem), staré schody už nejsou
                 if (!left) yield return Goto(stairs.transform.position, 0.3f, 4f);
             }
             done(left);

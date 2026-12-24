@@ -107,6 +107,8 @@ jobs:
     if: ${{ vars.MSIX_IDENTITY_NAME != '' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          lfs: true # obrázky balíčku jsou v LFS
       - uses: actions/download-artifact@v8
         with:
           name: windows

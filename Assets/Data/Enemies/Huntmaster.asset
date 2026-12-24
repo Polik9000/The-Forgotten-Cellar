@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: huntmaster
   displayName: Master Hunter
-  maxHp: 330
-  dmg: 16
+  maxHp: 290
+  dmg: 15
   xp: 120
   speed: 2.4
   attackSpeed: 0
