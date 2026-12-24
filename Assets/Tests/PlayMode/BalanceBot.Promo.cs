@@ -145,6 +145,7 @@ namespace TFC.Tests.PlayMode
         /// <summary>Titulek přes celou obrazovku.</summary>
         private void Card(string text, float size, bool black, string small = null, float y = 0)
         {
+            captionEnd = -1; // časovač popisku postavy nesmí smazat další titulek
             if (promoCard != null) Object.DestroyImmediate(promoCard.gameObject);
             if (text == null) return;
             promoCard = UiKit.MakeCanvas("PromoCard", Camera.main, 9000);
@@ -180,8 +181,8 @@ namespace TFC.Tests.PlayMode
                 promoClass = "Thief";
                 StartShot("shot-7-yard", 0.5f);
                 yield return VillageWalk(promoVillage.Player, (Vector2)promoVillage.Player.transform.position + new Vector2(0, 2f), 0.2f, 2.6f);
-                yield return Idle(1.4f);
-                yield return CardFor("And everything beneath it.", 2f);
+                yield return Idle(2.2f);
+                yield return CardFor("And everything beneath it.", 2.5f);
 
                 yield return OffCamera(StartAs("thief", 4, 6, null, 3));
                 yield return Fight(Crowd(), 5f, "shot-1-cellar");
