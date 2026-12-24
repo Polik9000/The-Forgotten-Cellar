@@ -177,9 +177,9 @@ namespace TFC.Core
             { "The way up is open.", "Cesta nahoru je volná." },
             { "The way down is open.", "Cesta dolů je volná." },
             { "You died. The ring pulls you back home.", "Zemřel jsi. Prsten tě stahuje domů." },
-            { "You died. The ring pulls you back home, but the cellar keeps {0} item(s).", "Zemřel jsi. Prsten tě stahuje domů, ale sklep si nechá věci ({0})." },
+            { "You died. The ring pulls you back home. Your loot stays in the cellar.", "Zemřel jsi. Prsten tě stahuje domů. Kořist zůstala ve sklepě." },
             { "You quit during a run. The ring pulled you back home.", "Odešel jsi uprostřed výpravy. Prsten tě stáhl domů." },
-            { "You quit during a run, so the cellar kept {0} item(s).", "Odešel jsi uprostřed výpravy, takže si sklep nechal věci ({0})." },
+            { "You quit during a run, so your loot stayed in the cellar.", "Výprava skončila v půlce, kořist zůstala ve sklepě." },
 
             // ---------- vesnice a obchod ----------
             { "F: Descend into the cellar", "F: Sestoupit do sklepa" },

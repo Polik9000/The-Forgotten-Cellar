@@ -146,7 +146,7 @@ namespace TFC.Game
             if (State.Suspended != null) Resume();
             // bez vysvětlení by to vypadalo, že hra věci z kobky prostě ztratila
             if (lost != null) Say(lost.Count > 0
-                ? Loc.F("You quit during a run, so the cellar kept {0} item(s).", lost.Count)
+                ? Loc.T("You quit during a run, so your loot stayed in the cellar.")
                 : Loc.T("You quit during a run. The ring pulled you back home."));
             return true;
         }

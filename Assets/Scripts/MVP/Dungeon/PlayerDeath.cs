@@ -28,7 +28,7 @@ namespace TFC.Game
             if (GameSession.State == null) return 0;
             var lost = GameSession.Die();
             GameSession.Say(lost.Count > 0
-                ? Loc.F("You died. The ring pulls you back home, but the cellar keeps {0} item(s).", lost.Count)
+                ? Loc.T("You died. The ring pulls you back home. Your loot stays in the cellar.")
                 : Loc.T("You died. The ring pulls you back home."));
             return lost.Count;
         }

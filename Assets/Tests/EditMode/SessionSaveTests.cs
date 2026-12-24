@@ -162,7 +162,7 @@ namespace TFC.Tests
             Assert.AreEqual(13, GameSession.State.Coins);
             CollectionAssert.DoesNotContain(Ids(GameSession.State), "raw_meat");
             Assert.AreEqual("cap_of_stealth", GameSession.State.WellItem.Id);
-            StringAssert.Contains("the cellar kept 1 item", GameSession.LastMessage, "hráč se musí dozvědět, proč o maso přišel");
+            StringAssert.Contains("your loot stayed in the cellar", GameSession.LastMessage, "hráč se musí dozvědět, proč o maso přišel");
         }
 
         /// <summary>Tobiasův save z 23. 12. 2026 (před plnou hrou) se musí načíst beze ztráty.</summary>

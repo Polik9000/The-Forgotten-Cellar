@@ -151,6 +151,104 @@ namespace TFC.Tests.PlayMode
             input.Move = Vector2.zero;
         }
 
+        /// <summary>Boj zblízka, který je na videu vidět: přiskočí, bodne, uhne stranou a zase zpátky. Bot při měření jen stojí a bije.</summary>
+        private IEnumerator Skirmish(float seconds, string shot, bool dodges)
+        {
+            const float jumpIn = 0.4f, jumpOut = 0.5f, quiet = 0.7f;
+            StartShot(shot, seconds * 0.4f);
+            float clock = 0f, alone = 0f;
+            int side = 1;
+            for (int until = frame + Mathf.RoundToInt(seconds * Fps); frame < until && alone < quiet;)
+            {
+                Vector2 pos = P.transform.position;
+                GameSession.PlayerHp = Mathf.Max(GameSession.PlayerHp, GameSession.Stats.MaxHp * 0.4f);
+                var foe = Hittables.Nearest(pos, 12f, h => !LineOfSight.Blocked(pos, h.Position));
+                input.Move = Vector2.zero;
+                if (foe == null) { alone += Dt; yield return Tick(); continue; }
+                alone = 0f;
+                var to = (Vector2)foe.Position - pos;
+                float gap = to.magnitude - foe.ExtraReach;
+                if (clock <= jumpIn || gap > 3.5f)
+                {
+                    if (gap > 0.9f) input.Move = to.normalized;
+                    if (AnyInReach(pos)) { input.Attack(); clock += Dt; }
+                }
+                else
+                {
+                    if (clock - Dt <= jumpIn && dodges) Escape();
+                    foreach (int turn in new[] { 110, 70, 150, -110, -70, 180 })
+                    {
+                        Vector2 dir = Quaternion.Euler(0, 0, turn * side) * to.normalized;
+                        if (!dg.Floor.IsPassable(pos + dir * 1.1f)) continue;
+                        input.Move = dir;
+                        break;
+                    }
+                    clock += Dt;
+                    if (clock > jumpIn + jumpOut) { clock = 0f; side = -side; }
+                }
+                yield return Tick();
+            }
+            input.Move = Vector2.zero;
+        }
+
+        /// <summary>
+        /// Představení třídy: šikmý pruh přes celý obraz, v něm zvětšená postava, za ní letí čáry a z druhé strany přijede jméno.
+        /// </summary>
+        private IEnumerator CutIn(string who, string title, Color color)
+        {
+            const float seconds = 1.7f, openTime = 0.16f, slideTime = 0.3f, flashTime = 0.12f, tilt = 11f, bandHeight = 300f;
+            Card(null, 0, false);
+            GameSession.PlayerHp = GameSession.Stats.MaxHp;
+            promoCard = UiKit.MakeCanvas("PromoCard", Camera.main, 9000);
+            var mid = new Vector2(0.5f, 0.5f);
+            var bone = new Color(1f, 0.93f, 0.75f);
+            UiKit.Image("Black", promoCard.transform, mid, Vector2.zero, new Vector2(3000, 3000), new Color(0.03f, 0.025f, 0.03f), null, mid);
+            var slope = UiKit.Rect("Slope", promoCard.transform, mid, mid, mid, Vector2.zero, Vector2.zero);
+            slope.localRotation = Quaternion.Euler(0, 0, tilt);
+            foreach (int s in new[] { -1, 1 })
+            {
+                UiKit.Image("Thin", slope, mid, new Vector2(0, s * (bandHeight / 2 + 34)), new Vector2(2600, 8), color, null, mid);
+                UiKit.Image("Edge", slope, mid, new Vector2(0, s * (bandHeight / 2 + 9)), new Vector2(2600, 14), bone, null, mid);
+            }
+            var band = UiKit.Image("Band", slope, mid, Vector2.zero, new Vector2(2600, bandHeight), color, null, mid);
+            band.gameObject.AddComponent<UnityEngine.UI.Mask>();
+            var rng = new System.Random(7);
+            var lines = Enumerable.Range(0, 22).Select(i =>
+            {
+                var line = UiKit.Image("Line", band.transform, mid, new Vector2(rng.Next(-900, 900), rng.Next(-140, 140)), new Vector2(rng.Next(160, 620), rng.Next(3, 9)),
+                    i % 3 == 0 ? new Color(0, 0, 0, 0.35f) : new Color(1f, 1f, 1f, 0.28f), null, mid);
+                return (rect: line.rectTransform, speed: 1500f + rng.Next(1400));
+            }).ToList();
+            var sprite = config.CharacterFor(who).SpriteRight;
+            float tall = 760f;
+            var portrait = UiKit.Image("Portrait", band.transform, mid, Vector2.zero, new Vector2(tall * sprite.rect.width / sprite.rect.height, tall), Color.white, sprite, mid).rectTransform;
+            portrait.localRotation = Quaternion.Euler(0, 0, -tilt);
+            var names = new[] { (new Vector2(7, -7), Color.black), (Vector2.zero, bone) }.Select(n =>
+            {
+                var t = UiKit.Text("Name", slope, config.font, title, 104, n.Item2, mid, n.Item1, new Vector2(900, 160), TextAlignmentOptions.Center, mid);
+                t.fontStyle = FontStyles.Italic | FontStyles.UpperCase;
+                return (rect: t.rectTransform, offset: n.Item1);
+            }).ToArray();
+            var flash = UiKit.Image("Flash", promoCard.transform, mid, Vector2.zero, new Vector2(3000, 3000), Color.clear, null, mid);
+            int total = Mathf.RoundToInt(seconds * Fps);
+            for (int i = 0; i < total; i++)
+            {
+                float t = i / (float)Fps, slide = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / slideTime), 3f);
+                slope.localScale = new Vector3(1f, Mathf.Clamp01((t + Dt) / openTime), 1f);
+                // hlava a hruď jsou v pruhu, nohy pod ním; po příjezdu oba ještě pomalu plují proti sobě
+                portrait.anchoredPosition = new Vector2(Mathf.Lerp(-1100f, -270f, slide) + t * 22f, -205f);
+                foreach (var n in names) n.rect.anchoredPosition = n.offset + new Vector2(Mathf.Lerp(1200f, 190f, slide) - t * 22f, 0);
+                foreach (var l in lines)
+                {
+                    float x = l.rect.anchoredPosition.x - l.speed * Dt;
+                    l.rect.anchoredPosition = new Vector2(x < -1000f ? x + 2000f : x, l.rect.anchoredPosition.y);
+                }
+                flash.color = new Color(1f, 0.97f, 0.88f, Mathf.Clamp01((t - (seconds - flashTime)) / flashTime));
+                yield return Tick();
+            }
+            Card(null, 0, false);
+        }
+
         /// <summary>Souboj, který hrdina prohraje. Pak chvíli visí obrazovka smrti.</summary>
         private IEnumerator LoseTo(float skip, float seconds, string shot)
         {
@@ -223,7 +321,8 @@ namespace TFC.Tests.PlayMode
                 yield return CardFor("And everything beneath it.", 2.5f);
 
                 yield return OffCamera(StartAs("thief", 4, 6, null, 3));
-                yield return Fight(Crowd(), 5f, "shot-1-cellar");
+                Crowd();
+                yield return Skirmish(5f, "shot-1-cellar", true);
                 yield return CardFor("Make it back alive\nand sell it in town.", 2.4f);
 
                 yield return OffCamera(Village("thief"));
@@ -240,20 +339,21 @@ namespace TFC.Tests.PlayMode
                 yield return Idle(1.2f);
                 promoVillage.Shop.Close();
 
-                yield return CardFor("Then go deeper.", 1.8f);
-                yield return CardFor("Thief", 1.6f, 54);
+                yield return CutIn("thief", "Thief", new Color32(92, 58, 130, 255));
                 yield return OffCamera(StartAs("thief", 2, 6, null, 4));
-                yield return Boss(4f, 5f, "shot-3-mother-of-spiders");
+                yield return OffCamera(Skirmish(2f, null, true));
+                yield return Skirmish(5f, "shot-3-mother-of-spiders", true);
 
-                yield return CardFor("Archer", 1.6f, 54);
+                yield return CutIn("archer", "Archer", new Color32(58, 110, 52, 255));
                 yield return OffCamera(StartAs("archer", 3, 8, "elven", 7));
                 StandBack();
                 yield return Archery(5f, "shot-4-crypts");
-                yield return CardFor("Knight", 1.6f, 54);
+                yield return CutIn("knight", "Knight", new Color32(140, 38, 44, 255));
                 yield return OffCamera(StartAs("knight", 1, 8, "elven", 8));
-                yield return Boss(5f, 4.5f, "shot-5-bone-knight");
+                yield return OffCamera(Skirmish(2.5f, null, false));
+                yield return Skirmish(4.5f, "shot-5-bone-knight", false);
 
-                yield return CardFor("Mage", 1.6f, 54);
+                yield return CutIn("mage", "Mage", new Color32(44, 74, 160, 255));
                 yield return OffCamera(StartAs("mage", 2, 12, "shadow", 11));
                 yield return Fight(Crowd(), 4.5f, "shot-6-chapel");
                 yield return OffCamera(StartAs("mage", 1, 14, "shadow", 12));
