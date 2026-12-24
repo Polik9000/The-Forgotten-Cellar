@@ -41,7 +41,7 @@ Testuješ **The Forgotten Cellar**, pixel-art extraction roguelite. Hra umí če
 9. **Skilly** je šest: Boj na blízko, Boj na dálku, Magie, Obrana, Chůze a Lootění. Rostou samy. Na úrovni 10 a 20 se zastaví, dokud ti strop za mince nezvedne specialista.
    **Schopnosti:** pravé tlačítko myši (druhé kouzlo na Q). Učí je specialisté v ulici vpravo od Martina. Klávesa K ukáže, co umíš.
 10. **Aspoň jednou umři.** Ve vesnici zůstanou mince, vesnická výbava, předmět ve studni a levely skillů. Věci z kobky zmizí, i s runami, které v nich jsou.
-11. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Pokračovat**. Mince, předměty i skilly musí zůstat. Když hru zavřeš nebo odejdeš do hlavního menu během výpravy, počítá se to jako smrt.
+11. **Ulož a vrať se:** ve vesnici zavři hru a znovu ji spusť přes **Pokračovat**. Mince, předměty i skilly musí zůstat. Když hru zavřeš nebo odejdeš do hlavního menu během výpravy, pokračuješ tam, kde jsi skončil (rozehraný souboj s bossem začne znovu).
 12. Hraj, dokud tě to baví. Až tě to bavit přestane, zapiš si, kdy a proč.
 
 ## 4. Co nahlásit

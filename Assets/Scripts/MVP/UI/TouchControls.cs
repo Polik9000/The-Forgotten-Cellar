@@ -65,6 +65,9 @@ namespace TFC.Game
         private readonly Image[] abilityIcons = new Image[AbilityBook.SlotCount];
         private Image attackIcon;
         private GameObject use;
+        /// <summary>Horní řada: batoh, pauza, schopnosti, mapa. Mapa je poslední, bez ní v řadě nezůstane mezera.</summary>
+        private readonly RectTransform[] top = new RectTransform[4];
+        private const float TopSize = 54f, TopPitch = 62f, UnderMap = -168f, UnderTexts = -104f;
         private PlayerCommands pending;
 
         /// <param name="hotbar">Hotbar v HUD: přes jeho sloty se položí neviditelná tlačítka.</param>
@@ -127,9 +130,10 @@ namespace TFC.Game
         /// <summary>Řada malých tlačítek pod minimapou.</summary>
         private void Top(Transform root, Vector2 corner, int i, Sprite icon, Action press)
         {
-            var pad = Pad("Top" + i, root, corner, new Vector2(-34 - i * 54, -164), 48, out var image);
+            var pad = Pad("Top" + i, root, corner, new Vector2(-40 - i * TopPitch, UnderMap), TopSize, out var image);
             Show(image, icon);
             pad.Pressed = press;
+            top[i] = (RectTransform)pad.transform;
         }
 
         private static Image Disc(string name, Transform parent, Vector2 anchor, Vector2 at, float size, Color color) =>
@@ -187,6 +191,9 @@ namespace TFC.Game
             if (close.activeSelf != GameSession.UiOpen) close.SetActive(GameSession.UiOpen);
             if (!playing) return;
 
+            bool map = MiniMap.Current != null;
+            if (top[3].gameObject.activeSelf != map) top[3].gameObject.SetActive(map);
+            foreach (var button in top) button.anchoredPosition = new Vector2(button.anchoredPosition.x, map ? UnderMap : UnderTexts);
             var home = new Vector2(110, 110);
             stickBase.anchoredPosition = stick.IsHeld ? stick.Start : home;
             stickKnob.anchoredPosition = stick.IsHeld ? Vector2.ClampMagnitude(stick.Offset, StickRadius) : Vector2.zero;

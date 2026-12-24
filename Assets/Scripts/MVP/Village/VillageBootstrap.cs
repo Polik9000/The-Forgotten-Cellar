@@ -49,7 +49,7 @@ namespace TFC.Game
         private static readonly Rect[] Areas = { new Rect(0, 0, 16, 9), new Rect(40, 0, TownLayout.Width, TownLayout.Height), new Rect(100, 0, 16, 9) };
         private const float ViewWidth = 16f, ViewHeight = 9f;
         /// <summary>Blíž už kamera nesmí, aby hráč na spodním okraji nezmizel z obrazu (na hodně širokém monitoru zůstanou pruhy).</summary>
-        private const float ClosestCamera = 4.1f;
+        private const float ClosestCamera = 3.4f;
         private const float FadeSeconds = 0.3f;
 
         // ---------- kde co stojí (souřadnice od levého dolního rohu místa) ----------

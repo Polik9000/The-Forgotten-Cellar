@@ -20,6 +20,8 @@ namespace TFC.Game
         private readonly List<PlayerTrap> traps = new List<PlayerTrap>();
         private float clock, busy, heavyIn = -1f, stillFor, sinceSpell = 100f, counterFor, shield, shieldFor, lightFor, regen;
         private bool lastStandUsed;
+        /// <summary>Poslední vzdor už na tomhle patře zachránil život (drží se i v uložené hře).</summary>
+        public bool LastStandUsed { get => lastStandUsed; set => lastStandUsed = value; }
 
         public bool Blocking { get; private set; }
         public bool Sprinting { get; private set; }

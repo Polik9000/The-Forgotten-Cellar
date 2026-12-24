@@ -133,6 +133,7 @@ namespace TFC.Game
         {
             var item = hovered != null ? hovered.Item : null;
             title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item))
+                : UiInput.Touch ? (isStorage ? Loc.T("Storage: tap an item to move it, or drag it.") : Loc.T("Chest: tap an item to move it, or drag it."))
                 : isStorage ? Loc.T("Storage: click an item to move it, or drag it.  E / F / Esc: close")
                 : Loc.T("Chest: click an item to move it, or drag it.  E / F / Esc: close");
         }

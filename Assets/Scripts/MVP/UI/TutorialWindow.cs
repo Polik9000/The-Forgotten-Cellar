@@ -11,7 +11,7 @@ namespace TFC.Game
     /// </summary>
     public class TutorialWindow : MenuWindow
     {
-        private const float Width = 268, Height = 160, Split = 147, KeyX = 6, TextX = 72, RuleX = 153, RuleTextX = 173;
+        private const float Width = 268, Height = 176, Split = 147, KeyX = 6, TextX = 72, RuleX = 153, RuleTextX = 173;
         private GameConfig config;
         private RectTransform frame;
 
@@ -30,16 +30,16 @@ namespace TFC.Game
             frame = PixelUi.Panel("Frame", transform, Width, Height);
             Header(frame, f, 1, Split - 1, Loc.Key("Controls"));
             Header(frame, f, Split + 1, Width - Split - 2, Loc.Key("Your run"));
-            PixelUi.Fill(frame, Split, 1, 1, 141, Color.black);
-            PixelUi.Fill(frame, 1, 142, Width - 2, 1, Color.black);
+            PixelUi.Fill(frame, Split, 1, 1, 153, Color.black);
+            PixelUi.Fill(frame, 1, 154, Width - 2, 1, Color.black);
 
             if (UiInput.Touch) TouchPage(art);
             else KeyPage(art);
 
             Picture(art.hungerIcon, RuleX, 20, 15, 15);
             Rule(20, 15, Loc.Key("Your hunger bar drops.\nAt zero you lose health, so eat."));
-            Arrow(RuleX - 1, 41, false);
-            Arrow(RuleX + 8, 41, true);
+            Arrow(RuleX - 4, 41, false);
+            Arrow(RuleX + 6, 41, true);
             Rule(42, 15, Loc.Key("Orange arrow: deeper.\nGreen arrow: home with your loot."));
             Picture(GameSession.Icon(config.catalog.Find("cap_of_stealth")), RuleX, 64, 15, 15);
             Rule(64, 15, Loc.Key("Wear the gear you find,\nor sell it to Martin."));
@@ -48,7 +48,7 @@ namespace TFC.Game
             Picture(art.ring, RuleX, 114, 15, 15);
             Rule(108, 27, Loc.Key("If you die, the cellar keeps\nwhat you found there.\nCoins, village gear and skills stay."));
 
-            PixelUi.Button(frame, f, (Width - 60) / 2, 144, 60, 14, Loc.Key("Back"), TextSize, Close);
+            PixelUi.Button(frame, f, (Width - 60) / 2, 158, 60, 14, Loc.Key("Back"), TextSize, Close);
         }
 
         private void KeyPage(GameArt art)
@@ -64,15 +64,15 @@ namespace TFC.Game
             Use(8, "dagger", Loc.Key("hit"));
             Use(54, "bread", Loc.Key("eat"));
             Use(100, "healing_potion", Loc.Key("drink"));
-            Keys(90, 11, "F");
-            Say(90, Loc.Key("Chest, well, stairs, Martin"));
-            Keys(103, 11, "E", "K", "M");
-            Say(103, Loc.Key("Inventory, abilities, map"));
-            Picture(art.mouseRight, KeyX, 115, 11, 13);
-            Key(KeyX + 14, 116, 11, "Q");
-            Say(116, Loc.Key("Right button, Q: ability"));
-            Keys(129, 20, "Esc");
-            Say(129, Loc.Key("Close a window, pause"));
+            Keys(93, 11, "F");
+            Say(93, Loc.Key("Chest, well, stairs, Martin"));
+            Keys(108, 11, "E", "K", "M");
+            Say(108, Loc.Key("Inventory, abilities, map"));
+            Picture(art.mouseRight, KeyX, 122, 11, 13);
+            Key(KeyX + 14, 123, 11, "Q");
+            Say(123, Loc.Key("Right button, Q: ability"));
+            Keys(138, 20, "Esc");
+            Say(138, Loc.Key("Close a window, pause"));
         }
 
         /// <summary>Totéž pro telefon: tlačítka vypadají jako na displeji (TouchControls).</summary>
@@ -84,16 +84,16 @@ namespace TFC.Game
             Use(8, "dagger", Loc.Key("hit"));
             Use(54, "bread", Loc.Key("eat"));
             Use(100, "healing_potion", Loc.Key("drink"));
-            Picture(art.touchUse, KeyX, 89, 15, 15);
-            Say(90, Loc.Key("Chest, well, stairs, Martin"));
-            Picture(art.chestClosed, KeyX, 102, 13, 13);
-            Picture(art.touchAbilities, KeyX + 16, 102, 13, 13);
-            Picture(art.touchMap, KeyX + 32, 102, 13, 13);
-            Say(103, Loc.Key("Inventory, abilities, map"));
-            Wide(116, Loc.Key("Smaller buttons on the right: abilities"));
-            Picture(art.touchClose, KeyX, 128, 13, 13);
-            Picture(art.touchPause, KeyX + 16, 128, 13, 13);
-            Say(129, Loc.Key("Close a window, pause"));
+            Picture(art.touchUse, KeyX, 91, 15, 15);
+            Say(93, Loc.Key("Chest, well, stairs, Martin"));
+            Picture(art.chestClosed, KeyX, 108, 13, 13);
+            Picture(art.touchAbilities, KeyX + 16, 108, 13, 13);
+            Picture(art.touchMap, KeyX + 32, 108, 13, 13);
+            Say(109, Loc.Key("Inventory, abilities, map"));
+            Wide(124, Loc.Key("Smaller buttons on the right: abilities"));
+            Picture(art.touchClose, KeyX, 138, 13, 13);
+            Picture(art.touchPause, KeyX + 16, 138, 13, 13);
+            Say(139, Loc.Key("Close a window, pause"));
         }
 
         private void Wide(float y, string text) =>

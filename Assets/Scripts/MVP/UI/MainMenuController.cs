@@ -87,12 +87,18 @@ namespace TFC.Game
 
         private void Update()
         {
+            // na Androidu se tlačítkem Zpět z menu odchází
+            if (UiInput.Touch && UiInput.Back && !Tutorial.IsOpen && !Settings.IsOpen && !Characters.IsOpen && Time.frameCount > lastWindowFrame + 1) Application.Quit();
+            if (Tutorial.IsOpen || Settings.IsOpen || Characters.IsOpen) lastWindowFrame = Time.frameCount;
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil)
             {
                 confirmUntil = -1f;
                 if (newGameText != null) newGameText.Localize("New Game");
             }
         }
+
+        /// <summary>Kdy bylo naposledy otevřené okno: Zpět, který ho zavřel, nesmí zároveň ukončit hru.</summary>
+        private int lastWindowFrame = -10;
 
         public void NewGame()
         {

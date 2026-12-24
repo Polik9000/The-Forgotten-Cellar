@@ -107,7 +107,7 @@ namespace TFC.Game
                 SpawnTraps(run);
                 SpawnDiary(run);
             }
-            else if (saved == null || !saved.bossDefeated) SpawnBoss(run); // rozehraný souboj s bossem začne znovu
+            else if (saved == null || !saved.bossDefeated) SpawnBoss(run); // rozehraný souboj začne u schodů, boss má životy, které mu zbyly
             SpawnFeatures();
             if (saved != null) Restore(saved);
             SpawnLights(run);
@@ -162,7 +162,8 @@ namespace TFC.Game
         {
             if (!paused || !Built || Player == null || Player.IsDead || !GameSession.State.IsOnRun) return;
             SaveProgress();
-            Pause.Open();
+            if (!Pause.IsOpen) CloseWindows();
+            Pause.OpenNow();
         }
 
         /// <summary>Stav patra pro uloženou hru. Null, když hráč z tohohle patra právě odchází.</summary>
@@ -171,13 +172,19 @@ namespace TFC.Game
             var run = GameSession.State.Run;
             if (!Built || Player == null || run == null || config.FloorFor(run.Floor) != FloorCfg || run.Floor != builtFloor) return null;
             var at = (Vector2)Player.transform.position;
-            var p = new FloorProgress { x = at.x, y = at.y, bossDefeated = run.BossDefeated, stolen = ItemCode.Encode(GameSession.StolenItem) };
+            var p = new FloorProgress { x = at.x, y = at.y, bossDefeated = run.BossDefeated, stolen = ItemCode.Encode(GameSession.StolenItem),
+                poison = (float)GameSession.Poison.Remaining, slow = (float)GameSession.Slow.Remaining, curse = GameSession.CurseLeft, lastStandUsed = Player.Abilities.LastStandUsed };
             p.drops = Pickup.All.Select(d => new DropProgress { item = d.item != null ? d.item.Id : "", coins = d.coins, x = d.transform.position.x, y = d.transform.position.y }).ToArray();
-            if (IsBossArena) return p;
+            if (IsBossArena)
+            {
+                // boss začne na svém místě, ale s životy, které mu zbyly; pomocníci a vajíčka zmizí
+                p.enemies = Enemies.Where(e => e != null && e.Hp > 0 && e.Definition.IsBoss && e.SpawnIndex == 0).Select(e => new EnemyProgress { index = 0, id = e.Definition.Id, hp = e.Hp }).ToArray();
+                return p;
+            }
             p.rooms = Layout.Rooms.Where(r => Map.Memory.IsVisited(r.Id)).Select(r => r.Id).ToArray();
             p.enemies = Enemies.Where(e => e != null && e.Hp > 0).Select(e => new EnemyProgress
             {
-                index = e.SpawnIndex, id = e.Definition.Id, room = e.RoomId, x = e.transform.position.x, y = e.transform.position.y, hp = e.Hp, revived = e.Revived,
+                index = e.SpawnIndex, id = e.Definition.Id, room = e.RoomId, x = e.transform.position.x, y = e.transform.position.y, hp = e.Hp, revived = e.Revived, alerted = e.IsAlerted,
             }).ToArray();
             p.chests = chestOrder.Select(c => c.chest.openContents()).Select(items => new ChestProgress
             {
@@ -194,20 +201,29 @@ namespace TFC.Game
                 var item = config.catalog.Find(d.item);
                 if (item != null || d.coins > 0) MakePickup(new Vector2(d.x, d.y), item, d.coins);
             }
+            Player.Abilities.LastStandUsed = p.lastStandUsed;
+            StartCoroutine(ProtectAfterLoad());
             var at = new Vector2(p.x, p.y);
             if (IsBossArena)
             {
-                if (!p.bossDefeated) return;
+                if (!p.bossDefeated)
+                {
+                    foreach (var b in Enemies)
+                    {
+                        var was = System.Array.Find(p.enemies, x => x.id == b.Definition.Id);
+                        if (was != null) b.Restore(b.transform.position, was.hp, false, false);
+                    }
+                    return;
+                }
                 OpenArenaExit();
                 if (Floor.IsPassable(at)) Player.transform.position = at;
                 return;
             }
             if (Floor.IsPassable(at)) Player.transform.position = at;
-            StartCoroutine(ProtectAfterLoad());
             foreach (var e in Enemies.ToList())
             {
                 var was = System.Array.Find(p.enemies, x => x.index == e.SpawnIndex && x.id == e.Definition.Id);
-                if (was != null) { e.Restore(new Vector2(was.x, was.y), was.hp, was.revived); continue; }
+                if (was != null) { e.Restore(new Vector2(was.x, was.y), was.hp, was.revived, was.alerted); continue; }
                 Enemies.Remove(e);
                 e.gameObject.SetActive(false); // hned, Destroy počká až na konec snímku
                 Destroy(e.gameObject);
@@ -222,7 +238,7 @@ namespace TFC.Game
                 var e = EnemyController.Create(config, def, GameSession.State.Run.Floor, extra.room, room.Area, pos, Player, GameSession.State.Run.CurrentFloorSeed + Enemies.Count);
                 e.Dungeon = this;
                 e.Roam = roam;
-                e.Restore(pos, extra.hp, extra.revived);
+                e.Restore(pos, extra.hp, extra.revived, extra.alerted);
                 Enemies.Add(e);
             }
             for (int i = 0; i < p.chests.Length && i < chestOrder.Count; i++)
@@ -268,6 +284,7 @@ namespace TFC.Game
             var room = Floor.Rooms[0];
             var e = EnemyController.Create(config, def, run.Floor, 0, room.Area, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
             e.Dungeon = this;
+            e.SpawnIndex = 0;
             Enemies.Add(e);
             if (e.Brain is BossBrain ai) ai.Setup(this);
             else Debug.LogError("[DungeonBootstrap] Boss " + def.Id + " nemá mozek BossBrain.");

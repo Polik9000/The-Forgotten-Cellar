@@ -24,6 +24,8 @@ namespace TFC.Core
         }
 
         public void Apply() => Remaining = Duration;
+        /// <summary>Zbytek zpomalení z uložené hry.</summary>
+        public void Restore(double left) => Remaining = Math.Max(0, Math.Min(Duration, left));
 
         public void Tick(double dt)
         {

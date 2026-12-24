@@ -63,12 +63,27 @@ namespace TFC.Game
             return t;
         }
 
+        /// <summary>Výška tlačítka v okně. Na telefonu vyšší, aby se dalo trefit prstem.</summary>
+        public static float ButtonHeight => UiInput.Touch ? 40f : 30f;
+        /// <summary>Horní pruh okna s nadpisem a odstup od okrajů a mezi tlačítky.</summary>
+        public const float Header = 62f, Margin = 20f, Gap = 12f;
+        /// <summary>O kolik je dotyková plocha tlačítka větší než jeho obrázek.</summary>
+        private const float TouchReach = 5f;
+
+        /// <summary>Výška okna, které má nahoře obsah vysoký content a dole řádek s hláškou a tlačítkem Zavřít.</summary>
+        public static float WindowHeight(float content) => content + 16f + ButtonHeight + Margin;
+
+        /// <summary>Hláška v dolním řádku okna, na střed tlačítek.</summary>
+        public static TextMeshProUGUI FooterText(Transform window, TMP_FontAsset font, float width) =>
+            Text("Msg", window, font, "", 14, new Color(1f, 0.9f, 0.4f), Vector2.zero, new Vector2(Margin, Margin), new Vector2(width, ButtonHeight), TextAlignmentOptions.MidlineLeft, Vector2.zero);
+
         /// <summary>Tlačítko. Popisek je klíč do překladu (Loc.Key), hotový text s hodnotami se jen zobrazí.</summary>
         public static Button Button(string name, Transform parent, TMP_FontAsset font, string label, float fontSize, Vector2 anchor, Vector2 pos, Vector2 size, Color bg, System.Action onClick)
         {
             var rt = Rect(name, parent, anchor, anchor, anchor, pos, size);
             var img = rt.gameObject.AddComponent<Image>();
             img.color = bg;
+            if (UiInput.Touch) img.raycastPadding = Vector4.one * -TouchReach;
             var b = rt.gameObject.AddComponent<Button>();
             b.targetGraphic = img;
             b.navigation = NoKeyboard;

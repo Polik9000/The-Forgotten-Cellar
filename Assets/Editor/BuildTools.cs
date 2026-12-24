@@ -42,6 +42,7 @@ namespace TFC.EditorTools
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.Android.renderOutsideSafeArea = false; // tlačítka nesmí skončit pod výřezem kamery ani v zaoblených rozích
             // s Vulkanem hra v emulátoru padala hned po startu (Unity 6000.3.14f1), na 2D hru OpenGL ES 3 bohatě stačí
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });

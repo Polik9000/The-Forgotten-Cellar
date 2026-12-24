@@ -12,7 +12,7 @@
 
 **Před zveřejněním rozhodni** (postup je v `release/README.md`)
 
-3. **Hudba:** kamarád s použitím souhlasí, udělal ji pro hru na požádání (potvrzeno 24. 12. 2026). Zbývá jen jméno nebo přezdívka do titulků, ve hře zatím uvedený není.
+3. ~~**Hudba**~~ Vyřešeno 24. 12. 2026: složil ji Martin Lednický přímo pro hru a s použitím souhlasí. Uvedený je v hlavním menu i v textech.
 4. **Věk a účty:** itch.io chce 18 let nebo souhlas rodiče. U Microsoft Store jsem hranici neověřil.
 5. **Cena:** zdarma, dobrovolný příspěvek, nebo placená. Doporučení: zdarma na itch.io a nejdřív sbírat ohlasy.
 6. **Steam** stojí 100 USD za hru. Doporučení: počkat, jak se hra chytne jinde.
@@ -119,7 +119,7 @@ Tvoje tři připomínky (Martin na pultu, truhla, „díry“ v podlaze) a chyby
 1. **Sklep zatím nemá čím odměnit.** *(Krypty už ano: elfí výbava včetně dvou vzácných kusů, výkup za 20 mincí tedy nastat může. Sklep je beze změny, návrh níže platí dál.)* Pravidlo A3 říká, že vesnická výbava je slabší, ale teď je to naopak: z truhel padají jen čepice a kalhoty Stealth (obrana 1 a 1), u Martina koupíš vestu s obranou 2 a sekeru s poškozením 3. **Vzácný předmět neexistuje žádný**, takže výkup za 20 mincí z B3 nemůže nastat. Za celou výpravu si vyneseš nejvýš dva kusy po 5 mincích. Přitom „hlouběji, nebo domů“ stojí právě na kořisti.
    - Návrh (jen data, čísla k odsouhlasení): čepice a kalhoty Stealth obrana 2; jeden vzácný kus výbavy na tělo (obrana 3) a jedna vzácná zbraň (poškození 4), oba jen z truhel. Jména a sprity jsou na tobě.
 2. ~~Vyvážení pater 2–3~~ Změřeno znovu, viz bod 1 v rozšíření nahoře. Původní text: (data v `docs/balance-bot-2026-12-22.md`, běh 3). Po opravě pohybu bot dohrál 2 z 20 výprav, běžným nepřátelům ale pořád neuhýbá. Nejčastěji umírá na hada a jed (kousnutí 2 + 5 HP z 22). Zkusil jsem varianty: s lektvarem v truhlách došel o kousek dál (53 pater místo 49), s obranou 2 u výbavy z kobky poprvé vyhrál (2 z 20). Na 5 seedech jsou to náznaky, ne důkaz. Doporučení: nejdřív bod 1, pak playtest.
-3. ~~V nové hře není menu na Esc.~~ Přidáno 2026-12-22 (Pokračovat, Tutoriál, Nastavení, Hlavní menu). Odchod do menu uprostřed výpravy se počítá jako smrt, stejně jako vypnutí hry, a chce druhé kliknutí. **K potvrzení.**
+3. ~~V nové hře není menu na Esc.~~ Přidáno 2026-12-22 (Pokračovat, Tutoriál, Nastavení, Hlavní menu). ~~Odchod do menu uprostřed výpravy se počítá jako smrt.~~ Od 24. 12. 2026 se rozehraná výprava uloží a pokračuje, i po vypnutí hry.
 4. **Nepřátelé splývají s tmavou podlahou**, hlavně krysa a pavouk. Jsou to tvoje sprity a tvůj styl, takže jsem je nechal. Možnosti: světlo kolem hráče (lucerna), nebo světlejší obrys spritů.
 5. **Levely skillů u bosse.** Kdo jde rovnou ke schodům, má u bosse Melee kolem levelu 4, jak chce B3. Kdo vybije všechny místnosti, má 7–9. Zatím bych nic neměnil; ladicí log levely zapisuje, playtest ukáže, co je běžné.
 6. **Čísla mimo assety.** V kódu zůstávají konstanty, které nejsou v B3: dosah hráče 1,7, pauza útoku 0,4 s, nesmrtelnost po zásahu 0,5 s, přitažení ropuchou (14 dlaždic/s, 0,25 s), výpad hada (3× rychlost, 0,25 s), první rána bosse a lučištníka po začátku boje (0,6 a 0,8 s), první kousnutí mimika (0,4 s). Rychlost pavučiny je od rozšíření v `Spider.asset` (`shotSpeed`). Pokud je chceš ladit v Inspectoru, přesunu je.

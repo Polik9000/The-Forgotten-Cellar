@@ -18,6 +18,10 @@ namespace TFC.Game
         private RectTransform root;
         private int shownRoom = -1;
 
+        /// <summary>Mapa patra, null ve vesnici a v aréně bosse.</summary>
+        public static MiniMap Current { get; private set; }
+        private void OnDestroy() { if (Current == this) Current = null; }
+
         public bool Expanded { get; private set; }
         public MapMemory Memory => memory;
 
@@ -27,6 +31,7 @@ namespace TFC.Game
             var rt = UiKit.Rect("MiniMap", canvas, Vector2.zero, Vector2.one, c, Vector2.zero, Vector2.zero);
             var map = rt.gameObject.AddComponent<MiniMap>();
             map.dungeon = dungeon;
+            Current = map;
             map.memory = new MapMemory(dungeon.Layout);
             map.root = UiKit.Rect("Rooms", rt, c, c, c, Vector2.zero, Vector2.zero);
             return map;

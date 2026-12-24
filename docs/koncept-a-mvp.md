@@ -32,6 +32,8 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 
 **Hlavní cesta, jak dostat silnou věc z kobky do bezpečí, je studna** (1 předmět za výpravu) nebo živý návrat. Odčarování existuje jen jako drahá služba ve vesnici.
 
+**Vypnutí hry není smrt** (rozhodnuto 24. 12. 2026): rozehraná výprava se průběžně ukládá a Pokračovat vede na stejné místo v kobce.
+
 ## A4. Postavy
 
 Čtyři třídy, každá s pasivkou a schopností na pravé tlačítko. Vzhled postav je inspirovaný reálnými lidmi. Postavy označené „(doplní se)“ můžou vzniknout podle kohokoli z lidí, kteří se na hře budou podílet.

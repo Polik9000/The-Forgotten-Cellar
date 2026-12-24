@@ -321,7 +321,8 @@ namespace TFC.Tests.PlayMode
                 var hurt = d.Enemies[1];
                 hurt.TakeDamage(1f, Vector2.zero);
                 float hp = hurt.Hp;
-                yield return null;
+                Assert.IsTrue(hurt.IsAlerted);
+                hurt.transform.position = World.RoomCenter(d.Layout.Rooms.First(r => r.Id != hurt.RoomId && !r.IsStart).Pos);
                 d.Chests[0].onUse();
                 d.ChestPanel.Close();
                 int left = d.Chests[0].openContents().Count, coins = GameSession.State.Coins;
@@ -342,6 +343,7 @@ namespace TFC.Tests.PlayMode
                 d = Object.FindAnyObjectByType<DungeonBootstrap>();
                 Assert.AreEqual(enemies - 1, d.Enemies.Count, "zabitý nepřítel ožil");
                 Assert.AreEqual(hp, d.Enemies[0].Hp, 1e-3f, "zraněný nepřítel se uzdravil");
+                Assert.IsTrue(d.Enemies[0].Active, "nepřítel mimo svou místnost by po načtení jen stál");
                 Assert.AreEqual(chests, d.Chests.Count);
                 Assert.AreEqual(left, d.Chests[0].openContents().Count, "truhla se znovu naplnila");
                 Assert.IsNull(d.Chests[1].openContents(), "neotevřená truhla musí zůstat zavřená");
@@ -353,6 +355,41 @@ namespace TFC.Tests.PlayMode
             {
                 GameSession.Saves = null;
                 GameSession.NextRunSeed = 0;
+                foreach (var f in new[] { path, path + ".bak" }) if (System.IO.File.Exists(f)) System.IO.File.Delete(f);
+            }
+        }
+
+        /// <summary>Hra odešla na pozadí uprostřed souboje s bossem: ten nesmí mít po návratu zase plné životy, hráč je taky nemá.</summary>
+        [UnityTest]
+        public IEnumerator UnfinishedBoss_KeepsHisWounds_AndPauseReplacesTheInventory()
+        {
+            string path = System.IO.Path.Combine(Application.temporaryCachePath, "tfc_wounded_test.json");
+            GameSession.Saves = new SaveFile(path);
+            try
+            {
+                GameSession.NewGame(config);
+                GameSession.FinishIntro();
+                GameSession.StartRun();
+                while (!GameSession.State.Run.IsBossFloor) Assert.IsTrue(GameSession.Descend());
+                yield return Load(SceneNames.Dungeon);
+                var d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                d.Player.Invulnerable = true;
+                d.Enemies[0].TakeDamage(d.Enemies[0].MaxHp * 0.6f, Vector2.zero);
+                float hp = d.Enemies[0].Hp;
+                d.Hud.OpenInventory();
+                d.SendMessage("OnApplicationPause", true);
+                Assert.IsTrue(d.Pause.IsOpen, "po návratu by hra běžela za otevřeným batohem");
+                Time.timeScale = 1f;
+                Assert.IsTrue(GameSession.Continue(config));
+                yield return Load(SceneNames.Dungeon);
+                d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                Assert.AreEqual(hp, d.Enemies[0].Hp, 0.01f);
+                Assert.IsFalse(GameSession.State.Run.BossDefeated);
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                GameSession.Saves = null;
                 foreach (var f in new[] { path, path + ".bak" }) if (System.IO.File.Exists(f)) System.IO.File.Delete(f);
             }
         }

@@ -15,7 +15,7 @@ Všechno je jen připravené. Nic se nikam nenahrálo a workflow ještě nikdy n
 Podmínky se mění, před registrací si je u obchodu přečti znovu.
 
 ## Než cokoli zveřejníš
-- [ ] Jméno nebo přezdívka autora hudby. Souhlas s použitím už je (24. 12. 2026), v textech je zatím místo označené `[AUTOR HUDBY]`.
+- [x] Hudba: Martin Lednický, souhlas je (24. 12. 2026). Uvedený je v menu hry i v textech.
 - [ ] Rozhodnout cenu. Doporučuju zdarma, na itch.io s dobrovolným příspěvkem.
 - [ ] Věk: pokud ti není 18, založ účty s rodičem. U Microsoft Store jsem nejnižší věk neověřil.
 - [ ] Přiznat použití AI (viz níže).

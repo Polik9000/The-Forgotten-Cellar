@@ -43,7 +43,13 @@ namespace TFC.Game
 
         public void Open()
         {
-            if (IsOpen || GameSession.UiBlocksInput || player.IsDead) return;
+            if (!GameSession.UiBlocksInput) OpenNow();
+        }
+
+        /// <summary>Otevře pauzu i ve snímku, kdy se zavřelo jiné okno (hra jde na pozadí). Okna musí předtím zavřít volající.</summary>
+        public void OpenNow()
+        {
+            if (IsOpen || player.IsDead) return;
             IsOpen = true;
             GameSession.UiOpen = true;
             Time.timeScale = 0f;

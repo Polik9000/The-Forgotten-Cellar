@@ -24,6 +24,9 @@ namespace TFC.Game
         private Action<UiSlot, bool> onHover;
         private bool dragging;
         private bool dragged;
+        /// <summary>Kdo na telefonu věc drží déle než tohle (s), chce si jen přečíst, co umí.</summary>
+        private const float LookTime = 0.35f;
+        private float downAt;
 
         /// <summary>Zdroj právě probíhajícího tažení (jen jedno tažení naráz).</summary>
         private static UiSlot dragSource;
@@ -36,12 +39,14 @@ namespace TFC.Game
         }
 
         public void OnPointerEnter(PointerEventData e) { onHover?.Invoke(this, true); }
-        public void OnPointerExit(PointerEventData e) { onHover?.Invoke(this, false); }
-        public void OnPointerDown(PointerEventData e) { dragged = false; }
+        /// <summary>Na telefonu popis zůstane i po zvednutí prstu, než hráč ťukne na jinou věc.</summary>
+        public void OnPointerExit(PointerEventData e) { if (!UiInput.Touch) onHover?.Invoke(this, false); }
+        public void OnPointerDown(PointerEventData e) { dragged = false; downAt = Time.unscaledTime; }
 
         public void OnPointerClick(PointerEventData e)
         {
             if (e.button != PointerEventData.InputButton.Left || dragged) return;
+            if (UiInput.Touch && Time.unscaledTime - downAt > LookTime) return;
             onClick?.Invoke(this);
         }
 

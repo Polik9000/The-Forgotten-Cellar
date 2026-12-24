@@ -14,7 +14,7 @@ namespace TFC.Game
     {
         /// <summary>Po každé práci se seznam posune, druhá půlka dvojkliku nesmí trefit jinou věc (s).</summary>
         private const float ClickPause = 0.3f;
-        private const float RowHeight = 47f;
+        private const float RowHeight = 47f, ListTop = 84f, ListHeight = 7 * RowHeight - 2f;
         private static readonly Color Accent = new Color(0.76f, 0.35f, 0.12f), Calm = new Color(0.3f, 0.34f, 0.42f), Danger = new Color(0.55f, 0.16f, 0.16f), Muted = new Color(0.6f, 0.6f, 0.6f);
 
         private GameConfig config;
@@ -41,18 +41,18 @@ namespace TFC.Game
             canvas.transform.SetParent(transform, false);
             var f = cfg.font;
             Vector2 c = new Vector2(0.5f, 0.5f), tl = new Vector2(0, 1), tr = new Vector2(1, 1);
-            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(860, 500));
+            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(860, UiKit.WindowHeight(ListTop + ListHeight)));
             panel = rt.gameObject;
             panel.AddComponent<Image>().color = new Color(0.1f, 0.09f, 0.08f);
             UiKit.Image("Border", rt, new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(860, 4), Accent, null, new Vector2(0.5f, 1));
-            UiKit.Text("Title", rt, f, "", 24, Color.white, tl, new Vector2(20, -16), new Vector2(400, 30)).Localize("Runesmith");
-            coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, -18), new Vector2(250, 24), TextAlignmentOptions.TopRight, tr);
-            UiKit.Text("ItemsHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), tl, new Vector2(20, -56), new Vector2(300, 20)).Localize("Weapons and armor");
-            UiKit.Text("RunesHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), tl, new Vector2(410, -56), new Vector2(300, 20)).Localize("Runes");
-            itemList = UiKit.ScrollList("Items", rt, new Vector2(20, -80), new Vector2(360, 360), RowHeight);
-            runeList = UiKit.ScrollList("Runes", rt, new Vector2(410, -80), new Vector2(430, 360), RowHeight);
-            messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), Vector2.zero, new Vector2(20, 16), new Vector2(640, 20), TextAlignmentOptions.BottomLeft, Vector2.zero);
-            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 14), new Vector2(150, 30), Accent, Close);
+            UiKit.Text("Title", rt, f, "", 24, Color.white, tl, new Vector2(20, 0), new Vector2(400, UiKit.Header), TextAlignmentOptions.MidlineLeft).Localize("Runesmith");
+            coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, 0), new Vector2(250, UiKit.Header), TextAlignmentOptions.MidlineRight, tr);
+            UiKit.Text("ItemsHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), tl, new Vector2(20, -58), new Vector2(300, 20)).Localize("Weapons and armor");
+            UiKit.Text("RunesHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), tl, new Vector2(410, -58), new Vector2(300, 20)).Localize("Runes");
+            itemList = UiKit.ScrollList("Items", rt, new Vector2(20, -ListTop), new Vector2(360, ListHeight), RowHeight);
+            runeList = UiKit.ScrollList("Runes", rt, new Vector2(410, -ListTop), new Vector2(430, ListHeight), RowHeight);
+            messageText = UiKit.FooterText(rt, f, 640);
+            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, UiKit.Margin), new Vector2(150, UiKit.ButtonHeight), Accent, Close);
             panel.SetActive(false);
         }
 
@@ -162,7 +162,7 @@ namespace TFC.Game
                     int index = i;
                     var rune = target.Runes[i];
                     Row(runeList, y, 430, config.catalog.Find(rune).Icon, HudText.RuneName(rune), GameSession.Name(target));
-                    Button(runeList, y, 100, 110, Loc.F("Take out {0}", GameSession.Runesmith.ExtractPrice(rune)), Calm, () => Remove(index, true));
+                    Button(runeList, y, 95 + UiKit.Gap, 110, Loc.F("Take out {0}", GameSession.Runesmith.ExtractPrice(rune)), Calm, () => Remove(index, true));
                     Button(runeList, y, 0, 95, confirmDestroy == index ? Loc.T("Really?") : Loc.T("Destroy"), Danger, () =>
                     {
                         if (confirmDestroy == index) { Remove(index, false); return; }
@@ -177,7 +177,7 @@ namespace TFC.Game
                 var first = slots[0];
                 Row(runeList, y, 430, config.catalog.Find(rune).Icon, HudText.RuneName(rune) + (slots.Count > 1 ? " x" + slots.Count : ""), Loc.T(HudText.RuneHint(rune.Kind)));
                 if (target != null && rune.Fits(target)) Button(runeList, y, 0, 95, Loc.F("Insert {0}", GameSession.Runesmith.InsertPrice(rune)), Accent, () => Insert(first));
-                if (slots.Count >= 3 && rune.Tier < Rune.MaxTier) Button(runeList, y, 100, 95, Loc.T("Merge 3"), Calm, () => Merge(rune));
+                if (slots.Count >= 3 && rune.Tier < Rune.MaxTier) Button(runeList, y, 95 + UiKit.Gap, 95, Loc.T("Merge 3"), Calm, () => Merge(rune));
                 y -= RowHeight;
             }
             UiKit.FitRows(runeList, -y);
@@ -216,12 +216,12 @@ namespace TFC.Game
             var slot = UiKit.Image("Slot", list, tl, new Vector2(0, y), new Vector2(45, 45), PixelUi.Paper);
             PixelUi.SetIcon(PixelUi.IconIn(slot.rectTransform), icon);
             UiKit.Text("Name", list, config.font, name, 13, Color.white, tl, new Vector2(54, y - 7), new Vector2(width - 150, 18));
-            UiKit.Text("Info", list, config.font, info, 10, Muted, tl, new Vector2(54, y - 26), new Vector2(width - 150, 14));
+            UiKit.Text("Info", list, config.font, info, 11, Muted, tl, new Vector2(54, y - 26), new Vector2(width - 150, 14));
         }
 
         /// <param name="fromRight">Odstup tlačítka od pravého kraje seznamu.</param>
         private void Button(RectTransform list, float y, float fromRight, float width, string label, Color color, System.Action onClick) =>
-            UiKit.Button("Action", list, config.font, label, 11, new Vector2(1, 1), new Vector2(-fromRight, y - 8), new Vector2(width, 28), color, () =>
+            UiKit.Button("Action", list, config.font, label, 11, new Vector2(1, 1), new Vector2(-fromRight, y - (45f - UiKit.ButtonHeight) / 2f), new Vector2(width, UiKit.ButtonHeight), color, () =>
             {
                 if (Time.unscaledTime < nextClick) return;
                 nextClick = Time.unscaledTime + ClickPause;

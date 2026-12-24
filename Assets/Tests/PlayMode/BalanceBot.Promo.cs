@@ -113,6 +113,60 @@ namespace TFC.Tests.PlayMode
             capFrame = int.MaxValue;
         }
 
+        /// <summary>Kam se postaví lučištník: v místnosti s nejvíc nepřáteli co nejdál od nich, ale tak, aby na ně viděl.</summary>
+        private void StandBack()
+        {
+            var room = EnemyController.All.Where(e => e != null).GroupBy(e => e.RoomId).OrderByDescending(g => g.Count()).First().ToList();
+            var middle = World.RoomCenter(dg.Layout.Rooms.First(r => r.Id == room[0].RoomId).Pos);
+            dg.Player.transform.position = Walkable.Select(Middle).Where(c => Vector2.Distance(c, middle) < 8f)
+                .OrderByDescending(c => room.Count(e => !LineOfSight.Blocked(c, e.transform.position) && Vector2.Distance(c, e.transform.position) < Reach))
+                .ThenByDescending(c => room.Min(e => Vector2.Distance(c, e.transform.position))).First();
+        }
+
+        /// <summary>Střelba na dálku: stojí a pálí na nejbližšího, před kým je blízko, couvá a střílí dál.</summary>
+        private IEnumerator Archery(float seconds, string shot)
+        {
+            const float tooClose = 3.2f;
+            StartShot(shot, seconds * 0.4f);
+            for (int until = frame + Mathf.RoundToInt(seconds * Fps); frame < until;)
+            {
+                Vector2 pos = P.transform.position;
+                input.Move = Vector2.zero;
+                var near = Hittables.Nearest(pos, 12f, h => !LineOfSight.Blocked(pos, h.Position));
+                if (near != null)
+                {
+                    var away = pos - (Vector2)near.Position;
+                    if (away.magnitude < tooClose)
+                        foreach (int turn in new[] { 0, 45, -45, 90, -90 })
+                        {
+                            Vector2 dir = Quaternion.Euler(0, 0, turn) * away.normalized;
+                            if (!dg.Floor.IsPassable(pos + dir * 0.9f)) continue;
+                            input.Move = dir;
+                            break;
+                        }
+                    input.Attack();
+                }
+                yield return Tick();
+            }
+            input.Move = Vector2.zero;
+        }
+
+        /// <summary>Souboj, který hrdina prohraje. Pak chvíli visí obrazovka smrti.</summary>
+        private IEnumerator LoseTo(float skip, float seconds, string shot)
+        {
+            capFrame = frame + Mathf.RoundToInt(skip * Fps);
+            yield return OffCamera(BossFightRoutine(BossTactic.Dodge, new BossResult()));
+            dead = false;
+            GameSession.State.Inventory.RemoveWhere(i => i.Id == "healing_potion");
+            GameSession.PlayerHp = GameSession.Stats.MaxHp * 0.25f;
+            StartShot(shot, seconds * 0.4f);
+            capFrame = frame + Mathf.RoundToInt(seconds * Fps);
+            yield return BossFightRoutine(BossTactic.Trade, new BossResult());
+            capFrame = int.MaxValue;
+            if (!dg.Player.IsDead) dg.Player.HurtTrue(1000f, "dark_lord");
+            yield return Idle(2.6f);
+        }
+
         private int promoShotFrame = -1;
         private string promoShot;
         private void StartShot(string name, float after) { promoShot = name; promoShotFrame = frame + Mathf.RoundToInt(after * Fps); }
@@ -157,6 +211,8 @@ namespace TFC.Tests.PlayMode
             float volume = AudioListener.volume;
             AudioListener.volume = 1f;
             showcase = new ShowcaseCapture(Path.Combine(dir, "trailer.mp4"), dir, 1920, 1080, Fps, true);
+            float deathPause = config.deathToVillageSeconds;
+            config.deathToVillageSeconds = 600f; // počítá se skutečný čas a nahrává se pomaleji; vesnice by se načetla do titulku
             try
             {
                 yield return OffCamera(Village("thief"));
@@ -168,23 +224,31 @@ namespace TFC.Tests.PlayMode
 
                 yield return OffCamera(StartAs("thief", 4, 6, null, 3));
                 yield return Fight(Crowd(), 5f, "shot-1-cellar");
-                yield return CardFor("Go deeper, or go home?", 2.2f);
+                yield return CardFor("Make it back alive\nand sell it in town.", 2.4f);
 
                 yield return OffCamera(Village("thief"));
-                promoVillage.GoToVillage();
-                promoVillage.Player.Place(ToStall(promoVillage) + new Vector2(-9f, -0.5f));
+                foreach (var loot in new[] { "cap_of_stealth", "elven_helm", "elven_blade", "bread" }) Assert.IsTrue(GameSession.State.Inventory.TryTake(config.catalog.Find(loot)), loot);
+                var stall = ToStall(promoVillage); // hráče rovnou postaví ke stánku, proto až potom na začátek cesty
+                promoVillage.Player.Place(stall + new Vector2(-9f, -0.5f));
                 yield return OffCamera(Idle(0.6f));
-                StartShot("shot-2-town", 1.4f);
-                yield return VillageWalk(promoVillage.Player, ToStall(promoVillage), 0.3f, 4f);
+                StartShot("shot-2-town", 1.6f);
+                yield return VillageWalk(promoVillage.Player, stall, 0.3f, 4f);
+                yield return Idle(0.4f);
+                promoVillage.Shop.Open();
+                yield return Idle(0.8f);
+                promoVillage.Shop.Sell(Enumerable.Range(0, Inventory.BackpackSize).Select(SlotRef.Backpack).First(b => GameSession.State.Inventory.Get(b) != null));
                 yield return Idle(1.2f);
+                promoVillage.Shop.Close();
 
+                yield return CardFor("Then go deeper.", 1.8f);
                 yield return CardFor("Thief", 1.6f, 54);
                 yield return OffCamera(StartAs("thief", 2, 6, null, 4));
                 yield return Boss(4f, 5f, "shot-3-mother-of-spiders");
 
                 yield return CardFor("Archer", 1.6f, 54);
                 yield return OffCamera(StartAs("archer", 3, 8, "elven", 7));
-                yield return Fight(Crowd(), 4f, "shot-4-crypts");
+                StandBack();
+                yield return Archery(5f, "shot-4-crypts");
                 yield return CardFor("Knight", 1.6f, 54);
                 yield return OffCamera(StartAs("knight", 1, 8, "elven", 8));
                 yield return Boss(5f, 4.5f, "shot-5-bone-knight");
@@ -197,7 +261,7 @@ namespace TFC.Tests.PlayMode
 
                 yield return CardFor("Die, and the cellar\nkeeps what you found.", 2.4f);
                 yield return OffCamera(StartAs("knight", 1, 18, "shadow", 13));
-                yield return Boss(5f, 6f, "shot-9-dark-lord");
+                yield return LoseTo(5f, 5f, "shot-9-dark-lord");
 
                 Card("The Forgotten Cellar", 54, true, "Four classes. Thirteen floors. One way home.");
                 yield return Idle(4f);
@@ -206,6 +270,7 @@ namespace TFC.Tests.PlayMode
             }
             finally
             {
+                config.deathToVillageSeconds = deathPause;
                 AudioListener.volume = volume;
                 RestoreLanguage();
                 showcase.Dispose();

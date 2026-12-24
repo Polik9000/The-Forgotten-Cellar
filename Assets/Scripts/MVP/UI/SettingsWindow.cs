@@ -8,7 +8,7 @@ namespace TFC.Game
     /// <summary>Nastavení (tlačítko v menu i v pauze): jazyk, hlasitost a celá obrazovka nebo okno. Všechno platí hned a pamatuje se.</summary>
     public class SettingsWindow : MenuWindow
     {
-        private const float Width = 200, Height = 106, RowHeight = 21, LabelWidth = 63, OptionWidth = 62;
+        private const float Width = 200, RowHeight = 21, LabelWidth = 63, OptionWidth = 62;
         private const int VolumeSteps = 10;
 
         private GameConfig config;
@@ -28,9 +28,10 @@ namespace TFC.Game
 
         private void Build()
         {
-            frame = PixelUi.Panel("Frame", transform, Width, Height);
+            int rows = UiInput.Touch ? 2 : 3; // telefon má jen celou obrazovku
+            frame = PixelUi.Panel("Frame", transform, Width, HeaderHeight + rows * RowHeight + 27);
             Header(frame, config.font, 1, Width - 2, Loc.Key("Settings"));
-            PixelUi.Fill(frame, 1 + LabelWidth, HeaderHeight, 1, 3 * RowHeight, Color.black);
+            PixelUi.Fill(frame, 1 + LabelWidth, HeaderHeight, 1, rows * RowHeight, Color.black);
 
             float y = Row(0, Loc.Key("Language"));
             english = Option(0, y, "English", () => GameSettings.SetLanguage(Language.English));
@@ -42,21 +43,21 @@ namespace TFC.Game
             for (int i = 0; i < VolumeSteps; i++)
             {
                 int step = i + 1;
-                float bx = x + 17 + i * 9;
+                float bx = x + 18 + i * 9;
                 PixelUi.Fill(frame, bx, y + 1, 8, 12, Color.black);
                 volumeBlocks[i] = PixelUi.Fill(frame, bx + 1, y + 2, 6, 10, PixelUi.Unchosen).GetComponent<Image>();
                 PixelUi.Click(frame, bx, y + 1, 9, 12, () => SetVolume(step));
             }
-            PixelUi.Button(frame, config.font, x + 109, y, 14, 14, "+", TitleSize, () => StepVolume(1));
+            PixelUi.Button(frame, config.font, x + 112, y, 14, 14, "+", TitleSize, () => StepVolume(1));
 
-            if (!UiInput.Touch) // telefon má jen celou obrazovku
+            if (!UiInput.Touch)
             {
                 y = Row(2, Loc.Key("Display"));
                 fullscreen = Option(0, y, Loc.Key("Fullscreen"), () => SetFullscreen(true));
                 windowed = Option(1, y, Loc.Key("Window"), () => SetFullscreen(false));
             }
 
-            PixelUi.Button(frame, config.font, (Width - 60) / 2, HeaderHeight + 3 * RowHeight + 6, 60, 14, Loc.Key("Back"), TextSize, Close);
+            PixelUi.Button(frame, config.font, (Width - 60) / 2, HeaderHeight + rows * RowHeight + 6, 60, 14, Loc.Key("Back"), TextSize, Close);
         }
 
         /// <summary>Řádek: vlevo co se nastavuje, vpravo volby, pod ním linka. Vrací výšku, ve které leží ovládání.</summary>
@@ -69,7 +70,7 @@ namespace TFC.Game
         }
 
         private Button Option(int column, float y, string label, System.Action choose) =>
-            PixelUi.Button(frame, config.font, LabelWidth + 5 + column * (OptionWidth + 1), y, OptionWidth, 14, label, TextSize, () => { choose(); Refresh(); });
+            PixelUi.Button(frame, config.font, LabelWidth + 5 + column * (OptionWidth + 2), y, OptionWidth, 14, label, TextSize, () => { choose(); Refresh(); });
 
         public override void Open()
         {

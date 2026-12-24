@@ -216,28 +216,28 @@ namespace TFC.Tests
         public void Weapon_ShowsDamageAndOrigin()
         {
             var t = HudText.ItemTooltip(new FakeItem { Id = "dagger", Type = ItemType.Weapon, Damage = 3, Origin = ItemOrigin.Village }, "Dagger");
-            Assert.AreEqual("Dagger: Weapon, Damage 3, Village", t);
+            Assert.AreEqual("Dagger: Weapon, Damage 3, Kept if you die", t);
         }
 
         [Test]
         public void Gear_ShowsSlotAndDefense()
         {
             var t = HudText.ItemTooltip(new FakeItem { Id = "cap", Type = ItemType.Gear, GearSlot = GearSlot.Head, Defense = 1.5f, Origin = ItemOrigin.Dungeon }, "Cap");
-            Assert.AreEqual("Cap: Gear (Head), Defense 1.5, Dungeon", t);
+            Assert.AreEqual("Cap: Gear (Head), Defense 1.5, Lost if you die", t);
         }
 
         [Test]
         public void Food_ShowsNutrition()
         {
             var t = HudText.ItemTooltip(new FakeItem { Id = "bread", Type = ItemType.Food, Nutrition = 40, Origin = ItemOrigin.Village }, "Bread");
-            Assert.AreEqual("Bread: Food, Hunger +40, Village", t);
+            Assert.AreEqual("Bread: Food, Hunger +40, Kept if you die", t);
         }
 
         [Test]
         public void Potion_ShowsHealing_AndFallsBackToId()
         {
             var t = HudText.ItemTooltip(new FakeItem { Id = "potion", Type = ItemType.Consumable, HealAmount = 5, Origin = ItemOrigin.Dungeon });
-            Assert.AreEqual("potion: Consumable, Heals 5, Dungeon", t);
+            Assert.AreEqual("potion: Consumable, Heals 5, Lost if you die", t);
         }
 
         [Test]

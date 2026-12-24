@@ -184,6 +184,9 @@ namespace TFC.Game
             {
                 StolenItem = ItemCode.Decode(unfinished.stolen, Config.catalog.Find);
                 returning = StolenItem != null;
+                Poison.Restore(unfinished.poison);
+                Slow.Restore(unfinished.slow);
+                curse = unfinished.curse;
             }
             Say(Loc.F("You are back on floor {0}.", State.Run.Floor));
             GameEvents.RaiseRunResumed(State.Run.Floor);
@@ -248,6 +251,7 @@ namespace TFC.Game
         {
             int floor = State.IsOnRun ? State.Run.Floor : 0; // Run se při návratu zahodí
             bool wasOnRun = State.IsOnRun;
+            Speak(""); // poslední věta z kobky nesmí viset doma
             AutoSave.ReturnToVillage(State, Hunger, Arrive);
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
@@ -314,6 +318,7 @@ namespace TFC.Game
         public static bool Descend()
         {
             if (!AutoSave.Descend(State)) return false;
+            Speak("");
             State.Story.Reach(State.Run.Floor);
             return true;
         }

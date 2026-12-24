@@ -26,7 +26,7 @@ Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabu
 | Prodej vesnické výbavy | nejde, obchodník ho odmítne |
 | Prodej jídla z kobky | 1 mince (23. 12. 2026) |
 | XP pro Obranu | za zásahy, které hráč dostane |
-| Odchod ze hry během výpravy | počítá se jako smrt. Výjimka od 23. 12. 2026: „Uložit a odejít“ na začátku patra, pokračovat jde jen jednou |
+| Odchod ze hry během výpravy | od 24. 12. 2026 se uloží rozehrané patro (pozice, nepřátelé, truhly, věci na zemi, padlý boss) a Pokračovat vede přesně tam. Dřív se odchod počítal jako smrt |
 
 ## Rozpory současného kódu s B3
 

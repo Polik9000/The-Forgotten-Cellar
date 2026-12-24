@@ -125,7 +125,7 @@ namespace TFC.Game
             title.text = item != null
                 ? item.Weight > GameSession.Village.WellCapacity(GameSession.State)
                     ? Loc.F("{0} weighs {1}, the well lifts only {2}. Repair it in the village.", GameSession.Name(item), HudText.Num(item.Weight), HudText.Num(GameSession.Village.WellCapacity(GameSession.State)))
-                    : Loc.F("Send {0} up? Click it again to confirm.  Esc: cancel", GameSession.Name(item))
+                    : Loc.F(UiInput.Touch ? Loc.Key("Send {0} up? Tap it again to confirm.") : Loc.Key("Send {0} up? Click it again to confirm.  Esc: cancel"), GameSession.Name(item))
                 : Loc.T("Pick ONE item to send up to the village. Once per run!  Esc: close");
         }
     }

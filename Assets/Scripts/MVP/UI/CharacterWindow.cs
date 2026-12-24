@@ -68,11 +68,13 @@ namespace TFC.Game
             picture.rectTransform.sizeDelta = new Vector2(50f * size.x / size.y, 50f) * PixelUi.Scale;
 
             PixelUi.Label(frame, cfg.font, x + 34, 21, CardWidth - 35, 10, TextSize, TextAlignmentOptions.Left).text = who.DisplayName;
-            stats.Add((who, PixelUi.Label(frame, cfg.font, x + 34, 32, CardWidth - 35, 30, 10, TextAlignmentOptions.TopLeft)));
+            // kdo ještě nemá jméno, nemá po něm ani prázdné místo
+            float top = string.IsNullOrEmpty(who.DisplayName) ? 21 : 32;
+            stats.Add((who, PixelUi.Label(frame, cfg.font, x + 34, top, CardWidth - 35, 30, 11, TextAlignmentOptions.TopLeft)));
             for (int i = 0; i < who.StartingItems.Count; i++)
                 PixelUi.SetIcon(PixelUi.Icon(frame, x + 34 + 17 * i, 64, 15, 15), who.StartingItems[i].Icon);
             if (who.StartingAbilities.Count > 0) PixelUi.SetIcon(PixelUi.Icon(frame, x + 34 + 17 * who.StartingItems.Count, 64, 15, 15), who.StartingAbilities[0].Icon);
-            PixelUi.Label(frame, cfg.font, x + 3, 82, CardWidth - 5, 19, 9, TextAlignmentOptions.TopLeft).Localize(who.DescriptionKey);
+            PixelUi.Label(frame, cfg.font, x + 3, 82, CardWidth - 5, 19, 10, TextAlignmentOptions.TopLeft).Localize(who.DescriptionKey);
             PixelUi.Button(frame, cfg.font, x + (CardWidth - 72) / 2, 102, 72, 14, who.ClassNameKey, TextSize, () => choose(who, Chosen));
         }
 

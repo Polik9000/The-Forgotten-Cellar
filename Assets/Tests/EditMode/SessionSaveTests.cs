@@ -103,6 +103,7 @@ namespace TFC.Tests
                 enemies = new[] { new EnemyProgress { index = 1, id = "rat", room = 2, x = 5, y = 7, hp = 2.5f } },
                 chests = new[] { new ChestProgress { opened = true, items = new[] { "bread" } }, new ChestProgress() },
                 drops = new[] { new DropProgress { item = "raw_meat", x = 1, y = 2 } },
+                poison = 2f, curse = 6f,
             };
             GameSession.FloorSnapshot = () => floor;
             GameSession.AutoSave.Save(GameSession.State, SaveReason.Progress);
@@ -121,6 +122,8 @@ namespace TFC.Tests
                 Assert.AreEqual(42f, GameSession.Hunger.Value, 1e-3f);
                 Assert.AreEqual(3f, GameSession.Mana.Value, 1e-3f);
                 CollectionAssert.Contains(Ids(GameSession.State), "cap_of_stealth");
+                Assert.AreEqual(2.0, GameSession.Poison.Remaining, 1e-3, "vypnutí hry nesmí vyléčit jed");
+                Assert.AreEqual(6f, GameSession.CurseLeft, 1e-3f);
                 var back = GameSession.TakeUnfinishedFloor();
                 Assert.AreEqual(4.5f, back.x);
                 CollectionAssert.AreEqual(new[] { 0, 2 }, back.rooms);

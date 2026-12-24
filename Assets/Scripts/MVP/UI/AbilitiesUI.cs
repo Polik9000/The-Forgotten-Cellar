@@ -14,7 +14,7 @@ namespace TFC.Game
     {
         /// <summary>Po koupi se seznam posune, druhá půlka dvojkliku nesmí koupit další věc (s).</summary>
         private const float ClickPause = 0.3f;
-        private const float RowHeight = 50f, ListWidth = 820f;
+        private const float RowHeight = 50f, ListWidth = 820f, ListHeight = 7 * RowHeight - 5f;
         private static readonly Color Accent = new Color(0.76f, 0.35f, 0.12f), Calm = new Color(0.3f, 0.34f, 0.42f), Locked = new Color(0.22f, 0.2f, 0.19f), Muted = new Color(0.65f, 0.65f, 0.65f);
 
         private GameConfig config;
@@ -46,18 +46,18 @@ namespace TFC.Game
             canvas.transform.SetParent(transform, false);
             var f = cfg.font;
             Vector2 c = new Vector2(0.5f, 0.5f), tl = new Vector2(0, 1), tr = new Vector2(1, 1);
-            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(860, 500));
+            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(860, UiKit.WindowHeight(UiKit.Header + ListHeight)));
             panel = rt.gameObject;
             panel.AddComponent<Image>().color = new Color(0.1f, 0.09f, 0.08f);
             UiKit.Image("Border", rt, new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(860, 4), Accent, null, new Vector2(0.5f, 1));
-            titleText = UiKit.Text("Title", rt, f, "", 24, Color.white, tl, new Vector2(20, -16), new Vector2(560, 30));
-            coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, -18), new Vector2(250, 24), TextAlignmentOptions.TopRight, tr);
-            list = UiKit.ScrollList("Abilities", rt, new Vector2(20, -58), new Vector2(ListWidth, 382), RowHeight);
-            messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), Vector2.zero, new Vector2(20, 16), new Vector2(430, 20), TextAlignmentOptions.BottomLeft, Vector2.zero);
-            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 14), new Vector2(150, 30), Accent, Close);
-            var gift = UiKit.Button("Gift", rt, f, Loc.Key("Gift to the temple"), 12, new Vector2(1, 0), new Vector2(-180, 14), new Vector2(230, 30), Calm, Gift);
+            titleText = UiKit.Text("Title", rt, f, "", 24, Color.white, tl, new Vector2(20, 0), new Vector2(560, UiKit.Header), TextAlignmentOptions.MidlineLeft);
+            coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, 0), new Vector2(250, UiKit.Header), TextAlignmentOptions.MidlineRight, tr);
+            list = UiKit.ScrollList("Abilities", rt, new Vector2(20, -UiKit.Header), new Vector2(ListWidth, ListHeight), RowHeight);
+            messageText = UiKit.FooterText(rt, f, 420);
+            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, UiKit.Margin), new Vector2(150, UiKit.ButtonHeight), Accent, Close);
+            var gift = UiKit.Button("Gift", rt, f, "", 12, new Vector2(1, 0), new Vector2(-170 - UiKit.Gap, UiKit.Margin), new Vector2(230, UiKit.ButtonHeight), Calm, Gift);
             giftButton = gift.gameObject;
-            talkButton = UiKit.Button("Talk", rt, f, Loc.Key("Ask about the house"), 12, tr, new Vector2(-250, -14), new Vector2(230, 30), Calm, Talk);
+            talkButton = UiKit.Button("Talk", rt, f, Loc.Key("Ask about the house"), 12, tr, new Vector2(-200, -(UiKit.Header - UiKit.ButtonHeight) / 2f), new Vector2(230, UiKit.ButtonHeight), Calm, Talk);
             panel.SetActive(false);
         }
 
@@ -145,6 +145,7 @@ namespace TFC.Game
         private void Refresh()
         {
             giftButton.SetActive(teacher == SpecialistId.Priest);
+            giftButton.GetComponentInChildren<TMP_Text>(true).text = Loc.F("Gift to the temple for {0}", GameSession.Village.Rules.GiftPrice);
             talkButton.gameObject.SetActive(teacher.HasValue && Story != null);
             // co hráč ještě neslyšel, svítí
             if (teacher.HasValue) talkButton.targetGraphic.color = config.story.HasNews((TalkerId)(int)teacher.Value, GameSession.State.Story) ? Accent : Calm;
@@ -165,11 +166,11 @@ namespace TFC.Game
                 var a = ability;
                 Row(y, a);
                 if (teacher.HasValue) TeachButton(y, a);
-                else if (a.Kind == AbilityKind.Passive) UiKit.Text("Passive", list, config.font, Loc.T("Always on"), 11, Muted, new Vector2(1, 1), new Vector2(-6, y - 16), new Vector2(140, 16), TextAlignmentOptions.TopRight, new Vector2(1, 1));
+                else if (a.Kind == AbilityKind.Passive) UiKit.Text("Passive", list, config.font, Loc.T("Always on"), 11, Muted, new Vector2(1, 1), new Vector2(0, y - 16), new Vector2(140, 16), TextAlignmentOptions.TopRight, new Vector2(1, 1));
                 else
                 {
                     if (book.CanEquip(1, a)) Button(y, 0, otherWidth, other, book.Slot(1) == a.Id ? Accent : Calm, () => Equip(1, a));
-                    Button(y, second ? otherWidth + 6 : 0, 130, first, book.Slot(0) == a.Id ? Accent : Calm, () => Equip(0, a));
+                    Button(y, second ? otherWidth + UiKit.Gap : 0, 130, first, book.Slot(0) == a.Id ? Accent : Calm, () => Equip(0, a));
                 }
                 y -= RowHeight;
             }
@@ -190,13 +191,13 @@ namespace TFC.Game
             var tl = new Vector2(0, 1);
             var cell = UiKit.Image("Icon", list, tl, new Vector2(0, y), new Vector2(45, 45), Color.black);
             PixelUi.SetIcon(PixelUi.IconIn(cell.rectTransform), a.Icon);
-            UiKit.Text("Name", list, config.font, a.RaisesCap && teacher.HasValue ? Loc.F("{0} (raises {1} to {2})", a.DisplayName, Loc.T(a.Skill.ToString()), a.RequiredLevel < 20 ? 20 : 30) : a.DisplayName,
+            UiKit.Text("Name", list, config.font, a.RaisesCap && teacher.HasValue ? Loc.F("{0} (new limit: {1} {2})", a.DisplayName, Loc.T(a.Skill.ToString()), a.RequiredLevel < 20 ? 20 : 30) : a.DisplayName,
                 13, Color.white, tl, new Vector2(54, y - 5), new Vector2(570, 18));
             UiKit.Text("Info", list, config.font, a.Description + (a.ManaCost > 0 ? " " + Loc.F("Mana {0}.", a.ManaCost) : ""), 11, Muted, tl, new Vector2(54, y - 25), new Vector2(570, 16));
         }
 
         private void Button(float y, float fromRight, float width, string label, Color color, System.Action onClick) =>
-            UiKit.Button("Action", list, config.font, label, 11, new Vector2(1, 1), new Vector2(-fromRight, y - 9), new Vector2(width, 28), color, () =>
+            UiKit.Button("Action", list, config.font, label, 11, new Vector2(1, 1), new Vector2(-fromRight, y - (45f - UiKit.ButtonHeight) / 2f), new Vector2(width, UiKit.ButtonHeight), color, () =>
             {
                 if (Time.unscaledTime < nextClick) return;
                 nextClick = Time.unscaledTime + ClickPause;

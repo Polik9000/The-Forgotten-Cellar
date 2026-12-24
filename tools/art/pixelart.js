@@ -747,7 +747,7 @@ add(VIL + 'VillageBackground.png', (() => {
   street(0, 40, 1.9, 4.8); street(0, 40, 9.4, 12.6); street(0, 40, 16.3, 19.4); street(16.9, 23.1, 0, 19.4); street(11.4, 28.6, 9.4, 19.4);
   // náměstí: světlejší kruhová dlažba kolem kašny
   for (let r = 46; r > 0; r -= 6) for (let a = 0; a < r * 1.3; a++) { const g = a / (r * 1.3) * Math.PI * 2; c.rect(300 + Math.cos(g) * r * 1.25, Y(13.7) + Math.sin(g) * r * 0.8, 4, 3, ['#7D7462', '#756C5B', '#857B68'][Math.floor(rnd() * 3)]); }
-  for (const y of [1.9, 9.4]) for (let x = 0; x < W; x += 9) if (Math.abs(x - 300) > 50 && (y < 5 || Math.abs(x - 300) > 130)) c.rect(x, Y(y), 8, 2, '#8A8170'); // obrubník
+  for (const y of [1.9, 9.4]) for (let x = 0; x < W; x += 9) if (Math.abs(x - 300) > 50) c.rect(x, Y(y), 8, 2, '#8A8170'); // obrubník
   for (let k = 0; k < 90; k++) { const x = Math.floor(rnd() * W), y = [Y(3), Y(11), Y(17.6)][k % 3] + Math.floor(rnd() * 30) - 15; c.px(x, y, '#56683A').px(x + 1, y, '#4B5C34'); }
   for (let x = 6; x < W; x += 15) tree(c, x, 22 + (x % 4) * 4);
   for (let x = 6; x < W; x += 16) if (Math.abs(x - 300) > 56) tree(c, x, H - 3 + (x % 3));
@@ -794,7 +794,7 @@ add(VIL + 'HomeHouse.png', house({ w: 75, wall: 50, roof: 27, gable: true, color
   c.line(x + 53, y + 13, x + 68, y + 20, '#8A6A42', 2).line(x + 53, y + 20, x + 68, y + 12, '#7A5C38', 2);
   c.rect(x + 26, y + 32, 14, 4, '#7F6C48').rect(x + 60, y + 34, 11, 4, '#4E4026').rect(x + 34, y - 14, 9, 8, '#1D1A22').rect(x + 38, y - 14, 1, 8, '#574829');
   for (const [a, b] of [[44, 44], [47, 40], [49, 45], [71, 42], [73, 38]]) c.rect(x + a, y + b, 1, 47 - b, '#56683A'); } }));
-add(VIL + 'House_Tracker.png', house({ w: 62, wall: 34, roof: 30, color: '#5A4630', line: '#463622', roofColor: '#2F3A26', roofLight: '#435238', door: 24, windows: [6, 44], extra: (c, x, y) => c.line(x + 28, y - 4, x + 24, y - 9, 'c').line(x + 32, y - 4, x + 36, y - 9, 'c') }));
+add(VIL + 'House_Tracker.png', house({ w: 62, wall: 34, roof: 30, color: '#5A4630', line: '#463622', roofColor: '#2F3A26', roofLight: '#435238', door: 24, windows: [6, 44], extra: (c, x, y) => c.line(x + 28, y - 11, x + 24, y - 16, 'c').line(x + 32, y - 11, x + 36, y - 16, 'c') }));
 add(VIL + 'House_Knight.png', beside(house({ w: 54, wall: 34, roof: 30, stone: true, color: '#7C7568', line: '#676055', roofColor: '#6E2430', roofLight: '#8A3440', door: 21, windows: [4, 38] }),
   (() => { const c = new Cv(18, 30); c.rect(8, 12, 2, 17, 'B').rect(1, 13, 16, 2, 'B').ellipse(9, 6, 3, 3, 'C').rect(5, 11, 8, 11, 'C').rect(5, 16, 8, 1, 'h'); return c.outline('k'); })(), 1));
 add(VIL + 'House_Archer.png', beside(house({ w: 54, wall: 34, roof: 30, color: '#7A5630', line: '#624423', roofColor: '#8A5A2B', roofLight: '#A8713A', door: 21, windows: [4, 38] }),

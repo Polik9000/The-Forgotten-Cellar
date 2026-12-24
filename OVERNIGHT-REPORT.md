@@ -41,7 +41,7 @@ Tvoje vlastní změny v `ProjectSettings.asset` a `The-Forgotten-Cellar.slnx` js
 **Neověřené:** workflow na GitHubu nikdy neběžel, zkontrolovaný je jen zápis YAML. Hard nikdo nedohrál.
 
 ## 3. Otevřená rozhodnutí
-Všechna jsou v `BLOCKED.md`, první sekce, i s doporučením. Nejdůležitější před zveřejněním: jméno autora hudby (souhlas už je), cena a statistiky Unity.
+Všechna jsou v `BLOCKED.md`, první sekce, i s doporučením. Nejdůležitější před zveřejněním: cena a statistiky Unity.
 
 ## 4. Co můžeš udělat jen ty
 1. Založit účty na itch.io a v Microsoft Partner Center.

@@ -35,7 +35,7 @@ namespace TFC.Core
             if (item == null) return "";
             var parts = new List<string> { TypeName(item) };
             AddNumbers(parts, item);
-            parts.Add(Loc.T(item.Origin.ToString()));
+            parts.Add(item.Origin == ItemOrigin.Dungeon ? Loc.T("Lost if you die") : Loc.T("Kept if you die"));
             return (string.IsNullOrEmpty(displayName) ? item.Id : displayName) + ": " + string.Join(", ", parts);
         }
 
@@ -48,7 +48,7 @@ namespace TFC.Core
             if (item == null) return "";
             var parts = new List<string> { TypeName(item) };
             AddNumbers(parts, item);
-            if (item.Type == ItemType.Weapon) parts.Add(item.WeaponKind == WeaponKind.Melee ? Loc.T("Hold it to hit") : Loc.T("Aim with the mouse"));
+            if (item.Type == ItemType.Weapon) parts.Add(item.WeaponKind == WeaponKind.Melee ? Loc.T("Hold it to hit") : Loc.Adapt != null ? Loc.T("Aims at the nearest enemy") : Loc.T("Aim with the mouse"));
             else if (item.Type == ItemType.Food) parts.Add(Loc.T("Hold it to eat"));
             else if (item.Type == ItemType.Consumable) parts.Add(Loc.T("Hold it to drink"));
             parts.Add(item.Origin == ItemOrigin.Dungeon ? Loc.T("Lost if you die") : Loc.T("Kept if you die"));

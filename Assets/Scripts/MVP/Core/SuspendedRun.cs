@@ -34,6 +34,9 @@ namespace TFC.Core
         public bool bossDefeated;
         /// <summary>Věc, kterou má zrovna u sebe zloděj (ItemCode).</summary>
         public string stolen = "";
+        /// <summary>Kolik sekund ještě zbývá jedu, zpomalení a kletbě: vypnutí hry z nich nesmí vyléčit.</summary>
+        public float poison, slow, curse;
+        public bool lastStandUsed;
     }
 
     [Serializable]
@@ -45,6 +48,8 @@ namespace TFC.Core
         public int room;
         public float x, y, hp;
         public bool revived;
+        /// <summary>Věděl o hráči.</summary>
+        public bool alerted;
     }
 
     [Serializable]

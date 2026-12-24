@@ -48,12 +48,15 @@ namespace TFC.Game
         /// <summary>Kolikátý nepřítel patra to je (pořadí ze seedu, kvůli uložené hře); −1 = přibyl až během hry.</summary>
         public int SpawnIndex { get; set; } = -1;
         /// <summary>Vrátí nepřítele do stavu z uložené hry.</summary>
-        public void Restore(Vector2 at, float hp, bool revived)
+        public void Restore(Vector2 at, float hp, bool revived, bool alerted)
         {
             // schovaný mimik se tváří jako truhla, uprostřed chodby by vypadal divně
             if (Definition.Behavior != EnemyBehavior.Mimic) transform.position = new Vector3(at.x, at.y, transform.position.z);
             Hp = Mathf.Clamp(hp, 0.1f, MaxHp);
             Revived = revived;
+            if (alerted) { awareness.Alert(); wasAlerted = true; }
+            // kdo hráče honil mimo svou místnost, musí pokračovat, jinak by venku jen stál
+            Active = Active || alerted || !AtHome;
         }
         /// <summary>Patro, do kterého patří (null v testech bez scény).</summary>
         public DungeonBootstrap Dungeon { get; set; }
@@ -183,7 +186,8 @@ namespace TFC.Game
 
         public bool TakeDamage(float dmg, Vector2 from, SkillId by = SkillId.Melee, RuneEffects runes = default)
         {
-            if (!CanBeHit) return false;
+            // střela, která doletí po smrti hráče: výprava už skončila a není komu co připsat
+            if (!CanBeHit || (player != null && player.IsDead)) return false;
             GameEvents.RaiseEnemyHit(Definition.Id);
             lastHitBy = by;
             if (brain != null) dmg = brain.FilterDamage(dmg, from, by == SkillId.Magic);
