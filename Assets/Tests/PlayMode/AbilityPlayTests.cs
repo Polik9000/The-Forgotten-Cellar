@@ -24,6 +24,7 @@ namespace TFC.Tests.PlayMode
         public void TearDown()
         {
             Time.captureFramerate = 0;
+            GameSession.NoDamage = false;
             foreach (var go in spawned) if (go != null) Object.Destroy(go);
             spawned.Clear();
         }
@@ -124,6 +125,23 @@ namespace TFC.Tests.PlayMode
             yield return Frames(20);
             Assert.That(player.transform.position.x - x, Is.InRange(1.6f, 3.4f));
             Assert.IsTrue(player.Hurt(5f, "test"), "po úskoku zase zranitelný");
+        }
+
+        [UnityTest]
+        public IEnumerator NoDamageBuild_NothingTakesHp()
+        {
+            Assert.IsFalse(GameSession.NoDamage, "normální hra musí ubírat životy");
+            Play("thief", 2.5f, 4.5f);
+            float hp = GameSession.PlayerHp;
+            GameSession.NoDamage = true;
+            Assert.IsFalse(player.Hurt(1000f, "test"));
+            player.HurtTrue(1000f, "hunger");
+            player.FallAndReturn(1000f, player.transform.position, 0f);
+            yield return Frames(40); // po pádu je hráč půl vteřiny chráněný
+            Assert.AreEqual(hp, GameSession.PlayerHp);
+            Assert.IsFalse(player.IsDead);
+            GameSession.NoDamage = false;
+            Assert.IsTrue(player.Hurt(5f, "test"));
         }
 
         [UnityTest]

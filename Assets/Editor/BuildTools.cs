@@ -19,6 +19,10 @@ namespace TFC.EditorTools
         [MenuItem("TFC/Build/Windows playtest (Development)")]
         public static void BuildPlaytest() => Build(true);
 
+        /// <summary>Hra na prohlídku: hráči nic neubere životy a ukládá se do vlastního souboru. Normální build zůstane, jak byl.</summary>
+        [MenuItem("TFC/Build/Windows bez poškození (na prohlídku)")]
+        public static void BuildNoDamage() => Build(true, "Builds/Windows-NoDamage", "TFC_NO_DAMAGE");
+
         [MenuItem("TFC/Build/Windows release")]
         public static void BuildRelease() => Build(false);
 
@@ -76,17 +80,18 @@ namespace TFC.EditorTools
             PlayerSettings.Android.bundleVersionCode = v.Major * 10000 + v.Minor * 100 + System.Math.Max(0, v.Build);
         }
 
-        public static BuildReport Build(bool development)
+        public static BuildReport Build(bool development, string outDir = OutDir, params string[] defines)
         {
             UseVersionFromCommandLine();
-            Directory.CreateDirectory(OutDir);
+            Directory.CreateDirectory(outDir);
             var opts = new BuildPlayerOptions
             {
                 scenes = Scenes(),
-                locationPathName = Path.Combine(OutDir, ExeName),
+                locationPathName = Path.Combine(outDir, ExeName),
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,
                 options = development ? BuildOptions.Development : BuildOptions.None,
+                extraScriptingDefines = defines,
             };
             var report = BuildPipeline.BuildPlayer(opts);
             var s = report.summary;

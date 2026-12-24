@@ -183,7 +183,13 @@ namespace TFC.Game
         public string Path { get; }
         public SaveFile(string path) { Path = path; }
 
-        public static SaveFile AtDefaultPath() => new SaveFile(System.IO.Path.Combine(Application.persistentDataPath, "save.json"));
+        // build bez poškození má vlastní soubor, aby nepřepsal rozehranou normální hru
+#if TFC_NO_DAMAGE
+        private const string FileName = "save-no-damage.json";
+#else
+        private const string FileName = "save.json";
+#endif
+        public static SaveFile AtDefaultPath() => new SaveFile(System.IO.Path.Combine(Application.persistentDataPath, FileName));
 
         public string BackupPath => Path + ".bak";
         public bool Exists => File.Exists(Path) || File.Exists(BackupPath);

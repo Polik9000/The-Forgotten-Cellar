@@ -56,6 +56,17 @@ namespace TFC.Game
         }
 
         /// <summary>
+        /// Prohlídka hry: hráči nic neubere životy (nepřátelé, pasti, hlad, jed). Zapíná ji jen zvláštní build
+        /// (BuildTools.BuildNoDamage, symbol TFC_NO_DAMAGE), v normální hře je vždy vypnutá.
+        /// </summary>
+        public static bool NoDamage { get; set; } =
+#if TFC_NO_DAMAGE
+            true;
+#else
+            false;
+#endif
+
+        /// <summary>
         /// Soubor s uloženou hrou. null = neukládat a nenačítat (bot, PlayMode testy), aby se nepřepsal hráčův save.
         /// Výchozí je Application.persistentDataPath/save.json.
         /// </summary>

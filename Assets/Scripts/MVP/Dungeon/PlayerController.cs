@@ -172,7 +172,7 @@ namespace TFC.Game
         /// <param name="by">Kdo udeřil zblízka (trny mu část vrátí).</param>
         public bool Hurt(float raw, string source = "unknown", Vector2? from = null, EnemyController by = null)
         {
-            if (IsDead || Invulnerable || invuln > 0 || evade > 0) return false;
+            if (IsDead || Invulnerable || GameSession.NoDamage || invuln > 0 || evade > 0) return false;
             bool blocked = from.HasValue && Abilities.Blocks(from.Value);
             float dmg = Mathf.Max(blocked ? 0f : 1f, raw * (blocked ? 1f - GameSession.Power(AbilityId.Block) : 1f) - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
             dmg = Abilities.Absorb(dmg);
@@ -209,7 +209,7 @@ namespace TFC.Game
         /// <summary>Přímé poškození bez obrany (hlad, jed).</summary>
         public void HurtTrue(float dmg, string source = "unknown")
         {
-            if (IsDead || Invulnerable) return;
+            if (IsDead || Invulnerable || GameSession.NoDamage) return;
             GameSession.PlayerHp -= dmg;
             LastDamageSource = source;
             GameEvents.RaisePlayerHurt(dmg, source);
