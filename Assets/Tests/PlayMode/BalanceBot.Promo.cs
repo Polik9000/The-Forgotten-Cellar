@@ -90,16 +90,6 @@ namespace TFC.Tests.PlayMode
             return room.Key;
         }
 
-        private IEnumerator Fight(int room, float seconds, string shot)
-        {
-            int from = frame;
-            capFrame = frame + Mathf.RoundToInt(seconds * Fps);
-            StartShot(shot, seconds * 0.4f);
-            yield return ClearRoom(room, seconds);
-            while (frame < from + seconds * Fps) yield return Tick();
-            capFrame = int.MaxValue;
-        }
-
         private IEnumerator Boss(float skip, float seconds, string shot)
         {
             // nudný začátek (příchod k bossovi) se nenahrává
@@ -123,10 +113,10 @@ namespace TFC.Tests.PlayMode
                 .ThenByDescending(c => room.Min(e => Vector2.Distance(c, e.transform.position))).First();
         }
 
-        /// <summary>Střelba na dálku: stojí a pálí na nejbližšího, před kým je blízko, couvá a střílí dál.</summary>
+        /// <summary>Střelba a kouzla na dálku: pálí na nejbližšího a přechází před ním ze strany na stranu, před kým je blízko, couvá.</summary>
         private IEnumerator Archery(float seconds, string shot)
         {
-            const float tooClose = 3.2f;
+            const float tooClose = 3.2f, strafe = 0.7f;
             StartShot(shot, seconds * 0.4f);
             for (int until = frame + Mathf.RoundToInt(seconds * Fps); frame < until;)
             {
@@ -136,8 +126,8 @@ namespace TFC.Tests.PlayMode
                 if (near != null)
                 {
                     var away = pos - (Vector2)near.Position;
-                    if (away.magnitude < tooClose)
-                        foreach (int turn in new[] { 0, 45, -45, 90, -90 })
+                    int side = frame / Mathf.RoundToInt(strafe * Fps) % 2 == 0 ? 1 : -1;
+                    foreach (int turn in away.magnitude < tooClose ? new[] { 0, 45, -45, 90, -90 } : new[] { 80 * side, 110 * side })
                         {
                             Vector2 dir = Quaternion.Euler(0, 0, turn) * away.normalized;
                             if (!dg.Floor.IsPassable(pos + dir * 0.9f)) continue;
@@ -145,6 +135,7 @@ namespace TFC.Tests.PlayMode
                             break;
                         }
                     input.Attack();
+                    UseAbility(pos);
                 }
                 yield return Tick();
             }
@@ -194,7 +185,7 @@ namespace TFC.Tests.PlayMode
         /// <summary>
         /// Představení třídy: šikmý pruh přes celý obraz, v něm zvětšená postava, za ní letí čáry a z druhé strany přijede jméno.
         /// </summary>
-        private IEnumerator CutIn(string who, string title, Color color)
+        private IEnumerator CutIn(string who, string title, string place, Color color)
         {
             const float seconds = 1.7f, openTime = 0.16f, slideTime = 0.3f, flashTime = 0.12f, tilt = 11f, bandHeight = 300f;
             Card(null, 0, false);
@@ -223,9 +214,10 @@ namespace TFC.Tests.PlayMode
             float tall = 760f;
             var portrait = UiKit.Image("Portrait", band.transform, mid, Vector2.zero, new Vector2(tall * sprite.rect.width / sprite.rect.height, tall), Color.white, sprite, mid).rectTransform;
             portrait.localRotation = Quaternion.Euler(0, 0, -tilt);
-            var names = new[] { (new Vector2(7, -7), Color.black), (Vector2.zero, bone) }.Select(n =>
+            // jméno a pod ním, kde se právě bojuje: každá třída je o kus hlouběji než ta před ní
+            var names = new[] { (new Vector2(7, 17), Color.black, title, 104f), (new Vector2(0, 24), bone, title, 104f), (new Vector2(3, -61), Color.black, place, 32f), (new Vector2(0, -58), bone, place, 32f) }.Select(n =>
             {
-                var t = UiKit.Text("Name", slope, config.font, title, 104, n.Item2, mid, n.Item1, new Vector2(900, 160), TextAlignmentOptions.Center, mid);
+                var t = UiKit.Text("Name", slope, config.font, n.Item3, n.Item4, n.Item2, mid, n.Item1, new Vector2(900, 160), TextAlignmentOptions.Center, mid);
                 t.fontStyle = FontStyles.Italic | FontStyles.UpperCase;
                 return (rect: t.rectTransform, offset: n.Item1);
             }).ToArray();
@@ -265,6 +257,11 @@ namespace TFC.Tests.PlayMode
             yield return Idle(2.6f);
         }
 
+        /// <summary>Kolik nahraných snímků se ještě rozednívá z černé (po titulku).</summary>
+        private int fadeLeft;
+        private UnityEngine.UI.Image promoFade;
+        private const int FadeFrames = 10;
+
         private int promoShotFrame = -1;
         private string promoShot;
         private void StartShot(string name, float after) { promoShot = name; promoShotFrame = frame + Mathf.RoundToInt(after * Fps); }
@@ -272,6 +269,16 @@ namespace TFC.Tests.PlayMode
         /// <summary>Volá se před každým snímkem (ShowcaseBeforeFrame).</summary>
         private void PromoBeforeFrame()
         {
+            if (fadeLeft > 0)
+            {
+                if (promoFade == null)
+                {
+                    var canvas = UiKit.MakeCanvas("PromoFade", Camera.main, 9001);
+                    promoFade = UiKit.Image("Black", canvas.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(3000, 3000), Color.black, null, new Vector2(0.5f, 0.5f));
+                }
+                promoFade.color = new Color(0, 0, 0, fadeLeft-- / (float)FadeFrames);
+                if (fadeLeft == 0) Object.Destroy(promoFade.canvas.gameObject);
+            }
             if (promoShot == null || frame < promoShotFrame) return;
             pendingShot = promoShot;
             promoShot = null;
@@ -296,8 +303,11 @@ namespace TFC.Tests.PlayMode
         {
             GameSession.PlayerHp = GameSession.Stats.MaxHp; // pod titulkem běží dál minulý souboj
             Card(text, size, true);
-            yield return Idle(seconds);
+            var fade = promoCard.gameObject.AddComponent<CanvasGroup>();
+            for (int i = 1; i <= FadeFrames; i++) { fade.alpha = i / (float)FadeFrames; yield return Tick(); }
+            yield return Idle(seconds - FadeFrames * Dt);
             Card(null, 0, false);
+            fadeLeft = FadeFrames;
         }
 
         [UnityTest, Explicit("Trailer a screenshoty, spouštět jen ručně a s grafikou"), Timeout(1800000)]
@@ -323,6 +333,11 @@ namespace TFC.Tests.PlayMode
                 yield return OffCamera(StartAs("thief", 4, 6, null, 3));
                 Crowd();
                 yield return Skirmish(5f, "shot-1-cellar", true);
+                yield return CutIn("thief", "Thief", "The Cellar, floor 4", new Color32(92, 58, 130, 255));
+                yield return OffCamera(StartAs("thief", 2, 6, null, 4));
+                yield return OffCamera(Skirmish(2f, null, true));
+                yield return Skirmish(5f, "shot-3-mother-of-spiders", true);
+
                 yield return CardFor("Make it back alive\nand sell it in town.", 2.4f);
 
                 yield return OffCamera(Village("thief"));
@@ -339,28 +354,26 @@ namespace TFC.Tests.PlayMode
                 yield return Idle(1.2f);
                 promoVillage.Shop.Close();
 
-                yield return CutIn("thief", "Thief", new Color32(92, 58, 130, 255));
-                yield return OffCamera(StartAs("thief", 2, 6, null, 4));
-                yield return OffCamera(Skirmish(2f, null, true));
-                yield return Skirmish(5f, "shot-3-mother-of-spiders", true);
-
-                yield return CutIn("archer", "Archer", new Color32(58, 110, 52, 255));
+                yield return CutIn("archer", "Archer", "The Elven Crypts, floor 7", new Color32(58, 110, 52, 255));
                 yield return OffCamera(StartAs("archer", 3, 8, "elven", 7));
                 StandBack();
                 yield return Archery(5f, "shot-4-crypts");
-                yield return CutIn("knight", "Knight", new Color32(140, 38, 44, 255));
+                yield return CutIn("knight", "Knight", "The Elven Crypts, floor 8", new Color32(140, 38, 44, 255));
                 yield return OffCamera(StartAs("knight", 1, 8, "elven", 8));
                 yield return OffCamera(Skirmish(2.5f, null, false));
                 yield return Skirmish(4.5f, "shot-5-bone-knight", false);
 
-                yield return CutIn("mage", "Mage", new Color32(44, 74, 160, 255));
+                yield return CutIn("mage", "Mage", "The Shadow Chapel, floor 11", new Color32(44, 74, 160, 255));
                 yield return OffCamera(StartAs("mage", 2, 12, "shadow", 11));
-                yield return Fight(Crowd(), 4.5f, "shot-6-chapel");
+                StandBack();
+                yield return OffCamera(Archery(0.8f, null));
+                yield return Archery(4.5f, "shot-6-chapel");
                 yield return OffCamera(StartAs("mage", 1, 14, "shadow", 12));
+                fadeLeft = FadeFrames;
                 yield return Boss(6f, 4f, "shot-8-archmage");
 
                 yield return CardFor("Die, and the cellar\nkeeps what you found.", 2.4f);
-                yield return OffCamera(StartAs("knight", 1, 18, "shadow", 13));
+                yield return OffCamera(StartAs("mage", 1, 18, "shadow", 13)); // tentýž mág, který porazil arcimága
                 yield return LoseTo(5f, 5f, "shot-9-dark-lord");
 
                 Card("The Forgotten Cellar", 54, true, "Four classes. Thirteen floors. One way home.");

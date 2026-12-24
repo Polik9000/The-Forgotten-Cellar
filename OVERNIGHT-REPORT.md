@@ -35,7 +35,7 @@ Tvoje vlastní změny v `ProjectSettings.asset` a `The-Forgotten-Cellar.slnx` js
 | Stání u bosse | 0 výher ze 100, s uhýbáním 100 ze 100 |
 | Windows build | prošel, `TheForgottenCellar2.exe` má stejný otisk jako dřív |
 | Balíček MSIX | zabalil se lokálně se zkušebními údaji, do Store se neposílal |
-| Trailer | 55 s, 1920×1080, zvuk v každé vteřině; `Builds/Promo/trailer.mp4` (není v gitu) |
+| Trailer | 63 s, 1920×1080, zvuk v každé vteřině; `Builds/Promo/trailer.mp4` (není v gitu) |
 | Android | emulátor Pixel 7, Android 16: menu, výběr postavy, intro, dvorek, vesnice, barák, inventář, sestup do sklepa, útok, kouzlo, pauza a návrat z pozadí fungují, žádná chyba v logu, 289 MB paměti. **Nezkoušel jsem** souboj s nepřítelem, truhlu ani plynulost |
 
 **Neověřené:** workflow na GitHubu nikdy neběžel, zkontrolovaný je jen zápis YAML. Hard nikdo nedohrál.
