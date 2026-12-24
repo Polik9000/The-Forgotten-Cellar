@@ -4,7 +4,7 @@ Větev `overnight/2026-12-24` (z `feature/plna-hra`), jen lokální commity. Nic
 
 **Výsledek**
 - **Vyvážení je hotové:** na Medium dohraje hru každá třída a stát u bosse nestačí. Měřil to bot, ne člověk.
-- **Mobil:** APK je hotové (65 MB, `Builds/Android/TheForgottenCellar2.apk`), jen na šířku, a běží v emulátoru. Na opravdovém telefonu ho ještě nikdo nezkoušel.
+- **Mobil:** APK je hotové (65 MB, `Builds/Android/TheForgottenCellar2.apk`), jen na šířku, a běží v emulátoru. Dřívější verze běží na Tobiasově telefonu.
 - **Koncept:** žádná celá část A1–A9 nechybí, pár menších věcí jsem doplnil. Na GitHubu nejsou žádná issues.
 - **Vydání:** workflow, balíček pro Microsoft Store, texty, obrázky a trailer jsou připravené. Začni v `release/README.md`.
 - **Steam se platí** (100 USD za hru), takže pro něj nic připravené není. itch.io a Microsoft Store jsou zdarma.
@@ -68,4 +68,4 @@ https://claude.ai/code/session_01Q3Y6Pj2XjWsrvyw6ZwCz9b
 
 - Trailer uvádí každou postavu šikmým barevným pruhem s velkou postavou a jménem. Název je všude v propagaci a textech jen **The Forgotten Cellar**, bez dvojky.
 - Hra už neukazuje prázdný panel řeči, když není co říct (`HudController`). EditMode 630/630, vybrané PlayMode testy 19/19, Windows build obnovený.
-- Zkušební APK je na GitHubu jako koncept release „The Forgotten Cellar – Android test“. Vidí ho jen lidé s právem zápisu do repozitáře. Je to build z 11:16, bez opravy panelu.
+- Hra je zveřejněná jako `v0.2.0-alpha` (Android APK a Windows ZIP): https://github.com/Polik9000/The-Forgotten-Cellar/releases/tag/v0.2.0-alpha. Zdrojový kód téhle verze na GitHubu zatím není, větev je jen lokálně.
