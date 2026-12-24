@@ -61,6 +61,7 @@ namespace TFC.Core
             { IntroSequence.DefaultPages[2], "Dům byl prázdný. Za shnilými dveřmi vedly kamenné schody dolů do tmy.\n\nNa prvním schodu ležel prsten, studený jako voda ze studny. Nasadil sis ho." },
             { IntroSequence.DefaultPages[3], "Dole něco škrábe a píská. Vezmi si, co uneseš, a vrať se nahoru živý.\n\nKdyž padneš, prsten tě odtáhne domů. Ale co ti sklep dal, to si nechá." },
             { "Your commander never taught you much. How to hold a sword, how to take a blow, how to march until you drop.\n\nOn your last day, he pressed an old map into your hand.", "Velitel tě toho moc nenaučil. Jak držet meč, jak ustát ránu a jak pochodovat, dokud nepadneš.\n\nPoslední den ti vtiskl do ruky starou mapu." },
+            { "Tap to continue", "Pokračuj ťuknutím" },
             { "Click or press any key to continue", "Pokračuj kliknutím nebo libovolnou klávesou" },
             { "Skip (Esc)", "Přeskočit (Esc)" },
 

@@ -2,10 +2,12 @@
 
 ## Noc 2026-12-24 (větev `overnight/2026-12-24`): co čeká na tebe
 
-**Bez tebe to nešlo**
-1. **APK a test v emulátoru.** Unity nemá modul pro Android. Instalace běží od 24. 12. ráno, stav je v OVERNIGHT-REPORT.md. Kód je připravený: dotykové ovládání, jen na šířku, `BuildTools.BuildAndroid`. APK se ale nikdy nesestavilo.
-   - Co udělat: Unity Hub → Installs → 6000.3.14f1 → Add modules → Android Build Support i s SDK/NDK a OpenJDK (asi 2,8 GB stažení, 10 GB na disku), nebo příkaz `"C:/Program Files/Unity Hub/Unity Hub.exe" -- --headless install-modules --version 6000.3.14f1 --module android --childModules` a potvrdit okno.
-   - Potom: `Unity.exe -batchmode -quit -projectPath . -buildTarget Android -executeMethod TFC.EditorTools.BuildTools.BuildAndroid`, výsledek je `Builds/Android/TheForgottenCellar2.apk`.
+**Co zbývá udělat**
+1. **Android: doinstalovat SDK, NDK a Javu do Unity.** Hlavní modul už v Unity je, zbytek chtěl ještě jedno potvrzení správce. APK jsem proto sestavil s nástroji v dočasné složce, která časem zmizí.
+   - Co udělat: Unity Hub → Installs → 6000.3.14f1 → Add modules → zaškrtnout „Android SDK & NDK Tools“ a „OpenJDK“ a potvrdit okno Windows. Je to potřeba jen pro další buildy APK na tomhle počítači.
+   - Build: `Unity.exe -batchmode -quit -projectPath . -buildTarget Android -executeMethod TFC.EditorTools.BuildTools.BuildAndroid`. Na 16 vláknech mu nestačila paměť, zavři při něm ostatní programy.
+   - **Vulkan je na Androidu vypnutý:** hra s ním v emulátoru padala hned po startu. Jede na OpenGL ES 3. Jestli padá i na opravdovém telefonu, ověřené není.
+   - Na širokém telefonu jsou po stranách dvorku úzké černé pruhy. Jde o vzhled, oprava by chtěla rozšířit mapu.
 2. **Smazání uložené hry pro čistý start.** V noci jsem ji nechal být, bez dozoru nic nemažu. Stačí New Game, nebo smazat `save.json` a `save.json.bak` v `%USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\`.
 
 **Před zveřejněním rozhodni** (postup je v `release/README.md`)
