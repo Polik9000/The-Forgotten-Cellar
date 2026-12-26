@@ -30,7 +30,15 @@ namespace TFC.Core
         /// <param name="village">Podezření mění ceny a prodej ho zvyšuje. Bez něj platí základní ceny.</param>
         public Shop(ShopRules rules, Village village = null) { this.rules = rules; this.village = village; }
 
-        public int PriceOf(GameState state, IItem item) => village != null ? village.Price(state, item.BuyPrice) : item.BuyPrice;
+        /// <summary>Ladění: násobič cen u Martina a výkupu.</summary>
+        public float PriceMultiplier { get; set; } = 1f;
+        public float CoinGain { get; set; } = 1f;
+
+        public int PriceOf(GameState state, IItem item)
+        {
+            int price = DifficultyRules.Amount(item.BuyPrice, PriceMultiplier);
+            return village != null ? village.Price(state, price) : price;
+        }
 
         public IReadOnlyList<IItem> Stock => rules.Stock;
 
@@ -50,7 +58,7 @@ namespace TFC.Core
         public bool IsSellable(IItem item) =>
             item != null && item.Origin == ItemOrigin.Dungeon && (item.Type == ItemType.Gear || item.Type == ItemType.Weapon || item.Type == ItemType.Food);
 
-        public int SellPrice(IItem item) => item.Type == ItemType.Food ? rules.SellFood : item.Rarity == Rarity.Rare ? rules.SellRare : rules.SellCommon;
+        public int SellPrice(IItem item) => DifficultyRules.Amount(item.Type == ItemType.Food ? rules.SellFood : item.Rarity == Rarity.Rare ? rules.SellRare : rules.SellCommon, CoinGain);
 
         public TradeResult TrySell(GameState state, SlotRef slot)
         {

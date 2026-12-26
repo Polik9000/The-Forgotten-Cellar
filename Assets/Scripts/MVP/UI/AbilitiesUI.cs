@@ -180,10 +180,10 @@ namespace TFC.Game
 
         private void TeachButton(float y, AbilityDefinition a)
         {
-            var check = Training.Check(GameSession.State, a, a.Price);
+            var check = Training.Check(GameSession.State, a, GameSession.PriceOf(a));
             if (check == LearnResult.AlreadyKnown) Button(y, 0, 170, Loc.T("Known"), Locked, () => { });
             else if (check == LearnResult.LevelTooLow) Button(y, 0, 170, Loc.F("{0} level {1}", Loc.T(a.Skill.ToString()), a.RequiredLevel), Locked, () => Learn(a));
-            else Button(y, 0, 170, Loc.F("Learn for {0}", a.Price), check == LearnResult.Ok ? Accent : Calm, () => Learn(a));
+            else Button(y, 0, 170, Loc.F("Learn for {0}", GameSession.PriceOf(a)), check == LearnResult.Ok ? Accent : Calm, () => Learn(a));
         }
 
         private void Row(float y, AbilityDefinition a)

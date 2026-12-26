@@ -23,6 +23,7 @@ namespace TFC.Core
         Quit,
         /// <summary>Průběžně během patra a při odložení hry na pozadí.</summary>
         Progress,
+        SettingsChanged,
     }
 
     /// <summary>

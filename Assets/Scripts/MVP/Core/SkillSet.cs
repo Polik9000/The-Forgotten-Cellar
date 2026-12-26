@@ -110,6 +110,9 @@ namespace TFC.Core
         private readonly SkillProgress[] progress;
 
         public SkillRules Rules { get; }
+        /// <summary>Ladění: násobič všech bonusů za level.</summary>
+        public float Power { get; set; } = 1f;
+        private float Bonus(float perLevel, SkillProgress p) => perLevel * (p.Level - 1) * Power;
         public SkillProgress Melee => this[SkillId.Melee];
         public SkillProgress Defense => this[SkillId.Defense];
         public SkillProgress Walking => this[SkillId.Walking];
@@ -144,35 +147,35 @@ namespace TFC.Core
         public int OnChestOpened() => Looting.AddXp(Rules.Looting.XpPerChest);
 
         /// <summary>Násobič poškození z Boje na blízko (level 1 = ×1,0).</summary>
-        public float MeleeDamageMultiplier => 1f + Rules.MeleeDamagePerLevel * (Melee.Level - 1);
+        public float MeleeDamageMultiplier => 1f + Bonus(Rules.MeleeDamagePerLevel, Melee);
 
         /// <summary>Násobič poškození pro druh zbraně v ruce.</summary>
         public float DamageMultiplier(WeaponKind weapon) =>
-            weapon == WeaponKind.Bow ? 1f + Rules.Ranged.DamagePerLevel * (Ranged.Level - 1)
-            : weapon == WeaponKind.Staff ? 1f + Rules.Magic.PowerPerLevel * (Magic.Level - 1) : MeleeDamageMultiplier;
+            weapon == WeaponKind.Bow ? 1f + Bonus(Rules.Ranged.DamagePerLevel, Ranged)
+            : weapon == WeaponKind.Staff ? 1f + Bonus(Rules.Magic.PowerPerLevel, Magic) : MeleeDamageMultiplier;
 
         /// <summary>Násobič pauzy mezi útoky (level 1 = ×1,0, vyšší level míň).</summary>
         public float CooldownMultiplier(WeaponKind weapon) =>
-            weapon == WeaponKind.Bow ? 1f / (1f + Rules.Ranged.ReloadPerLevel * (Ranged.Level - 1))
-            : weapon == WeaponKind.Staff ? 1f : 1f / (1f + Rules.MeleeSpeedPerLevel * (Melee.Level - 1));
+            weapon == WeaponKind.Bow ? 1f / (1f + Bonus(Rules.Ranged.ReloadPerLevel, Ranged))
+            : weapon == WeaponKind.Staff ? 1f : 1f / (1f + Bonus(Rules.MeleeSpeedPerLevel, Melee));
 
         /// <summary>Násobič dostřelu luku.</summary>
-        public float RangeMultiplier => 1f + Rules.Ranged.RangePerLevel * (Ranged.Level - 1);
+        public float RangeMultiplier => 1f + Bonus(Rules.Ranged.RangePerLevel, Ranged);
 
         /// <summary>Bonus k maximální maně z Magie.</summary>
-        public float ManaBonus => Rules.Magic.ManaPerLevel * (Magic.Level - 1);
+        public float ManaBonus => Bonus(Rules.Magic.ManaPerLevel, Magic);
 
         /// <summary>Bonus k Max HP z Obrany (level 1 = +0).</summary>
-        public float DefenseBonus => Rules.DefensePerLevel * (Defense.Level - 1);
-        public float MaxHpBonus => Rules.DefenseHpPerLevel * (Defense.Level - 1);
+        public float DefenseBonus => Bonus(Rules.DefensePerLevel, Defense);
+        public float MaxHpBonus => Bonus(Rules.DefenseHpPerLevel, Defense);
 
         /// <summary>Násobič rychlosti chůze (level 1 = ×1,0).</summary>
-        public float SpeedMultiplier => 1f + Rules.Walking.SpeedPerLevel * (Walking.Level - 1);
+        public float SpeedMultiplier => 1f + Bonus(Rules.Walking.SpeedPerLevel, Walking);
 
         /// <summary>Násobič rychlosti hladu (level 1 = ×1,0, vyšší level méně).</summary>
-        public float HungerMultiplier => Math.Max(0.1f, 1f - Rules.Walking.HungerPerLevel * (Walking.Level - 1));
+        public float HungerMultiplier => Math.Max(0.1f, 1f - Bonus(Rules.Walking.HungerPerLevel, Walking));
 
         /// <summary>Štěstí při otevírání truhel (level 1 = žádné).</summary>
-        public LootLuck LootLuck => new LootLuck(Rules.Looting.ExtraItemPerLevel * (Looting.Level - 1), Rules.Looting.BetterItemPerLevel * (Looting.Level - 1));
+        public LootLuck LootLuck => new LootLuck(Bonus(Rules.Looting.ExtraItemPerLevel, Looting), Bonus(Rules.Looting.BetterItemPerLevel, Looting));
     }
 }

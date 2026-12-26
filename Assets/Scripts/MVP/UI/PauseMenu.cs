@@ -28,6 +28,19 @@ namespace TFC.Game
             menu.window = PauseWindow.Create(cfg, canvas.transform, inDungeon);
             menu.Settings = SettingsWindow.Create(cfg, canvas.transform);
             menu.Tutorial = TutorialWindow.Create(cfg, canvas.transform);
+            if (cfg.tuningEnabled)
+            {
+                bool changed = false;
+                var tuning = TuningWindow.Create(cfg, canvas.transform, () => GameSession.State.Tuning,
+                    c => { GameSession.SetTuning(c); changed = true; }, GameSession.ExportSettings, true);
+                menu.window.TuningChosen += () => menu.Swap(tuning);
+                tuning.Closed += () =>
+                {
+                    if (changed) GameSession.SaveTuning();
+                    changed = false;
+                    menu.window.Open();
+                };
+            }
             menu.window.Closed += menu.Resume;
             menu.window.SettingsChosen += () => menu.Swap(menu.Settings);
             menu.window.TutorialChosen += () => menu.Swap(menu.Tutorial);
@@ -77,20 +90,21 @@ namespace TFC.Game
 
         private GameConfig config;
 
-        public event System.Action SettingsChosen, TutorialChosen;
+        public event System.Action SettingsChosen, TutorialChosen, TuningChosen;
         public Button LeaveButton { get; private set; }
 
         public static PauseWindow Create(GameConfig cfg, Transform canvas, bool inDungeon)
         {
             var w = Create<PauseWindow>("Pause", canvas);
             w.config = cfg;
-            const int rows = 4;
+            int rows = cfg.tuningEnabled ? 5 : 4;
             var frame = PixelUi.Panel("Frame", w.transform, Width, HeaderHeight + rows * Pitch + 9);
             Header(frame, cfg.font, 1, Width - 2, Loc.Key("Paused"));
             w.AddButton(frame, 0, Loc.Key("Continue"), w.Close);
             w.AddButton(frame, 1, Loc.Key("Tutorial"), () => w.TutorialChosen?.Invoke());
             w.AddButton(frame, 2, Loc.Key("Settings"), () => w.SettingsChosen?.Invoke());
-            w.LeaveButton = w.AddButton(frame, 3, inDungeon ? Loc.Key("Save and quit") : Loc.Key("Main menu"), Leave);
+            if (cfg.tuningEnabled) w.AddButton(frame, 3, Loc.Key("Tuning"), () => w.TuningChosen?.Invoke());
+            w.LeaveButton = w.AddButton(frame, rows - 1, inDungeon ? Loc.Key("Save and quit") : Loc.Key("Main menu"), Leave);
             return w;
         }
 

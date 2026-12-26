@@ -57,8 +57,8 @@ namespace TFC.Core
 
         private static void AddNumbers(List<string> parts, IItem item)
         {
-            if (item.Damage > 0) parts.Add(Loc.F("Damage {0}", Num(item.Damage)));
-            if (item.Defense > 0) parts.Add(Loc.F("Defense {0}", Num(item.Defense)));
+            if (item.Damage > 0) parts.Add(Loc.F("Damage {0}", Num(LootScaling.Of(item, item.Damage))));
+            if (item.Defense > 0) parts.Add(Loc.F("Defense {0}", Num(LootScaling.Of(item, item.Defense))));
             if (item.Nutrition > 0) parts.Add(Loc.F("Hunger +{0}", item.Nutrition));
             if (item.PoisonChance > 0) parts.Add(Loc.T("May poison you"));
             if (item.HealAmount > 0) parts.Add(Loc.F("Heals {0}", Num(item.HealAmount)));
@@ -92,8 +92,8 @@ namespace TFC.Core
         /// <summary>Co předmět dělá, jedním krátkým řádkem do obchodu, např. „Damage 3“ nebo „Hunger +40“.</summary>
         public static string ItemEffect(IItem item)
         {
-            if (item.Damage > 0) return Loc.F("Damage {0}", Num(item.Damage));
-            if (item.Defense > 0) return Loc.F("Defense {0} ({1})", Num(item.Defense), Loc.T(item.GearSlot.ToString()));
+            if (item.Damage > 0) return Loc.F("Damage {0}", Num(LootScaling.Of(item, item.Damage)));
+            if (item.Defense > 0) return Loc.F("Defense {0} ({1})", Num(LootScaling.Of(item, item.Defense)), Loc.T(item.GearSlot.ToString()));
             if (item.Nutrition > 0) return Loc.F("Hunger +{0}", item.Nutrition);
             if (item.HealAmount > 0) return Loc.F("Heals {0}", Num(item.HealAmount));
             if (item.LightRadius > 0) return Loc.T("Shines in the dark");

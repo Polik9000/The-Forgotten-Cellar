@@ -34,7 +34,7 @@ namespace TFC.Tests
         public void Death_GoesThroughTheSharedRingTransfer(string file)
         {
             var src = Read(file);
-            StringAssert.Contains("PlayerDeath.Apply()", src);
+            StringAssert.Contains("PlayerDeath.Apply(", src);
             StringAssert.Contains("PlayerDeath.ToVillage(", src);
         }
     }

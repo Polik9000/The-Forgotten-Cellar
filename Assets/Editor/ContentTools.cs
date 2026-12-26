@@ -355,7 +355,7 @@ namespace TFC.EditorTools
 
             var cellar = AssetKit.Ensure<LayerConfig>(Layers + "Cellar.asset", ("id", "cellar"), ("displayName", "The Cellar"),
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.RoomSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChestLoot.asset")));
-            var crypts = AssetKit.Ensure<LayerConfig>(Layers + "Crypts.asset", ("id", "crypts"), ("healsOnEntry", true), ("displayName", "The Elven Crypts"),
+            var crypts = AssetKit.Ensure<LayerConfig>(Layers + "Crypts.asset", ("id", "crypts"), ("displayName", "The Elven Crypts"),
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.CryptSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "CryptLoot.asset")));
             AssetKit.Ensure<DifficultyConfig>("Assets/Data/DifficultyConfig.asset");
             AssetKit.Ensure<TrapConfig>("Assets/Data/TrapConfig.asset");
@@ -378,11 +378,11 @@ namespace TFC.EditorTools
             Traps("Floor9", 5, TrapKind.Spikes, TrapKind.Darts, TrapKind.Pit);
             Traps("Floor10", 5, TrapKind.Darts, TrapKind.Spikes, TrapKind.Pit);
             Traps("Floor11", 6, TrapKind.Spikes, TrapKind.Darts);
-            var chapel = AssetKit.Ensure<LayerConfig>(Layers + "Chapel.asset", ("id", "chapel"), ("healsOnEntry", true), ("displayName", "The Shadow Chapel"),
+            var chapel = AssetKit.Ensure<LayerConfig>(Layers + "Chapel.asset", ("id", "chapel"), ("displayName", "The Shadow Chapel"),
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.ChapelSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")),
                 ("dark", true), ("ambient", 0.09f), ("arenaAmbient", 0.7f));
             SetLayer("FloorDarkLord", AssetKit.Ensure<LayerConfig>(Layers + "Throne.asset", ("id", "throne"), ("displayName", "The Bone Throne"),
-                ("rooms", AssetKit.Load<RoomSet>(RoomTools.ThroneSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")), ("arenaAmbient", 0.75f), ("healsOnEntry", true)));
+                ("rooms", AssetKit.Load<RoomSet>(RoomTools.ThroneSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")), ("arenaAmbient", 0.75f)));
             foreach (var f in new[] { "Floor9", "Floor10", "Floor11", "FloorTeacher" }) SetLayer(f, chapel);
             foreach (var f in new[] { "Floor1", "Floor2", "Floor3", "FloorBoss" }) SetLayer(f, cellar);
             foreach (var f in new[] { "Floor5", "Floor6", "Floor7", "FloorBoneKnight" }) SetLayer(f, crypts);

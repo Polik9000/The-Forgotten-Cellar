@@ -179,6 +179,8 @@ namespace TFC.Game
         public RuneConfig runes;
         public VillageConfig village;
         public DifficultyConfig difficulty;
+        [Tooltip("Okno ladění obtížnosti ve výběru postavy a v pauze. Vypnout pro vydání bez ladění.")]
+        public bool tuningEnabled = true;
         public TrapConfig traps;
         public ThroneConfig throne;
         public StoryConfig story;

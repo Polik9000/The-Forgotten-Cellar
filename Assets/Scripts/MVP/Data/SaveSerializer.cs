@@ -40,6 +40,11 @@ namespace TFC.Game
                 abilities = s.Abilities.Known.Select(a => a.ToString()).ToArray(),
                 abilitySlots = new[] { s.Abilities.Slot(0)?.ToString() ?? "", s.Abilities.Slot(1)?.ToString() ?? "" },
                 difficulty = s.Difficulty.ToString(),
+                tuning = s.Values != null ? TuningCode.Format(s.Tuning) : "",
+                runs = s.Log.Runs,
+                playSeconds = s.Log.PlaySeconds,
+                bossKills = s.Log.Bosses.ToArray(),
+                deaths = s.Log.Deaths.ToArray(),
                 repairs = Array.ConvertAll((Repair[])Enum.GetValues(typeof(Repair)), r => s.Village.Level(r)),
                 material = s.Village.Material,
                 storage = s.Village.Storage.Select(Id).ToArray(),
@@ -130,6 +135,11 @@ namespace TFC.Game
                     SlotAbility(d, 0, skills), SlotAbility(d, 1, skills));
 
                 if (Enum.TryParse(d.difficulty, out Difficulty level)) s.Difficulty = level;
+                if (TuningCode.TryParse(d.tuning, out var tuning)) s.SetTuning(tuning);
+                s.Log.Runs = d.runs;
+                s.Log.PlaySeconds = d.playSeconds;
+                if (d.bossKills != null) s.Log.Bosses.AddRange(d.bossKills);
+                if (d.deaths != null) s.Log.Deaths.AddRange(d.deaths);
                 foreach (Repair r in Enum.GetValues(typeof(Repair))) if (d.repairs != null && (int)r < d.repairs.Length) s.Village.SetLevel(r, d.repairs[(int)r]);
                 s.Village.Material = Math.Max(0, d.material);
                 s.Village.Storage.AddRange((d.storage ?? new string[0]).Select(id => Item(id, catalog)).Where(i => i != null));

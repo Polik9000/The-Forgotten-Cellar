@@ -64,7 +64,7 @@ namespace TFC.Game
             IsDefeated = true;
             CleanUp();
             if (Summoned) return;
-            string way = Arena != null ? " " + Arena.OnBossDefeated() : "";
+            string way = Arena != null ? " " + Arena.OnBossDefeated(boss.Definition.Id) : "";
             if (Speaks)
             {
                 GameSession.Speak(DefeatText);

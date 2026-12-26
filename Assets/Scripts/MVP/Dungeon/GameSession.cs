@@ -13,7 +13,7 @@ namespace TFC.Game
         public static Shop Shop { get; private set; }
         public static Runesmith Runesmith { get; private set; }
         public static Village Village { get; private set; }
-        public static DifficultyRules Difficulty { get; private set; }
+        public static DifficultyRules Difficulty { get; private set; } = DifficultyRules.Neutral;
         public static RuneRules RuneRules { get; private set; }
         public static HungerMeter Hunger { get; private set; }
         public static PlayerStats Stats { get; private set; }
@@ -124,12 +124,15 @@ namespace TFC.Game
         /// New Game v menu: nový stav (počáteční mince a výbava postavy) a hned se uloží, intro ještě neviděno.
         /// Bez vybrané postavy (testy, scéna spuštěná přímo v editoru) platí výchozí.
         /// </summary>
-        public static void NewGame(GameConfig config, PlayerDefinition character = null, Difficulty difficulty = Core.Difficulty.Medium)
+        public static void NewGame(GameConfig config, PlayerDefinition character = null, Difficulty difficulty = Core.Difficulty.Medium) =>
+            NewGame(config, character, config.difficulty.Preset(difficulty));
+
+        public static void NewGame(GameConfig config, PlayerDefinition character, TuningChoice tuning)
         {
             if (character == null) character = config.characters[0];
             var state = GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, character.StartingItems.ToArray<IItem>());
             state.CharacterId = character.Id;
-            state.Difficulty = difficulty;
+            state.SetTuning(tuning);
             foreach (var a in character.StartingAbilities) state.Abilities.Learn(a);
             SetState(config, state);
             AutoSave.Save(State, SaveReason.NewGame);
@@ -207,13 +210,9 @@ namespace TFC.Game
         {
             Config = config;
             State = state;
-            Difficulty = config.difficulty.Rules(state.Difficulty);
-            config.difficulty.ApplyScaling();
-            Village = config.village.Create();
-            Village.Sensitivity = Difficulty.Suspicion;
-            Shop = config.shop.CreateShop(Village);
+            if (state.Values == null) state.Values = config.difficulty.Rules(state.Difficulty, state.Variant);
+            ApplyRules();
             RuneRules = config.runes.CreateRules();
-            Runesmith = new Runesmith(config.runes.InsertPrice, config.runes.ExtractPrice, config.catalog.Find);
             Hunger = config.hunger.Create();
             Poison = config.status.CreatePoison();
             Slow = config.status.CreateWebSlow();
@@ -237,6 +236,51 @@ namespace TFC.Game
             }
         }
         private static bool quitHooked;
+
+        /// <summary>Všechno, co se z čísel obtížnosti staví dopředu.</summary>
+        private static void ApplyRules()
+        {
+            var r = Difficulty = State.Values;
+            Config.difficulty.ApplyScaling(r);
+            Village = Config.village.Create(r.Prices, r.UpgradePower);
+            Village.Sensitivity = r.Suspicion;
+            Shop = Config.shop.CreateShop(Village);
+            Shop.PriceMultiplier = r.Prices;
+            Shop.CoinGain = r.CoinGain;
+            Runesmith = new Runesmith(DifficultyRules.Amount(Config.runes.InsertPrice, r.Prices), DifficultyRules.Amount(Config.runes.ExtractPrice, r.Prices), Config.catalog.Find);
+            State.Skills.Power = r.UpgradePower;
+            LootScaling.Multiplier = r.LootPower;
+        }
+
+        /// <summary>
+        /// Změní čísla rozehrané hry (okno ladění, bot). Životy už stojících nepřátel zůstanou, noví je dostanou podle nových čísel.
+        /// Neukládá, na to je <see cref="SaveTuning"/>.
+        /// </summary>
+        public static void SetTuning(TuningChoice tuning)
+        {
+            State.SetTuning(tuning);
+            ApplyRules();
+            Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
+            Mana.SetMax(MaxMana);
+            PlayerHp = Mathf.Min(PlayerHp, Stats.MaxHp + Village.Effect(State, Repair.Bed));
+        }
+        public static void SetTuning(DifficultyRules values) => SetTuning(TuningChoice.Own(values));
+        public static void SaveTuning() => AutoSave.Save(State, SaveReason.SettingsChanged);
+
+        public static string ExportSettings() =>
+            SettingsReport.Build(State.Tuning, Config.difficulty.Rules(State.Difficulty, State.Variant), Application.version, State);
+
+        /// <summary>Prsten po smrti bosse vrátí část životů a many. false = podle nastavení nic.</summary>
+        public static bool RingHeal()
+        {
+            float part = Difficulty.RingHeal;
+            if (part <= 0) return false;
+            PlayerHp = Mathf.Max(PlayerHp, Mathf.Min(Stats.MaxHp, PlayerHp + Stats.MaxHp * part));
+            Mana.Restore(Mathf.Min(Mana.Max, Mana.Value + Mana.Max * part));
+            return true;
+        }
+
+        public static int PriceOf(AbilityDefinition ability) => DifficultyRules.Amount(ability.Price, Difficulty.Prices);
 
         /// <summary>Kde hráč ve vesnici stojí na začátku: po nové hře přichází po cestě, jinak (návrat, smrt, Continue) je doma.</summary>
         public static bool ArrivesHome { get; private set; }
@@ -316,8 +360,9 @@ namespace TFC.Game
             StolenItem = null;
         }
 
-        public static System.Collections.Generic.List<IItem> Die()
+        public static System.Collections.Generic.List<IItem> Die(string cause = null)
         {
+            if (State.IsOnRun) State.Log.Died(State.Run.Floor, cause);
             ReturnStolen(); // dřív, než se rozhodne, co po smrti zůstane
             var lost = AutoSave.Die(State, Hunger, () => Village.OnDeath(State));
             PlayerHp = Stats.MaxHp;
@@ -461,7 +506,7 @@ namespace TFC.Game
         /// <summary>Specialista naučí schopnost (a u stropu zvedne skill). Uloží se.</summary>
         public static LearnResult Learn(AbilityDefinition ability)
         {
-            var res = AutoSave.Learn(State, ability, ability.Price);
+            var res = AutoSave.Learn(State, ability, PriceOf(ability));
             if (res == LearnResult.Ok) GameEvents.RaiseAbilityLearned(ability.Key);
             return res;
         }

@@ -127,13 +127,6 @@ namespace TFC.Game
             var pp = Player.transform.position;
             Cam.transform.position = new Vector3(pp.x, pp.y, -10);
             Built = true;
-            // jen na prvním patře vrstvy, tedy hned po bossovi
-            if (saved == null && FloorCfg.Layer.HealsOnEntry && run.Floor > 1 && config.FloorFor(run.Floor - 1).Layer != FloorCfg.Layer)
-            {
-                GameSession.PlayerHp = Mathf.Max(GameSession.PlayerHp, GameSession.Stats.MaxHp);
-                GameSession.Mana.Refill();
-                GameSession.Say(Loc.T("The ring grows warm. Your wounds close."));
-            }
             GameEvents.RaiseFloorEntered(run.Floor, IsBossArena);
             GameSession.FloorSnapshot = Snapshot;
             SaveProgress();
@@ -452,7 +445,7 @@ namespace TFC.Game
         {
             var loot = FloorCfg.Layer.ChestLoot.Create().Roll(GameSession.Rng, AlreadyHaveGear, GameSession.State.Skills.LootLuck.Plus(GameSession.Power(AbilityId.LuckyHand)));
             foreach (var item in loot.Items) GameSession.State.Run.MarkGearFound(item);
-            return loot;
+            return new LootResult(loot.Items, DifficultyRules.Amount(loot.Coins, GameSession.Difficulty.CoinGain));
         }
 
         /// <summary>Obsah truhly vysypaný na zem (mimik).</summary>
@@ -564,13 +557,18 @@ namespace TFC.Game
         }
 
         /// <summary>Boss padl: v aréně se objeví schody a otevřou se. Vrací větu, kudy se jde dál. Volá ji BossBrain.</summary>
-        public string OnBossDefeated()
+        public string OnBossDefeated(string bossId = null)
         {
-            GameSession.State.Run.DefeatBoss();
+            var run = GameSession.State.Run;
+            // jen jednou: po načtení se poražený boss nestaví a tahle metoda se nevolá
+            bool healed = !run.BossDefeated && !Player.IsDead && GameSession.RingHeal();
+            GameSession.State.Log.BossBeaten(bossId);
+            run.DefeatBoss();
             if (WayUp != null) GameSession.FinishStory();
             OpenArenaExit();
             SaveProgress();
-            return WayUp != null ? Loc.T("The way up is open.") : Loc.T("The way down is open.");
+            string way = WayUp != null ? Loc.T("The way up is open.") : Loc.T("The way down is open.");
+            return healed ? way + " " + Loc.T("The ring grows warm. Your wounds close.") : way;
         }
 
         private void OpenArenaExit()
@@ -639,7 +637,7 @@ namespace TFC.Game
             var run = GameSession.State != null ? GameSession.State.Run : null;
             GameEvents.RaisePlayerDied(run != null ? run.Floor : 0, CurrentRoomId, Player.transform.position, Player.LastDamageSource);
             CloseWindows();
-            PlayerDeath.Apply();
+            PlayerDeath.Apply(Player.LastDamageSource);
             Hud.ShowDeath();
             StartCoroutine(PlayerDeath.ToVillage());
         }
@@ -698,6 +696,7 @@ namespace TFC.Game
             UpdateCurrentRoom();
             UpdateGlow();
             if (Player.IsDead) return;
+            GameSession.State.Log.Tick(Time.deltaTime);
             if (Time.unscaledTime >= nextSave && GameSession.State.IsOnRun) SaveProgress();
             GameSession.RetryReturn();
             // hlad a jed

@@ -15,6 +15,7 @@ namespace TFC.Core
             if (state.IsOnRun) throw new InvalidOperationException("Výprava už běží.");
             state.Run = new RunState(seed, plan);
             state.WellUsedThisRun = false;
+            state.Log.Runs++;
             return state.Run;
         }
 

@@ -12,11 +12,11 @@ namespace TFC.Game
     /// </summary>
     public class CharacterWindow : MenuWindow
     {
-        private const float CardWidth = 78, Height = 160, PortraitWidth = 28, PortraitHeight = 60;
+        private const float CardWidth = 78, Height = 175, PortraitWidth = 28, PortraitHeight = 60;
 
         private readonly List<(PlayerDefinition who, TextMeshProUGUI text)> stats = new List<(PlayerDefinition, TextMeshProUGUI)>();
 
-        public static CharacterWindow Create(GameConfig cfg, Transform canvas, Action<PlayerDefinition, Difficulty> choose)
+        public static CharacterWindow Create(GameConfig cfg, Transform canvas, Action<PlayerDefinition, TuningChoice> choose)
         {
             var w = Create<CharacterWindow>("Characters", canvas);
             w.Build(cfg, choose);
@@ -24,17 +24,37 @@ namespace TFC.Game
         }
 
         /// <summary>Zvolená obtížnost pro novou hru.</summary>
-        public Difficulty Chosen { get; private set; } = Difficulty.Medium;
+        public Difficulty Chosen => choice.Level;
+        /// <summary>Zvolené nastavení i s variantou a vlastními čísly.</summary>
+        public TuningChoice Choice => choice;
+        private TuningChoice choice;
+        private DifficultyConfig presets;
+        private readonly UnityEngine.UI.Button[] variants = new UnityEngine.UI.Button[3];
+        private UnityEngine.UI.Button custom;
+        private TuningWindow tuning;
+        public bool TuningOpen => tuning != null && tuning.IsOpen;
         private readonly UnityEngine.UI.Button[] levels = new UnityEngine.UI.Button[3];
 
-        public void Choose(Difficulty d)
+        public void Choose(Difficulty d) => Set(presets.Preset(d, choice.Variant));
+        public void Choose(Variant v) => Set(presets.Preset(choice.Level, v));
+
+        private void Set(TuningChoice c)
         {
-            Chosen = d;
-            for (int i = 0; i < levels.Length; i++) PixelUi.Paint(levels[i], i == (int)d ? PixelUi.Ember : PixelUi.Unchosen, i == (int)d ? PixelUi.Ink : PixelUi.Bone);
+            choice = c;
+            for (int i = 0; i < 3; i++)
+            {
+                Mark(levels[i], i == (int)c.Level);
+                Mark(variants[i], i == (int)c.Variant);
+            }
+            if (custom != null) Mark(custom, c.Custom);
         }
 
-        private void Build(GameConfig cfg, Action<PlayerDefinition, Difficulty> choose)
+        private static void Mark(UnityEngine.UI.Button b, bool on) => PixelUi.Paint(b, on ? PixelUi.Ember : PixelUi.Unchosen, on ? PixelUi.Ink : PixelUi.Bone);
+
+        private void Build(GameConfig cfg, Action<PlayerDefinition, TuningChoice> choose)
         {
+            presets = cfg.difficulty;
+            choice = presets.Preset(Difficulty.Medium);
             int n = cfg.characters.Length;
             float width = 2 + n * CardWidth + (n - 1);
             var frame = PixelUi.Panel("Frame", transform, width, Height);
@@ -52,11 +72,24 @@ namespace TFC.Game
                 var d = (Difficulty)i;
                 levels[i] = PixelUi.Button(frame, cfg.font, width / 2 - 86 + i * 58, 123, 56, 14, names[i], TextSize, () => Choose(d));
             }
-            Choose(Chosen);
-            PixelUi.Button(frame, cfg.font, (width - 60) / 2, 142, 60, 14, Loc.Key("Back"), TextSize, Close);
+            var kinds = new[] { Loc.Key("Milder"), Loc.Key("Recommended"), Loc.Key("Harsher") };
+            for (int i = 0; i < variants.Length; i++)
+            {
+                var v = (Variant)i;
+                variants[i] = PixelUi.Button(frame, cfg.font, width / 2 - 86 + i * 58, 139, 56, 14, kinds[i], TextSize, () => Choose(v));
+            }
+            if (cfg.tuningEnabled)
+            {
+                tuning = TuningWindow.Create(cfg, transform.parent, () => choice, Set,
+                    () => SettingsReport.Build(choice, presets.Rules(choice.Level, choice.Variant), Application.version), false);
+                tuning.Closed += Open;
+                custom = PixelUi.Button(frame, cfg.font, width / 2 + 88, 123, 29, 14, Loc.Key("Custom"), 11, () => { Hide(); tuning.Open(); });
+            }
+            Set(choice);
+            PixelUi.Button(frame, cfg.font, (width - 60) / 2, 157, 60, 14, Loc.Key("Back"), TextSize, Close);
         }
 
-        private void Card(Transform frame, GameConfig cfg, float x, PlayerDefinition who, Action<PlayerDefinition, Difficulty> choose)
+        private void Card(Transform frame, GameConfig cfg, float x, PlayerDefinition who, Action<PlayerDefinition, TuningChoice> choose)
         {
             PixelUi.Fill(frame, x + 3, 21, PortraitWidth, PortraitHeight, Color.black);
             PixelUi.Fill(frame, x + 4, 22, PortraitWidth - 2, PortraitHeight - 2, PixelUi.Unchosen);
@@ -75,7 +108,7 @@ namespace TFC.Game
                 PixelUi.SetIcon(PixelUi.Icon(frame, x + 34 + 17 * i, 64, 15, 15), who.StartingItems[i].Icon);
             if (who.StartingAbilities.Count > 0) PixelUi.SetIcon(PixelUi.Icon(frame, x + 34 + 17 * who.StartingItems.Count, 64, 15, 15), who.StartingAbilities[0].Icon);
             PixelUi.Label(frame, cfg.font, x + 3, 82, CardWidth - 5, 19, 10, TextAlignmentOptions.TopLeft).Localize(who.DescriptionKey);
-            PixelUi.Button(frame, cfg.font, x + (CardWidth - 72) / 2, 102, 72, 14, who.ClassNameKey, TextSize, () => choose(who, Chosen));
+            PixelUi.Button(frame, cfg.font, x + (CardWidth - 72) / 2, 102, 72, 14, who.ClassNameKey, TextSize, () => choose(who, choice));
         }
 
         public override void Open()

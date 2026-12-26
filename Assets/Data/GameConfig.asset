@@ -25,6 +25,7 @@ MonoBehaviour:
   runes: {fileID: 11400000, guid: 00e72e7fb4093194ca011b25140bf3a2, type: 2}
   village: {fileID: 11400000, guid: 9da88a71131f09d45b9015cb4f90bedb, type: 2}
   difficulty: {fileID: 11400000, guid: 082a5240532911f4e9825ee17d42d322, type: 2}
+  tuningEnabled: 1
   traps: {fileID: 11400000, guid: 4cb61d14732fd1945ba7b88b027e1195, type: 2}
   throne: {fileID: 11400000, guid: 937d27fda70dbf544b296e9cc2d3b0e5, type: 2}
   story: {fileID: 11400000, guid: 2aadcb03e6357c54eb7708e71f9e9d7c, type: 2}

@@ -37,12 +37,14 @@ namespace TFC.Game
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public float Hp { get; private set; }
-        public float MaxHp => (ownHp ?? Definition.MaxHpOnFloor(Floor)) * GameSession.Difficulty.EnemyHp;
+        public float MaxHp => (ownHp ?? Definition.MaxHpOnFloor(Floor)) * hpMultiplier;
         private float? ownHp, ownDamage;
+        /// <summary>Násobič životů platný při vzniku; změna ladění za hry stojícím nepřátelům životy nemění.</summary>
+        private float hpMultiplier = 1f;
         /// <summary>Jiná síla, než má v assetu (boss vyvolaný pánem zla). Životy se doplní do plných.</summary>
-        public void SetStrength(float maxHp, float damage) { ownHp = maxHp; ownDamage = damage; Hp = MaxHp; }
+        public void SetStrength(float maxHp, float damage) { ownHp = maxHp; ownDamage = damage; hpMultiplier = GameSession.Difficulty.Hp(Definition.IsBoss); Hp = MaxHp; }
         /// <summary>Síla jeho rány podle hloubky a obtížnosti.</summary>
-        public float Damage => (ownDamage ?? Definition.DmgOnFloor(Floor)) * GameSession.Difficulty.EnemyDamage;
+        public float Damage => (ownDamage ?? Definition.DmgOnFloor(Floor)) * GameSession.Difficulty.Damage(Definition.IsBoss);
         /// <summary>Oživil ho hrobník: podruhé už za něj XP ani maso nejsou, jinak by šlo donekonečna sbírat.</summary>
         public bool Revived { get; private set; }
         /// <summary>Kolikátý nepřítel patra to je (pořadí ze seedu, kvůli uložené hře); −1 = přibyl až během hry.</summary>
@@ -120,6 +122,7 @@ namespace TFC.Game
             }
             var e = go.GetComponent<EnemyController>();
             if (e == null) e = go.AddComponent<EnemyController>();
+            e.hpMultiplier = GameSession.Difficulty.Hp(def.IsBoss);
             e.config = config; e.Definition = def; e.Floor = floor; e.RoomId = roomId; e.area = area; e.home = pos; e.player = player;
             e.sr = go.GetComponent<SpriteRenderer>();
             // sprite nesmí přesahovat do zdi, takže střed drží od okraje místnosti půl šířky spritu

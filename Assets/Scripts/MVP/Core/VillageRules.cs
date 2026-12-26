@@ -39,6 +39,26 @@ namespace TFC.Core
 
         // krádeže
         public float StealBase, StealPerLevel, StealPerCoin, StealRepeat, StealMax;
+
+        /// <summary>Kopie s cenami krát <paramref name="prices"/> a silou postele a dílny krát <paramref name="upgrades"/> (ladění).</summary>
+        public VillageRules Scaled(float prices, float upgrades)
+        {
+            var r = (VillageRules)MemberwiseClone();
+            r.MaterialPrice = DifficultyRules.Amount(MaterialPrice, prices);
+            r.DisenchantCommon = DifficultyRules.Amount(DisenchantCommon, prices);
+            r.DisenchantRare = DifficultyRules.Amount(DisenchantRare, prices);
+            r.PlainClothesPrice = DifficultyRules.Amount(PlainClothesPrice, prices);
+            r.BribePrice = DifficultyRules.Amount(BribePrice, prices);
+            r.GiftPrice = DifficultyRules.Amount(GiftPrice, prices);
+            r.Repairs = new RepairStep[Repairs.Length][];
+            for (int i = 0; i < Repairs.Length; i++)
+            {
+                // místa v truhle a nosnost studny se nemění, ať nezůstanou uvězněné věci
+                float power = i == (int)Repair.Bed || i == (int)Repair.Workshop ? upgrades : 1f;
+                r.Repairs[i] = Array.ConvertAll(Repairs[i], s => new RepairStep(DifficultyRules.Amount(s.Coins, prices), s.Material, s.Effect * power));
+            }
+            return r;
+        }
     }
 
     /// <summary>Co hráč ve vesnici vybudoval a jak je nápadný. Ukládá se.</summary>

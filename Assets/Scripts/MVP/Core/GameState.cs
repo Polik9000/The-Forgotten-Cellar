@@ -14,6 +14,18 @@ namespace TFC.Core
         /// <summary>Předmět čekající ve studni ve vesnici (max 1).</summary>
         public IItem WellItem { get; set; }
         public Difficulty Difficulty { get; set; } = Difficulty.Medium;
+        public Variant Variant { get; set; } = Variant.Recommended;
+        /// <summary>Platná čísla obtížnosti; null = podle předvolby (starší save).</summary>
+        public DifficultyRules Values { get; set; }
+        public bool CustomTuning { get; set; }
+        /// <summary>Statistiky pro ladění.</summary>
+        public PlayLog Log { get; } = new PlayLog();
+
+        public TuningChoice Tuning => new TuningChoice(Difficulty, Variant, Values ?? DifficultyRules.Neutral, CustomTuning);
+        public void SetTuning(TuningChoice c)
+        {
+            Difficulty = c.Level; Variant = c.Variant; Values = c.Values; CustomTuning = c.Custom;
+        }
         /// <summary>Opravy, úložiště a podezření ve vesnici.</summary>
         public VillageState Village { get; } = new VillageState();
         /// <summary>Nalezené deníky, vyslechnuté věty a konec příběhu.</summary>

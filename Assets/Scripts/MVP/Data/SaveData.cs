@@ -32,6 +32,12 @@ namespace TFC.Game
         public string[] abilitySlots = new string[0];
         /// <summary>Jméno obtížnosti; starší save ji nemá, platí Medium.</summary>
         public string difficulty = "";
+        /// <summary>Platná čísla obtížnosti jako kód TFC1 (TuningCode); "" = podle předvolby.</summary>
+        public string tuning = "";
+        public int runs;
+        public double playSeconds;
+        public TFC.Core.BossRecord[] bossKills = new TFC.Core.BossRecord[0];
+        public TFC.Core.DeathRecord[] deaths = new TFC.Core.DeathRecord[0];
         /// <summary>Vesnice: stupně oprav (pořadí Repair), materiál, úložiště, podezření.</summary>
         public int[] repairs = new int[0];
         public int material;

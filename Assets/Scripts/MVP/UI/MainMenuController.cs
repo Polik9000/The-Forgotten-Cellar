@@ -88,8 +88,8 @@ namespace TFC.Game
         private void Update()
         {
             // na Androidu se tlačítkem Zpět z menu odchází
-            if (UiInput.Touch && UiInput.Back && !Tutorial.IsOpen && !Settings.IsOpen && !Characters.IsOpen && Time.frameCount > lastWindowFrame + 1) Application.Quit();
-            if (Tutorial.IsOpen || Settings.IsOpen || Characters.IsOpen) lastWindowFrame = Time.frameCount;
+            if (UiInput.Touch && UiInput.Back && !Tutorial.IsOpen && !Settings.IsOpen && !Characters.IsOpen && !Characters.TuningOpen && Time.frameCount > lastWindowFrame + 1) Application.Quit();
+            if (Tutorial.IsOpen || Settings.IsOpen || Characters.IsOpen || Characters.TuningOpen) lastWindowFrame = Time.frameCount;
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil)
             {
                 confirmUntil = -1f;
@@ -115,9 +115,9 @@ namespace TFC.Game
         }
 
         /// <summary>Postava je vybraná: teprve teď začne nová hra (a přepíše se uložená), pak intro (A9).</summary>
-        private void StartNewGame(PlayerDefinition character, Difficulty difficulty)
+        private void StartNewGame(PlayerDefinition character, TuningChoice tuning)
         {
-            GameSession.NewGame(config, character, difficulty);
+            GameSession.NewGame(config, character, tuning);
             SceneManager.LoadScene(MenuFlow.SceneAfterNewGame);
         }
 

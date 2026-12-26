@@ -68,7 +68,9 @@ namespace TFC.Game
         [SerializeField] private float stealRepeat = 0.25f;
         [SerializeField, Range(0, 1)] private float stealMax = 0.9f;
 
-        public Village Create() => new Village(new VillageRules
+        public Village Create(float prices = 1f, float upgrades = 1f) => new Village(Build().Scaled(prices, upgrades));
+
+        private VillageRules Build() => new VillageRules
         {
             Repairs = new[] { storage, bed, workshop, well, wellLock }.Select(a => a.Select(x => new RepairStep(x.coins, x.material, x.effect)).ToArray()).ToArray(), // pořadí jako Repair
             WellBaseCapacity = wellBaseCapacity, MaterialPrice = materialPrice, DisenchantCommon = disenchantCommon, DisenchantRare = disenchantRare,
@@ -76,6 +78,6 @@ namespace TFC.Game
             SuspicionDecay = decayPerRun, PlainClothesPrice = plainClothesPrice, PlainClothesDecay = plainClothesDecay, BribePrice = bribePrice, BribeRelief = bribeRelief, GiftPrice = giftPrice, GiftRelief = giftRelief,
             PricesFrom = pricesFrom, PriceRise = priceRise, SearchFrom = searchFrom, SearchFine = searchFine, WellTheftFrom = wellTheftFrom, AttackFrom = attackFrom, AttackDamage = attackDamage, EventChance = eventChance, EventRelief = eventRelief,
             StealBase = stealBase, StealPerLevel = stealPerLootingLevel, StealPerCoin = stealPerCoin, StealRepeat = stealRepeat, StealMax = stealMax,
-        });
+        };
     }
 }

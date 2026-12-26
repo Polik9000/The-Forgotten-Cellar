@@ -132,6 +132,7 @@ namespace TFC.Game
 
         private void Update()
         {
+            if (Built) GameSession.State.Log.Tick(Time.deltaTime);
             if (!Built) return;
             if (fade.color.a > 0f) fade.color = new Color(0, 0, 0, Mathf.MoveTowards(fade.color.a, 0f, Time.unscaledDeltaTime / FadeSeconds));
             float y = Player.transform.position.y;

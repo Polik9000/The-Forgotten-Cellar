@@ -205,10 +205,10 @@ namespace TFC.Core
         /// <summary>Součet obrany z vybavených kusů (gear sloty).</summary>
         public float TotalDefense
         {
-            get { float s = 0; foreach (var it in gear) if (it != null) s += it.Defense; return s; }
+            get { float s = 0; foreach (var it in gear) if (it != null) s += LootScaling.Of(it, it.Defense); return s; }
         }
 
         /// <summary>Poškození zbraně v ruce (0, když hráč zbraň nedrží; v batohu ani v jiném slotu hotbaru se nepočítá).</summary>
-        public float WeaponDamage => HeldWeapon?.Damage ?? 0f;
+        public float WeaponDamage => HeldWeapon != null ? LootScaling.Of(HeldWeapon, HeldWeapon.Damage) : 0f;
     }
 }

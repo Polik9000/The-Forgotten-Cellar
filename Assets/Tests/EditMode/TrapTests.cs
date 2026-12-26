@@ -76,6 +76,37 @@ namespace TFC.Tests
         }
 
         [Test]
+        public void Presets_AllNine_AndMediumRecommendedIsNeutral()
+        {
+            foreach (Difficulty d in Enum.GetValues(typeof(Difficulty)))
+            {
+                DifficultyRules mild = Config.difficulty.Rules(d, Variant.Milder), mid = Config.difficulty.Rules(d), harsh = Config.difficulty.Rules(d, Variant.Harsher);
+                Assert.Less(mild.EnemyHp, mid.EnemyHp);
+                Assert.Greater(harsh.EnemyHp, mid.EnemyHp);
+                Assert.AreEqual(mid.EnemyDamage, mid.BossDamage);
+            }
+            Assert.AreEqual(DifficultyRules.Neutral, Config.difficulty.Rules(Difficulty.Medium));
+        }
+
+        [Test]
+        public void TuningAndStatistics_AreSaved_AndOldSaveHasNone()
+        {
+            var s = SaveSerializer.NewGame(Config.skills);
+            s.SetTuning(TuningChoice.Own(DifficultyRules.Neutral.With(TuneValue.Prices, 1.5f)));
+            s.Log.Runs = 2;
+            s.Log.Died(3, "rat");
+            var loaded = SaveSerializer.FromJson(SaveSerializer.ToJson(s), Config.catalog, Config.skills, out _);
+            Assert.IsTrue(loaded.CustomTuning);
+            Assert.AreEqual(s.Values, loaded.Values);
+            Assert.AreEqual(2, loaded.Log.Runs);
+            Assert.AreEqual(3, loaded.Log.Deaths[0].floor);
+            var old = SaveSerializer.FromJson("{\"version\":1,\"difficulty\":\"Hard\"}", Config.catalog, Config.skills, out _);
+            Assert.IsNull(old.Values, "doplní se doporučená předvolba");
+            Assert.AreEqual(Variant.Recommended, old.Variant);
+            Assert.IsEmpty(old.Log.Deaths);
+        }
+
+        [Test]
         public void ThiefTakesLessFromTraps() => Assert.Less(Config.CharacterFor("thief").TrapDamage, Config.characters.Where(c => c.Id != "thief").Min(c => c.TrapDamage));
     }
 }
