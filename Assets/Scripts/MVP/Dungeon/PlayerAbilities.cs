@@ -20,6 +20,7 @@ namespace TFC.Game
         private readonly List<PlayerTrap> traps = new List<PlayerTrap>();
         private float clock, busy, heavyIn = -1f, stillFor, sinceSpell = 100f, counterFor, shield, shieldFor, lightFor, regen;
         private bool lastStandUsed;
+        private readonly BlockLower lowered = new BlockLower();
         /// <summary>Poslední vzdor už na tomhle patře zachránil život (drží se i v uložené hře).</summary>
         public bool LastStandUsed { get => lastStandUsed; set => lastStandUsed = value; }
 
@@ -29,8 +30,19 @@ namespace TFC.Game
         public float LightRadius => lightFor > 0 ? Def(AbilityId.Light).Range : 0f;
         /// <summary>Kolik ještě magický štít pohltí.</summary>
         public float Shield => shieldFor > 0 ? shield : 0f;
-        /// <summary>Kryje se, napřahuje nebo právě kouzlil: zbraní teď neudeří.</summary>
-        public bool HandsBusy => Blocking || heavyIn > 0 || busy > 0;
+        /// <summary>Napřahuje nebo právě kouzlil: zbraní teď neudeří. Kryt útoku nebrání, jen se při něm spustí.</summary>
+        public bool HandsBusy => heavyIn > 0 || busy > 0;
+
+        /// <summary>Útok spustí kryt (doba je Duration schopnosti Block): po tu dobu rány dopadnou celé, pak se sám zvedne.</summary>
+        public void LowerShield()
+        {
+            lowered.Lower(Def(AbilityId.Block).Duration);
+            Blocking = false;
+        }
+        /// <summary>Hráč drží (nebo má zapnutý) blok, i když je kryt kvůli úderu zrovna dole.</summary>
+        public bool WantsBlock { get; private set; }
+        /// <summary>Nejkratší pauza mezi údery zpoza štítu: stejně dlouho je kryt dole jako nahoře. Jinak by se při drženém útoku vůbec nezvedl.</summary>
+        public float ShieldedAttackPause => WantsBlock ? 2f * Def(AbilityId.Block).Duration : 0f;
         public float SpeedMultiplier => Blocking ? Def(AbilityId.Block).Range : heavyIn > 0 ? 0.4f : Sprinting ? 1f + Def(AbilityId.Sprint).Power : 1f;
 
         private SpriteRenderer crosshair;
@@ -75,6 +87,7 @@ namespace TFC.Game
         public void Tick(float dt, PlayerCommands cmd)
         {
             clock += dt;
+            lowered.Tick(dt);
             busy -= dt; sinceSpell += dt; counterFor -= dt; shieldFor -= dt; lightFor -= dt;
             stillFor = player.IsMoving ? 0f : stillFor + dt;
             GameSession.TickMana(dt);
@@ -86,7 +99,7 @@ namespace TFC.Game
             if (heavyIn > 0 && (heavyIn -= dt) <= 0) player.Strike(Power(AbilityId.HeavyStrike), false, Def(AbilityId.HeavyStrike).Range);
 
             var book = GameSession.State.Abilities;
-            Blocking = Sprinting = false;
+            Blocking = Sprinting = WantsBlock = false;
             Use(book.Slot(0), cmd.ability, cmd.abilityHeld);
             Use(book.Slot(1), cmd.spell, cmd.spellHeld);
         }
@@ -97,7 +110,8 @@ namespace TFC.Game
             var a = Def(id.Value);
             if (a.Kind == AbilityKind.Hold)
             {
-                Blocking |= held && a.Id == AbilityId.Block && heavyIn <= 0;
+                WantsBlock |= held && a.Id == AbilityId.Block;
+                Blocking = WantsBlock && heavyIn <= 0 && !lowered.IsLowered;
                 Sprinting |= held && a.Id == AbilityId.Sprint && player.IsMoving;
                 return;
             }

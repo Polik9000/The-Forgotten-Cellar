@@ -319,7 +319,8 @@ namespace TFC.Game
 
         public void Attack()
         {
-            attackCd = lastCooldown = WeaponCooldown;
+            attackCd = lastCooldown = Mathf.Max(WeaponCooldown, Abilities.ShieldedAttackPause);
+            Abilities.LowerShield();
             GameEvents.RaisePlayerAttacked();
             if (HoldsRanged) { LookAt(AimDir); Abilities.ShootWeapon(); }
             else Strike(1f, false);

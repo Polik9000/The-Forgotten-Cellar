@@ -132,6 +132,38 @@ namespace TFC.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Block_IsToggledByATap_AndStaysOnOverAWindow()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+            var v = Object.FindAnyObjectByType<VillageBootstrap>();
+            for (int i = 0; i < 100 && !v.Built; i++) yield return null;
+            var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
+            var block = cfg.skills.Ability(AbilityId.Block);
+            var dodge = cfg.skills.Ability(AbilityId.Dodge);
+            GameSession.State.Abilities.Learn(block);
+            GameSession.State.Abilities.Learn(dodge);
+            GameSession.State.Abilities.Equip(0, block);
+            yield return null;
+
+            yield return Tap("Ability0");
+            Assert.IsTrue(v.Player.Abilities.Blocking, "klepnutí blok nezapnulo");
+            yield return Tap("Top0");
+            yield return Tap("Close");
+            Assert.IsTrue(v.Player.Abilities.Blocking, "okno blok vypnulo");
+            yield return Tap("Ability0");
+            Assert.IsFalse(v.Player.Abilities.Blocking, "druhé klepnutí blok nevypnulo");
+
+            yield return Tap("Ability0");
+            GameSession.State.Abilities.Equip(0, dodge);
+            yield return null;
+            yield return null;
+            GameSession.State.Abilities.Equip(0, block);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(v.Player.Abilities.Blocking, "po výměně schopnosti se blok nemá sám zapnout");
+        }
+
+        [UnityTest]
         public IEnumerator Phone_CanWalk_UseThings_AndCloseEveryWindow()
         {
             yield return SceneManager.LoadSceneAsync(SceneNames.Village);

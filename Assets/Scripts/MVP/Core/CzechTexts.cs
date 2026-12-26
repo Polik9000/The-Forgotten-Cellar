@@ -385,7 +385,7 @@ namespace TFC.Core
             { "Magic Shield", "Magický štít" },
             { "Takes the next blows instead of you.", "Další rány schytá místo tebe." },
             { "Block", "Blok" },
-            { "Hold to stop most of a blow from the front. You walk slowly.", "Drž a zastavíš většinu rány zepředu. Jdeš přitom pomalu." },
+            { "Stops most of a blow from the front. You walk slowly. Attacking lowers it briefly.", "Zastaví většinu rány zepředu. Jdeš pomalu. Útok kryt na chvilku spustí." },
             { "Last Stand", "Poslední vzdor" },
             { "Once per floor, a deadly blow leaves you alive.", "Jednou za patro tě smrtelná rána nechá naživu." },
             { "Regeneration", "Regenerace" },

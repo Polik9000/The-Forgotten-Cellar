@@ -40,6 +40,13 @@ namespace TFC.Tests
             foreach (SpecialistId t in Enum.GetValues(typeof(SpecialistId))) Assert.IsTrue(Cfg.Abilities.Any(a => a.Teacher == t), t + " nemá co učit");
         }
 
+        /// <summary>Útok musí nechat hráče opravdu nekrytého: déle než trvá seknutí.</summary>
+        [Test]
+        public void Attacking_LeavesTheBlockerOpenLongerThanTheSwing()
+        {
+            Assert.Greater(A(AbilityId.Block).Duration, PlayerController.SwingTime);
+        }
+
         [Test]
         public void Learning_ChecksPlaceLevelAndCoins_InThisOrder()
         {

@@ -54,6 +54,8 @@ namespace TFC.Game
 
         private const float StickRadius = 60f, DeadZone = 0.18f;
         private static readonly Color Glass = new Color(0.08f, 0.07f, 0.06f, 0.55f), Rim = new Color(1f, 0.95f, 0.8f, 0.55f), Inside = new Color(0.1f, 0.09f, 0.08f, 0.8f);
+        /// <summary>Zapnutý blok: zlatý plný okraj a prosvětlený vnitřek.</summary>
+        private static readonly Color OnRim = new Color(1f, 0.82f, 0.25f, 1f), OnInside = new Color(0.45f, 0.33f, 0.08f, 0.9f);
         private static Sprite disc;
 
         private GameConfig config;
@@ -63,6 +65,9 @@ namespace TFC.Game
         private TouchPad stick, attack;
         private readonly TouchPad[] abilities = new TouchPad[AbilityBook.SlotCount];
         private readonly Image[] abilityIcons = new Image[AbilityBook.SlotCount];
+        private readonly Image[] abilityRims = new Image[AbilityBook.SlotCount], abilityFills = new Image[AbilityBook.SlotCount];
+        /// <summary>Blok se nedrží, ale přepíná. Žije s ovládáním, takže po načtení scény je vypnutý; otevřené okno ho nechá být.</summary>
+        private readonly AbilityToggle[] toggles = new AbilityToggle[AbilityBook.SlotCount];
         private Image attackIcon;
         private GameObject use;
         /// <summary>Horní řada: batoh, pauza, schopnosti, mapa. Mapa je poslední, bez ní v řadě nezůstane mezera.</summary>
@@ -101,7 +106,12 @@ namespace TFC.Game
 
             attack = Pad("Attack", root, br, new Vector2(-82, 84), 104, out attackIcon);
             for (int i = 0; i < abilities.Length; i++)
+            {
                 abilities[i] = Pad("Ability" + i, root, br, i == 0 ? new Vector2(-180, 58) : new Vector2(-160, 146), 68, out abilityIcons[i]);
+                abilityRims[i] = abilities[i].GetComponent<Image>();
+                abilityFills[i] = abilities[i].transform.Find("Glass").GetComponent<Image>();
+                toggles[i] = new AbilityToggle();
+            }
             var usePad = Pad("Use", root, br, new Vector2(-66, 186), 72, out var hand);
             Show(hand, config.art.touchUse);
             usePad.Pressed = () => pending.interact = true;
@@ -170,11 +180,18 @@ namespace TFC.Game
             bool eats = held != null && (held.Type == ItemType.Food || held.Type == ItemType.Consumable);
             // držené tlačítko útočí dál, ale jídlo se nesní celé najednou
             c.attack = attack.TakePress() || (attack.IsHeld && !eats);
-            c.ability = abilities[0].TakePress();
-            c.abilityHeld = abilities[0].IsHeld;
-            c.spell = abilities[1].TakePress();
-            c.spellHeld = abilities[1].IsHeld;
+            TakeAbility(0, out c.ability, out c.abilityHeld);
+            TakeAbility(1, out c.spell, out c.spellHeld);
             return c;
+        }
+
+        private void TakeAbility(int slot, out bool press, out bool held)
+        {
+            press = abilities[slot].TakePress();
+            var id = GameSession.State.Abilities.Slot(slot);
+            bool block = id == AbilityId.Block;
+            bool on = toggles[slot].Update(id, block && press);
+            held = block ? on : abilities[slot].IsHeld;
         }
 
         private Vector2 StickValue()
@@ -189,6 +206,7 @@ namespace TFC.Game
             bool playing = !GameSession.UiOpen && !player.IsDead;
             if (play.activeSelf != playing) play.SetActive(playing);
             if (close.activeSelf != GameSession.UiOpen) close.SetActive(GameSession.UiOpen);
+            if (player.IsDead) foreach (var toggle in toggles) toggle.Reset();
             if (!playing) return;
 
             bool map = MiniMap.Current != null;
@@ -203,6 +221,9 @@ namespace TFC.Game
             for (int i = 0; i < abilities.Length; i++)
             {
                 var id = GameSession.State.Abilities.Slot(i);
+                bool on = toggles[i].Update(id, false);
+                abilityRims[i].color = on ? OnRim : Rim;
+                abilityFills[i].color = on ? OnInside : Inside;
                 abilities[i].gameObject.SetActive(id.HasValue);
                 if (!id.HasValue) continue;
                 var a = config.skills.Ability(id.Value);

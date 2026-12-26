@@ -172,6 +172,30 @@ namespace TFC.Tests.PlayMode
             Assert.Less(front, back * 0.5f);
         }
 
+        [UnityTest]
+        public IEnumerator Attack_WhileBlocking_HitsAndLowersTheShieldForAMoment()
+        {
+            Play("knight", 5f, 4.5f);
+            var enemy = Spawn(EnemyBehavior.Reviver, 6.2f, 4.5f);
+            GameSession.NoDamage = true; // nepřítel nemá do testu mluvit
+            input.HoldAbility = true;
+            input.Aim = enemy.transform.position;
+            yield return Frames(3);
+            Assert.IsTrue(player.Abilities.Blocking);
+            float hp = enemy.Hp;
+            input.Attack();
+            yield return Frames(3);
+            Assert.Less(enemy.Hp, hp, "s krytem nešlo udeřit");
+            Assert.IsFalse(player.Abilities.Blocking, "po úderu má být kryt dole");
+            Assert.IsFalse(player.Abilities.Blocks(enemy.transform.position));
+            yield return Frames(30);
+            Assert.IsTrue(player.Abilities.Blocking, "kryt se nezvedl sám");
+            // při drženém útoku musí být kryt aspoň třetinu času nahoře
+            int up = 0;
+            for (int i = 0; i < 90; i++) { input.Attack(); yield return null; if (player.Abilities.Blocking) up++; }
+            Assert.Greater(up, 30, "při drženém útoku se kryt nezvedá");
+        }
+
         /// <summary>Každá schopnost na tlačítku jde použít bez chyby a začne se přebíjet.</summary>
         [UnityTest]
         public IEnumerator EveryActiveAbility_CanBeUsed()

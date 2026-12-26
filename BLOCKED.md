@@ -44,6 +44,7 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Druhá schopnost je na klávese Q** a patří tam jen kouzla, až po naučení Druhého kouzla. Okno schopností je na K.
 - **Manu mají všechny třídy** (mág 20, ostatní 8–10), jinak by se nemág neměl proč učit kouzla. Hůl střílí slabý výboj zadarmo, luk nepotřebuje šípy.
 - **Startovní schopnosti:** zloděj úskok, rytíř blok, mág ohnivá koule a Vaření, lukostřelec odskok. Strop skillu tím nezvedají, ten se platí zvlášť.
+- **Blok a útok:** útok spustí kryt na 0,35 s (`Block.asset`, trvání), pak se sám zvedne. Na telefonu se blok klepnutím zapíná a vypíná.
 - **Průstřel je strop 20** (tak je v tabulce A8), proto s ním lukostřelec nezačíná, i když ho A4 nabízí jako jednu z možností.
 - **Vaření je pasivní:** syrové maso se upeče samo při jídle, když na to má hráč manu.
 - **Truhly i Martin dávají jen zbraně třídy, za kterou hraješ.** Ostatní věci jsou společné.
