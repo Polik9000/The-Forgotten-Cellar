@@ -17,21 +17,21 @@ namespace TFC.Tests.PlayMode
     /// </summary>
     public partial class BalanceBot
     {
-        private static readonly int MaxRuns = int.TryParse(System.Environment.GetEnvironmentVariable("TFC_RUNS"), out int n) ? n : 12;
+        private static readonly int MaxRuns = int.TryParse(System.Environment.GetEnvironmentVariable("TFC_RUNS"), out int n) ? n : 30;
 
-        [UnityTest, Timeout(1200000)]
+        [UnityTest, Timeout(3600000)]
         public IEnumerator Campaign([ValueSource(nameof(Seeds))] int seed)
         {
             NewGame(config, seed, 1);
             string who = GameSession.Character.Id;
-            int last = config.Plan().LastFloor, deepest = 0;
+            int deepest = 0, earned = 0;
             string bosses = "", finished = "no";
             for (int run = 1; run <= MaxRuns; run++)
             {
                 yield return SceneManager.LoadSceneAsync("Village");
                 VillageBootstrap village = null;
                 yield return WaitVillage(v => village = v);
-                GoShopping();
+                int sold = GoShopping();
                 int coins = GameSession.State.Coins;
                 GameSession.NextRunSeed = seed * 1000 + run;
                 village.CellarEntrance.onUse();
@@ -39,56 +39,87 @@ namespace TFC.Tests.PlayMode
                 yield return WaitDungeon();
 
                 int start = frame;
-                capFrame = frame + Mathf.RoundToInt(3 * RunTimeoutS * Fps);
-                string result = null; int floor = 1;
-                while (result == null)
-                {
-                    floor = GameSession.State.Run.Floor;
-                    if (floor > 1 && dg.WayUp != null && ShouldGoHome()) { yield return UseExit(dg.WayUp, ok => result = ok ? "home" : dead ? "death" : "stuck"); break; }
-                    if (dg.IsBossArena)
-                    {
-                        var br = new BossResult();
-                        yield return BossFightRoutine(BossTactic.Dodge, br);
-                        if (br.Result != "win") { result = br.Result; break; }
-                        if (!bosses.Contains(" " + floor + ":")) bosses += " " + floor + ":" + run;
-                        if (floor == last) { result = "finished"; break; }
-                    }
-                    else yield return ExploreFloor(new FloorStats(), ExploreMode.All);
-                    if (floor >= 5) Debug.Log("[balance] cfloor who=" + who + " seed=" + seed + " run=" + run + " floor=" + floor + " hp_end=" + F1(dead ? 0 : GameSession.PlayerHp) + "/" + F1(GameSession.Stats.MaxHp) + " hunger=" + F1(GameSession.Hunger.Value) + " food=" + GameSession.State.Inventory.AllItems().Count(i => i.Type == ItemType.Food) + " potions=" + PotionsCarried() + " hurt=" + TakeHurt());
-                    else hurtBy.Clear();
-                    if (Stop) { result = dead ? "death" : "timeout"; break; }
-                    bool left = false;
-                    yield return UseExit(dg.StairsDown, ok => left = ok);
-                    if (!left) { result = dead ? "death" : "stuck"; break; }
-                    yield return null;
-                    yield return WaitDungeon();
-                }
+                var d = new DelveState { Bosses = bosses };
+                yield return Delve(seed, run, true, d);
+                string result = d.Result; int floor = d.Floor;
+                bosses = d.Bosses;
                 deepest = Mathf.Max(deepest, floor);
+                // před ReturnToVillage: při příchodu může stráž část mincí sebrat
+                int gained = GameSession.State.Coins - coins;
+                earned += sold + Mathf.Max(0, gained);
                 var sk = GameSession.State.Skills;
                 string levels = string.Join("/", SkillSet.All.Select(id => sk[id].Level));
                 string cause = result == "death" ? lastCause : "-";
+                string owned = OwnedAbilities(), repairs = OwnedRepairs();
                 Emit("campaign who=" + who + " seed=" + seed + " run=" + run + " result=" + result + " floor=" + floor + " cause=" + cause + " min=" + F1((frame - start) * Dt / 60f)
-                    + " coins_before=" + coins + " coins=" + GameSession.State.Coins + " skills=" + levels + " dmg=" + F1(lastDmg) + " def=" + F1(lastDef),
-                    "Campaign runs (" + who + ")", "seed|run|result|floor|cause|minutes|coins before|coins after|skills|damage|defense",
-                    seed + "|" + run + "|" + result + "|" + floor + "|" + cause + "|" + F1((frame - start) * Dt / 60f) + "|" + coins + "|" + GameSession.State.Coins + "|" + levels + "|" + F1(lastDmg) + "|" + F1(lastDef));
+                    + " coins_before=" + coins + " coins=" + GameSession.State.Coins + " skills=" + levels + " dmg=" + F1(lastDmg) + " def=" + F1(lastDef)
+                    + " profile=" + ProfileName + " upgrades=" + UpgradesName + " sold=" + sold + " gained=" + gained + " abilities=" + owned + " repairs=" + repairs,
+                    "Campaign runs (" + who + ")", "seed|run|result|floor|cause|minutes|coins before|coins after|skills|damage|defense|profile|upgrades|sold|gained|abilities|repairs",
+                    seed + "|" + run + "|" + result + "|" + floor + "|" + cause + "|" + F1((frame - start) * Dt / 60f) + "|" + coins + "|" + GameSession.State.Coins + "|" + levels + "|" + F1(lastDmg) + "|" + F1(lastDef)
+                    + "|" + ProfileName + "|" + UpgradesName + "|" + sold + "|" + gained + "|" + owned + "|" + repairs);
                 if (result == "finished") { finished = run.ToString(); break; }
                 Assert.AreNotEqual("stuck", result, "Bot uvízl na patře " + floor);
                 // smrt už hra vyhodnotila; na nápis YOU DIED bot nečeká a načte vesnici sám
                 if (GameSession.State.IsOnRun) GameSession.ReturnToVillage();
             }
-            Emit("campaign_end who=" + who + " seed=" + seed + " finished=" + finished + " deepest=" + deepest + " bosses=" + bosses.Trim(), "Campaign results (" + who + ")", "seed|deepest floor|boss floor:run",
-                seed + "|" + deepest + "|" + bosses.Trim());
+            Emit("campaign_end who=" + who + " seed=" + seed + " finished=" + finished + " deepest=" + deepest + " bosses=" + bosses.Trim() + " profile=" + ProfileName + " upgrades=" + UpgradesName + " earned=" + earned,
+                "Campaign results (" + who + ")", "seed|deepest floor|boss floor:run|profile|upgrades|finished|earned",
+                seed + "|" + deepest + "|" + bosses.Trim() + "|" + ProfileName + "|" + UpgradesName + "|" + finished + "|" + earned);
+        }
+
+        /// <summary>Jak dopadla jedna výprava.</summary>
+        private class DelveState
+        {
+            public string Result;
+            public int Floor = 1;
+            /// <summary>Poražení bossové jako „patro:výprava“.</summary>
+            public string Bosses = "";
+            /// <summary>Životy posledního bosse po souboji (podíl), null = nedošel k němu.</summary>
+            public float? LastBossLeft;
+        }
+
+        /// <summary>Výprava od aktuálního patra co nejhlouběji: smrt, poslední boss, čas, nebo (když smí) návrat domů.</summary>
+        private IEnumerator Delve(int seed, int run, bool mayGoHome, DelveState d)
+        {
+            string who = GameSession.Character.Id;
+            int last = config.Plan().LastFloor;
+            capFrame = frame + Mathf.RoundToInt(3 * RunTimeoutS * Fps);
+            while (d.Result == null)
+            {
+                int floor = d.Floor = GameSession.State.Run.Floor;
+                if (mayGoHome && floor > 1 && dg.WayUp != null && ShouldGoHome()) { yield return UseExit(dg.WayUp, ok => d.Result = ok ? "home" : dead ? "death" : "stuck"); break; }
+                if (dg.IsBossArena)
+                {
+                    var br = new BossResult();
+                    yield return BossFightRoutine(BossTactic.Dodge, br);
+                    if (floor == last) d.LastBossLeft = br.BossLeft;
+                    if (br.Result != "win") { d.Result = br.Result; break; }
+                    if (!d.Bosses.Contains(" " + floor + ":")) d.Bosses += " " + floor + ":" + run;
+                    if (floor == last) { d.Result = "finished"; break; }
+                }
+                else yield return ExploreFloor(new FloorStats(), ExploreMode.All);
+                if (floor >= 5) Debug.Log("[balance] cfloor who=" + who + " seed=" + seed + " run=" + run + " floor=" + floor + " hp_end=" + F1(dead ? 0 : GameSession.PlayerHp) + "/" + F1(GameSession.Stats.MaxHp) + " hunger=" + F1(GameSession.Hunger.Value) + " food=" + GameSession.State.Inventory.AllItems().Count(i => i.Type == ItemType.Food) + " potions=" + PotionsCarried() + " hurt=" + TakeHurt());
+                else hurtBy.Clear();
+                if (Stop) { d.Result = dead ? "death" : "timeout"; break; }
+                bool left = false;
+                yield return UseExit(dg.StairsDown, ok => left = ok);
+                if (!left) { d.Result = dead ? "death" : "stuck"; break; }
+                yield return null;
+                yield return WaitDungeon();
+            }
         }
 
         private static bool ShouldGoHome() => GameSession.PlayerHp < GameSession.Stats.MaxHp * 0.45f && PotionsCarried() == 0;
 
         /// <summary>Prodá, co neunosí ani nesní, a koupí nejdřív jídlo, pak výbavu a zbytek dá za lektvary.</summary>
-        private void GoShopping()
+        private int GoShopping()
         {
             var inv = GameSession.State.Inventory;
             if (GameSession.State.WellItem != null) GameSession.CollectFromWell();
             AutoEquipAndStock();
+            int before = GameSession.State.Coins;
             for (int i = 0; i < Inventory.BackpackSize; i++) GameSession.Sell(SlotRef.Backpack(i));
+            int sold = GameSession.State.Coins - before;
             int Food() => inv.AllItems().Count(it => it.Type == ItemType.Food);
             var bread = GameSession.Stock.First(it => it.Type == ItemType.Food);
             while (Food() < 2 && GameSession.Buy(bread) == TradeResult.Ok) { }
@@ -99,9 +130,10 @@ namespace TFC.Tests.PlayMode
                 bool better = mine == null || it.Damage > mine.Damage || it.Defense > mine.Defense;
                 if (better && GameSession.Buy(it) == TradeResult.Ok) AutoEquipAndStock();
             }
-            Learn();
-            foreach (var r in new[] { Repair.Bed, Repair.Workshop })
-                if (GameSession.Village.Next(GameSession.State, r) is RepairStep step && GameSession.State.Coins >= step.Coins + step.Material * GameSession.Village.Rules.MaterialPrice * 1.3f + 15)
+            bool saving = Learn();
+            // studnu bot nepoužívá, proto až nakonec; kdo šetří na strop skillu, neopravuje
+            foreach (var r in new[] { Repair.Bed, Repair.Workshop, Repair.Well })
+                if (upgrades == Upgrades.All && !saving && GameSession.Village.Next(GameSession.State, r) is RepairStep step && GameSession.State.Coins >= step.Coins + step.Material * GameSession.Village.Rules.MaterialPrice * 1.3f + 15)
                 {
                     while (GameSession.State.Village.Material < step.Material && GameSession.BuyMaterial() == VillageResult.Ok) { }
                     GameSession.DoRepair(r);
@@ -109,6 +141,7 @@ namespace TFC.Tests.PlayMode
             var potion = GameSession.Stock.First(it => it.HealAmount > 0);
             while (PotionsCarried() < 2 && GameSession.Buy(potion) == TradeResult.Ok) { }
             AutoEquipAndStock();
+            return sold;
         }
     }
 }

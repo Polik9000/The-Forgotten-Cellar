@@ -26,6 +26,8 @@ namespace TFC.Tests.PlayMode
         public float HpMax;
         public int EggsHatched;
         public int HitsTaken;
+        /// <summary>Kolik životů bossovi zbylo (podíl 0–1, 0 = padl).</summary>
+        public float BossLeft = 1f;
     }
 
     /// <summary>
@@ -133,7 +135,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(config, "Chybí " + ConfigPath);
             input = new ScriptedInput();
             nav = new BotNav(input);
-            careful = true; noticed.Clear(); seenLast.Clear();
+            careful = true; noticed.Clear(); seenLast.Clear(); missed.Clear(); rolls = new System.Random(0); met = null;
             frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0; lastUseFrame = -1; potionsUsed = 0;
             GameSession.Saves = null; // bot nesmí číst ani přepsat hráčův save
             hurtBy.Clear();
@@ -164,6 +166,7 @@ namespace TFC.Tests.PlayMode
         private void NewGame(GameConfig cfg, int seed, int level)
         {
             GameSession.NextRunSeed = seed;
+            rolls = new System.Random(seed * 397 + 11);
             GameSession.Init(cfg, true);
             // za koho bot hraje: proměnná TFC_CHARACTER (např. knight), jinak první postava, tedy zloděj
             System.Enum.TryParse(System.Environment.GetEnvironmentVariable("TFC_DIFFICULTY") ?? "Medium", out Difficulty difficulty);
@@ -188,6 +191,7 @@ namespace TFC.Tests.PlayMode
         {
             var p = P;
             if (p == null) return;
+            TrackMet();
             if (p.IsDead)
             {
                 if (!dead)
@@ -388,8 +392,8 @@ namespace TFC.Tests.PlayMode
                 Vector2 pos = P.transform.position;
                 if (!Evade(pos, false) && nav.Step(Walkable, pos, target, tol, Dt)) break;
                 WaitOutside(pos);
-                if (AnyInReach(pos)) input.Attack();
                 UseAbility(pos);
+                if (!input.HoldAbility && AnyInReach(pos)) input.Attack(); // útok by shodil kryt
                 yield return Tick();
                 t += Dt;
             }
@@ -415,8 +419,8 @@ namespace TFC.Tests.PlayMode
                 else if (best > Standoff(target) + 0.1f || (Ranged && LineOfSight.Blocked(pos, target.transform.position))) nav.Step(Walkable, pos, target.transform.position, Standoff(target), Dt);
                 else { input.Move = Vector2.zero; nav.Reset(); }
                 WaitOutside(pos);
-                if (AnyInReach(pos)) input.Attack();
                 UseAbility(pos);
+                if (!input.HoldAbility && AnyInReach(pos)) input.Attack(); // útok by shodil kryt
                 yield return Tick();
                 t += Dt;
             }
@@ -537,28 +541,28 @@ namespace TFC.Tests.PlayMode
                         if (Vector2.Distance(pos, knight.Urn.Position) > 1.3f) nav.Step(Walkable, pos, knight.Urn.Position, 1.2f, Dt);
                         else { input.Move = Vector2.zero; nav.Reset(); }
                     }
-                    else if (tactic == BossTactic.Dodge && knight != null && (knight.ChargePhase == ChargerPhase.Telegraph || knight.ChargePhase == ChargerPhase.Charge))
+                    else if (tactic == BossTactic.Dodge && knight != null && (knight.ChargePhase == ChargerPhase.Telegraph || knight.ChargePhase == ChargerPhase.Charge) && Reacts(knight))
                     {
                         input.Move = SideStep(pos, bpos);
                         nav.Reset();
                     }
                     else if (tactic == BossTactic.Dodge && (ai is MoveSetBoss || foeAi is MoveSetBoss) && Evade(pos, false)) { }
-                    else if (tactic == BossTactic.Dodge && foeAi is CommanderAI wall && wall.Immune && dBoss < bossReach + 0.8f)
+                    else if (tactic == BossTactic.Dodge && foeAi is CommanderAI wall && wall.Immune && dBoss < bossReach + 0.8f && Reacts(foe))
                     {
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();
                     }
-                    else if (tactic == BossTactic.Dodge && !(foeAi is MoveSetBoss) && (knight != null ? knight.IsWindingUp : foeAi.OwnsColor) && dBoss < bossReach + 0.4f)
+                    else if (tactic == BossTactic.Dodge && !(foeAi is MoveSetBoss) && (knight != null ? knight.IsWindingUp : foeAi.OwnsColor) && dBoss < bossReach + 0.4f && Reacts(knight != null ? (Component)knight : foe))
                     {
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();
                     }
                     else if (haveTarget && (best > (Ranged ? 4.5f : 1.3f) || (Ranged && LineOfSight.Blocked(pos, tpos)))) nav.Step(tactic == BossTactic.Dodge ? SafeCells : Walkable, pos, tpos, Ranged ? 1.5f : 1.2f, Dt);
-                    else if (Ranged && tactic == BossTactic.Dodge && best < 3f) { input.Move = FleeDir(pos, tpos); nav.Reset(); }
+                    else if (Ranged && !Novice && tactic == BossTactic.Dodge && best < 3f) { input.Move = FleeDir(pos, tpos); nav.Reset(); }
                     else { input.Move = Vector2.zero; nav.Reset(); }
 
-                    if (AnyInReach(pos)) input.Attack();
-                UseAbility(pos);
+                    UseAbility(pos);
+                    if (!input.HoldAbility && AnyInReach(pos)) input.Attack(); // útok by shodil kryt
                     yield return Tick();
                 }
             }
@@ -570,6 +574,8 @@ namespace TFC.Tests.PlayMode
             res.HpLeft = dead ? 0f : Mathf.Max(0f, GameSession.PlayerHp);
             res.EggsHatched = seen.Count;
             res.HitsTaken = hitsTaken - hitsAtStart;
+            // boss z doby před soubojem, ne FindBoss: pomocníci pána zla jsou taky bossové
+            res.BossLeft = res.Result == "win" || boss == null ? 0f : Mathf.Clamp01(boss.Hp / boss.MaxHp);
         }
 
         private static string HpText(BossResult r) => F1(r.HpLeft) + "/" + r.HpMax.ToString("0.#", CultureInfo.InvariantCulture);
