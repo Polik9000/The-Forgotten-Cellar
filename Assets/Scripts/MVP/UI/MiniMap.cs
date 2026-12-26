@@ -107,8 +107,10 @@ namespace TFC.Game
                 if (chests.Contains(r.Id)) Box("Chest", At(r) + new Vector2(size.x - mark.x, 0), mark, ChestColor);
                 if (mimics.Contains(r.Id)) Box("Mimic", At(r) + new Vector2(0, 0), mark, MimicColor);
                 if (!memory.IsVisited(r.Id) && !(all && r.HasStairsDown)) continue;
+                // při útěku je východ nahoru v cílové místnosti a ve startu nic není
+                bool escaping = dungeon.Escaping;
                 var middle = At(r) + (size - mark) / 2;
-                if (r.IsStart) Box("WayUp", middle, mark, ExitMarker.UpColor);
+                if (escaping ? r.HasStairsDown : r.IsStart) Box("WayUp", middle, mark, ExitMarker.UpColor);
                 else if (r.HasStairsDown) Box("StairsDown", middle, mark, ExitMarker.DownColor);
                 else if (r.HasWell) Box("Well", middle, mark, WellColor);
             }

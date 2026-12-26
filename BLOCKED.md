@@ -50,14 +50,15 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Truhly i Martin dávají jen zbraně třídy, za kterou hraješ.** Ostatní věci jsou společné.
 - **Ceny:** schopnosti 15–35 mincí, strop 10 za 30, strop 20 za 110. Vychází to z výdělku v `docs/balance-bot-2026-12-23.md`.
 - **Ze startovní místnosti patra střely ven neletí.** Nepřátelé do ní nesmějí, takže by je odtud šlo beztrestně postřílet.
-- **Vesnice (`Assets/Data/VillageConfig.asset`):** opravy stojí mince i materiál od Martina (úložiště 5 a 10 míst, postel +3 a +6 životů na začátku výpravy, dílna +10 % poškození zbraní, studna uveze 2, pak 4 a 8, zámek proti vykradení). Odčarování 40, vzácná věc 90.
+- **Vesnice (`Assets/Data/VillageConfig.asset`):** opravy stojí mince i materiál od Martina (úložiště 5 a 10 míst, postel +3 a +6 životů na začátku výpravy, dílna +10 % poškození zbraní, studna uveze 4, pak 8 a po druhé opravě 2 věci za výpravu (26. 12. 2026), zámek proti vykradení). Odčarování 40, vzácná věc 90.
+- **Útěk (`GameConfig.escape`, 26. 12. 2026):** útěkové patro má 3–4 místnosti a 5–7 nepřátel, po příchodu 1,5 s milosti. Čísla jsou předběžná.
 - **Podezření** roste od 5. prodané věci za návštěvu, za brnění z kobky na sobě, od 100 mincí a za chycenou krádež. Od 30 Martin zdraží o čtvrtinu, od 50 hrozí prohlídka (čtvrtina mincí), od 65 vykradená studna, od 85 útok. **Útok vesničanů není boj ve vesnici**, jen další výprava začne se 60 % zdraví.
 - **Krást jde u Martina přímo v obchodě,** tlačítko ukazuje šanci. Zloděj má o 35 procentních bodů víc.
 - **Obtížnosti (`DifficultyConfig.asset`)** se volí u výběru postavy a za hry nejdou změnit. Lehká: nepřátelé 80 % životů a 70 % síly, hlad 80 %. Těžká: 125 %, 130 % a 120 %. Starší uložená hra je Střední.
 - **Pasti (`TrapConfig.asset`)** zraňují jen hráče, ne nepřátele, a jdou vždycky obejít. Propadlo shodí o patro níž; nad arénou bosse žádné není.
 - **Paklíč** otevírá zamčenou truhlu, která je na patře navíc (šance 50 % od patra 2, dvojitý obsah). Bez něj hráč o nic běžného nepřijde.
 - **Mág se jmenuje Kuba (A4), rytíř a lukostřelec jméno nemají.** Sprity mága, lukostřelce, specialistů, luků, holí a ikon jsou ze skriptu, na překreslení.
-- **Stínová kaple (patra 9–12):** od patra 9 roste síla nepřátel o 8 % za patro místo 20 % (`DifficultyConfig.deepFrom/deepMultiplier`), jinak by na patře 12 byli skoro osmkrát silnější než na začátku. Hlad tam ubývá 2,2–2,5×, studna je na patře 10.
+- **Stínová kaple (patra 9–12):** od patra 9 roste síla nepřátel o 8 % za patro místo 20 % (`DifficultyConfig.deepFrom/deepMultiplier`), jinak by na patře 12 byli skoro osmkrát silnější než na začátku. Hlad tam ubývá 2,2–2,5×, studna je na patrech 10 a 11.
 - **Tma:** hráč vidí 3,2 dlaždice kolem sebe, s lucernou (Martin, 30 mincí, stačí ji nosit) nebo s kouzlem Světlo 5. Pochodně hoří asi dvě z pěti, ostatní jde zapálit klávesou F. V aréně učitele tma není.
 - **Slabiny nepřátel kaple jsou bonus, ne podmínka:** golema zraní každá rána aspoň z 35 %, těžký úder a led víc. Stín jde trefit všude, kam hráč vidí, na silném světle dostává 1,5×.
 - **Učitelé:** 280–380 HP *(sníženo 24. 12. 2026)*, dvě fáze, mezi obyčejnými ranami střídají zvláštní útoky. Arcimág ve druhé fázi kouzlí jen to, co hráč umí (jinak ohnivou kouli). Ukradená věc se vrátí zásahem, smrtí šéfa cechu i smrtí hráče.
@@ -108,7 +109,7 @@ Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu j
 | Hrobník | 7 HP, 2 poškození, 7 XP; nejvýš jeden na patře, oživuje 2 s, kostlivec vstane s 50 % HP a už za něj nejsou XP | `Enemies/Gravedigger.asset` |
 | Mimik | 11 HP, 4 poškození, 8 XP; nejvýš jeden na patře | `Enemies/Mimic.asset` |
 | Kostěný rytíř | 260 HP, 12 poškození, 80 XP, neškáluje se; složí se za 6 s s 50 % HP, urna 8 HP | `Enemies/BoneKnight.asset` |
-| Patra 5–8 | hlad ×1,8 / 1,9 / 2,0 / 2,1, studna na patře 6, 3 truhly na patro | `Floors/` |
+| Patra 5–8 | hlad ×1,8 / 1,9 / 2,0 / 2,1, studna na patrech 6 a 7, 3 truhly na patro | `Floors/` |
 | Kořist krypt | čepel 4 (vzácná), přilba 2, zbroj 3 (vzácná), holenice 2, elfí chléb +30 sytosti, Zaprášený lektvar +7 HP; chléb má v poolu váhu 3, lektvar 2, výbava po 1 | `Items/Elven*.asset`, `Items/DustyPotion.asset`, `Loot/CryptLoot.asset` |
 | Sloty na runy | elfí čepel a zbroj 3, přilba a holenice 2; výbava Stealth, vesta a sekyrka 1; ostatní 0 | `Items/` |
 | Runy (stupeň 1/2/3) | Oheň 2/4/7 HP za sekundu po 3 s, Jed 1/2/3,5 po 8 s, Led 20/35/50 % na 2 s, Krev +0,2/0,4/0,7 HP za zásah, Kámen +1/2/3 obrany, Vítr +4/8/14 % rychlosti; 30 % truhel krypt má runu navíc | `RuneConfig.asset`, `Loot/CryptLoot.asset` |

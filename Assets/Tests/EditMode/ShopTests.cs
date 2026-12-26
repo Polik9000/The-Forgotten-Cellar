@@ -183,9 +183,9 @@ namespace TFC.Tests
         {
             var state = TestState.New();
             var sword = DungeonGear("loot", Rarity.Rare);
-            state.WellItem = sword;
+            state.WellItems.Add(sword);
             Assert.AreEqual(TradeResult.Ok, VillageWell.TryCollect(state));
-            Assert.IsNull(state.WellItem);
+            Assert.IsEmpty(state.WellItems);
             Assert.AreSame(sword, state.Inventory.Get(SlotRef.Backpack(0)));
         }
 
@@ -196,9 +196,9 @@ namespace TFC.Tests
             Assert.AreEqual(TradeResult.EmptySlot, VillageWell.TryCollect(state));
             for (int i = 0; i < 16; i++) state.Inventory.TryTake(FakeItem.Of("x" + i));
             var item = FakeItem.Of("well");
-            state.WellItem = item;
+            state.WellItems.Add(item);
             Assert.AreEqual(TradeResult.InventoryFull, VillageWell.TryCollect(state));
-            Assert.AreSame(item, state.WellItem);
+            Assert.AreSame(item, state.WellItems[0]);
         }
     }
 }

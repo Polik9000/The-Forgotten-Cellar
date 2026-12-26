@@ -39,7 +39,7 @@ namespace TFC.Tests
                 Coins = s.Coins,
                 OnRun = s.IsOnRun,
                 Items = s.Inventory.AllItems().Select(i => i.Id).OrderBy(x => x).ToArray(),
-                WellItem = s.WellItem?.Id,
+                WellItem = s.WellItems.Count > 0 ? s.WellItems[0].Id : null,
             }));
         }
 
@@ -141,7 +141,7 @@ namespace TFC.Tests
             var s = State(0);
             Assert.AreEqual(TradeResult.EmptySlot, autoSave.CollectFromWell(s));
             Assert.IsEmpty(saved);
-            s.WellItem = CellarCap;
+            s.WellItems.Add(CellarCap);
             Assert.AreEqual(TradeResult.Ok, autoSave.CollectFromWell(s));
             Assert.AreEqual(SaveReason.WellCollected, saved.Single().Reason);
             Assert.IsNull(saved.Single().WellItem);

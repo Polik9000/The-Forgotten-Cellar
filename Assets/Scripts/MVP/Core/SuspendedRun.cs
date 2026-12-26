@@ -12,8 +12,12 @@ namespace TFC.Core
         /// <summary>Co hráč na patře stihl. Null = patro teprve začíná.</summary>
         public FloorProgress Progress { get; }
 
-        public SuspendedRun(int floor, float hp, float hunger, float mana, FloorProgress progress = null)
+        /// <summary>Krok útěku (0 = neutíká); <see cref="Floor"/> je pak patro, kde se hráč otočil.</summary>
+        public int EscapeStep { get; }
+
+        public SuspendedRun(int floor, float hp, float hunger, float mana, FloorProgress progress = null, int escapeStep = 0)
         {
+            EscapeStep = escapeStep;
             Floor = floor; Hp = hp; Hunger = hunger; Mana = mana; Progress = progress;
         }
     }

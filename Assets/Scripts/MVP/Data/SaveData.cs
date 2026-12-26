@@ -12,7 +12,9 @@ namespace TFC.Game
         public string[] gear = new string[0];
         public string[] hotbar = new string[0];
         public int selectedHotbar = 1;
+        /// <summary>Starší save se studnou na jednu věc; nový zapisuje <see cref="wellItems"/>.</summary>
         public string wellItem = "";
+        public string[] wellItems = new string[0];
         public int meleeLevel = 1;
         public double meleeXp;
         public int defenseLevel = 1;
@@ -63,6 +65,8 @@ namespace TFC.Game
         public bool suspended;
         public int runSeed;
         public int runFloor;
+        /// <summary>Krok útěku (0 = neutíká); runFloor je pak patro, kde se hráč otočil.</summary>
+        public int escapeStep;
         public float runHp;
         public float runHunger;
         /// <summary>Mana; −1 = starší save, bude plná.</summary>
@@ -70,7 +74,9 @@ namespace TFC.Game
         /// <summary>Patro je rozehrané a jeho stav je ve `floor`; jinak se začne u schodů.</summary>
         public bool midFloor;
         public TFC.Core.FloorProgress floor = new TFC.Core.FloorProgress();
+        /// <summary>Starší save; nový zapisuje <see cref="wellSent"/>.</summary>
         public bool wellUsed;
+        public int wellSent;
         public string[] gearFound = new string[0];
     }
 }

@@ -96,7 +96,7 @@ namespace TFC.Game
     {
         private static readonly Doors[] Dirs = { Doors.North, Doors.East, Doors.South, Doors.West };
 
-        public static BuiltFloor Build(FloorLayout layout, RoomSet set, Transform parent)
+        public static BuiltFloor Build(FloorLayout layout, RoomSet set, Transform parent, bool escape = false)
         {
             var built = NewFloor(parent);
             var footprint = new HashSet<Vector2Int>();
@@ -114,9 +114,9 @@ namespace TFC.Game
                 foreach (var dir in Dirs)
                     if (layout.Neighbor(room, dir) == null)
                         inst.floor.SetTile(Cell3(inst.DoorCell(dir)), set.tiles[RoomTiles.EdgeTile(dir)]);
-                // schody: cesta nahoru ve startu, schody dolů v cílové místnosti
-                if (room.IsStart) foreach (var c in ri.AnchorCells(RoomAnchorKind.WayUp)) inst.floor.SetTile(Cell3(c), set.tiles[TileIdx.StairsUp]);
-                if (room.HasStairsDown) foreach (var c in ri.AnchorCells(RoomAnchorKind.StairsDown)) inst.floor.SetTile(Cell3(c), set.tiles[TileIdx.StairsDown]);
+                // schody: cesta nahoru ve startu, schody dolů v cílové místnosti; při útěku je v cílové místnosti cesta nahoru a jinde nic
+                if (room.IsStart && !escape) foreach (var c in ri.AnchorCells(RoomAnchorKind.WayUp)) inst.floor.SetTile(Cell3(c), set.tiles[TileIdx.StairsUp]);
+                if (room.HasStairsDown) foreach (var c in ri.AnchorCells(RoomAnchorKind.StairsDown)) inst.floor.SetTile(Cell3(c), set.tiles[escape ? TileIdx.StairsUp : TileIdx.StairsDown]);
 
                 var o = new Vector2Int(Mathf.RoundToInt(origin.x), Mathf.RoundToInt(origin.y));
                 RegisterRoomCells(built, footprint, inst, o, layout, room);

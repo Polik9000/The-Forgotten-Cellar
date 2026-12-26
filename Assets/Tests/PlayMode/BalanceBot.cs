@@ -400,6 +400,9 @@ namespace TFC.Tests.PlayMode
             input.Move = Vector2.zero;
         }
 
+        /// <summary>Jak blízko musí být lovec z jiné místnosti, aby se jím bot zabýval (dlaždice).</summary>
+        private const float HunterNear = 4f;
+
         private IEnumerator ClearRoom(int roomId, float maxS)
         {
             nav.Reset();
@@ -410,8 +413,10 @@ namespace TFC.Tests.PlayMode
                 EnemyController target = null; float best = float.MaxValue;
                 foreach (var e in EnemyController.All)
                 {
-                    if (e == null || !e.Active || (e.RoomId != roomId && !e.Brain.StaysActive)) continue;
+                    if (e == null || !e.Active) continue;
                     float d = Vector2.Distance(pos, e.transform.position);
+                    // při útěku přijdou i z jiných místností
+                    if (e.RoomId != roomId && !e.Brain.StaysActive && !(e.Hunts && d < HunterNear)) continue;
                     if (d < best) { best = d; target = e; }
                 }
                 if (target == null) break;
@@ -844,7 +849,67 @@ namespace TFC.Tests.PlayMode
                 }
             }
             if (Stop) yield break;
-            yield return Goto(dg.StairsDown.transform.position, dg.StairsDown.radius * 0.6f, 40f);
+            if (mode == ExploreMode.All) yield return SendUpTheWell();
+            if (Stop || dg == null) yield break;
+            var exit = dg.StairsDown != null ? dg.StairsDown : dg.WayUp; // na útěkovém patře se jde jen nahoru
+            yield return Goto(exit.transform.position, exit.radius * 0.6f, 40f);
+        }
+
+        /// <summary>
+        /// Studna: pošle nejvzácnější a nejsilnější výbavu z kobky, kterou nenosí. Zbraň z ruky jen tehdy, když mu zbude jiná, se kterou může bojovat.
+        /// </summary>
+        private IEnumerator SendUpTheWell()
+        {
+            if (dg == null || dg.Well == null) yield break;
+            while (!Stop && dg != null && BestToSend() is SlotRef slot)
+            {
+                yield return Goto(dg.Well.transform.position + new Vector3(0, -1.4f, 0), 0.5f, 40f);
+                if (Stop || dg == null || Vector2.Distance(P.transform.position, dg.Well.transform.position) > dg.Well.radius) yield break;
+                if (dg.SendToWell(slot) != WellSendResult.Ok) yield break;
+                AutoEquipAndStock();
+            }
+        }
+
+        private static SlotRef? BestToSend()
+        {
+            var st = GameSession.State;
+            int slots = GameSession.Village.WellSlots(st);
+            float capacity = GameSession.Village.WellCapacity(st);
+            if (WellSend.Check(st, slots) != WellSendResult.Ok) return null;
+            var inv = st.Inventory;
+            int weapons = inv.AllItems().Count(i => i.Type == ItemType.Weapon);
+            SlotRef? best = null;
+            float score = -1f;
+            void Offer(SlotRef at)
+            {
+                var item = inv.Get(at);
+                if (item == null || item.Origin != ItemOrigin.Dungeon || !item.IsEquipment() || item.Weight > capacity) return;
+                // věci z kobky nemají cenu, rozhoduje vzácnost a pak síla
+                float value = (int)item.Rarity * 100f + item.Damage + item.Defense;
+                if (value <= score) return;
+                if (at.Area == SlotArea.Hotbar && item.Type == ItemType.Weapon && weapons < 2) return;
+                best = at;
+                score = value;
+            }
+            for (int i = 0; i < Inventory.BackpackSize; i++) Offer(SlotRef.Backpack(i));
+            for (int i = 0; i < Inventory.HotbarSize; i++) if (i != WeaponSlot(inv)) Offer(SlotRef.Hotbar(i));
+            return best;
+        }
+
+        /// <summary>Vyjde po schodech nahoru a projde celý útěk. Hlásí true, když došel živý domů.</summary>
+        private IEnumerator ClimbHome(System.Action<bool> done)
+        {
+            bool left = false;
+            yield return UseExit(dg.WayUp, ok => left = ok);
+            while (left && !dead && GameSession.State.IsOnRun)
+            {
+                yield return null;
+                yield return WaitDungeon();
+                yield return ExploreFloor(new FloorStats(), ExploreMode.Path);
+                left = false;
+                if (!Stop) yield return UseExit(dg.WayUp, ok => left = ok);
+            }
+            done(left && !dead && !GameSession.State.IsOnRun);
         }
 
         /// <summary>Dojde ke schodům a použije je (na tři pokusy). Hlásí true, když se scéna opravdu změnila.</summary>
@@ -941,7 +1006,7 @@ namespace TFC.Tests.PlayMode
                     // z arény vede cesta dolů, domů se jde hned z první místnosti krypt
                     bool left = false;
                     yield return UseExit(dg.StairsDown, ok => left = ok);
-                    if (left) { yield return null; yield return WaitDungeon(); left = false; yield return UseExit(dg.WayUp, ok => left = ok); }
+                    if (left) { yield return null; yield return WaitDungeon(); left = false; yield return ClimbHome(ok => left = ok); }
                     if (Stop && !left) { result = dead ? "death" : "timeout"; break; }
                     result = left ? "win" : "stuck";
                     if (left) { yield return null; yield return null; Assert.IsNotNull(Object.FindAnyObjectByType<VillageBootstrap>(), "Po cestě nahoru se nenačetla vesnice"); }

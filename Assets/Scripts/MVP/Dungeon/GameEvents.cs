@@ -76,6 +76,12 @@ namespace TFC.Game
         public static void RaiseRunResumed(int floor) => RunResumed?.Invoke(floor);
         public static void RaiseFloorEntered(int floor, bool bossArena) => FloorEntered?.Invoke(floor, bossArena);
         public static void RaiseDescended(int fromFloor) => Descended?.Invoke(fromFloor);
+        /// <summary>Hráč vyšel po schodech nahoru na útěkové patro.</summary>
+        public static event Action Climbed;
+        /// <summary>Postavilo se útěkové patro: patro, kde se hráč otočil, patro, podle kterého je mapa, a krok útěku.</summary>
+        public static event Action<int, int, int> EscapeFloorEntered;
+        public static void RaiseClimbed() => Climbed?.Invoke();
+        public static void RaiseEscapeFloorEntered(int turnedFloor, int mapFloor, int step) => EscapeFloorEntered?.Invoke(turnedFloor, mapFloor, step);
         public static void RaiseReturnedToVillage(int floor) => ReturnedToVillage?.Invoke(floor);
         public static void RaisePlayerDied(int floor, int roomId, Vector2 position, string cause) => PlayerDied?.Invoke(floor, roomId, position, cause);
         public static void RaiseFoodEaten(string itemId, string result) => FoodEaten?.Invoke(itemId, result);

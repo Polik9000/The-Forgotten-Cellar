@@ -40,7 +40,7 @@ namespace TFC.Game
             Rule(20, 15, Loc.Key("Your hunger bar drops.\nAt zero you lose health, so eat."));
             Arrow(RuleX - 4, 41, false);
             Arrow(RuleX + 6, 41, true);
-            Rule(42, 15, Loc.Key("Orange arrow: deeper.\nGreen arrow: home with your loot."));
+            Rule(42, 15, Loc.Key("Orange arrow: deeper.\nGreen arrow: up, toward home."));
             Picture(GameSession.Icon(config.catalog.Find("cap_of_stealth")), RuleX, 64, 15, 15);
             Rule(64, 15, Loc.Key("Wear the gear you find,\nor sell it to Martin."));
             Shrunk(art.dungeonWell, RuleX, 86, 15);

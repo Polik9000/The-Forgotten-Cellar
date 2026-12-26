@@ -16,8 +16,12 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 
 1. **Vesnice:** vyzvedneš věc ze studny, nakoupíš a naučíš se nové věci u specialistů.
 2. **Sestup:** vždy začínáš ve sklepě (1. patro). Patra jsou při každém sestupu jiná, protože pán zla přeskupuje podzemí (viz A9).
-3. **Cestou:** nepřátelé, pasti, truhly, hlad. Jednou za výpravu můžeš poslat předmět studnou nahoru.
-4. **Návrat:** na začátku každého patra je cesta nahoru, která tě bez dalšího hraní vrátí domů se vším, co neseš.
+3. **Cestou:** nepřátelé, pasti, truhly, hlad. Jednou za výpravu můžeš poslat předmět studnou nahoru, po druhé opravě studny dva. *(rozhodl Tobias 26. 12. 2026)*
+4. **Návrat a útěk:** na začátku každého patra jsou schody nahoru. *(rozhodl Tobias 26. 12. 2026)* Z prvního patra a po poražení posledního bosse vedou rovnou domů. Odjinud začíná **útěk**, protože pán zla tě nechce pustit: jedno krátké patro za každou navštívenou vrstvu, od té současné po sklep (ze sklepa 1, z krypt 2, z kaple 3), a pak vesnice.
+   - Útěkové patro má 3–4 místnosti s dlaždicemi, ovzduším a nepřáteli své vrstvy (5–7, bez mimika). Nejsou v něm truhly, pasti, deníky, zamčená truhla, studna ani boss. Začínáš ve startovní místnosti, schody nahoru jsou v nejvzdálenější, dolů se nejde a zpátky taky ne.
+   - Nepřátelé mají sílu patra, na kterém ses otočil (životy, poškození, brnění, štít i XP), i ve sklepě. Vědí o tobě od začátku a loví tě; po příchodu je krátká chvilka milosti a do startovní místnosti nesmí.
+   - Hlad ubývá dál rychlostí dané vrstvy, prsten při útěku neléčí. Smrt je obyčejná smrt, teprve na konci jsi doma se vším, co neseš.
+   - Když útěk začínáš z patra s nevyužitou studnou a neseš věc z kobky, kterou by vzala, hra se jednou zeptá (stačí stisknout znovu).
 5. **Smrt:** prsten tě přenese nahoru, ale výbava z kobky zůstane dole.
 
 ## A3. Pravidla smrti
@@ -30,7 +34,7 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 | předmět poslaný studnou | |
 | levely skillů | |
 
-**Hlavní cesta, jak dostat silnou věc z kobky do bezpečí, je studna** (1 předmět za výpravu) nebo živý návrat. Odčarování existuje jen jako drahá služba ve vesnici.
+**Hlavní cesta, jak dostat silnou věc z kobky do bezpečí, je studna** (1 předmět za výpravu, po druhé opravě 2) nebo živý návrat, hlouběji než na prvním patře přes útěk (A2). *(rozhodl Tobias 26. 12. 2026)* Smrt při útěku se počítá jako každá jiná. Odčarování existuje jen jako drahá služba ve vesnici.
 
 **Vypnutí hry není smrt** (rozhodnuto 24. 12. 2026): rozehraná výprava se průběžně ukládá a Pokračovat vede na stejné místo v kobce.
 
@@ -54,7 +58,8 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 - **Pasti:** hroty, šipky ze zdi, propadla. Nebojuješ s nimi, ale můžou tě zabít.
 - **Truhly:** výbava z kobky, jídlo, runy a malá šance na mince.
 - **Hlad:** ukazatel pomalu klesá, hlouběji rychleji, a na nule ztrácíš HP. Jídlo z vesnice je výživné, ale zabírá místo. Jídlo z truhel je méně výživné. Syrové maso z nepřátel má šanci na otravu, kterou odstraní kouzlo Vaření.
-- **Studna** vede až dolů. Za výpravu pošleš nahoru jeden předmět do určité váhy. Opravy studny zvyšují nosnost.
+- **Studna** vede až dolů. Za výpravu pošleš nahoru jeden předmět do určité váhy. *(rozhodl Tobias 26. 12. 2026)* Stojí na druhém a třetím patře každé vrstvy (2, 3, 6, 7, 10, 11). Neopravená uveze váhu 4, po první opravě 8 (všechno), po druhé zůstane na 8 a za výpravu vezme dvě věci.
+- **Útěk** (A2): po schodech nahoru hlouběji než na prvním patře se domů musí probojovat přes krátké patro každé navštívené vrstvy. *(rozhodl Tobias 26. 12. 2026)*
 
 ## A6. Vrstvy, nepřátelé a bossové
 

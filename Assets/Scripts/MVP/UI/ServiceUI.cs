@@ -196,7 +196,10 @@ namespace TFC.Game
 
         private IEnumerable<Row> WellRows()
         {
-            yield return RepairRow(Repair.Well, Loc.T("Stronger rope"), Loc.F("Lifts weight up to {0}. Now it lifts {1}.", HudText.Num(NextEffect(Repair.Well)), HudText.Num(Village.WellCapacity(State))));
+            int slots = Village.Next(State, Repair.Well)?.Items ?? Village.WellSlots(State);
+            yield return slots > 1
+                ? RepairRow(Repair.Well, Loc.T("Second bucket"), Loc.F("Items per run: {0}. Now: {1}.", slots, Village.WellSlots(State)))
+                : RepairRow(Repair.Well, Loc.T("Stronger rope"), Loc.F("Lifts weight up to {0}. Now it lifts {1}.", HudText.Num(NextEffect(Repair.Well)), HudText.Num(Village.WellCapacity(State))));
             yield return RepairRow(Repair.WellLock, Loc.T("Lock"), Loc.T("Nobody robs your well, not even when they suspect you."));
         }
 

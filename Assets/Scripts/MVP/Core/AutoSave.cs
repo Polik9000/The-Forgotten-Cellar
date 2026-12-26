@@ -64,9 +64,9 @@ namespace TFC.Core
             return r;
         }
 
-        public TradeResult CollectFromWell(GameState state)
+        public TradeResult CollectFromWell(GameState state, List<IItem> taken = null)
         {
-            var r = VillageWell.TryCollect(state);
+            var r = VillageWell.TryCollect(state, taken);
             if (r == TradeResult.Ok) Save(state, SaveReason.WellCollected);
             return r;
         }
@@ -109,9 +109,17 @@ namespace TFC.Core
             return true;
         }
 
-        public WellSendResult SendToWell(GameState state, SlotRef slot, float capacity = float.PositiveInfinity)
+        /// <summary>Schody nahoru při útěku. False, když vedou domů (pak se volá <see cref="ReturnToVillage"/>).</summary>
+        public bool Climb(GameState state)
         {
-            var r = WellSend.TrySend(state, slot, capacity);
+            if (!state.IsOnRun || !state.Run.Climb()) return false;
+            Save(state, SaveReason.FloorChanged);
+            return true;
+        }
+
+        public WellSendResult SendToWell(GameState state, SlotRef slot, float capacity = float.PositiveInfinity, int limit = 1)
+        {
+            var r = WellSend.TrySend(state, slot, capacity, limit);
             if (r == WellSendResult.Ok) Save(state, SaveReason.WellSent);
             return r;
         }

@@ -110,6 +110,7 @@ namespace TFC.Game
             GameEvents.RunResumed += OnRunResumed;
             GameEvents.FloorEntered += OnFloorEntered;
             GameEvents.Descended += OnDescended;
+            GameEvents.EscapeFloorEntered += OnEscapeFloor;
             GameEvents.ReturnedToVillage += OnReturned;
             GameEvents.PlayerDied += OnDied;
             GameEvents.FoodEaten += OnFood;
@@ -135,6 +136,7 @@ namespace TFC.Game
             GameEvents.RunResumed -= OnRunResumed;
             GameEvents.FloorEntered -= OnFloorEntered;
             GameEvents.Descended -= OnDescended;
+            GameEvents.EscapeFloorEntered -= OnEscapeFloor;
             GameEvents.ReturnedToVillage -= OnReturned;
             GameEvents.PlayerDied -= OnDied;
             GameEvents.FoodEaten -= OnFood;
@@ -165,6 +167,7 @@ namespace TFC.Game
         private static void OnRunStarted(int seed) => Append(Journal.RunStart(Now, seed, Character));
         private static void OnRunResumed(int floor) => Append(Journal.RunResume(Now, floor));
         private static void OnFloorEntered(int floor, bool boss) => Append(Journal.FloorEnter(Now, floor, boss, LayerOf(floor)));
+        private static void OnEscapeFloor(int floor, int mapFloor, int step) => Append(Journal.EscapeEnter(Now, floor, step, LayerOf(mapFloor)));
         private static void OnDescended(int from) => Append(Journal.Descend(Now));
         private static void OnReturned(int floor) => Append(Journal.Return(Now, floor, Melee, Defense));
         private static void OnDied(int floor, int room, Vector2 pos, string cause) => Append(Journal.Death(Now, floor, room, pos.x, pos.y, cause, MaxHp, Melee, Defense));

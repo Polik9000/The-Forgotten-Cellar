@@ -65,7 +65,7 @@ namespace TFC.Tests.PlayMode
             var d = new DelveState();
             yield return Delve(seed, 1, false, d);
 
-            string cause = d.Result == "death" ? lastCause : "-";
+            string cause = d.Result == "death" || d.Result == "escape_death" ? lastCause : "-";
             string boss = d.LastBossLeft is float left ? left.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "-";
             string enemies = met.Count == 0 ? "-" : string.Join(",", met);
             string min = F1((frame - start) * Dt / 60f);

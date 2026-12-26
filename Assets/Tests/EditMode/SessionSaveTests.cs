@@ -93,7 +93,7 @@ namespace TFC.Tests
             var cap = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/Data/Items/CapOfStealth.asset");
             GameSession.State.Inventory.TryAdd(cap);
             GameSession.State.Run.MarkGearFound(cap);
-            GameSession.State.WellUsedThisRun = true;
+            GameSession.State.WellSentThisRun = 1;
             GameSession.PlayerHp = 7;
             GameSession.Hunger.Restore(42);
             GameSession.Mana.Restore(3);
@@ -117,7 +117,7 @@ namespace TFC.Tests
                 Assert.AreEqual(2, GameSession.State.Run.Floor);
                 Assert.AreEqual(seed, GameSession.State.Run.CurrentFloorSeed);
                 Assert.IsTrue(GameSession.State.Run.WasGearFound(cap));
-                Assert.IsTrue(GameSession.State.WellUsedThisRun);
+                Assert.AreEqual(1, GameSession.State.WellSentThisRun);
                 Assert.AreEqual(7f, GameSession.PlayerHp);
                 Assert.AreEqual(42f, GameSession.Hunger.Value, 1e-3f);
                 Assert.AreEqual(3f, GameSession.Mana.Value, 1e-3f);
@@ -161,7 +161,7 @@ namespace TFC.Tests
             Assert.IsFalse(GameSession.State.IsOnRun);
             Assert.AreEqual(13, GameSession.State.Coins);
             CollectionAssert.DoesNotContain(Ids(GameSession.State), "raw_meat");
-            Assert.AreEqual("cap_of_stealth", GameSession.State.WellItem.Id);
+            Assert.AreEqual("cap_of_stealth", GameSession.State.WellItems[0].Id);
             StringAssert.Contains("your loot stayed in the cellar", GameSession.LastMessage, "hráč se musí dozvědět, proč o maso přišel");
         }
 

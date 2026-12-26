@@ -76,14 +76,24 @@ namespace TFC.Core
     /// <summary>Studna ve vesnici: vyzvednutí předmětu poslaného z kobky.</summary>
     public static class VillageWell
     {
-        /// <summary>Přesune předmět ze studny do inventáře. Když není místo, předmět ve studni zůstane.</summary>
-        public static TradeResult TryCollect(GameState state)
+        /// <summary>
+        /// Přesune ze studny do inventáře, co se vejde; zbytek ve studni zůstane. Ok = aspoň jedna věc.
+        /// <paramref name="taken"/> dostane, co se vyndalo.
+        /// </summary>
+        public static TradeResult TryCollect(GameState state, System.Collections.Generic.List<IItem> taken = null)
         {
             if (state.IsOnRun) return TradeResult.NotInVillage;
-            if (state.WellItem == null) return TradeResult.EmptySlot;
-            if (!state.Inventory.TryTake(state.WellItem)) return TradeResult.InventoryFull;
-            state.WellItem = null;
-            return TradeResult.Ok;
+            if (state.WellItems.Count == 0) return TradeResult.EmptySlot;
+            var result = TradeResult.InventoryFull;
+            for (int i = 0; i < state.WellItems.Count; i++)
+            {
+                var item = state.WellItems[i];
+                if (!state.Inventory.TryTake(item)) continue;
+                state.WellItems.RemoveAt(i--);
+                taken?.Add(item);
+                result = TradeResult.Ok;
+            }
+            return result;
         }
     }
 }

@@ -349,7 +349,7 @@ namespace TFC.EditorTools
             // hlad by s +20 % za patro (B3) byl na patře 7 třikrát rychlejší než na prvním a jídla by se nedalo unést dost, proto dál roste pomaleji
             Floor(5, first, 1.8f, false);
             Floor(6, second, 1.9f, true);
-            Floor(7, third, 2.0f, false);
+            Floor(7, third, 2.0f, true);
             AssetKit.Ensure<FloorConfig>(Floors + "FloorBoneKnight.asset", ("floor", 8), ("isBossFloor", true), ("enemyPool", new[] { Enemy("BoneKnight") }),
                 ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.1f), ("hasWell", false), ("chestCount", 0));
 
@@ -369,7 +369,7 @@ namespace TFC.EditorTools
             var middle = early.Concat(new[] { Enemy("StoneGolem") }).ToArray();
             Floor(9, early, 2.15f, false);
             Floor(10, middle, 2.2f, true);
-            Floor(11, middle.Concat(new[] { Enemy("Worm") }).ToArray(), 2.25f, false);
+            Floor(11, middle.Concat(new[] { Enemy("Worm") }).ToArray(), 2.25f, true);
             AssetKit.Ensure<FloorConfig>(Floors + "FloorTeacher.asset", ("floor", 12), ("isBossFloor", true),
                 ("enemyPool", new[] { Enemy("Guildmaster"), Enemy("Commander"), Enemy("Archmage"), Enemy("Huntmaster") }),
                 ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.3f), ("hasWell", false), ("chestCount", 0));

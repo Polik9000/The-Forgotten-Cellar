@@ -98,11 +98,23 @@ namespace TFC.Game
             {
                 if (Time.unscaledTime - selectedAt < ConfirmDelay) return;
                 var res = send(slot);
-                if (res == WellSendResult.Ok || res == WellSendResult.AlreadyUsedThisRun || res == WellSendResult.WellOccupied) Close();
+                if (res == WellSendResult.AlreadyUsedThisRun || res == WellSendResult.WellOccupied || res == WellSendResult.Ok && !CanSendMore) Close();
+                else if (res == WellSendResult.Ok) selected = null; // studna pojme ještě jednu věc
                 return;
             }
             selected = slot;
             selectedAt = Time.unscaledTime;
+        }
+
+        private static bool CanSendMore => WellSend.Check(GameSession.State, GameSession.Village.WellSlots(GameSession.State)) == WellSendResult.Ok;
+
+        private static string Hint()
+        {
+            var st = GameSession.State;
+            int slots = GameSession.Village.WellSlots(st);
+            return slots > 1
+                ? Loc.F("Pick an item to send up to the village. You can still send {0}.  Esc: close", slots - Mathf.Max(st.WellSentThisRun, st.WellItems.Count))
+                : Loc.T("Pick ONE item to send up to the village. Once per run!  Esc: close");
         }
 
         private void Update()
@@ -126,7 +138,7 @@ namespace TFC.Game
                 ? item.Weight > GameSession.Village.WellCapacity(GameSession.State)
                     ? Loc.F("{0} weighs {1}, the well lifts only {2}. Repair it in the village.", GameSession.Name(item), HudText.Num(item.Weight), HudText.Num(GameSession.Village.WellCapacity(GameSession.State)))
                     : Loc.F(UiInput.Touch ? Loc.Key("Send {0} up? Tap it again to confirm.") : Loc.Key("Send {0} up? Click it again to confirm.  Esc: cancel"), GameSession.Name(item))
-                : Loc.T("Pick ONE item to send up to the village. Once per run!  Esc: close");
+                : Hint();
         }
     }
 }

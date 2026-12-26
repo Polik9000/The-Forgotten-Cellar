@@ -43,6 +43,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b6f143cb85e8e474296a3fab64740eff, type: 2}
   - {fileID: 11400000, guid: e3761a68dd059e04498ad5b1fd22a86e, type: 2}
   - {fileID: 11400000, guid: cbf35b8573ab96d41af3921443cf1efd, type: 2}
+  escape:
+    minRooms: 3
+    maxRooms: 4
+    minEnemies: 5
+    maxEnemies: 7
+    graceSeconds: 1.5
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}

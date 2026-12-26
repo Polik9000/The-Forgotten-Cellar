@@ -52,6 +52,9 @@ namespace TFC.Game
         /// <summary>Došly mu životy. True = přesto neumírá (Kostěný rytíř se jen rozpadl).</summary>
         public virtual bool SurvivesZeroHp() => false;
 
+        /// <summary>Začíná lovit hráče (útěk): kdo jen číhá v úkrytu, musí ven, jinak by nikam nešel.</summary>
+        public virtual void OnHunt() { }
+
         /// <summary>Volá se při smrti, než objekt zmizí (sliz se rozdělí, z mimika něco vypadne).</summary>
         public virtual void OnDeath() { }
 

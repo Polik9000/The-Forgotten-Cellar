@@ -33,15 +33,17 @@ MonoBehaviour:
   well:
   - coins: 15
     material: 2
-    effect: 4
+    effect: 8
+    items: 1
   - coins: 30
     material: 4
     effect: 8
+    items: 2
   wellLock:
   - coins: 15
     material: 1
     effect: 1
-  wellBaseCapacity: 2
+  wellBaseCapacity: 4
   materialPrice: 4
   disenchantCommon: 40
   disenchantRare: 90

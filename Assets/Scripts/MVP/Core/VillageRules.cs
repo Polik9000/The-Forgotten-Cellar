@@ -14,7 +14,9 @@ namespace TFC.Core
         public int Coins { get; }
         public int Material { get; }
         public float Effect { get; }
-        public RepairStep(int coins, int material, float effect) { Coins = coins; Material = material; Effect = effect; }
+        /// <summary>Jen u studny: kolik předmětů za výpravu vezme.</summary>
+        public int Items { get; }
+        public RepairStep(int coins, int material, float effect, int items = 1) { Coins = coins; Material = material; Effect = effect; Items = Math.Max(1, items); }
     }
 
     /// <summary>Čísla vesnice z assetu VillageConfig.</summary>
@@ -55,7 +57,7 @@ namespace TFC.Core
             {
                 // místa v truhle a nosnost studny se nemění, ať nezůstanou uvězněné věci
                 float power = i == (int)Repair.Bed || i == (int)Repair.Workshop ? upgrades : 1f;
-                r.Repairs[i] = Array.ConvertAll(Repairs[i], s => new RepairStep(DifficultyRules.Amount(s.Coins, prices), s.Material, s.Effect * power));
+                r.Repairs[i] = Array.ConvertAll(Repairs[i], s => new RepairStep(DifficultyRules.Amount(s.Coins, prices), s.Material, s.Effect * power, s.Items));
             }
             return r;
         }
@@ -123,6 +125,14 @@ namespace TFC.Core
         }
 
         public float WellCapacity(GameState s) => Math.Max(Rules.WellBaseCapacity, Effect(s, Repair.Well));
+        /// <summary>Kolik předmětů za výpravu studna vezme (a kolik jich v ní smí čekat).</summary>
+        public int WellSlots(GameState s)
+        {
+            var steps = Rules.Repairs[(int)Repair.Well];
+            int level = Math.Min(s.Village.Level(Repair.Well), steps.Length);
+            return level == 0 ? 1 : steps[level - 1].Items;
+        }
+
         public int StorageSize(GameState s) => (int)Effect(s, Repair.Storage);
 
         public VillageResult TryRepair(GameState s, Repair r)
@@ -200,9 +210,9 @@ namespace TFC.Core
             float before = v.Suspicion;
             v.AddSuspicion(-Rules.EventRelief);
             if (before >= Rules.AttackFrom) { v.Ambushed = true; return VillageEvent.Attack; }
-            if (before >= Rules.WellTheftFrom && s.WellItem != null && v.Level(Repair.WellLock) == 0)
+            if (before >= Rules.WellTheftFrom && s.WellItems.Count > 0 && v.Level(Repair.WellLock) == 0)
             {
-                s.WellItem = null;
+                s.WellItems.Clear();
                 return VillageEvent.WellRobbed;
             }
             fine = (int)(s.Coins * Rules.SearchFine);

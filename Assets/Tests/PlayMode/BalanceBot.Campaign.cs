@@ -49,7 +49,7 @@ namespace TFC.Tests.PlayMode
                 earned += sold + Mathf.Max(0, gained);
                 var sk = GameSession.State.Skills;
                 string levels = string.Join("/", SkillSet.All.Select(id => sk[id].Level));
-                string cause = result == "death" ? lastCause : "-";
+                string cause = result == "death" || result == "escape_death" ? lastCause : "-";
                 string owned = OwnedAbilities(), repairs = OwnedRepairs();
                 Emit("campaign who=" + who + " seed=" + seed + " run=" + run + " result=" + result + " floor=" + floor + " cause=" + cause + " min=" + F1((frame - start) * Dt / 60f)
                     + " coins_before=" + coins + " coins=" + GameSession.State.Coins + " skills=" + levels + " dmg=" + F1(lastDmg) + " def=" + F1(lastDef)
@@ -87,7 +87,7 @@ namespace TFC.Tests.PlayMode
             while (d.Result == null)
             {
                 int floor = d.Floor = GameSession.State.Run.Floor;
-                if (mayGoHome && floor > 1 && dg.WayUp != null && ShouldGoHome()) { yield return UseExit(dg.WayUp, ok => d.Result = ok ? "home" : dead ? "death" : "stuck"); break; }
+                if (mayGoHome && floor > 1 && dg.WayUp != null && ShouldGoHome()) { yield return ClimbHome(ok => d.Result = ok ? "home" : dead ? "escape_death" : frame >= capFrame ? "timeout" : "stuck"); break; }
                 if (dg.IsBossArena)
                 {
                     var br = new BossResult();
@@ -115,11 +115,13 @@ namespace TFC.Tests.PlayMode
         private int GoShopping()
         {
             var inv = GameSession.State.Inventory;
-            if (GameSession.State.WellItem != null) GameSession.CollectFromWell();
+            GameSession.CollectFromWell();
             AutoEquipAndStock();
             int before = GameSession.State.Coins;
             for (int i = 0; i < Inventory.BackpackSize; i++) GameSession.Sell(SlotRef.Backpack(i));
             int sold = GameSession.State.Coins - before;
+            // co se do plného batohu nevešlo, čeká ve studni
+            if (GameSession.CollectFromWell() == TradeResult.Ok) AutoEquipAndStock();
             int Food() => inv.AllItems().Count(it => it.Type == ItemType.Food);
             var bread = GameSession.Stock.First(it => it.Type == ItemType.Food);
             while (Food() < 2 && GameSession.Buy(bread) == TradeResult.Ok) { }
@@ -131,7 +133,7 @@ namespace TFC.Tests.PlayMode
                 if (better && GameSession.Buy(it) == TradeResult.Ok) AutoEquipAndStock();
             }
             bool saving = Learn();
-            // studnu bot nepoužívá, proto až nakonec; kdo šetří na strop skillu, neopravuje
+            // studna až nakonec, postel a dílna pomáhají v boji víc; kdo šetří na strop skillu, neopravuje
             foreach (var r in new[] { Repair.Bed, Repair.Workshop, Repair.Well })
                 if (upgrades == Upgrades.All && !saving && GameSession.Village.Next(GameSession.State, r) is RepairStep step && GameSession.State.Coins >= step.Coins + step.Material * GameSession.Village.Rules.MaterialPrice * 1.3f + 15)
                 {

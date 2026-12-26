@@ -24,7 +24,7 @@ MonoBehaviour:
   minEnemies: 6
   maxEnemies: 10
   hungerMultiplier: 2.25
-  hasWell: 0
+  hasWell: 1
   chestCount: 3
   trapCount: 6
   trapKinds: 0000000001000000

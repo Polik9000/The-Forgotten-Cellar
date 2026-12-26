@@ -23,5 +23,28 @@ namespace TFC.Core
         }
 
         public bool IsBossFloor(int floor) => bossFloors.Contains(floor);
+
+        /// <summary>Pořadí vrstvy od nuly. Vrstva končí bossovým patrem.</summary>
+        public int LayerOf(int floor)
+        {
+            int layer = 0;
+            foreach (int boss in bossFloors) if (boss < floor) layer++;
+            return layer;
+        }
+
+        /// <summary>
+        /// Útěk z daného patra: z každé navštívené vrstvy jedno patro, od té, kde se hráč otočil, po první. Hodnota je patro,
+        /// podle kterého se útěkové patro postaví (poslední bez bosse v té vrstvě). Prázdné = schody vedou rovnou domů
+        /// (první patro a poslední patro kobky).
+        /// </summary>
+        public IReadOnlyList<int> EscapeFloors(int from)
+        {
+            var floors = new List<int>();
+            if (from <= 1 || from >= LastFloor) return floors;
+            for (int layer = LayerOf(from); layer >= 0; layer--)
+                for (int f = LastFloor; f >= 1; f--)
+                    if (LayerOf(f) == layer && !IsBossFloor(f)) { floors.Add(f); break; }
+            return floors;
+        }
     }
 }

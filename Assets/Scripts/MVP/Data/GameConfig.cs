@@ -165,6 +165,18 @@ namespace TFC.Game
         [Range(0, 1)] public float musicVolume = 0.5f;
     }
 
+    /// <summary>Útěk po schodech nahoru (A2): jak velké jsou útěkové patro a jeho osazenstvo.</summary>
+    [System.Serializable]
+    public class EscapeSettings
+    {
+        public int minRooms = 3;
+        public int maxRooms = 4;
+        public int minEnemies = 5;
+        public int maxEnemies = 7;
+        [Tooltip("Po příchodu na útěkové patro: jak dlouho (s) hráče nic nezraní a nepřátelé se ještě nehrnou.")]
+        public float graceSeconds = 1.5f;
+    }
+
     /// <summary>Kořen konfigurace hry: odkazy na všechny ScriptableObject assety a umění. Drží ho bootstrap objekty scén.</summary>
     [CreateAssetMenu(menuName = "TFC/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
@@ -186,6 +198,7 @@ namespace TFC.Game
         public StoryConfig story;
         [Tooltip("Všechna patra kobky za sebou. Vrstvu (místnosti, truhly) má každé patro ve svém assetu.")]
         public FloorConfig[] floors;
+        public EscapeSettings escape = new EscapeSettings();
         public ItemDefinition rawMeat;
         [Tooltip("Co vznikne ze syrového masa kouzlem Vaření.")]
         public ItemDefinition cookedMeat;

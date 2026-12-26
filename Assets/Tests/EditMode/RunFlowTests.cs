@@ -75,9 +75,9 @@ namespace TFC.Tests
         {
             var s = OnRun();
             var sent = Dungeon("sent", ItemType.Weapon);
-            s.WellItem = sent;
+            s.WellItems.Add(sent);
             RunFlow.ApplyDeath(s);
-            Assert.AreSame(sent, s.WellItem);
+            Assert.AreSame(sent, s.WellItems[0]);
         }
 
         [Test]
@@ -138,9 +138,9 @@ namespace TFC.Tests
         public void Return_ResetsWellUsedFlag_SoNextRunCanUseWell()
         {
             var s = OnRun();
-            s.WellUsedThisRun = true;
+            s.WellSentThisRun = 1;
             RunFlow.ReturnToVillage(s);
-            Assert.IsFalse(s.WellUsedThisRun);
+            Assert.AreEqual(0, s.WellSentThisRun);
         }
 
         [Test]

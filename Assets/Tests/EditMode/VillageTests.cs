@@ -39,13 +39,16 @@ namespace TFC.Tests
             foreach (Repair r in Enum.GetValues(typeof(Repair)))
             {
                 float before = village.Effect(state, r);
+                int slots = village.WellSlots(state);
                 while (village.Next(state, r) is RepairStep step)
                 {
                     int coins = state.Coins, material = state.Village.Material;
                     Assert.AreEqual(VillageResult.Ok, village.TryRepair(state, r));
                     Assert.AreEqual(coins - step.Coins, state.Coins);
                     Assert.AreEqual(material - step.Material, state.Village.Material);
-                    Assert.Greater(village.Effect(state, r), before, r.ToString());
+                    // druhá oprava studny nezvedne nosnost, přidá druhou věc
+                    Assert.IsTrue(village.Effect(state, r) > before || village.WellSlots(state) > slots, r.ToString());
+                    slots = village.WellSlots(state);
                     before = village.Effect(state, r);
                 }
                 Assert.AreEqual(VillageResult.AlreadyDone, village.TryRepair(state, r));
@@ -157,16 +160,16 @@ namespace TFC.Tests
 
             state.Village.AddSuspicion(-100);
             state.Village.AddSuspicion(r.WellTheftFrom + r.SuspicionDecay + 1);
-            state.WellItem = Find("dagger");
+            state.WellItems.Add(Find("dagger"));
             Assert.AreEqual(VillageEvent.WellRobbed, village.OnArrival(state, Lucky, out _));
-            Assert.IsNull(state.WellItem);
+            Assert.IsEmpty(state.WellItems);
 
-            state.WellItem = Find("dagger");
+            state.WellItems.Add(Find("dagger"));
             state.Village.SetLevel(Repair.WellLock, 1);
             state.Village.AddSuspicion(-100);
             state.Village.AddSuspicion(r.WellTheftFrom + r.SuspicionDecay + 1);
             Assert.AreNotEqual(VillageEvent.WellRobbed, village.OnArrival(state, Lucky, out _), "zámek studnu ochrání");
-            Assert.IsNotNull(state.WellItem);
+            Assert.IsNotEmpty(state.WellItems);
 
             state.Village.AddSuspicion(100);
             Assert.AreEqual(VillageEvent.Attack, village.OnArrival(state, Lucky, out _));

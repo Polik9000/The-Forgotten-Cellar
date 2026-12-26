@@ -94,6 +94,15 @@ namespace TFC.Game
         private bool wasAlerted, hurry;
         /// <summary>Jak daleko od okraje místnosti smí mít hlídka cíl. Hráč z chodby dosáhne 1,7, takže nesmí postávat u dveří.</summary>
         private const float PatrolInset = 2f;
+        /// <summary>Loví hráče od začátku patra (útěk): neusne a po chvilce milosti za ním jde, kam až smí.</summary>
+        public bool Hunts { get; private set; }
+        private float huntIn;
+        public void Hunt(float after)
+        {
+            Hunts = true;
+            huntIn = after;
+            if (brain != null) brain.OnHunt();
+        }
         /// <summary>Ví o hráči (vidí ho, nedávno viděl, nebo od něj dostal ránu).</summary>
         public bool IsAlerted => awareness.IsAlerted;
         private bool settled, dead;
@@ -145,6 +154,7 @@ namespace TFC.Game
         {
             var e = Create(config, def, Floor, RoomId, area, pos, player, rng.Next());
             e.Active = true;
+            e.Hunts = Hunts;
             e.awareness.Alert(); // přivolaný v boji jde rovnou po hráči
             e.wasAlerted = true;
             e.Dungeon = Dungeon;
@@ -300,6 +310,11 @@ namespace TFC.Game
         {
             if (Definition == null || player == null || player.IsDead) return;
             float dt = Time.deltaTime;
+            if (Hunts && (huntIn -= dt) <= 0f)
+            {
+                Active = true;
+                if (CanFollow) awareness.Alert(); // do startovní místnosti za ním nesmí
+            }
             // v cizí místnosti nikoho nehoní, ale je na ni vidět, tak nestojí jako socha
             if (!Active) { wasAlerted = false; PatrolStep(dt); return; }
             flash -= dt;

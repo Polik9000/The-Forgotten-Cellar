@@ -240,12 +240,12 @@ namespace TFC.Tests
             var s = TestState.New();
             s.Inventory.TryTake(With("ElvenBlade", new Rune(RuneKind.Fire, 2), new Rune(RuneKind.Ice)));
             s.Inventory.TryPlace(SlotRef.Gear(GearSlot.Body), With("ElvenMail", new Rune(RuneKind.Stone, 3)));
-            s.WellItem = With("ElvenHelm", new Rune(RuneKind.Wind));
+            s.WellItems.Add(With("ElvenHelm", new Rune(RuneKind.Wind)));
             var r = SaveSerializer.FromJson(SaveSerializer.ToJson(s), cfg.catalog, cfg.skills, out bool loaded);
             Assert.IsTrue(loaded);
             CollectionAssert.AreEqual(new[] { new Rune(RuneKind.Fire, 2), new Rune(RuneKind.Ice) }, r.Inventory.HeldWeapon.Runes);
             Assert.AreEqual("elven_mail+stone3", ItemCode.Encode(r.Inventory.Get(SlotRef.Gear(GearSlot.Body))));
-            Assert.AreEqual("elven_helm+wind1", ItemCode.Encode(r.WellItem));
+            Assert.AreEqual("elven_helm+wind1", ItemCode.Encode(r.WellItems[0]));
         }
 
         /// <summary>Ručně upravený nebo starší save: neznámá runa, runa na špatném místě a runa navíc zmizí, předmět zůstane.</summary>

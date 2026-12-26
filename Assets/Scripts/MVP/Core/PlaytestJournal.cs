@@ -123,6 +123,15 @@ namespace TFC.Core
             return Add(t, "floor_enter floor=" + I(floor) + " boss=" + Bool(bossArena) + Optional("layer", layer));
         }
 
+        /// <summary>Útěkové patro: uzavře předchozí (reason=escape). floor = kde se hráč otočil (podle něj síla nepřátel).</summary>
+        public IReadOnlyList<string> EscapeEnter(float t, int floor, int step, string layer = null)
+        {
+            var end = CloseFloor(t, "escape");
+            floorStart = t;
+            floorNumber = floor;
+            return AddAll(t, end, "escape_enter floor=" + I(floor) + " step=" + I(step) + Optional("layer", layer));
+        }
+
         /// <summary>Sestup po schodech: uzavře patro (reason=descend).</summary>
         public IReadOnlyList<string> Descend(float t)
         {

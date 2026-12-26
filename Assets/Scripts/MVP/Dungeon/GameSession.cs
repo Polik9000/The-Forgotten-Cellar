@@ -173,8 +173,8 @@ namespace TFC.Game
         {
             if (!State.IsOnRun) { State.Suspended = null; return; }
             var progress = FloorSnapshot?.Invoke();
-            if (progress != null || State.Suspended == null || State.Suspended.Floor != State.Run.Floor)
-                State.Suspended = new SuspendedRun(State.Run.Floor, PlayerHp, Hunger.Value, Mana.Value, progress);
+            if (progress != null || State.Suspended == null || State.Suspended.Floor != State.Run.Floor || State.Suspended.EscapeStep != State.Run.EscapeStep)
+                State.Suspended = new SuspendedRun(State.Run.Floor, PlayerHp, Hunger.Value, Mana.Value, progress, State.Run.EscapeStep);
         }
 
         private static FloorProgress unfinished;
@@ -202,7 +202,7 @@ namespace TFC.Game
                 Slow.Restore(unfinished.slow);
                 curse = unfinished.curse;
             }
-            Say(Loc.F("You are back on floor {0}.", State.Run.Floor));
+            Say(State.Run.IsEscaping ? Loc.T("You are back. The escape is not over yet.") : Loc.F("You are back on floor {0}.", State.Run.Floor));
             GameEvents.RaiseRunResumed(State.Run.Floor);
         }
 
@@ -379,6 +379,18 @@ namespace TFC.Game
             return true;
         }
 
+        /// <summary>
+        /// Schody nahoru hlouběji než na prvním patře (A2): začne útěk, nebo se v něm postoupí o patro výš (uloží).
+        /// False = schody vedou rovnou domů.
+        /// </summary>
+        public static bool Climb()
+        {
+            if (!AutoSave.Climb(State)) return false;
+            Speak("");
+            GameEvents.RaiseClimbed();
+            return true;
+        }
+
         // ---------------- příběh ----------------
 
         /// <summary>Hráč našel deník. Zůstane mu i po smrti.</summary>
@@ -422,9 +434,9 @@ namespace TFC.Game
 
         public static TradeResult CollectFromWell()
         {
-            var item = State.WellItem;
-            var res = AutoSave.CollectFromWell(State);
-            if (res == TradeResult.Ok && item != null) GameEvents.RaiseWellCollected(item.Id);
+            var taken = new System.Collections.Generic.List<IItem>();
+            var res = AutoSave.CollectFromWell(State, taken);
+            foreach (var item in taken) GameEvents.RaiseWellCollected(item.Id);
             return res;
         }
 
@@ -463,7 +475,7 @@ namespace TFC.Game
         public static WellSendResult SendToWell(SlotRef slot)
         {
             var item = State.Inventory.Get(slot);
-            var res = AutoSave.SendToWell(State, slot, Village.WellCapacity(State));
+            var res = AutoSave.SendToWell(State, slot, Village.WellCapacity(State), Village.WellSlots(State));
             if (res == WellSendResult.Ok && item != null) GameEvents.RaiseWellSent(item.Id, State.IsOnRun ? State.Run.Floor : 0);
             return res;
         }

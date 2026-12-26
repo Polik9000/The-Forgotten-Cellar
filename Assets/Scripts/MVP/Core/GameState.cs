@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace TFC.Core
 {
     /// <summary>
@@ -11,8 +13,8 @@ namespace TFC.Core
         public SkillSet Skills { get; }
         /// <summary>Naučené schopnosti a co je na pravém tlačítku.</summary>
         public AbilityBook Abilities { get; } = new AbilityBook();
-        /// <summary>Předmět čekající ve studni ve vesnici (max 1).</summary>
-        public IItem WellItem { get; set; }
+        /// <summary>Předměty čekající ve studni ve vesnici (bez oprav nejvýš 1, viz <see cref="Village.WellSlots"/>).</summary>
+        public List<IItem> WellItems { get; } = new List<IItem>();
         public Difficulty Difficulty { get; set; } = Difficulty.Medium;
         public Variant Variant { get; set; } = Variant.Recommended;
         /// <summary>Platná čísla obtížnosti; null = podle předvolby (starší save).</summary>
@@ -35,8 +37,8 @@ namespace TFC.Core
         public string CharacterId { get; set; }
         /// <summary>Aktuální výprava (null = hráč je ve vesnici).</summary>
         public RunState Run { get; set; }
-        /// <summary>Už se v této výpravě poslal předmět studnou?</summary>
-        public bool WellUsedThisRun { get; set; }
+        /// <summary>Kolik předmětů se v této výpravě poslalo studnou.</summary>
+        public int WellSentThisRun { get; set; }
 
         /// <summary>
         /// Poslední zapsaný stav rozehrané výpravy. Obnovuje se při každém uložení, takže po vypnutí hry se pokračuje odtud.

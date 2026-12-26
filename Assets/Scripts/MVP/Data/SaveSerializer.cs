@@ -23,7 +23,7 @@ namespace TFC.Game
                 gear = new string[Inventory.GearSize],
                 hotbar = new string[Inventory.HotbarSize],
                 selectedHotbar = s.Inventory.SelectedHotbar,
-                wellItem = Id(s.WellItem),
+                wellItems = s.WellItems.Select(Id).ToArray(),
                 meleeLevel = s.Skills.Melee.Level,
                 meleeXp = s.Skills.Melee.XpIntoLevel,
                 defenseLevel = s.Skills.Defense.Level,
@@ -74,7 +74,8 @@ namespace TFC.Game
                 d.runMana = s.Suspended.Mana;
                 d.midFloor = s.Suspended.Progress != null;
                 if (d.midFloor) d.floor = s.Suspended.Progress;
-                d.wellUsed = s.WellUsedThisRun;
+                d.escapeStep = s.Run.EscapeStep;
+                d.wellSent = s.WellSentThisRun;
                 d.gearFound = new List<string>(s.Run.GearFound).ToArray();
             }
             for (int i = 0; i < d.backpack.Length; i++) d.backpack[i] = Id(s.Inventory.Get(SlotRef.Backpack(i)));
@@ -116,7 +117,8 @@ namespace TFC.Game
                 s.Story.Finished = d.finished;
                 s.Story.EndingPending = d.endingPending;
                 s.CharacterId = string.IsNullOrEmpty(d.character) ? null : d.character;
-                s.WellItem = Item(d.wellItem, catalog);
+                var inWell = d.wellItems != null && d.wellItems.Length > 0 ? d.wellItems : new[] { d.wellItem };
+                s.WellItems.AddRange(inWell.Select(code => Item(code, catalog)).Where(i => i != null));
                 Fill(s.Inventory, SlotArea.Backpack, d.backpack, catalog);
                 Fill(s.Inventory, SlotArea.Gear, d.gear, catalog);
                 Fill(s.Inventory, SlotArea.Hotbar, d.hotbar, catalog);
@@ -153,9 +155,11 @@ namespace TFC.Game
 
                 if (d.inRun && d.suspended && plan != null && d.runFloor >= 1 && d.runFloor <= plan.LastFloor && d.runHp > 0)
                 {
-                    s.Run = RunState.Resume(d.runSeed, plan, d.runFloor, d.gearFound);
-                    s.WellUsedThisRun = d.wellUsed;
-                    s.Suspended = new SuspendedRun(d.runFloor, d.runHp, d.runHunger, d.runMana, d.midFloor ? d.floor : null);
+                    s.Run = RunState.Resume(d.runSeed, plan, d.runFloor, d.gearFound, d.escapeStep);
+                    s.WellSentThisRun = Math.Max(d.wellSent, d.wellUsed ? 1 : 0);
+                    // stav rozehraného patra patří k danému kroku; když krok neplatí, patro začne znovu
+                    var progress = d.midFloor && s.Run.EscapeStep == Math.Max(0, d.escapeStep) ? d.floor : null;
+                    s.Suspended = new SuspendedRun(d.runFloor, d.runHp, d.runHunger, d.runMana, progress, s.Run.EscapeStep);
                 }
                 else if (d.inRun) lost = RunFlow.ApplyDeath(s); // save ze starší verze: stav výpravy v něm není
                 loadedFromSave = true;

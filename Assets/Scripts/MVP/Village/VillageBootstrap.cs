@@ -175,8 +175,8 @@ namespace TFC.Game
             Wall(At(here, new Vector2(7.9f, 1.8f)), new Vector2(1.7f, 1f));
             WellPoint = well.AddComponent<Interactable>();
             WellPoint.radius = 1.9f;
-            WellPoint.prompt = () => GameSession.State.WellItem != null ? Loc.F("F: Take {0} from the well", GameSession.Name(GameSession.State.WellItem)) : Loc.T("F: Repair the well");
-            WellPoint.onUse = () => { if (GameSession.State.WellItem != null) CollectFromWell(); else Services.OpenWell(); };
+            WellPoint.prompt = () => GameSession.State.WellItems.Count > 0 ? Loc.F("F: Take {0} from the well", Names(GameSession.State.WellItems)) : Loc.T("F: Repair the well");
+            WellPoint.onUse = () => { if (GameSession.State.WellItems.Count > 0) CollectFromWell(); else Services.OpenWell(); };
 
             // plot s brankou, kudy vede pěšina
             Wall(At(here, new Vector2(5.17f, 6.5f)), new Vector2(0.3f, 4.2f));
@@ -424,11 +424,19 @@ namespace TFC.Game
             Wall(At(area, new Vector2(x1 + 0.5f, y)), new Vector2(1, h + 2));
         }
 
+        private static string Names(System.Collections.Generic.IEnumerable<IItem> items) => string.Join(", ", System.Linq.Enumerable.Select(items, GameSession.Name));
+
         public TradeResult CollectFromWell()
         {
-            var item = GameSession.State.WellItem;
+            var before = new System.Collections.Generic.List<IItem>(GameSession.State.WellItems);
             var res = GameSession.CollectFromWell();
-            if (res == TradeResult.Ok) GameSession.Say(Loc.F("Took {0} from the well.", GameSession.Name(item)));
+            if (res == TradeResult.Ok)
+            {
+                var left = GameSession.State.WellItems;
+                before.RemoveAll(left.Contains);
+                string took = Loc.F("Took {0} from the well.", Names(before));
+                GameSession.Say(left.Count > 0 ? took + " " + Loc.T("Your backpack is full.") : took);
+            }
             else if (res == TradeResult.InventoryFull) GameSession.Say(Loc.T("Your backpack is full."));
             else GameSession.Say(Loc.T("The well is empty."));
             return res;

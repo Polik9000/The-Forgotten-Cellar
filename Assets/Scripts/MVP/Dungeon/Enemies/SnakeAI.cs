@@ -27,15 +27,26 @@ namespace TFC.Game
             else sr.color = new Color(1, 1, 1, 0f); // bez obrázku suti zůstane had neviditelný jako dřív
         }
 
+        public override void OnHunt()
+        {
+            if (!ambush.Reveal()) return;
+            Uncover();
+        }
+
+        private void Uncover()
+        {
+            var sr = Body.Renderer;
+            if (Body.Definition.Sprite != null) sr.sprite = Body.Definition.Sprite;
+            sr.color = Color.white;
+        }
+
         public override void Tick(float dt)
         {
             ambush.Update(Body.Dist);
             if (ambush.IsHidden) return;
             if (ambush.JustEmerged)
             {
-                var sr = Body.Renderer;
-                if (Body.Definition.Sprite != null) sr.sprite = Body.Definition.Sprite;
-                sr.color = Color.white;
+                Uncover();
                 lungeTimer = 0.25f;
                 dirLock = Body.DirToPlayer;
                 GameSession.Say(Loc.T("A snake lunges out!"));

@@ -350,7 +350,7 @@ namespace TFC.Tests.PlayMode
                         ShowcaseShotOnce("11b-crypts");
                         yield return Idle(1.5f);
                         left = false;
-                        yield return UseExit(dg.WayUp, ok => left = ok);
+                        yield return ClimbHome(ok => left = ok);
                         Assert.IsTrue(left, "Z krypt se nejde vrátit do vesnice");
                         break;
                     }
