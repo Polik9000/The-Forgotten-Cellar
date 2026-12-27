@@ -14,7 +14,7 @@ namespace TFC.Game
     {
         /// <summary>Po koupi se seznam posune, druhá půlka dvojkliku nesmí koupit další věc (s).</summary>
         private const float ClickPause = 0.3f;
-        private const float RowHeight = 50f, ListWidth = 820f, ListHeight = 7 * RowHeight - 5f;
+        private const float RowHeight = 52f, ListWidth = 820f, ListHeight = 7 * RowHeight - 5f;
         private static readonly Color Accent = new Color(0.76f, 0.35f, 0.12f), Calm = new Color(0.3f, 0.34f, 0.42f), Locked = new Color(0.22f, 0.2f, 0.19f), Muted = new Color(0.65f, 0.65f, 0.65f);
 
         private GameConfig config;
@@ -125,7 +125,7 @@ namespace TFC.Game
             var res = GameSession.Learn(a);
             switch (res)
             {
-                case LearnResult.Ok: messageText.text = a.RaisesCap ? Loc.F("Learned {0}. {1} can grow further.", a.DisplayName, Loc.T(a.Skill.ToString())) : Loc.F("Learned {0}.", a.DisplayName); break;
+                case LearnResult.Ok: messageText.text = a.Kind != AbilityKind.Passive && !a.RaisesCap ? Loc.F("Learned {0}. Pick its button on the right.", a.DisplayName) : a.RaisesCap ? Loc.F("Learned {0}. {1} can grow further.", a.DisplayName, Loc.T(a.Skill.ToString())) : Loc.F("Learned {0}.", a.DisplayName); break;
                 case LearnResult.NotEnoughCoins: messageText.text = Loc.T("Not enough coins."); break;
                 case LearnResult.LevelTooLow: messageText.text = Loc.F("You need {0} level {1}.", Loc.T(a.Skill.ToString()), a.RequiredLevel); break;
                 default: messageText.text = Loc.T("You already know that."); break;
@@ -155,12 +155,18 @@ namespace TFC.Game
             var book = GameSession.State.Abilities;
             float y = 0;
             var weapon = teacher.HasValue ? config.shop.WeaponOf(teacher.Value) : null;
+            var prep = teacher.HasValue ? config.shop.PrepOf(teacher.Value) : null;
             if (weapon != null) y = WeaponSection(weapon);
+            if (prep != null) y = PrepSection(prep, y);
+            if (weapon != null || prep != null)
+            {
+                UiKit.Text("AbilitiesHeader", list, config.font, Loc.T("Abilities"), 12, PixelUi.Bone, new Vector2(0, 1), new Vector2(0, y), new Vector2(300, 16));
+                y -= 20f;
+            }
             float abilitiesFrom = y;
             // nejdřív to, co se dá dát na tlačítko
             var shown = teacher.HasValue ? config.skills.Abilities.Where(a => a.Teacher == teacher.Value).OrderBy(a => a.Skill).ThenBy(a => a.RequiredLevel)
                 : config.skills.Abilities.Where(a => book.Has(a.Id)).OrderBy(a => a.Kind == AbilityKind.Passive);
-            bool second = !teacher.HasValue && shown.Any(a => a.Kind != AbilityKind.Passive && book.CanEquip(1, a));
             // na telefonu nejsou klávesy, tlačítka se jmenují podle místa na displeji (TouchControls)
             string first = UiInput.Touch ? Loc.T("Lower button") : Loc.T("Right button"), other = UiInput.Touch ? Loc.T("Upper button") : "Q";
             float otherWidth = UiInput.Touch ? 130 : 50;
@@ -168,17 +174,39 @@ namespace TFC.Game
             {
                 var a = ability;
                 Row(y, a);
-                if (teacher.HasValue) TeachButton(y, a);
-                else if (a.Kind == AbilityKind.Passive) UiKit.Text("Passive", list, config.font, Loc.T("Always on"), 11, Muted, new Vector2(1, 1), new Vector2(0, y - 16), new Vector2(140, 16), TextAlignmentOptions.TopRight, new Vector2(1, 1));
-                else
+                // co se hráč právě naučil, dá si na tlačítko hned u učitele
+                bool own = book.Has(a.Id) && a.Kind != AbilityKind.Passive;
+                if (teacher.HasValue && !(own && Training.IsDone(GameSession.State, a))) TeachButton(y, a);
+                else if (own)
                 {
-                    if (book.CanEquip(1, a)) Button(y, 0, otherWidth, other, book.Slot(1) == a.Id ? Accent : Calm, () => Equip(1, a));
-                    Button(y, second ? otherWidth + UiKit.Gap : 0, 130, first, book.Slot(0) == a.Id ? Accent : Calm, () => Equip(0, a));
+                    Button(y, 0, otherWidth, other, book.Slot(1) == a.Id ? Accent : Calm, () => Equip(1, a));
+                    Button(y, otherWidth + UiKit.Gap, 130, first, book.Slot(0) == a.Id ? Accent : Calm, () => Equip(0, a));
                 }
                 y -= RowHeight;
             }
+            if (y == abilitiesFrom && !teacher.HasValue)
+            {
+                UiKit.Text("None", list, config.font, Loc.T("You know no abilities yet. The specialists in the village teach them."), 12, Muted, new Vector2(0, 1), Vector2.zero, new Vector2(ListWidth, 20));
+                y -= 28f;
+            }
+            if (!teacher.HasValue) y = SkillSection(y);
             UiKit.FitRows(list, -y);
-            if (y == abilitiesFrom && weapon == null) UiKit.Text("None", list, config.font, Loc.T("You know no abilities yet. The specialists in the village teach them."), 12, Muted, new Vector2(0, 1), Vector2.zero, new Vector2(ListWidth, 20));
+        }
+
+        /// <summary>Pod schopnostmi: co dávají dovednosti, kam až porostou a jak se hráč léčí. Vrací, kde seznam končí.</summary>
+        private float SkillSection(float y)
+        {
+            var art = config.art;
+            var icons = new[] { art.skillMelee, art.skillDefense, art.skillWalking, art.skillLooting, art.skillRanged, art.skillMagic }; // pořadí jako SkillId
+            UiKit.Text("SkillsHeader", list, config.font, Loc.T("Skills grow by use"), 12, PixelUi.Bone, new Vector2(0, 1), new Vector2(0, y - 4), new Vector2(400, 16));
+            y -= 24f;
+            foreach (var id in SkillSet.All)
+            {
+                Texts(y, icons[(int)id], HudText.SkillLevel(id, GameSession.State.Skills[id]), AbilityText.PerLevel(id), AbilityText.Limit(id), ListWidth - 60);
+                y -= RowHeight;
+            }
+            Texts(y, art.hungerIcon, Loc.T("How you heal"), AbilityText.Healing(), AbilityText.HealingMore(), ListWidth - 60);
+            return y - RowHeight;
         }
 
         /// <summary>Koupě zbraně od specialisty.</summary>
@@ -217,9 +245,48 @@ namespace TFC.Game
             float at = y - (box - 45f) / 2f;
             if (owned) Button(at, 8, 170, Loc.T("Already owned"), UiKit.Disabled, () => { });
             else Button(at, 8, 170, Loc.F("Buy {0}", price), state.Coins >= price ? Accent : Calm, () => BuyWeapon(weapon));
-            y -= box + 8f;
-            UiKit.Text("AbilitiesHeader", list, config.font, Loc.T("Abilities"), 12, PixelUi.Bone, tl, new Vector2(0, y), new Vector2(300, 16));
-            return y - label;
+            return y - box - 8f;
+        }
+
+        /// <summary>Příprava na jednu výpravu, v rámečku jako zbraň. Vrací, kde končí.</summary>
+        private float PrepSection(ShopConfig.PrepOffer offer, float y)
+        {
+            const float label = 20f, box = 60f;
+            var tl = new Vector2(0, 1);
+            bool have = GameSession.State.Preps.Has(offer.prep);
+            UiKit.Text("PrepHeader", list, config.font, Loc.T("For the next run"), 12, PixelUi.Bone, tl, new Vector2(0, y), new Vector2(300, 16));
+            y -= label;
+            UiKit.Image("PrepBox", list, tl, new Vector2(0, y), new Vector2(ListWidth, box), new Color(0.2f, 0.14f, 0.09f));
+            float at = y - (box - 45f) / 2f;
+            var cell = UiKit.Image("Icon", list, tl, new Vector2(8, at), new Vector2(45, 45), PixelUi.Paper);
+            PixelUi.SetIcon(PixelUi.IconIn(cell.rectTransform), PrepIcon(offer.prep));
+            UiKit.Text("Name", list, config.font, AbilityText.PrepName(offer.prep), 14, Color.white, tl, new Vector2(64, y - 6), new Vector2(560, 18));
+            UiKit.Text("Effect", list, config.font, AbilityText.PrepEffect(offer), 11, Muted, tl, new Vector2(64, y - 26), new Vector2(560, 14));
+            UiKit.Text("Hint", list, config.font, Loc.T("It lasts one run, then it is gone."), 11, Muted, tl, new Vector2(64, y - 42), new Vector2(560, 14));
+            int price = GameSession.PrepPrice(offer);
+            if (have) Button(at, 8, 170, Loc.T("Ready"), UiKit.Disabled, () => { });
+            else Button(at, 8, 170, Loc.F("Buy {0}", price), GameSession.State.Coins >= price ? Accent : Calm, () => BuyPrep(offer));
+            return y - box - 8f;
+        }
+
+        private Sprite PrepIcon(RunPrep prep)
+        {
+            switch (prep)
+            {
+                case RunPrep.SharpArrows: return config.art.skillRanged;
+                case RunPrep.FocusCrystal: return config.art.skillMagic;
+                case RunPrep.TrailFood: return config.art.hungerIcon;
+                case RunPrep.Blessing: return config.art.skillDefense;
+                default: return config.art.skillMelee;
+            }
+        }
+
+        public VillageResult BuyPrep(ShopConfig.PrepOffer offer)
+        {
+            var res = GameSession.BuyPrep(offer);
+            messageText.text = ServiceUI.Describe(res, Loc.F("{0}: ready for the next run.", AbilityText.PrepName(offer.prep)));
+            Refresh();
+            return res;
         }
 
         private void TeachButton(float y, AbilityDefinition a)
@@ -230,14 +297,19 @@ namespace TFC.Game
             else Button(y, 0, 170, Loc.F("Learn for {0}", GameSession.PriceOf(a)), check == LearnResult.Ok ? Accent : Calm, () => Learn(a));
         }
 
-        private void Row(float y, AbilityDefinition a)
+        private void Row(float y, AbilityDefinition a) =>
+            Texts(y, a.Icon, (a.RaisesCap && teacher.HasValue ? Loc.F("{0} (new limit: {1} {2})", a.DisplayName, Loc.T(a.Skill.ToString()), a.RequiredLevel < 20 ? 20 : 30) : a.DisplayName)
+                + "   <size=11><color=" + (a.Kind == AbilityKind.Passive ? "#8FB4BD" : "#E8C23A") + ">" + AbilityText.Kind(a) + "</color></size>", a.Description, AbilityText.Numbers(a), 580);
+
+        /// <summary>Řádek seznamu: ikona, jméno, popis a pod ním přesná čísla.</summary>
+        private void Texts(float y, Sprite icon, string name, string info, string numbers, float width)
         {
             var tl = new Vector2(0, 1);
             var cell = UiKit.Image("Icon", list, tl, new Vector2(0, y), new Vector2(45, 45), Color.black);
-            PixelUi.SetIcon(PixelUi.IconIn(cell.rectTransform), a.Icon);
-            UiKit.Text("Name", list, config.font, a.RaisesCap && teacher.HasValue ? Loc.F("{0} (new limit: {1} {2})", a.DisplayName, Loc.T(a.Skill.ToString()), a.RequiredLevel < 20 ? 20 : 30) : a.DisplayName,
-                13, Color.white, tl, new Vector2(54, y - 5), new Vector2(570, 18));
-            UiKit.Text("Info", list, config.font, a.Description + (a.ManaCost > 0 ? " " + Loc.F("Mana {0}.", a.ManaCost) : ""), 11, Muted, tl, new Vector2(54, y - 25), new Vector2(570, 16));
+            PixelUi.SetIcon(PixelUi.IconIn(cell.rectTransform), icon);
+            UiKit.Text("Name", list, config.font, name, 13, Color.white, tl, new Vector2(54, y - 1), new Vector2(width, 18));
+            UiKit.Text("Info", list, config.font, info, 11, Muted, tl, new Vector2(54, y - 18), new Vector2(width, 14));
+            UiKit.Text("Numbers", list, config.font, numbers, 11, PixelUi.Bone, tl, new Vector2(54, y - 32), new Vector2(width, 14));
         }
 
         private void Button(float y, float fromRight, float width, string label, Color color, System.Action onClick) =>

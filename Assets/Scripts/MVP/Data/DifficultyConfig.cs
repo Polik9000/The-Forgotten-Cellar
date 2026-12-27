@@ -47,6 +47,10 @@ namespace TFC.Game
             new Row(Difficulty.Hard, Variant.Harsher, 1.1f, 1.1f, 1.2f, 1.2f, 1.15f, 1.1f, 1.5f, 0.35f, 1f, 1f, 1.3f, 0.7f),
         };
 
+        [Header("Od kolikáté výpravy umí Matka pavouků hodit provaz (Lehká, Střední, Těžká)")]
+        [SerializeField] private int[] motherRopeFromRun = { 7, 5, 3 };
+        public bool MotherHasRope(Difficulty d, int run) => run >= motherRopeFromRun[(int)d];
+
         [Header("Od kterého patra roste síla nepřátel pomaleji než +20 % z B3 (o kolik, je v předvolbách)")]
         [SerializeField] private int deepFrom = 8;
         public void ApplyScaling(DifficultyRules rules = null) => EnemyScaling.Configure(deepFrom, (rules ?? Rules(Difficulty.Medium)).DeepGrowth);

@@ -15,7 +15,9 @@ namespace TFC.Game
         private float hp, flash;
 
         public Vector3 Position => transform.position;
-        public bool CanBeHit => hp > 0;
+        /// <summary>Zapečetěná: dokud rytíř nepadne, nejde rozbít.</summary>
+        public bool Sealed { get; set; }
+        public bool CanBeHit => hp > 0 && !Sealed;
         public float ExtraReach => 0f;
         /// <summary>Rytíř se skládá: urna pulzuje, aby hráč věděl, kam běžet.</summary>
         public bool Glowing { get; set; }

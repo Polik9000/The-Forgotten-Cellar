@@ -20,7 +20,7 @@ namespace TFC.Game
             if (dist > def.ChaseRange) return;
             // schovaného hráče obchází, dokud na něj neuvidí; do překážky nestřílí
             bool hidden = LineOfSight.Blocked(transform.position, Body.Player.transform.position);
-            switch (hidden ? KiteMove.Approach : kite.Decide(dist))
+            if (!Body.IsBiting) switch (kite.Decide(dist, hidden, Body.LosesSightBackwards, dt))
             {
                 case KiteMove.Approach: Body.Approach(dt, def.Speed); break;
                 case KiteMove.Retreat: Body.Move(-Body.DirToPlayer * def.Speed * dt); break;

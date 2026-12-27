@@ -41,6 +41,32 @@ namespace TFC.Game
         [Tooltip("Kolik many se doplní za sekundu.")]
         [SerializeField] private float manaRegen = 0.6f;
 
+        [Header("Blok: kolik běžných ran štít vydrží a za jak dlouho se prasklý spraví (s)")]
+        [SerializeField] private float shieldBlows = 4f;
+        [SerializeField] private float shieldRepair = 3f;
+
+        [Header("Těžký úder: zakymácení po minutí a omráčení, když přeruší nápřah (s, boss polovinu)")]
+        [SerializeField] private float heavyMissStun = 0.5f;
+        [SerializeField] private float heavyInterruptStun = 1.4f;
+
+        [Header("Mistrovský úskok (kdo ho umí od začátku a nechal si zvednout strop): násobič dobíjení")]
+        [SerializeField] private float masterDodgeCooldown = 0.65f;
+
+        [Header("Rány do zad: kdo o hráči neví, spí nebo je omráčený; dýkou; hráči do zad")]
+        [SerializeField] private float backstab = 2f;
+        [SerializeField] private float backstabDagger = 3f;
+        [SerializeField] private float hurtFromBehind = 1.25f;
+
+        public ShieldStamina CreateShield() => new ShieldStamina(shieldBlows, shieldRepair);
+        public float ShieldBlows => shieldBlows;
+        public float ShieldRepair => shieldRepair;
+        public float HeavyMissStun => heavyMissStun;
+        public float HeavyInterruptStun => heavyInterruptStun;
+        public float MasterDodgeCooldown => masterDodgeCooldown;
+        public float Backstab => backstab;
+        public float BackstabDagger => backstabDagger;
+        public float HurtFromBehind => hurtFromBehind;
+
         [Tooltip("Všechny schopnosti ve hře (Assets/Data/Abilities).")]
         [SerializeField] private AbilityDefinition[] abilities = new AbilityDefinition[0];
 

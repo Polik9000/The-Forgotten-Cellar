@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mage
   m_EditorClassIdentifier: TFC.Game::TFC.Game.PlayerDefinition
   id: mage
-  displayName: Kuba
+  displayName: Jake
   className: Mage
   description: Weak body, strong spells. Starts with a staff, Fireball and Cooking.
   maxHp: 17

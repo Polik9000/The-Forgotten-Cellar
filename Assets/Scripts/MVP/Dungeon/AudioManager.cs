@@ -66,6 +66,8 @@ namespace TFC.Game
             GameEvents.Climbed += OnClimbed;
             GameEvents.ReturnedToVillage += OnStairs;
             GameEvents.UrnBroken += OnUrnBroken;
+            GameEvents.BossLanded += OnBossLanded;
+            GameEvents.ShieldStruck += OnShield;
             GameEvents.BossCollapsed += OnBossCollapsed;
             GameEvents.DiaryFound += OnDiary;
         }
@@ -95,6 +97,8 @@ namespace TFC.Game
             GameEvents.Climbed -= OnClimbed;
             GameEvents.ReturnedToVillage -= OnStairs;
             GameEvents.UrnBroken -= OnUrnBroken;
+            GameEvents.BossLanded -= OnBossLanded;
+            GameEvents.ShieldStruck -= OnShield;
             GameEvents.BossCollapsed -= OnBossCollapsed;
             GameEvents.DiaryFound -= OnDiary;
         }
@@ -174,6 +178,8 @@ namespace TFC.Game
         private void OnStairs(int floor) => Play(Slots?.stairs);
         private void OnClimbed() => OnStairs(0);
         private void OnUrnBroken() => Play(Slots?.shatter);
+        private void OnBossLanded() => Play(Slots?.enemyDeath);
+        private void OnShield(bool broke) => Play(broke ? Slots?.shatter : Slots?.enemyHit);
         private void OnBossCollapsed() => Play(Slots?.shatter);
         private void OnDiary(string id) => Play(Slots?.diary);
     }

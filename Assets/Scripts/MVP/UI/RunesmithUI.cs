@@ -105,6 +105,14 @@ namespace TFC.Game
             return Done(GameSession.MergeRunes(rune), Loc.F("Three runes became one: {0}", better));
         }
 
+        /// <summary>Koupí runu, kterou má runotepec na prodej.</summary>
+        public RuneResult Buy()
+        {
+            string name = GameSession.State.RuneOffer is RuneKind kind ? HudText.RuneName(new Rune(kind, 1)) : "";
+            int price = GameSession.RunePrice;
+            return Done(GameSession.BuyRune(), Loc.F("Bought {0} for {1}", name, price));
+        }
+
         private RuneResult Done(RuneResult result, string success)
         {
             messageText.text = result == RuneResult.Ok ? success : Describe(result);
@@ -139,16 +147,20 @@ namespace TFC.Game
             foreach (Transform t in runeList) Destroy(t.gameObject);
             var inv = GameSession.State.Inventory;
             float y = 0;
+            var mine = OwnedRunes();
+            bool mineAny = mine.Count > 0;
             foreach (var slot in Inventory.AllSlots)
             {
                 var item = inv.Get(slot);
                 if (item == null || item.RuneSlots == 0) continue;
+                // bez runy, která by se do věci vešla nebo z ní šla vyndat, není co vybírat
+                bool useful = item.Runes.Count > 0 || mine.Exists(r => r.rune.Fits(item));
                 var s = slot;
                 bool chosen = selected.HasValue && selected.Value.Equals(s);
                 string name = s.Area == SlotArea.Gear ? Loc.F("{0} (worn)", GameSession.Name(item)) : GameSession.Name(item);
                 Row(itemList, y, 360, GameSession.Icon(item), name, "");
                 Sockets(itemList, y, item);
-                Button(itemList, y, 0, 90, chosen ? Loc.T("Chosen") : Loc.T("Choose"), chosen ? Accent : Calm, () => Select(s));
+                if (useful) Button(itemList, y, 0, 90, chosen ? Loc.T("Chosen") : Loc.T("Choose"), chosen ? Accent : Calm, () => Select(s));
                 y -= RowHeight;
             }
             UiKit.FitRows(itemList, -y);
@@ -172,6 +184,15 @@ namespace TFC.Game
                     y -= RowHeight;
                 }
 
+            if (GameSession.State.RuneOffer is RuneKind kind)
+            {
+                var offer = new Rune(kind, 1);
+                int price = GameSession.RunePrice;
+                Row(runeList, y, 430, config.catalog.Find(offer).Icon, HudText.RuneName(offer), Loc.T("For sale. A new one after each run."));
+                Button(runeList, y, 0, 95, Loc.F("Buy {0}", price), GameSession.State.Coins >= price ? Accent : Calm, () => Buy());
+                y -= RowHeight;
+            }
+
             foreach (var (rune, slots) in OwnedRunes())
             {
                 var first = slots[0];
@@ -181,7 +202,7 @@ namespace TFC.Game
                 y -= RowHeight;
             }
             UiKit.FitRows(runeList, -y);
-            if (y == 0) Note(runeList, Loc.T("You have no runes. They hide in the chests of the crypts."));
+            if (y == 0 && !mineAny) Note(runeList, Loc.T("You have no runes. They hide in the chests of the crypts."));
         }
 
         /// <summary>Runy v batohu a hotbaru po druzích, s adresami všech kusů.</summary>

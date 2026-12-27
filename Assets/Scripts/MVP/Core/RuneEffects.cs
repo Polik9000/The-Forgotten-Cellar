@@ -37,6 +37,8 @@ namespace TFC.Core
     {
         public float BurnPerSecond { get; }
         public float PoisonPerSecond { get; }
+        /// <summary>Krvácení (schopnost): běží zvlášť a sčítá se s jedem.</summary>
+        public float BleedPerSecond { get; }
         /// <summary>O kolik je zasažený nepřítel pomalejší (0,2 = o 20 %).</summary>
         public float Slow { get; }
         public float HealPerHit { get; }
@@ -48,22 +50,24 @@ namespace TFC.Core
         {
             BurnPerSecond = sum[(int)RuneKind.Fire];
             PoisonPerSecond = sum[(int)RuneKind.Poison];
+            BleedPerSecond = 0f;
             Slow = Math.Min(rules.IceMaxSlow, sum[(int)RuneKind.Ice]);
             HealPerHit = sum[(int)RuneKind.Blood];
             Defense = sum[(int)RuneKind.Stone];
             Speed = sum[(int)RuneKind.Wind];
         }
 
-        private RuneEffects(RuneEffects from, float burn, float poison, float slow)
+        private RuneEffects(RuneEffects from, float burn, float poison, float slow, float bleed)
         {
             this = from;
             BurnPerSecond = Math.Max(from.BurnPerSecond, burn);
             PoisonPerSecond = Math.Max(from.PoisonPerSecond, poison);
             Slow = Math.Max(from.Slow, slow);
+            BleedPerSecond = Math.Max(from.BleedPerSecond, bleed);
         }
 
         /// <summary>Totéž a k tomu účinek schopnosti (hořící koule, jedovatý šíp). Platí silnější z obou.</summary>
-        public RuneEffects And(float burn = 0f, float poison = 0f, float slow = 0f) => new RuneEffects(this, burn, poison, slow);
+        public RuneEffects And(float burn = 0f, float poison = 0f, float slow = 0f, float bleed = 0f) => new RuneEffects(this, burn, poison, slow, bleed);
 
         public static RuneEffects Of(IEnumerable<IItem> used, RuneRules rules)
         {
@@ -80,10 +84,11 @@ namespace TFC.Core
     /// </summary>
     public sealed class Afflictions
     {
-        private float burn, burnLeft, poison, poisonLeft, slow, slowLeft;
+        private float burn, burnLeft, poison, poisonLeft, slow, slowLeft, bleed, bleedLeft;
 
         public bool IsBurning => burnLeft > 0;
         public bool IsPoisoned => poisonLeft > 0;
+        public bool IsBleeding => bleedLeft > 0;
         public bool IsChilled => slowLeft > 0;
         /// <summary>Násobič rychlosti všeho, co nepřítel dělá.</summary>
         public float SpeedMultiplier => IsChilled ? 1f - slow : 1f;
@@ -92,6 +97,7 @@ namespace TFC.Core
         {
             Refresh(weapon.BurnPerSecond, rules.FireSeconds, ref burn, ref burnLeft);
             Refresh(weapon.PoisonPerSecond, rules.PoisonSeconds, ref poison, ref poisonLeft);
+            Refresh(weapon.BleedPerSecond, rules.PoisonSeconds, ref bleed, ref bleedLeft);
             Refresh(weapon.Slow, rules.IceSeconds, ref slow, ref slowLeft);
         }
 
@@ -102,10 +108,11 @@ namespace TFC.Core
             left = seconds;
         }
 
-        /// <summary>Posune čas a vrátí, kolik životů za tu dobu ubral oheň a jed.</summary>
+        /// <summary>Posune čas a vrátí, kolik životů za tu dobu ubral oheň, jed a krvácení.</summary>
         public float Tick(float dt)
         {
-            float damage = burn * Math.Min(dt, burnLeft) + poison * Math.Min(dt, poisonLeft);
+            float damage = burn * Math.Min(dt, burnLeft) + poison * Math.Min(dt, poisonLeft) + bleed * Math.Min(dt, bleedLeft);
+            bleedLeft = Math.Max(0f, bleedLeft - dt);
             burnLeft = Math.Max(0f, burnLeft - dt);
             poisonLeft = Math.Max(0f, poisonLeft - dt);
             slowLeft = Math.Max(0f, slowLeft - dt);

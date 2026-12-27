@@ -959,6 +959,15 @@ add(ENEMY + 'SkeletonShield.png', (() => { // štít shora, vypouklý doprava (0
   c.px(3, 7, '3').px(5, 7, '3');
   return c.outline('k');
 })());
+// Štít hráče při bloku, zepředu: celý, nalomený, skoro rozbitý.
+for (let crack = 0; crack < 3; crack++) add(MVP + 'PlayerShield' + crack + '.png', (() => {
+  const c = new Cv(13, 15);
+  c.poly([[1, 1], [12, 1], [12, 8], [10, 11], [6.5, 14], [3, 11], [1, 8]], 'n').rect(1, 1, 11, 1, 'W').rect(1, 1, 1, 7, 'W').rect(11, 1, 1, 7, 'u');
+  c.rect(4, 2, 1, 9, 'B').rect(8, 2, 1, 9, 'B').rect(2, 6, 9, 1, 'u').ellipse(6, 6, 1, 1, 'w').px(6, 6, 'y');
+  if (crack > 0) c.line(9, 1, 7, 4, 'k').line(7, 4, 9, 8, 'k').line(9, 8, 8, 10, 'k');
+  if (crack > 1) { c.line(2, 3, 4, 5, 'k').line(4, 5, 3, 9, 'k').line(5, 9, 7, 12, 'k'); c.clear(11, 1).clear(10, 1).clear(11, 2).clear(1, 8).clear(2, 9); }
+  return c.outline('k');
+})());
 add(ENEMY + 'Arrow.png', (() => { const c = new Cv(13, 5); c.rect(2, 2, 7, 1, 'h').rect(9, 1, 1, 3, 'W').rect(10, 2, 2, 1, 'W'); c.px(1, 1, 'c').px(1, 3, 'c').px(2, 1, 'c').px(2, 3, 'c'); return c.outline('k'); })());
 add(ENEMY + 'Bones.png', (() => {
   const c = new Cv(17, 11);
@@ -986,13 +995,16 @@ add(ENEMY + 'Ghost.png', (() => {
   return c.outline('#31474D');
 })());
 add(ENEMY + 'Gravedigger.png', (() => {
-  const c = new Cv(17, 26);
+  const c = new Cv(20, 26);
   c.ellipse(7, 7, 4, 4, 't').rect(3, 9, 9, 5, 't').rect(2, 13, 11, 9, 't').rect(3, 22, 9, 1, 'T'); // kápě a dlouhý kabát, shrbený
   c.rect(2, 14, 2, 8, 'T').rect(11, 12, 2, 10, 'T').rect(7, 14, 1, 8, 'T'); // záhyby
   c.rect(4, 6, 5, 4, 'k').px(5, 7, '9').px(7, 7, '9'); // tvář ve tmě, zelené oči
   c.rect(3, 17, 9, 1, 'B').px(6, 17, 'Y'); // opasek
   c.rect(4, 23, 3, 2, 'B').rect(8, 23, 3, 2, 'B'); // boty
-  c.rect(14, 6, 1, 17, 'b').rect(13, 1, 3, 5, 'u').px(14, 0, 'u').rect(13, 1, 1, 4, 'w').rect(12, 14, 3, 1, 's'); // lopata a ruka
+  // lopata v ruce, listem nahoru: široký list se špičkou a ohnutými rameny, dlouhá násada a příčka na konci
+  c.rect(15, 9, 1, 12, 'b').rect(13, 22, 5, 1, 'b').rect(15, 21, 1, 1, 'b');
+  c.rect(12, 3, 7, 5, 'u').rect(13, 2, 5, 1, 'u').rect(14, 1, 3, 1, 'u').px(15, 0, 'u').rect(12, 3, 1, 4, 'w').px(13, 2, 'w').px(14, 1, 'w').rect(15, 3, 1, 5, 'U').rect(12, 8, 7, 1, 'U');
+  c.rect(12, 14, 4, 1, 's'); // ruka
   return c.outline('k');
 })());
 // Mimik = Tobiasova otevřená truhla se zuby, jazykem a očima. Zavřený vypadá přesně jako jeho truhla (Truhla_Zavrena.png).

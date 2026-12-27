@@ -39,7 +39,7 @@ MonoBehaviour:
   zigZagInterval: 0
   telegraphTime: 0
   chargeDuration: 0
-  stunTime: 0
+  stunTime: 2
   idleTime: 0
   chargeSpeed: 0
   aimLockTime: 0.35
@@ -56,13 +56,24 @@ MonoBehaviour:
   eggInterval: 8
   eggHatchTime: 6
   maxEggs: 4
-  attackWindup: 0.6
+  attackWindup: 0.8
+  contactWindup: 0.3
   maxWebZones: 6
   webZoneRadius: 1.2
   spiderling: {fileID: 11400000, guid: adc51db1c667e06449fc088d9d1297ac, type: 2}
   eggSprite: {fileID: 21300000, guid: feadf678d7b064b4a8da9e574a87fcd6, type: 3}
   eggCrackingSprite: {fileID: 21300000, guid: 667d5beeeb7ab8b47af6184f92e460d7, type: 3}
   eggCrackTime: 2
+  leapRest: 6.5
+  leapRestRage: 3.5
+  leapCrouch: 0.95
+  leapAir: 0.45
+  leapAtDistance: 3.6
+  rageSpeed: 1.35
+  rageEggs: 1.6
+  ropeRest: 11
+  ropeDelay: 0.9
+  ropeDamage: 0.5
   shieldHp: 0
   shieldArc: 140
   turnSpeed: 90
@@ -84,10 +95,10 @@ MonoBehaviour:
   chilledDamage: 1.3
   moveRest: 2.5
   moveTime: 3
-  zoneRadius: 1.3
+  zoneRadius: 2.4
   zoneDelay: 1
   zoneCount: 3
-  zoneDamage: 1
+  zoneDamage: 1.4
   helper: {fileID: 0}
   maxHelpers: 0
   props: 0

@@ -135,7 +135,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(config, "Chybí " + ConfigPath);
             input = new ScriptedInput();
             nav = new BotNav(input);
-            careful = true; noticed.Clear(); seenLast.Clear(); missed.Clear(); rolls = new System.Random(0); met = null;
+            careful = true; style = null; noticed.Clear(); seenLast.Clear(); missed.Clear(); rolls = new System.Random(0); met = null;
             frame = 0; capFrame = int.MaxValue; dg = null; dead = false; hitsTaken = 0; lastCause = "none"; nextUseFrame = 0; lastUseFrame = -1; potionsUsed = 0;
             GameSession.Saves = null; // bot nesmí číst ani přepsat hráčův save
             hurtBy.Clear();
@@ -507,7 +507,7 @@ namespace TFC.Tests.PlayMode
         }
 
         /// <summary>
-        /// Souboj s bossem v aréně. Trade: stojí u bosse a bije. Dodge: při nápřahu (OwnsColor) ustoupí z dosahu a po úderu se vrací.
+        /// Souboj s bossem v aréně. Trade: stojí u bosse a bije. Dodge: při nápřahu ustoupí z dosahu a po úderu se vrací.
         /// Vajíčka, malí pavouci a urna se bijí, když jsou blíž než boss. Rozběhu Kostěného rytíře Dodge ukročí stranou a za jeho rozpadu
         /// jde rozbít urnu. Konec: smrt, smrt bosse, 300 s od začátku boje (nebo globální limit).
         /// </summary>
@@ -519,7 +519,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(ai, "Boss nemá BossBrain");
             var spiderlingDef = boss.Definition.Spiderling;
             var seen = new HashSet<int>();
-            careful = tactic == BossTactic.Dodge; // kdo jen stojí a bije, ten se ani nekryje
+            careful = tactic == BossTactic.Dodge || style == MotherStyle.Shield; // kdo jen stojí a bije, ten se ani nekryje
             int startFrame = frame, engagedFrame = -1, hitsAtStart = hitsTaken;
             // žádné statické události bosse (v hlavní větvi nahrazeny GameEvents): stav se čte přímo z BossAI
             {
@@ -557,6 +557,7 @@ namespace TFC.Tests.PlayMode
                     bool inPieces = knight != null && knight.Phase == BoneRevivalPhase.Collapsed;
                     // pod pánem zla se nejdřív uhýbá zemi, pak teprve rytíři
                     if (tactic == BossTactic.Dodge && ai is DarkLordAI && (LeaveCracks(pos) || LeaveZone(pos))) { }
+                    else if (tactic == BossTactic.Dodge && ai is BossAI && LeaveZone(pos)) { }
                     else if (tactic == BossTactic.Dodge && inPieces && knight.Urn != null && knight.Urn.CanBeHit)
                     {
                         if (Vector2.Distance(pos, knight.Urn.Position) > 1.3f) nav.Step(Walkable, pos, knight.Urn.Position, 1.2f, Dt);
@@ -573,7 +574,7 @@ namespace TFC.Tests.PlayMode
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();
                     }
-                    else if (tactic == BossTactic.Dodge && !(foeAi is MoveSetBoss) && (knight != null ? knight.IsWindingUp : foeAi.OwnsColor) && dBoss < bossReach + 0.4f && Reacts(knight != null ? (Component)knight : foe))
+                    else if (tactic == BossTactic.Dodge && !(foeAi is MoveSetBoss) && (knight != null ? knight.IsWindingUp : foe.IsWindingUp) && dBoss < bossReach + 0.4f && Reacts(knight != null ? (Component)knight : foe))
                     {
                         input.Move = FleeDir(pos, bpos);
                         nav.Reset();

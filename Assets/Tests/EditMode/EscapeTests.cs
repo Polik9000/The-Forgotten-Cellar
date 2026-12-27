@@ -79,8 +79,9 @@ namespace TFC.Tests
             Assert.IsTrue(cellar.EscapePool().All(e => e.Behavior != EnemyBehavior.Mimic));
             for (int seed = 0; seed < 100; seed++)
             {
-                var layout = FloorGenerator.Generate(seed, rules.minRooms, rules.maxRooms, 4);
-                Assert.That(layout.Rooms.Count, Is.InRange(3, 4));
+                var layout = FloorGenerator.Generate(seed, rules.minRooms, rules.maxRooms, 4, 0, minStairsDistance: rules.stairsDistance);
+                Assert.That(layout.Rooms.Count, Is.InRange(rules.minRooms, rules.maxRooms));
+                Assert.GreaterOrEqual(layout.StairsDown.DistanceFromStart, rules.stairsDistance);
                 var plan = EnemySpawnPlanner.Plan(layout, cellar.ToEscapeSpec(10, rules.minEnemies, rules.maxEnemies), new System.Random(seed));
                 Assert.That(plan.Count, Is.InRange(rules.minEnemies, rules.maxEnemies), "seed " + seed);
                 Assert.IsTrue(plan.All(e => e.Floor == 10 && e.RoomId != layout.Start.Id));

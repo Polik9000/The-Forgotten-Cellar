@@ -22,6 +22,16 @@ namespace TFC.Game
         public Vector2? MarkedSpot => mark != null ? target : (Vector2?)null;
         public bool IsCharging => cycle != null && cycle.Phase == Charge;
         public override bool Committed => true;
+        public override float WindupProgress => IsCharging ? cycle.Progress : 0f;
+        public override bool IsWindingUp => false;
+        public override bool Interrupt()
+        {
+            if (!IsCharging) return false;
+            if (ball != null) Destroy(ball);
+            ball = null;
+            cycle.Jump(Rest);
+            return true;
+        }
         public override bool Patrols => !IsCharging && mark == null;
 
         protected override void OnInit() => cycle = new PhaseCycle(Body.Definition.IdleTime, Body.Definition.TelegraphTime, Body.Definition.AttackWindup);

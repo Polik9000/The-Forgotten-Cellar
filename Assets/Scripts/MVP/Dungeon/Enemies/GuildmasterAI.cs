@@ -79,7 +79,7 @@ namespace TFC.Game
         {
             var dir = Body.DirToPlayer;
             float length = Reach(dir, StealReach), gone = 0f;
-            Tint = EnemyController.WindupColor;
+            Body.View.WindUp(dir, Def.TelegraphTime);
             DangerZone.Line(Body, Pos, dir, length + 0.5f, 0.6f, Def.TelegraphTime, Body.Damage * 0.5f, hit => { if (hit) Take(); });
             yield return Def.TelegraphTime;
             while (gone < length)

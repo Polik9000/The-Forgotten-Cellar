@@ -89,9 +89,8 @@ namespace TFC.Tests.EditMode
             foreach (var guid in AssetDatabase.FindAssets("t:ItemDefinition")) names.Add(Name(guid));
             foreach (var guid in AssetDatabase.FindAssets("t:EnemyDefinition")) names.Add(Name(guid));
             foreach (var guid in AssetDatabase.FindAssets("t:LayerConfig")) names.Add(Name(guid));
-            // u postav se jméno (Kryštof) nepřekládá, třída a texty ano
             foreach (var guid in AssetDatabase.FindAssets("t:PlayerDefinition"))
-                names.AddRange(new[] { Text(guid, "className"), Text(guid, "description"), Text(guid, "introFirstPage") }.Where(t => t != ""));
+                names.AddRange(new[] { Text(guid, "displayName"), Text(guid, "className"), Text(guid, "description"), Text(guid, "introFirstPage") }.Where(t => t != ""));
             Assert.Greater(names.Count, 15);
             foreach (var guid in AssetDatabase.FindAssets("t:AbilityDefinition")) names.AddRange(new[] { Text(guid, "displayName"), Text(guid, "description") });
             names.AddRange(IntroSequence.DefaultPages);

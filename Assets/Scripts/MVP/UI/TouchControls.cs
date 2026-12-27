@@ -221,6 +221,8 @@ namespace TFC.Game
             for (int i = 0; i < abilities.Length; i++)
             {
                 var id = GameSession.State.Abilities.Slot(i);
+                // prasklý štít se spraví, jen když ho hráč nedrží: blok se vypne sám
+                if (id == AbilityId.Block && player.Abilities.ShieldBroken) toggles[i].Reset();
                 bool on = toggles[i].Update(id, false);
                 abilityRims[i].color = on ? OnRim : Rim;
                 abilityFills[i].color = on ? OnInside : Inside;
@@ -228,7 +230,7 @@ namespace TFC.Game
                 if (!id.HasValue) continue;
                 var a = config.skills.Ability(id.Value);
                 Show(abilityIcons[i], a.Icon);
-                bool ready = player.Abilities.CooldownLeft(a.Id) <= 0f && a.ManaCost <= GameSession.Mana.Value;
+                bool ready = player.Abilities.CooldownLeft(a.Id) <= 0f && GameSession.ManaCost(a) <= GameSession.Mana.Value;
                 abilityIcons[i].color = ready ? Color.white : new Color(0.4f, 0.4f, 0.5f);
             }
             var near = player.NearestInteractable;

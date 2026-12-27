@@ -66,10 +66,12 @@ namespace TFC.Game
             panel.SetActive(false);
         }
 
-        private void Open(string title, string message, Func<IEnumerable<Row>> content)
+        /// <param name="material">Ukázat i stavební materiál (jen tam, kde se jím platí).</param>
+        private void Open(string title, string message, Func<IEnumerable<Row>> content, bool material = true)
         {
             if (GameSession.UiOpen) return;
             rows = content;
+            showMaterial = material;
             openedFrame = Time.frameCount;
             titleText.text = title;
             messageText.text = message;
@@ -90,9 +92,11 @@ namespace TFC.Game
             if (IsOpen && Time.frameCount != openedFrame && UiInput.Back) Close();
         }
 
+        private bool showMaterial;
+
         private void Refresh()
         {
-            coinsText.text = Loc.F("Coins {0}   Material {1}", GameSession.State.Coins, GameSession.State.Village.Material);
+            coinsText.text = showMaterial ? Loc.F("Coins {0}   Material {1}", GameSession.State.Coins, GameSession.State.Village.Material) : Loc.F("Coins {0}", GameSession.State.Coins);
             foreach (Transform t in list) Destroy(t.gameObject);
             float y = 0;
             var tl = new Vector2(0, 1);
@@ -203,7 +207,7 @@ namespace TFC.Game
             yield return RepairRow(Repair.WellLock, Loc.T("Lock"), Loc.T("Nobody robs your well, not even when they suspect you."));
         }
 
-        public void OpenDisenchanter() => Open(Loc.T("Disenchanter"), Loc.T("Things freed from the curse stay with you when you die."), DisenchantRows);
+        public void OpenDisenchanter() => Open(Loc.T("Disenchanter"), Loc.T("Things freed from the curse stay with you when you die."), DisenchantRows, false);
 
         /// <summary>Řádek „zeptat se“ u lidí, kteří mají místo okna schopností jen služby.</summary>
         private Row TalkRow(TalkerId who, string name, Sprite face, Action back) => new Row
@@ -233,7 +237,7 @@ namespace TFC.Game
             if (!any) yield return new Row { Icon = config.art.ring, Name = Loc.T("Nothing to free"), Info = Loc.T("Bring gear or a weapon from the cellar.") };
         }
 
-        public void OpenGuard() => Open(Loc.T("Village guard"), GuardMessage(), GuardRows);
+        public void OpenGuard() => Open(Loc.T("Village guard"), GuardMessage(), GuardRows, false);
 
         private static string GuardMessage()
         {

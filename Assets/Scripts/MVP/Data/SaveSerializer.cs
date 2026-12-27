@@ -55,6 +55,8 @@ namespace TFC.Game
                 stolenThisVisit = s.Village.StolenThisVisit,
                 soldThisVisit = s.Village.SoldThisVisit,
                 giftThisVisit = s.Village.GiftThisVisit,
+                preps = s.Preps.All.Select(p => p.ToString()).ToArray(),
+                runeOffer = s.RuneOffer?.ToString() ?? "",
                 diaries = s.Story.Diaries.ToArray(),
                 heard = s.Story.Heard.ToArray(),
                 deepestFloor = s.Story.DeepestFloor,
@@ -152,6 +154,8 @@ namespace TFC.Game
                 s.Village.StolenThisVisit = d.stolenThisVisit;
                 s.Village.SoldThisVisit = d.soldThisVisit;
                 s.Village.GiftThisVisit = d.giftThisVisit;
+                foreach (var name in d.preps ?? new string[0]) if (Enum.TryParse(name, out RunPrep prep)) s.Preps.Add(prep);
+                if (Enum.TryParse(d.runeOffer, out RuneKind offer)) s.RuneOffer = offer;
 
                 if (d.inRun && d.suspended && plan != null && d.runFloor >= 1 && d.runFloor <= plan.LastFloor && d.runHp > 0)
                 {

@@ -78,16 +78,16 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void SecondSlot_TakesOnlySpells_AndOnlyAfterTheSecondSpellLesson()
+        public void SecondSlot_TakesAnyActiveAbility_ForEveryClass()
         {
             var b = new AbilityBook();
             b.Learn(A(AbilityId.Fireball));
             b.Learn(A(AbilityId.Heal));
             b.Learn(A(AbilityId.Dodge));
             Assert.AreEqual(AbilityId.Fireball, b.Slot(0), "první použitelná jde na pravé tlačítko");
-            Assert.IsNull(b.Slot(1));
+            Assert.AreEqual(AbilityId.Heal, b.Slot(1), "druhá použitelná jde na druhé tlačítko");
             b.Learn(A(AbilityId.SecondSpell));
-            Assert.IsFalse(b.Equip(1, A(AbilityId.Dodge)));
+            Assert.IsTrue(b.Equip(1, A(AbilityId.Dodge)));
             Assert.IsTrue(b.Equip(1, A(AbilityId.Heal)));
             Assert.IsTrue(b.Equip(0, A(AbilityId.Heal)));
             Assert.IsNull(b.Slot(1), "stejné kouzlo nemá být dvakrát");

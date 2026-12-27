@@ -84,6 +84,14 @@ namespace TFC.Core
             }
         }
 
+        /// <summary>Hráč ho zastavil dřív, než se rozběhl: rovnou omráčení.</summary>
+        public bool Interrupt()
+        {
+            if (Phase != ChargerPhase.Telegraph) return false;
+            Go(ChargerPhase.Stunned);
+            return true;
+        }
+
         /// <summary>Hráč byl zasažen během rozběhu. Vrací true jen poprvé za rozběh (platí poškození).</summary>
         public bool RegisterPlayerHit()
         {

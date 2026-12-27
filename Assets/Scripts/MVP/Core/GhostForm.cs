@@ -27,6 +27,8 @@ namespace TFC.Core
             EtherealDamage = etherealDamage;
         }
 
+        public bool Cancel() => attack.Cancel();
+
         /// <summary>Posune čas. Vrací true v okamžiku úderu (jestli zasáhne, rozhoduje volající podle dosahu).</summary>
         public bool Tick(float dt, bool playerInRange)
         {

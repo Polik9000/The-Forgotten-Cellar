@@ -24,9 +24,7 @@ namespace TFC.Game
         private const float ReachPadding = 0.35f;
         private static readonly Color HitColor = new Color(1f, 0.6f, 0.6f);
         private static readonly Color StunnedColor = new Color(0.7f, 0.9f, 1f);
-        private static readonly Color BurningColor = new Color(1f, 0.65f, 0.3f), PoisonedColor = new Color(0.65f, 1f, 0.5f), ChilledColor = new Color(0.6f, 0.85f, 1f);
-        /// <summary>Barva, do které nepřítel při nápřahu zčervená.</summary>
-        public static readonly Color WindupColor = new Color(1f, 0.2f, 0.2f);
+        private static readonly Color BurningColor = new Color(1f, 0.65f, 0.3f), PoisonedColor = new Color(0.65f, 1f, 0.5f), BleedingColor = new Color(0.85f, 0.3f, 0.3f), ChilledColor = new Color(0.6f, 0.85f, 1f);
 
         public EnemyDefinition Definition { get; private set; }
         /// <summary>Poloměr těla pro kontaktní zásah (jednotky = dlaždice), z assetu.</summary>
@@ -50,8 +48,9 @@ namespace TFC.Game
         public int SpawnIndex { get; set; } = -1;
         /// <summary>Vrátí nepřítele do stavu z uložené hry.</summary>
         /// <param name="maxHp">Plné životy z uložené hry; 0 = starší save, platí ty spočítané při vzniku.</param>
-        public void Restore(Vector2 at, float hp, float maxHp, bool revived, bool alerted)
+        public void Restore(Vector2 at, float hp, float maxHp, bool revived, bool alerted, bool asleep = false)
         {
+            IsAsleep = asleep && !alerted;
             // schovaný mimik se tváří jako truhla, uprostřed chodby by vypadal divně
             if (Definition.Behavior != EnemyBehavior.Mimic) transform.position = new Vector3(at.x, at.y, transform.position.z);
             if (maxHp > 0) MaxHp = maxHp;
@@ -77,6 +76,7 @@ namespace TFC.Game
         public SpriteRenderer Renderer => sr;
         public System.Random Rng => rng;
         public EnemyBrain Brain => brain;
+        public EnemyView View { get; private set; }
         public Vector3 Position => transform.position;
         /// <summary>Hoří po zásahu zbraní s runou Ohně (sliz se pak po smrti nerozdělí).</summary>
         public bool IsBurning => afflictions.IsBurning;
@@ -103,9 +103,26 @@ namespace TFC.Game
             Hunts = true;
             huntIn = after;
             if (brain != null) brain.OnHunt();
+            IsAsleep = false;
         }
         /// <summary>Ví o hráči (vidí ho, nedávno viděl, nebo od něj dostal ránu).</summary>
         public bool IsAlerted => awareness.IsAlerted;
+        /// <summary>
+        /// Spí: nehlídkuje a hráče nevidí. Vzbudí ho rána, poplach smečky, nebo když někdo jde blízko něj; tichý krok pustí hráče
+        /// až na dosah zbraně.
+        /// </summary>
+        public bool IsAsleep { get; private set; }
+        public void FallAsleep()
+        {
+            if (Definition.IsBoss || Hunts || brain == null || !brain.Patrols || brain.PassesWalls) return;
+            IsAsleep = true;
+            SleepSign.Create(this);
+        }
+
+        /// <summary>Násobič rány zblízka od toho, o kom neví, nebo když se nemůže bránit. Bosse nikdo nepřekvapí.</summary>
+        public float BackstabMultiplier => Definition.IsBoss || ((awareness.IsAlerted || Hunts) && !IsStunned) ? 1f
+            : GameSession.HoldsDagger ? config.skills.BackstabDagger : config.skills.Backstab;
+
         private bool settled, dead;
         private System.Random rng;
 
@@ -133,7 +150,9 @@ namespace TFC.Game
             var e = go.GetComponent<EnemyController>();
             if (e == null) e = go.AddComponent<EnemyController>();
             e.config = config; e.Definition = def; e.Floor = floor; e.RoomId = roomId; e.area = area; e.home = pos; e.player = player;
-            e.sr = go.GetComponent<SpriteRenderer>();
+            e.View = EnemyView.Create(e, go.GetComponent<SpriteRenderer>());
+            e.sr = e.View.Renderer;
+            go.GetComponent<YSort>().SortBy(e.sr);
             // sprite nesmí přesahovat do zdi, takže střed drží od okraje místnosti půl šířky spritu
             e.edge = e.sr.sprite != null ? e.sr.sprite.bounds.extents.x * go.transform.lossyScale.x : 0.5f;
             e.MaxHp = def.MaxHpOnFloor(floor) * GameSession.Difficulty.Hp(def.IsBoss);
@@ -192,7 +211,7 @@ namespace TFC.Game
         private readonly StunStatus stun = new StunStatus();
         public bool IsStunned => stun.IsActive;
         /// <summary>Omráčí ho (úder štítem, past). Boss se vzpamatuje dvakrát rychleji.</summary>
-        public void Stun(float seconds) => stun.Apply(Definition.IsBoss ? seconds * 0.5f : seconds);
+        public void Stun(float seconds) { if (brain == null || !brain.Unshakable) stun.Apply(Definition.IsBoss ? seconds * 0.5f : seconds); }
 
         /// <summary>Postavy mají střed u nohou, tělo sahá nahoru; ostatní jsou kreslení shora.</summary>
         public float Height => sr != null && sr.sprite != null && sr.sprite.pivot.y < sr.sprite.rect.height * 0.4f
@@ -215,6 +234,30 @@ namespace TFC.Game
             Move(away * 0.5f);
             Lose(dmg);
             return true;
+        }
+
+        private const float DropEvery = 0.3f;
+        private float nextDrop;
+        /// <summary>Kapka krve, která za krvácejícím zůstane na zemi.</summary>
+        private void DropBlood()
+        {
+            nextDrop = DropEvery;
+            var at = transform.position + new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(-0.1f, 0.25f), 0f);
+            var g = World.MakeSprite("Blood", config.art.pixel, at, -30, null, false);
+            g.transform.localScale = Vector3.one * (Random.Range(0.08f, 0.15f) / config.art.pixel.bounds.size.x);
+            g.GetComponent<SpriteRenderer>().color = new Color(0.5f, 0.03f, 0.05f);
+            g.AddComponent<TimedVisual>().life = 1.6f;
+        }
+
+        /// <summary>
+        /// Rána, kterou mu dala past nebo jiný nepřítel, když se honil za hráčem. Bosse ani toho, kdo o hráči neví, se to netýká;
+        /// zabitý se počítá hráči.
+        /// </summary>
+        public void HurtByOther(float dmg)
+        {
+            if (!CanBeHit || Definition.IsBoss || !(IsAlerted || Hunts) || dmg <= 0f) return;
+            flash = 0.12f;
+            Lose(dmg);
         }
 
         private void Lose(float hp)
@@ -280,8 +323,13 @@ namespace TFC.Game
         /// <summary>Krok po cestě k danému místu.</summary>
         public void WalkTo(Vector2 goal, float dt, float speed) => Move(Towards(goal) * speed * dt);
 
-        /// <summary>Dosáhne na hráče útok s nápřahem?</summary>
-        public bool InReach => Dist <= Radius + Definition.AttackRange + ReachPadding;
+        /// <summary>Dosáhne na hráče útok s nápřahem? Přes zeď a sloup ne, jen duch.</summary>
+        public bool InReach => Dist <= Radius + Definition.AttackRange + ReachPadding && HasClearLine;
+        /// <summary>Mezi ním a hráčem nestojí zeď (nebo mu nevadí).</summary>
+        public bool HasClearLine => (brain != null && brain.PassesWalls) || !LineOfSight.Blocked(transform.position, player.transform.position);
+        /// <summary>Kdyby couvl, hráč by se mu schoval za roh.</summary>
+        public bool LosesSightBackwards => LineOfSight.Blocked((Vector2)transform.position - DirToPlayer * 0.5f, player.transform.position);
+        public bool ThroughWalls => brain != null && brain.PassesWalls;
 
         /// <summary>
         /// Posun v mezích patra (bez patra místnosti); podél překážek a okraje klouže. Vrací true, když do něčeho narazil.
@@ -322,29 +370,31 @@ namespace TFC.Game
             if (!Active) { wasAlerted = false; PatrolStep(dt); return; }
             flash -= dt;
             float fromRunes = afflictions.Tick(dt);
+            if (afflictions.IsBleeding && (nextDrop -= dt) <= 0f) DropBlood();
             if (fromRunes > 0 && CanBeHit)
             {
                 Lose(fromRunes);
                 if (Hp <= 0) return;
             }
-            dt *= afflictions.SpeedMultiplier; // Led zpomalí všechno: chůzi, nápřah i pauzy mezi útoky
+            tickDt = dt *= afflictions.SpeedMultiplier; // Led zpomalí všechno: chůzi, nápřah i pauzy mezi útoky
             atkCd -= dt;
             if (brain == null) return;
             if (stun.IsActive)
             {
                 stun.Tick(dt);
+                biteLeft = 0f;
                 sr.color = flash > 0 ? HitColor : StunnedColor;
                 return;
             }
             bool sees = UpdateAwareness(dt);
-            bool idle = !awareness.IsAlerted && !brain.Committed && brain.Patrols;
-            if (!brain.OwnsColor) sr.color = afflictions.IsBurning ? BurningColor : afflictions.IsPoisoned ? PoisonedColor : afflictions.IsChilled ? ChilledColor : Color.white;
+            bool committed = brain.Committed || IsBiting, idle = !awareness.IsAlerted && !committed && brain.Patrols;
+            if (!brain.OwnsColor) sr.color = afflictions.IsBurning ? BurningColor : afflictions.IsBleeding ? BleedingColor : afflictions.IsPoisoned ? PoisonedColor : afflictions.IsChilled ? ChilledColor : Color.white;
             if (idle)
             {
                 if (AtHome) PatrolStep(dt);
                 else ReturnHome(dt);
             }
-            else if (!sees && !InReach && !brain.Committed && brain.Patrols)
+            else if (!sees && !InReach && !committed && brain.Patrols)
             {
                 // ví o něm, ale nevidí ho nebo je daleko: jde za ním (mozky by v tu chvíli jen stály)
                 var dir = PathDir;
@@ -357,7 +407,7 @@ namespace TFC.Game
                 if (DirToPlayer.x != 0 && !brain.Committed) sr.flipX = DirToPlayer.x > 0; // sprity hledí doleva
                 brain.Tick(dt);
             }
-            if (!brain.Committed && awareness.IsAlerted) KeepApart(dt); // v klidu ne: místa smečky jsou blízko u sebe a přetahovala by se
+            if (!brain.Committed && !IsBiting && awareness.IsAlerted) KeepApart(dt); // v klidu ne: místa smečky jsou blízko u sebe a přetahovala by se
             // až po mozku: zásah musí být vidět i na omráčeném psovi nebo bossovi v nápřahu
             if (flash > 0) sr.color = HitColor;
         }
@@ -369,6 +419,16 @@ namespace TFC.Game
         /// </summary>
         private bool UpdateAwareness(float dt)
         {
+            if (IsAsleep)
+            {
+                if (!awareness.IsAlerted)
+                {
+                    float hears = config.wakeDistance * (1f - GameSession.Power(AbilityId.SilentStep));
+                    if (!player.IsMoving || Dist > hears || !HasClearLine) return false;
+                    awareness.Alert();
+                }
+                IsAsleep = false;
+            }
             bool arena = Dungeon != null && Dungeon.IsBossArena;
             bool reachable = arena || (awareness.IsAlerted || !AtHome ? CanFollow : PlayerInHome);
             // tichý krok: kdo o hráči ještě neví, všimne si ho až zblízka
@@ -398,7 +458,7 @@ namespace TFC.Game
         /// <summary>Krok hlídky mezi náhodnými body místnosti.</summary>
         public void PatrolStep(float dt)
         {
-            if (brain == null || !brain.Patrols || patrol == null) return;
+            if (IsAsleep || brain == null || !brain.Patrols || patrol == null) return;
             var at = (Vector2)transform.position;
             float speed = hurry ? Definition.Speed : Mathf.Min(Definition.Speed, config.patrolSpeed);
             var dir = Vector2.zero;
@@ -419,24 +479,53 @@ namespace TFC.Game
         {
             if (CanFollow && Dist > Definition.ChaseRange) return;
             // u hráče se zastaví a rozejde se, až když se hráč vzdálí; jinak by se smečka při uhýbání chvěla
-            settled = Dist <= Radius * 1.1f + (settled ? 0.25f : 0f);
-            if (!settled) Approach(dt, speed);
+            settled = Dist <= Radius * 1.1f + (settled ? 0.25f : 0f) && HasClearLine;
+            if (!settled && !IsBiting) Approach(dt, speed);
             ContactAttack();
         }
 
         /// <summary>Rána hráči plnou silou. Kryt ji může zastavit, trny ji nepříteli vrátí.</summary>
-        public bool HurtPlayer() => player.Hurt(Damage, Definition.Id, transform.position, this);
+        /// <param name="unstoppable">Rozběh a skok bosse: štít ho nezastaví.</param>
+        public bool HurtPlayer(bool unstoppable = false) => player.Hurt(Damage, Definition.Id, unstoppable ? (Vector2?)null : transform.position, this);
 
-        /// <summary>Kontaktní útok, když je hráč na dosah a útok je nabitý. Vrací true, když hráč utržil zásah.</summary>
-        public bool ContactAttack()
+        private float tickDt, biteLeft;
+        /// <summary>Napřahuje se ke kousnutí nebo ráně zblízka.</summary>
+        public bool IsBiting => biteLeft > 0f;
+        /// <summary>Napřahuje se k jakékoli ráně: je čas uhnout, krýt se, nebo ho těžkým úderem zarazit.</summary>
+        public bool IsWindingUp => IsBiting || (brain != null && brain.IsWindingUp);
+        public float WindupProgress => IsBiting ? 1f - biteLeft / Definition.ContactWindup : brain != null ? brain.WindupProgress : 0f;
+
+        /// <summary>
+        /// Kontaktní útok: když je hráč na dosah a útok je nabitý, krátce se napřáhne a kousne. Kdo mezitím ustoupil, tomu nic není.
+        /// Vrací true, když hráč utržil zásah.
+        /// </summary>
+        /// <param name="atOnce">Bez nápřahu (výpad hada ze suti).</param>
+        public bool ContactAttack(bool atOnce = false)
         {
-            if (atkCd > 0) return false;
-            if (InReach)
+            if (IsBiting)
             {
+                biteLeft -= tickDt;
+                if (IsBiting) return false;
                 atkCd = Definition.AttackSpeed;
-                return HurtPlayer();
+                return InReach && HurtPlayer();
             }
-            return false;
+            if (atkCd > 0 || !InReach) return false;
+            if (!atOnce && Definition.ContactWindup > 0f) { biteLeft = Definition.ContactWindup; return false; }
+            atkCd = Definition.AttackSpeed;
+            View.Strike(DirToPlayer);
+            return HurtPlayer();
+        }
+
+        /// <summary>Těžký úder do nápřahu: rána nepřijde a nepřítel se zapotácí. Vrací true, když bylo co přerušit.</summary>
+        public bool Interrupt(float stunSeconds)
+        {
+            bool stopped = IsBiting;
+            if (stopped) { biteLeft = 0f; atkCd = Definition.AttackSpeed; }
+            stopped |= brain != null && brain.Interrupt();
+            if (!stopped) return false;
+            Stun(stunSeconds);
+            View.Cancel();
+            return true;
         }
     }
 }

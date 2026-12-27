@@ -21,7 +21,7 @@ MonoBehaviour:
   dartSpeed: 9
   dartDamage: 2.5
   pitDelay: 0.45
-  pitDamage: 4
+  pitShare: 0.12
   spacing: 3
   clearance: 1.6
   visibility: 0.8

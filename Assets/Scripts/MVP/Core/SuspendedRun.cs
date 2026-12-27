@@ -54,6 +54,8 @@ namespace TFC.Core
         /// <summary>Plné životy; 0 = uložila je starší verze.</summary>
         public float maxHp;
         public bool revived;
+        /// <summary>Spal (ve starší uložené hře chybí = vzhůru).</summary>
+        public bool asleep;
         /// <summary>Věděl o hráči.</summary>
         public bool alerted;
     }

@@ -30,6 +30,15 @@ namespace TFC.Core
             if (initialCooldown > 0) { Phase = BossAttackPhase.Cooldown; remaining = initialCooldown; }
         }
 
+        /// <summary>Hráč nápřah přerušil: úder nepřijde a začíná celá pauza. Vrací false, když se zrovna nenapřahoval.</summary>
+        public bool Cancel()
+        {
+            if (Phase != BossAttackPhase.Windup) return false;
+            Phase = BossAttackPhase.Cooldown;
+            remaining = Cooldown;
+            return true;
+        }
+
         /// <summary>Posune čas. Vrací true právě v okamžiku úderu.</summary>
         public bool Tick(float dt, bool playerInRange)
         {

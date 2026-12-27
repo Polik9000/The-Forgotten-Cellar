@@ -18,6 +18,30 @@ namespace TFC.Game
         [Tooltip("Cena zbraně pro postavu, které nepatří. Své třídě se prodává za buyPrice zbraně.")]
         [SerializeField] private int foreignWeaponPrice = 60;
 
+        /// <summary>Příprava na jednu výpravu: kdo ji prodává, za kolik a jak je silná.</summary>
+        [System.Serializable]
+        public class PrepOffer
+        {
+            public RunPrep prep;
+            public SpecialistId seller;
+            public int price = 15;
+            [Tooltip("Podíl (0,15 = o 15 %), u požehnání počet životů.")]
+            public float power = 0.15f;
+        }
+
+        [Tooltip("Přípravy na jednu výpravu.")]
+        [SerializeField] private List<PrepOffer> preps = new List<PrepOffer>
+        {
+            new PrepOffer { prep = RunPrep.Whetstone, seller = SpecialistId.Knight, price = 15, power = 0.15f },
+            new PrepOffer { prep = RunPrep.SharpArrows, seller = SpecialistId.Archer, price = 15, power = 0.15f },
+            new PrepOffer { prep = RunPrep.FocusCrystal, seller = SpecialistId.Mage, price = 15, power = 0.15f },
+            new PrepOffer { prep = RunPrep.TrailFood, seller = SpecialistId.Tracker, price = 10, power = 0.2f },
+            new PrepOffer { prep = RunPrep.Blessing, seller = SpecialistId.Priest, price = 12, power = 4f },
+        };
+
+        public PrepOffer PrepOf(SpecialistId who) => preps.Find(p => p.seller == who);
+        public float Power(RunPrep prep) => preps.Find(p => p.prep == prep)?.power ?? 0f;
+
         public IReadOnlyList<ItemDefinition> Stock => stock;
         public int SellCommon => sellCommon;
         public int SellRare => sellRare;

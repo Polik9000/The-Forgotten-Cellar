@@ -190,7 +190,7 @@ namespace TFC.Game
         private static void Resume()
         {
             var at = State.Suspended;
-            PlayerHp = Mathf.Min(Stats.MaxHp + Village.Effect(State, Repair.Bed), at.Hp);
+            PlayerHp = Mathf.Min(Stats.MaxHp + Village.Effect(State, Repair.Bed) + PrepPower(RunPrep.Blessing), at.Hp);
             Hunger.Restore(at.Hunger);
             if (at.Mana >= 0) Mana.Restore(at.Mana);
             unfinished = at.Progress;
@@ -206,8 +206,30 @@ namespace TFC.Game
             GameEvents.RaiseRunResumed(State.Run.Floor);
         }
 
+        /// <summary>Kolik truhel za sebou nedalo jídlo.</summary>
+        private static int chestsWithoutFood;
+
+        /// <summary>Co má truhla vynechat nebo naopak určitě dát podle toho, co hráč nese.</summary>
+        public static ChestNeed ChestNeed()
+        {
+            int food = 0, potions = 0;
+            foreach (var it in State.Inventory.AllItems())
+            {
+                if (it.Type == ItemType.Food) food += it.Nutrition;
+                if (it.HealAmount > 0) potions++;
+            }
+            return new ChestNeed(food >= Config.hunger.EnoughFood, potions >= Config.hunger.EnoughPotions, chestsWithoutFood >= Config.hunger.ChestsWithoutFood);
+        }
+
+        public static void ChestRolled(System.Collections.Generic.IReadOnlyList<IItem> items)
+        {
+            chestsWithoutFood++;
+            foreach (var it in items) if (it.Type == ItemType.Food) chestsWithoutFood = 0;
+        }
+
         private static void SetState(GameConfig config, GameState state)
         {
+            chestsWithoutFood = 0;
             Config = config;
             State = state;
             if (state.Values == null) state.Values = config.difficulty.Rules(state.Difficulty, state.Variant);
@@ -222,6 +244,7 @@ namespace TFC.Game
             Character = config.CharacterFor(State.CharacterId);
             Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
             Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
+            Stats.Sharpness = weapon => 1f + PrepPower(RunPreps.For(weapon));
             Rng = new System.Random(NextRunSeed != 0 ? NextRunSeed : Environment.TickCount);
             PlayerHp = Stats.MaxHp;
             // uložená hra z doby před schopnostmi: co třída umí od začátku, se doplní
@@ -308,7 +331,7 @@ namespace TFC.Game
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
             // vyspaný hráč má na začátku o něco víc životů, než kolik se dá doléčit
-            PlayerHp = Stats.MaxHp + Village.Effect(State, Repair.Bed);
+            PlayerHp = Stats.MaxHp + Village.Effect(State, Repair.Bed) + PrepPower(RunPrep.Blessing);
             if (State.Village.Ambushed) PlayerHp *= 1f - Village.Rules.AttackDamage;
             State.Village.Ambushed = false;
             GameEvents.RaiseRunStarted(seed);
@@ -376,7 +399,7 @@ namespace TFC.Game
         {
             if (State.IsOnRun) State.Log.Died(State.Run.Floor, cause);
             ReturnStolen(); // dřív, než se rozhodne, co po smrti zůstane
-            var lost = AutoSave.Die(State, Hunger, () => Village.OnDeath(State));
+            var lost = AutoSave.Die(State, Hunger, () => { Village.OnDeath(State); RestockRune(); });
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
             return lost;
@@ -456,6 +479,7 @@ namespace TFC.Game
 
         private static void Arrive()
         {
+            RestockRune();
             var what = Village.OnArrival(State, Rng, out int fine);
             switch (what)
             {
@@ -466,12 +490,25 @@ namespace TFC.Game
             }
         }
 
+        private static void RestockRune()
+        {
+            var kinds = (RuneKind[])Enum.GetValues(typeof(RuneKind));
+            State.RuneOffer = kinds[Rng.Next(kinds.Length)];
+        }
+
         public static VillageResult DoRepair(Repair r)
         {
             var res = AutoSave.Village(State, () => Village.TryRepair(State, r));
             Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
             return res;
         }
+        /// <summary>Síla koupené přípravy, 0 = hráč ji nemá.</summary>
+        public static float PrepPower(RunPrep prep) => State != null && State.Preps.Has(prep) ? Config.shop.Power(prep) : 0f;
+        public static int PrepPrice(ShopConfig.PrepOffer offer) => Village.Price(State, DifficultyRules.Amount(offer.price, Difficulty.Prices));
+        public static VillageResult BuyPrep(ShopConfig.PrepOffer offer) => AutoSave.Village(State, () => RunPreps.TryBuy(State, offer.prep, PrepPrice(offer)));
+        public static int RunePrice => Village.Price(State, DifficultyRules.Amount(Config.runes.SellPrice, Difficulty.Prices));
+        public static RuneResult BuyRune() => AutoSave.Runes(State, () => Runesmith.Buy(State, RunePrice));
+
         public static VillageResult BuyMaterial() => AutoSave.Village(State, () => Village.TryBuyMaterial(State));
         public static VillageResult BuyPlainClothes() => AutoSave.Village(State, () => Village.TryBuyPlainClothes(State));
         public static VillageResult Disenchant(SlotRef slot) => AutoSave.Village(State, () => Village.TryDisenchant(State, slot));
@@ -514,9 +551,25 @@ namespace TFC.Game
 
         public static bool Knows(AbilityId id) => State != null && State.Abilities.Has(id);
         /// <summary>Síla naučené schopnosti z assetu, 0 = hráč ji neumí.</summary>
+        /// <summary>
+        /// Postava schopnost umí od začátku a specialista jí k tomu zvedl strop: umí ji líp než ostatní (rytířův štít se nerozbije,
+        /// zloděj se dřív přebije).
+        /// </summary>
+        public static bool Mastered(AbilityId id)
+        {
+            var a = State != null ? Config.skills.Ability(id) : null;
+            if (a == null || !a.RaisesCap || State.Skills[a.Skill].Limit <= a.RequiredLevel) return false;
+            foreach (var own in Character.StartingAbilities) if (own.Id == id) return true;
+            return false;
+        }
         public static float Power(AbilityId id) => Knows(id) ? Config.skills.Ability(id).Power : 0f;
 
         public static void TickMana(float dt) => Mana.Tick(dt, Config.skills.ManaRegen * (Mana.Max / Character.BaseMana));
+
+        /// <summary>Kolik many schopnost stojí: kdo se naučil šetřit, platí míň.</summary>
+        public static float ManaCost(AbilityDefinition a) => a.ManaCost * (1f - Power(AbilityId.SecondSpell));
+        /// <summary>Hráč má v ruce dýku.</summary>
+        public static bool HoldsDagger => State.Inventory.HeldWeapon != null && Config.catalog.Find(State.Inventory.HeldWeapon.Id) is ItemDefinition d && d.IsDagger;
 
         public static void SpendMana(float cost)
         {
@@ -545,7 +598,7 @@ namespace TFC.Game
         private static IItem Cook(IItem food)
         {
             if (food.Id != Config.rawMeat.Id || !Knows(AbilityId.Cooking) || !FoodRules.IsHungry(Hunger)) return food;
-            float cost = Config.skills.Ability(AbilityId.Cooking).ManaCost;
+            float cost = ManaCost(Config.skills.Ability(AbilityId.Cooking));
             if (Mana.Value < cost) return food;
             SpendMana(cost);
             return Config.cookedMeat;

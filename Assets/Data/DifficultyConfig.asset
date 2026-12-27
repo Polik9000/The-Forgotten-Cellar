@@ -139,4 +139,5 @@ MonoBehaviour:
     prices: 1
     upgradePower: 1.3
     lootPower: 0.7
+  motherRopeFromRun: 070000000500000003000000
   deepFrom: 8

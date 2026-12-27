@@ -52,6 +52,32 @@ namespace TFC.Core
             return result;
         }
 
+        /// <summary>
+        /// Útěk: v každé místnosti na cestě ke schodům někdo stojí. Smečky z vedlejších místností (nebo odtud, kde jich je víc)
+        /// se přestěhují tam, kde nikdo není; nikdo nepřibude.
+        /// </summary>
+        public static List<SpawnEntry> GuardTheWay(List<SpawnEntry> plan, FloorLayout layout)
+        {
+            var way = layout.WayToStairs();
+            var result = new List<SpawnEntry>(plan);
+            foreach (var room in way)
+            {
+                if (room.IsStart || result.Exists(e => e.RoomId == room.Id)) continue;
+                int pack = -1;
+                foreach (var e in result)
+                {
+                    bool onWay = way.Exists(r => r.Id == e.RoomId);
+                    if (onWay && !result.Exists(o => o.RoomId == e.RoomId && o.PackId != e.PackId)) continue;
+                    pack = e.PackId;
+                    if (!onWay) break;
+                }
+                if (pack < 0) break;
+                for (int i = 0; i < result.Count; i++)
+                    if (result[i].PackId == pack) result[i] = new SpawnEntry(room.Id, result[i].EnemyId, pack, result[i].Floor);
+            }
+            return result;
+        }
+
         /// <summary>Kolik kusů se ještě vejde pod strop na patro.</summary>
         private static int Left(SpawnOption option, List<SpawnEntry> planned)
         {

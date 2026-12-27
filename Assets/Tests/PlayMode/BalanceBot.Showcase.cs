@@ -69,7 +69,7 @@ namespace TFC.Tests.PlayMode
             if (bossEngagedFrame < 0) return;
             float s = (frame - bossEngagedFrame) * Dt;
             if (s > 5f) ShowcaseShotOnce("09-boss-fight");
-            if (s > 12f && ai.OwnsColor) ShowcaseShotOnce("10-boss-windup");
+            if (s > 12f && ai.IsWindingUp) ShowcaseShotOnce("10-boss-windup");
         }
 
         private void ShowcaseCaptureFrame()

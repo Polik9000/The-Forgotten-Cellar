@@ -55,7 +55,8 @@ namespace TFC.Game
             if (GameSession.UiOpen) return;
             panel.SetActive(true);
             GameSession.UiOpen = true;
-            messageText.text = Loc.T("Welcome! Bread keeps you fed down there.");
+            bool thief = System.Linq.Enumerable.Any(GameSession.Stock, i => GameSession.StealChance(i) > 0);
+            messageText.text = thief ? Loc.F("Caught stealing: suspicion +{0} and no more stealing this visit.", Mathf.RoundToInt(GameSession.Village.Rules.SuspicionCaught)) : Loc.T("Welcome! Bread keeps you fed down there.");
             Refresh();
         }
 
@@ -135,7 +136,7 @@ namespace TFC.Game
                     continue;
                 }
                 float chance = GameSession.StealChance(it);
-                if (chance > 0) Button(buyList, y, 100 + UiKit.Gap, 76, Loc.F("Steal {0} %", Mathf.RoundToInt(chance * 100)), StealColor, () => Steal(it));
+                if (chance > 0) Button(buyList, y, 100 + UiKit.Gap, 76, Loc.F("Steal\nworks: {0} %", Mathf.RoundToInt(chance * 100)), Color.Lerp(StealRisky, StealSafe, chance),  () => Steal(it));
                 Row(buyList, ref y, GameSession.Icon(it), it.DisplayName, HudText.ItemEffect(it), Loc.F("Buy {0}", GameSession.Shop.PriceOf(state, it)), BuyColor, () => Buy(it));
             }
             var village = GameSession.Village;
@@ -159,7 +160,7 @@ namespace TFC.Game
             if (y == 0) UiKit.Text("None", sellList, config.font, Loc.T("Nothing to sell. Bring gear or food from the cellar."), 12, Muted, new Vector2(0, 1), new Vector2(0, 0), new Vector2(340, 20));
         }
 
-        private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), StealColor = new Color(0.36f, 0.28f, 0.42f), Muted = new Color(0.6f, 0.6f, 0.6f);
+        private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), StealRisky = new Color(0.62f, 0.16f, 0.16f), StealSafe = new Color(0.36f, 0.28f, 0.62f), Muted = new Color(0.6f, 0.6f, 0.6f);
 
         /// <summary>Zašedlý řádek věci, kterou hráč už má: zůstane na svém místě, ale nejde koupit ani ukrást.</summary>
         private void OwnedRow(RectTransform list, ref float y, Sprite icon, string name, string effect) =>

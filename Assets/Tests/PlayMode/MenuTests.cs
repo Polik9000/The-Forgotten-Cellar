@@ -208,6 +208,8 @@ namespace TFC.Tests.PlayMode
             village.Shop.Open();
             yield return CheckList("SellList", scrolls: true);
             village.Shop.Close();
+            // bez runy, která se do brnění hodí, není u něj co vybírat
+            Assert.IsTrue(GameSession.State.Inventory.TryPlace(SlotRef.Hotbar(3), config.catalog.Find("rune_stone1")));
             village.RunePanel.Open();
             yield return CheckList("Items", scrolls: true);
             village.RunePanel.Close();

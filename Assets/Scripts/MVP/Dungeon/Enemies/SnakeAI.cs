@@ -55,18 +55,18 @@ namespace TFC.Game
             {
                 lungeTimer -= dt;
                 Body.Move(dirLock * Body.Definition.Speed * 3f * dt);
-                Strike();
+                Strike(true);
                 return;
             }
             if (Body.CanFollow && Body.Dist > Body.Definition.ChaseRange) return;
-            if (Body.Dist > Body.Radius * 1.1f) Body.Approach(dt, Body.Definition.Speed);
-            Strike();
+            if (Body.Dist > Body.Radius * 1.1f && !Body.IsBiting) Body.Approach(dt, Body.Definition.Speed);
+            Strike(false);
         }
 
         /// <summary>Kontaktní útok: poškození z assetu a jed.</summary>
-        private void Strike()
+        private void Strike(bool lunge)
         {
-            if (Body.ContactAttack()) GameSession.Poison.Apply();
+            if (Body.ContactAttack(lunge)) GameSession.Poison.Apply();
         }
     }
 }

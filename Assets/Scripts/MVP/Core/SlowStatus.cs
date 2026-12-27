@@ -16,6 +16,13 @@ namespace TFC.Core
         /// <summary>Násobič rychlosti hráče (1 = bez zpomalení).</summary>
         public float SpeedMultiplier => IsActive ? SpeedFactor : 1f;
 
+        /// <summary>Násobič rychlosti útoku: pavučina zdržuje ruce míň než nohy.</summary>
+        /// <param name="resist">Lehká noha (0–1): kolik zpomalení odpustí.</param>
+        public float AttackMultiplier(float resist = 0f) => IsActive ? 1f - (1f - SpeedFactor) * 0.5f * (1f - resist) : 1f;
+
+        /// <summary>Hráč se z pavučiny vysekal.</summary>
+        public void Clear() => Remaining = 0;
+
         public SlowStatus(float speedFactor, double duration)
         {
             if (speedFactor <= 0 || speedFactor > 1 || duration <= 0) throw new ArgumentException("Neplatné zpomalení.");

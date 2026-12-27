@@ -178,6 +178,8 @@ namespace TFC.Game
             {
                 float x = 1 + 16 * i;
                 hotbarIcons[i] = PixelUi.Icon(frame, x, 1, CellInterior, CellInterior);
+                // nabíjení úderu: tma na zbrani v ruce mizí odspodu nahoru
+                hotbarCooldown[i] = PixelUi.Fill(frame, x, 1, CellInterior, CellInterior, new Color(0, 0, 0, 0.6f)).GetComponent<RectTransform>();
                 hotbarSelected[i] = PixelUi.Outline(frame, x - 1, 0, CellInterior + 2, CellInterior + 2, Selected);
                 if (!UiInput.Touch) UiKit.Text("Key" + i, frame, f, (i + 1).ToString(), 10, new Color(1, 1, 1, 0.9f), new Vector2(0, 1), new Vector2((x + 1) * PixelUi.Scale, -2 * PixelUi.Scale), new Vector2(14, 12));
             }
@@ -189,6 +191,16 @@ namespace TFC.Game
             public GameObject root;
             public Image icon;
             public RectTransform cooldown;
+        }
+
+        private readonly RectTransform[] hotbarCooldown = new RectTransform[Inventory.HotbarSize];
+
+        private void UpdateWeaponCooldown()
+        {
+            var inv = GameSession.State.Inventory;
+            float left = inv.HeldWeapon != null ? player.CooldownShare : 0f;
+            for (int i = 0; i < hotbarCooldown.Length; i++)
+                hotbarCooldown[i].localScale = new Vector3(1f, inv.SelectedHotbar == i + 1 ? left : 0f, 1f);
         }
 
         private readonly AbilitySlotUi[] abilitySlots = new AbilitySlotUi[AbilityBook.SlotCount];
@@ -218,7 +230,7 @@ namespace TFC.Game
                 if (!id.HasValue) continue;
                 var a = config.skills.Ability(id.Value);
                 PixelUi.SetIcon(s.icon, a.Icon);
-                s.icon.color = a.ManaCost > GameSession.Mana.Value ? new Color(0.45f, 0.45f, 0.7f) : Color.white;
+                s.icon.color = GameSession.ManaCost(a) > GameSession.Mana.Value ? new Color(0.45f, 0.45f, 0.7f) : Color.white;
                 s.cooldown.sizeDelta = new Vector2(45, 45 * player.Abilities.CooldownLeft(a.Id));
             }
         }
@@ -414,6 +426,7 @@ namespace TFC.Game
             manaText.text = Loc.F("Mana {0}/{1}", Mathf.FloorToInt(mana.Value), Mathf.FloorToInt(mana.Max));
             shieldFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(player.Abilities.Shield / st.MaxHp), 4);
             UpdateAbilitySlots();
+            UpdateWeaponCooldown();
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             curseIcon.enabled = GameSession.IsCursed;

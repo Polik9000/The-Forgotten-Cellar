@@ -24,6 +24,25 @@ namespace TFC.Game
             return b;
         }
 
+        private Vector3? rest;
+        private float stirred;
+        /// <summary>Hrobník je zaříkává: kosti se třesou a zelenají (0–1).</summary>
+        public void Stir(float progress)
+        {
+            rest = rest ?? transform.position;
+            stirred = Time.time;
+            transform.position = rest.Value + new Vector3(Mathf.Sin(Time.time * 45f) * 0.05f * progress, Mathf.Abs(Mathf.Sin(Time.time * 30f)) * 0.08f * progress, 0f);
+            GetComponent<SpriteRenderer>().color = Color.Lerp(Color.white, new Color(0.5f, 1f, 0.55f), 0.3f + 0.7f * progress);
+        }
+
+        private void Update()
+        {
+            if (!rest.HasValue || Time.time - stirred < 0.1f) return;
+            transform.position = rest.Value;
+            rest = null;
+            GetComponent<SpriteRenderer>().color = Color.white;
+        }
+
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
 

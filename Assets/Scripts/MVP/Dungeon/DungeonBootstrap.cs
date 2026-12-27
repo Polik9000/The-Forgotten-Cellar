@@ -99,9 +99,10 @@ namespace TFC.Game
             else
             {
                 Layout = Escaping
-                    ? FloorGenerator.Generate(run.CurrentFloorSeed, config.escape.minRooms, config.escape.maxRooms, Rooms.templates.Length)
+                    ? FloorGenerator.Generate(run.CurrentFloorSeed, config.escape.minRooms, config.escape.maxRooms, Rooms.templates.Length, extraLinkChance: 0, minStairsDistance: config.escape.stairsDistance)
                     : FloorGenerator.Generate(run.CurrentFloorSeed, templateCount: Rooms.templates.Length, hasWell: FloorCfg.HasWell);
                 Floor = FloorBuilder.Build(Layout, Rooms, null, Escaping);
+                if (Layout.WellRoom != null) BuildWell(Floor.Rooms[Layout.WellRoom.Id]);
                 // střed místnosti leží na středním kříži, který je v každé šabloně volný
                 startPos = World.RoomCenter(Layout.Start.Pos);
             }
@@ -151,7 +152,13 @@ namespace TFC.Game
             else GameEvents.RaiseFloorEntered(run.Floor, IsBossArena);
             GameSession.FloorSnapshot = Snapshot;
             SaveProgress();
+            if (fallHurt <= 0f) return;
+            CameraShake.Kick(0.4f);
+            DamageText.Show(Player.transform.position + Vector3.up * 1.7f, "–" + HudText.Num(Mathf.Round(fallHurt * 10f) / 10f), DamageText.Bad);
+            fallHurt = 0f;
         }
+        /// <summary>Zranění z pádu, které se má ukázat na dalším patře (scéna se mezitím vymění).</summary>
+        private static float fallHurt;
 
         // ---------------- rozehrané patro v uložené hře ----------------
 
@@ -198,7 +205,7 @@ namespace TFC.Game
             p.rooms = Layout.Rooms.Where(r => Map.Memory.IsVisited(r.Id)).Select(r => r.Id).ToArray();
             p.enemies = Enemies.Where(e => e != null && e.Hp > 0).Select(e => new EnemyProgress
             {
-                index = e.SpawnIndex, id = e.Definition.Id, room = e.RoomId, x = e.transform.position.x, y = e.transform.position.y, hp = e.Hp, maxHp = e.MaxHp, revived = e.Revived, alerted = e.IsAlerted,
+                index = e.SpawnIndex, id = e.Definition.Id, room = e.RoomId, x = e.transform.position.x, y = e.transform.position.y, hp = e.Hp, maxHp = e.MaxHp, revived = e.Revived, alerted = e.IsAlerted, asleep = e.IsAsleep,
             }).ToArray();
             p.chests = chestOrder.Select(c => c.chest.openContents()).Select(items => new ChestProgress
             {
@@ -233,11 +240,11 @@ namespace TFC.Game
                 if (Floor.CanStand(at)) Player.Place(at);
                 return;
             }
-            if (Floor.CanStand(at)) Player.Place(at);
+            if (Floor.CanStand(at)) Player.Place(WellBase != null ? WellBase.PushOut(at) : at);
             foreach (var e in Enemies.ToList())
             {
                 var was = System.Array.Find(p.enemies, x => x.index == e.SpawnIndex && x.id == e.Definition.Id);
-                if (was != null) { e.Restore(new Vector2(was.x, was.y), was.hp, was.maxHp, was.revived, was.alerted); continue; }
+                if (was != null) { e.Restore(new Vector2(was.x, was.y), was.hp, was.maxHp, was.revived, was.alerted, was.asleep); continue; }
                 Enemies.Remove(e);
                 e.gameObject.SetActive(false); // hned, Destroy počká až na konec snímku
                 Destroy(e.gameObject);
@@ -282,18 +289,24 @@ namespace TFC.Game
             // při útěku mají sílu patra, kde se hráč otočil, i ve sklepě
             var spec = Escaping ? FloorCfg.ToEscapeSpec(run.Floor, config.escape.minEnemies, config.escape.maxEnemies) : FloorCfg.ToSpec();
             var plan = EnemySpawnPlanner.Plan(Layout, spec, rng);
+            if (Escaping) plan = EnemySpawnPlanner.GuardTheWay(plan, Layout);
             var placed = EnemyPlacement.Place(plan, Floor, new System.Random(run.CurrentFloorSeed + 3), id => byId[id].Behavior == EnemyBehavior.Mimic);
             var roam = RoomArea.ForFloor(Floor, Layout.Start.Id);
+            var sky = RoomArea.ForFloor(Floor, Layout.Start.Id, flying: true);
+            var dreams = new System.Random(run.CurrentFloorSeed + 17); // vlastní generátor, ať se rozložení patra nezmění
             int n = 0;
             foreach (var (entry, pos) in placed)
             {
                 var room = Floor.Rooms[entry.RoomId];
                 var def = byId[entry.EnemyId];
-                var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Area, pos, Player, run.CurrentFloorSeed + n++);
+                bool flies = def.Behavior == EnemyBehavior.Erratic;
+                var e = EnemyController.Create(config, def, entry.Floor, room.Id, flies ? room.Air : room.Area, pos, Player, run.CurrentFloorSeed + n++);
                 e.Dungeon = this;
-                e.Roam = roam;
+                e.Roam = flies ? sky : roam;
+                if (flies) foreach (var sort in e.GetComponentsInChildren<YSort>()) sort.above = 25;
                 e.SpawnIndex = n;
                 if (Escaping) e.Hunt(config.escape.graceSeconds);
+                else if (dreams.NextDouble() < config.sleepChance) e.FallAsleep();
                 Enemies.Add(e);
                 if (def.Behavior == EnemyBehavior.Mimic) chestSpotsTaken.Add(pos);
             }
@@ -466,8 +479,10 @@ namespace TFC.Game
         }
 
         /// <summary>Propadlo: hráč je hned o patro níž.</summary>
-        public void FallDown()
+        /// <param name="hurt">Kolik životů pád vzal; ukáže se až dole.</param>
+        public void FallDown(float hurt)
         {
+            fallHurt = hurt;
             Descend();
             GameSession.Say(Loc.T("The floor gave way! You fell a floor deeper."));
         }
@@ -475,7 +490,9 @@ namespace TFC.Game
         /// <summary>Vylosuje obsah jedné truhly téhle vrstvy a zapamatuje si, jaká výbava už v téhle výpravě padla.</summary>
         private LootResult RollChest()
         {
-            var loot = FloorCfg.Layer.ChestLoot.Create().Roll(GameSession.Rng, AlreadyHaveGear, GameSession.State.Skills.LootLuck.Plus(GameSession.Power(AbilityId.LuckyHand)));
+            var need = GameSession.ChestNeed();
+            var loot = FloorCfg.Layer.ChestLoot.Create().Roll(GameSession.Rng, AlreadyHaveGear, GameSession.State.Skills.LootLuck.Plus(GameSession.Power(AbilityId.LuckyHand)), need);
+            GameSession.ChestRolled(loot.Items);
             foreach (var item in loot.Items) GameSession.State.Run.MarkGearFound(item);
             return new LootResult(loot.Items, DifficultyRules.Amount(loot.Coins, GameSession.Difficulty.CoinGain));
         }
@@ -546,6 +563,20 @@ namespace TFC.Game
             glow.Strong = own > FloorCfg.Layer.SightRadius;
         }
 
+        /// <summary>Studna: spodek je pevný, vršek zprůhlední, když za ním někdo je.</summary>
+        public WellObject WellBase { get; private set; }
+
+        private void BuildWell(RoomInstance room)
+        {
+            var at = AnchorOrCenter(room, RoomAnchorKind.Well);
+            WellBase = WellObject.Create(config, at, this);
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                room.Area.Block(at + new Vector2(dx, 0f));
+                Floor.Solid.Add(BuiltFloor.CellOf(at + new Vector2(dx, 0f)));
+            }
+        }
+
         private void SpawnFeatures()
         {
             if (IsBossArena)
@@ -565,9 +596,7 @@ namespace TFC.Game
 
             if (Layout.WellRoom != null)
             {
-                var w = World.MakeSprite("DungeonWell", config.art.dungeonWell, AnchorOrCenter(Floor.Rooms[Layout.WellRoom.Id], RoomAnchorKind.Well), -30);
-                w.AddComponent<YSort>();
-                Well = w.AddComponent<Interactable>();
+                Well = WellBase.gameObject.AddComponent<Interactable>();
                 Well.radius = 2.0f;
                 Well.prompt = () => GameSession.State.WellSentThisRun >= GameSession.Village.WellSlots(GameSession.State) ? Loc.T("The well is spent") : Loc.T("F: Use the well");
                 Well.onUse = UseWell;
@@ -754,7 +783,7 @@ namespace TFC.Game
         {
             var p = Player.transform.position;
             var target = new Vector3(p.x, p.y, -10);
-            Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, 1f - Mathf.Exp(-CameraSmooth * Time.deltaTime));
+            Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, 1f - Mathf.Exp(-CameraSmooth * Time.deltaTime)) + CameraShake.Offset;
         }
 
         private void LateUpdate()
@@ -774,7 +803,7 @@ namespace TFC.Game
             GameSession.RetryReturn();
             // hlad a jed
             float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.Difficulty.Hunger * GameSession.State.Skills.HungerMultiplier
-                * (1f - GameSession.Power(AbilityId.Endurance)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));
+                * (1f - GameSession.Power(AbilityId.Endurance)) * (1f - GameSession.PrepPower(RunPrep.TrailFood)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));
             if (starve > 0) Player.HurtTrue(starve, "hunger");
             int regen = GameSession.Hunger.Regen(Time.deltaTime, GameSession.PlayerHp < GameSession.Stats.MaxHp);
             if (regen > 0) GameSession.Heal(regen);

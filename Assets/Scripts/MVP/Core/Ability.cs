@@ -57,7 +57,7 @@ namespace TFC.Core
         }
 
         public bool CanEquip(int slot, IAbility ability) =>
-            Has(ability.Id) && ability.Kind != AbilityKind.Passive && (slot == 0 || (ability.Skill == SkillId.Magic && Has(AbilityId.SecondSpell)));
+            Has(ability.Id) && ability.Kind != AbilityKind.Passive && slot >= 0 && slot < SlotCount;
 
         /// <summary>Dá schopnost do slotu. Když už je v tom druhém, prohodí se.</summary>
         public bool Equip(int slot, IAbility ability)

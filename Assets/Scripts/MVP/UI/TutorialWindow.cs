@@ -70,7 +70,7 @@ namespace TFC.Game
             Say(108, Loc.Key("Inventory, abilities, map"));
             Picture(art.mouseRight, KeyX, 122, 11, 13);
             Key(KeyX + 14, 123, 11, "Q");
-            Say(123, Loc.Key("Right button, Q: ability"));
+            Say(123, Loc.Key("Abilities. Change them in K"));
             Keys(138, 20, "Esc");
             Say(138, Loc.Key("Close a window, pause"));
         }

@@ -50,6 +50,9 @@ namespace TFC.Game
         public bool caughtThisVisit;
         public int stolenThisVisit, soldThisVisit;
         public bool giftThisVisit;
+        /// <summary>Přípravy na výpravu (jména RunPrep) a runa na prodej (jméno RuneKind). Starší save je nemá.</summary>
+        public string[] preps = new string[0];
+        public string runeOffer = "";
         /// <summary>Příběh: nalezené deníky, vyslechnuté věty, nejhlubší patro, konec.</summary>
         public string[] diaries = new string[0];
         public string[] heard = new string[0];

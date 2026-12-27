@@ -91,11 +91,18 @@ namespace TFC.Game
             dirty = true;
             panel.SetActive(true);
             GameSession.UiOpen = true;
+            if (!paused && !storage) { resumeScale = Time.timeScale; Time.timeScale = 0f; paused = true; }
             SlotDrops.ActiveChest = this;
         }
 
+        /// <summary>Otevřená truhla v kobce hru zastaví jako pauza; batoh ne.</summary>
+        private bool paused;
+        private float resumeScale = 1f;
+        private void Resume() { if (paused) Time.timeScale = resumeScale; paused = false; }
+
         public void Close()
         {
+            Resume();
             panel.SetActive(false);
             hovered = null;
             UiSlot.CancelDrag();
@@ -106,6 +113,7 @@ namespace TFC.Game
 
         private void OnDestroy()
         {
+            Resume();
             if (subscribedInv != null) subscribedInv.Changed -= MarkDirty;
             if (SlotDrops.ActiveChest == this) SlotDrops.ActiveChest = null;
         }

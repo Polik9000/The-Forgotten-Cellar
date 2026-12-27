@@ -10,8 +10,8 @@ namespace TFC.Game
     {
         [Tooltip("Do uložené hry se zapisuje tohle id, po vydání ho neměň.")]
         [SerializeField] private string id = "thief";
-        [Tooltip("Jméno postavy (Kryštof). Prázdné = zatím ho nemá, ukáže se jen třída.")]
-        [SerializeField] private string displayName = "Kryštof";
+        [Tooltip("Jméno postavy anglicky (Chris, česky Kryštof). Prázdné = zatím ho nemá, ukáže se jen třída.")]
+        [SerializeField] private string displayName = "Chris";
         [SerializeField] private string className = "Thief";
         [Tooltip("Jedna až dvě věty do výběru postavy, anglicky (čeština v CzechTexts).")]
         [SerializeField, TextArea] private string description;
@@ -39,7 +39,7 @@ namespace TFC.Game
 
         public EnemyDefinition Teacher => teacher;
         public string Id => id;
-        public string DisplayName => displayName;
+        public string DisplayName => string.IsNullOrEmpty(displayName) ? "" : Loc.T(displayName);
         public string ClassName => Loc.T(className);
         /// <summary>Jméno třídy jako klíč do překladu (popisek, který se má přeložit i po přepnutí jazyka).</summary>
         public string ClassNameKey => className;

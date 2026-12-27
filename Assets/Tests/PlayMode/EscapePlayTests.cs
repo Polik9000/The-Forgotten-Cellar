@@ -60,7 +60,7 @@ namespace TFC.Tests.PlayMode
                 Assert.AreEqual(step, run.EscapeStep);
                 Assert.AreEqual(6, run.Floor);
                 Assert.AreEqual(layers[step - 1], dg.FloorCfg.Layer.Id);
-                Assert.That(dg.Layout.Rooms.Count, Is.InRange(3, 4));
+                Assert.That(dg.Layout.Rooms.Count, Is.InRange(cfg.escape.minRooms, cfg.escape.maxRooms));
                 Assert.IsEmpty(dg.Chests);
                 Assert.IsEmpty(dg.Traps);
                 Assert.IsNull(dg.Well);
@@ -82,12 +82,15 @@ namespace TFC.Tests.PlayMode
                 float Far(EnemyController e) => Vector2.Distance(e.transform.position, dg.Player.transform.position);
                 var far = dg.Enemies.Where(e => e != null && Far(e) > 8f).ToDictionary(e => e, Far);
                 var closest = new System.Collections.Generic.Dictionary<EnemyController, float>(far);
+                var from = far.Keys.ToDictionary(e => e, e => (Vector2)e.transform.position);
+                var walked = far.Keys.ToDictionary(e => e, e => 0f);
                 for (float until = Time.time + 8f; Time.time < until;)
                 {
                     yield return null;
-                    foreach (var e in far.Keys) if (e != null) closest[e] = Mathf.Min(closest[e], Far(e));
+                    foreach (var e in far.Keys) if (e != null) { closest[e] = Mathf.Min(closest[e], Far(e)); walked[e] = Mathf.Max(walked[e], Vector2.Distance(from[e], e.transform.position)); }
                 }
-                foreach (var e in far.Keys) Assert.Less(closest[e], far[e] - 1f, e.Definition.Id + " se za hráčem nevydal");
+                // kdo je v postranní místnosti, musí nejdřív oklikou pryč
+                foreach (var e in far.Keys) Assert.IsTrue(closest[e] < far[e] - 1f || walked[e] > 4f, e.Definition.Id + " se za hráčem nevydal");
             }
 
             dg.WayUp.onUse();

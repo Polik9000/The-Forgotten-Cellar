@@ -44,10 +44,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e3761a68dd059e04498ad5b1fd22a86e, type: 2}
   - {fileID: 11400000, guid: cbf35b8573ab96d41af3921443cf1efd, type: 2}
   escape:
-    minRooms: 3
-    maxRooms: 4
-    minEnemies: 3
-    maxEnemies: 4
+    minRooms: 4
+    maxRooms: 5
+    stairsDistance: 3
+    minEnemies: 4
+    maxEnemies: 5
     graceSeconds: 1.5
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}
@@ -58,6 +59,8 @@ MonoBehaviour:
   introMinSecondsPerPage: 0.3
   alertMemory: 2.5
   patrolSpeed: 1.2
+  sleepChance: 0.25
+  wakeDistance: 2.8
   patrolPauseMin: 0.6
   patrolPauseMax: 2.2
   art:
@@ -124,6 +127,10 @@ MonoBehaviour:
     telegraphMark: {fileID: 21300000, guid: c3969249c338ce54eafb931ea3391b3d, type: 3}
     tongue: {fileID: 21300000, guid: 048a793b6f6aca344a1832dcca75d245, type: 3}
     skeletonShield: {fileID: 21300000, guid: 1f21c3cb55ac05140bc12d87402f85fd, type: 3}
+    playerShield:
+    - {fileID: 21300000, guid: b2f8ab781b178da439dd6975f4f87066, type: 3}
+    - {fileID: 21300000, guid: fb881aeb69dd4b64a9b0479d94475f31, type: 3}
+    - {fileID: 21300000, guid: 6853dc4b3bd405a4eb549ca876256168, type: 3}
     arrow: {fileID: 21300000, guid: 5891d634bfb5975429ec204fb4b43bbe, type: 3}
     magicBolt: {fileID: 21300000, guid: 483559e92b15c3248b546c7cb2bb741f, type: 3}
     fireball: {fileID: 21300000, guid: c8588badc53ae2a4f9045a59d3719db4, type: 3}

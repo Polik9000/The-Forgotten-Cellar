@@ -52,12 +52,6 @@ namespace TFC.Game
         /// <summary>Mluví sám (učitel): jeho poslední slova patří do rámečku s řečí, ne do hlášky.</summary>
         protected virtual bool Speaks => false;
 
-        /// <summary>Barva při nápřahu: od bílé do červené.</summary>
-        protected void ShowWindup(BossAttack attack)
-        {
-            if (attack.Phase == BossAttackPhase.Windup) Body.Renderer.color = Color.Lerp(Color.white, EnemyController.WindupColor, attack.WindupProgress);
-        }
-
         private void OnBossDied(EnemyController boss)
         {
             if (IsDefeated) return;

@@ -147,8 +147,7 @@ namespace TFC.Game
                 return;
             }
             if (!broken) { Ranged(dt, Body.Config.art.skullBolt); return; }
-            if (strike.Tick(dt, true)) { Body.Renderer.color = Color.white; Fan(Body.Config.art.skullBolt, 3, 16f, 1f); }
-            else ShowWindup(strike);
+            if (strike.Tick(dt, true)) Fan(Body.Config.art.skullBolt, 3, 16f, 1f);
         }
 
         private void BreakArena()

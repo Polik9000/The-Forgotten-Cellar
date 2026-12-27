@@ -20,6 +20,10 @@ namespace TFC.Core
         /// <summary>Platná čísla obtížnosti; null = podle předvolby (starší save).</summary>
         public DifficultyRules Values { get; set; }
         public bool CustomTuning { get; set; }
+        /// <summary>Koupené přípravy na jednu výpravu (nabroušená zbraň, jídlo na cestu…).</summary>
+        public RunPreps Preps { get; } = new RunPreps();
+        /// <summary>Runa, kterou má runotepec od posledního návratu na prodej; null = žádnou.</summary>
+        public RuneKind? RuneOffer { get; set; }
         /// <summary>Statistiky pro ladění.</summary>
         public PlayLog Log { get; } = new PlayLog();
 

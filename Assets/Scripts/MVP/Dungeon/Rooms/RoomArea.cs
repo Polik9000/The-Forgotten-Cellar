@@ -23,6 +23,9 @@ namespace TFC.Game
         public static RoomArea Of(RoomTemplate t, Vector2 origin) =>
             new RoomArea(origin, new RoomGrid(t.size.x, t.size.y, (x, y) => t.obstacles != null && t.obstacles.HasTile(new Vector3Int(x, y, 0))));
 
+        /// <summary>Zastaví dlaždici pod bodem (studna).</summary>
+        public void Block(Vector2 p) => grid.Block(Mathf.FloorToInt(p.x - Rect.xMin), Mathf.FloorToInt(p.y - Rect.yMin));
+
         public bool Contains(Vector2 p) => Rect.Contains(p);
 
         /// <summary>Je dlaždice pod bodem volná (bez překážky a uvnitř mřížky)?</summary>
@@ -32,7 +35,7 @@ namespace TFC.Game
         /// Celé patro pro pronásledování: místnosti (i s okraji, bez překážek) a chodby. Místnost <paramref name="closedRoomId"/>
         /// (startovní) je celá zavřená, tam má hráč kam utéct.
         /// </summary>
-        public static RoomArea ForFloor(BuiltFloor floor, int closedRoomId)
+        public static RoomArea ForFloor(BuiltFloor floor, int closedRoomId, bool flying = false)
         {
             var min = new Vector2Int(int.MaxValue, int.MaxValue);
             var max = new Vector2Int(int.MinValue, int.MinValue);
@@ -47,7 +50,7 @@ namespace TFC.Game
                 var cell = new Vector2Int(min.x + x, min.y + y);
                 var middle = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 foreach (var r in floor.Rooms.Values)
-                    if (r.Area.Contains(middle)) return r.Id == closedRoomId || !r.Area.IsFree(middle);
+                    if (r.Area.Contains(middle)) return r.Id == closedRoomId || !(flying ? r.Air : r.Area).IsFree(middle);
                 return !floor.Passable.Contains(cell); // mimo místnosti jen chodby
             }
             return new RoomArea(min, new RoomGrid(max.x - min.x, max.y - min.y, Blocked));

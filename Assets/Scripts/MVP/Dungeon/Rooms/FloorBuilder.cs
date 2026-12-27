@@ -19,12 +19,15 @@ namespace TFC.Game
         public Rect Interior { get; }
         /// <summary>Kde se tu smí pohybovat nepřátelé (celá místnost bez překážek).</summary>
         public RoomArea Area { get; }
+        /// <summary>Totéž pro toho, kdo létá: studna mu nepřekáží.</summary>
+        public RoomArea Air { get; }
         public PolygonCollider2D PatrolArea => Template.patrolArea;
 
         public RoomInstance(int id, RoomNode node, RoomTemplate template, Vector2 origin)
         {
             Id = id; Node = node; Template = template; Origin = origin;
             Area = RoomArea.Of(template, origin);
+            Air = RoomArea.Of(template, origin);
             var pa = template.patrolArea;
             if (pa != null && pa.points.Length > 0)
             {
@@ -63,6 +66,8 @@ namespace TFC.Game
         public Dictionary<int, RoomInstance> Rooms { get; } = new Dictionary<int, RoomInstance>();
         /// <summary>Průchozí světové buňky: podlaha šablon bez překážek (vč. schodů a použitých dveří) + chodby.</summary>
         public HashSet<Vector2Int> Passable { get; } = new HashSet<Vector2Int>();
+        /// <summary>Dlaždice, na kterých stojí něco pevného (studna). V Passable zůstávají, aby se rozmístění pastí a nepřátel nezměnilo.</summary>
+        public HashSet<Vector2Int> Solid { get; } = new HashSet<Vector2Int>();
         public Transform Root { get; set; }
         public Tilemap Corridors { get; set; }
         public Tilemap Walls { get; set; }

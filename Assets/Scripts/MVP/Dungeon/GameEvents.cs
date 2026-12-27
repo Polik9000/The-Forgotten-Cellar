@@ -63,6 +63,12 @@ namespace TFC.Game
         public static event Action BossReassembled;
         /// <summary>Hráč rozbil urnu Kostěného rytíře.</summary>
         public static event Action UrnBroken;
+        /// <summary>Boss dopadl po skoku.</summary>
+        public static event Action BossLanded;
+        public static void RaiseBossLanded() => BossLanded?.Invoke();
+        /// <summary>Štít hráče: true = praskl, false = jen zastavil ránu.</summary>
+        public static event Action<bool> ShieldStruck;
+        public static void RaiseShieldStruck(bool broke) => ShieldStruck?.Invoke(broke);
         /// <summary>Boss padl (délka boje v sekundách).</summary>
         public static event Action<float> BossDefeated;
 

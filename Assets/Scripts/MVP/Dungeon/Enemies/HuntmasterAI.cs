@@ -65,7 +65,7 @@ namespace TFC.Game
                 yield return 0f;
             }
             Hide(false);
-            Tint = EnemyController.WindupColor;
+            Body.View.WindUp(Body.DirToPlayer, 0.55f);
             yield return 0.55f;
             Fan(Body.Config.art.arrow, 3, 9f, 1f);
             yield return 0.3f;
@@ -73,9 +73,9 @@ namespace TFC.Game
 
         private IEnumerator<float> Volley()
         {
-            Tint = EnemyController.WindupColor;
             for (int i = 0; i < (SecondPhase ? 3 : 2); i++)
             {
+                Body.View.WindUp(Body.DirToPlayer, 0.6f);
                 yield return 0.6f;
                 Fan(Body.Config.art.arrow, 5, 16f, 0.9f);
             }

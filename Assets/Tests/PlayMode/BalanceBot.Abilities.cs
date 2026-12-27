@@ -17,7 +17,7 @@ namespace TFC.Tests.PlayMode
         private bool Ready(AbilityId id)
         {
             var a = config.skills.Ability(id);
-            return GameSession.State.Abilities.Slot(0) == id && P.Abilities.CooldownLeft(id) <= 0 && GameSession.Mana.Value >= a.ManaCost;
+            return GameSession.State.Abilities.Slot(0) == id && P.Abilities.CooldownLeft(id) <= 0 && GameSession.Mana.Value >= GameSession.ManaCost(a);
         }
 
         /// <summary>Uhnout rychle: úskok jde směrem pohybu, odskok od nejbližšího nepřítele.</summary>
@@ -36,7 +36,8 @@ namespace TFC.Tests.PlayMode
             if (near == null) return;
             float d = Vector2.Distance(pos, near.Position) - near.ExtraReach;
             foreach (var (id, range) in new[] { (AbilityId.Fireball, 6f), (AbilityId.ChainLightning, 5.5f), (AbilityId.PiercingShot, 6f), (AbilityId.HeavyStrike, 1.4f), (AbilityId.Spin, 1.4f), (AbilityId.ShieldBash, 1.4f) })
-                if (d < range && Ready(id) && !(saveMana && config.skills.Ability(id).ManaCost > 0)) input.Ability();
+                if (d < range && Ready(id) && !(id == AbilityId.HeavyStrike && style == MotherStyle.Heavy && !HeavyFits(near)) && !(saveMana && config.skills.Ability(id).ManaCost > 0)) input.Ability();
+            if (style == MotherStyle.Shield) { HoldTheShield(near as EnemyController, d); return; }
             if (careful && GameSession.State.Abilities.Slot(0) == AbilityId.Block && near is EnemyController e)
                 input.HoldAbility = Swinging(e) && d < ContactRange(e) + 0.6f && Noticed(e);
         }
@@ -54,13 +55,13 @@ namespace TFC.Tests.PlayMode
                 ? P.Abilities.Shield <= 0 && hp < max * 0.7f && Hittables.Nearest(pos, 7f, h => !LineOfSight.Blocked(pos, h.Position)) != null
                 : id == AbilityId.Heal && hp < max * 0.5f && !GameSession.IsCursed;
             if (!want || P.Abilities.CooldownLeft(id) > 0) return false;
-            if (GameSession.Mana.Value < config.skills.Ability(id).ManaCost) { saveMana = true; return false; }
+            if (GameSession.Mana.Value < GameSession.ManaCost(config.skills.Ability(id))) { saveMana = true; return false; }
             input.Spell();
             return true;
         }
 
         /// <summary>Úder golema do země kryt nezastaví, z toho se musí odejít.</summary>
-        private static bool Swinging(EnemyController e) => e.Brain.IsWindingUp && !(e.Brain is GolemAI);
+        private static bool Swinging(EnemyController e) => e.IsWindingUp && !(e.Brain is GolemAI);
 
         /// <summary>all = všechno užitečné i s opravami, none = nic se neučí a neopravuje, class = jen od specialisty své třídy.</summary>
         private enum Upgrades { All, None, Class }
@@ -101,8 +102,7 @@ namespace TFC.Tests.PlayMode
             foreach (var a in offered.Where(a => !a.RaisesCap && a.Kind == AbilityKind.Passive && (own.Contains(a.Teacher) || a.Teacher == SpecialistId.Priest
                 || a.Skill == main || a.Skill == SkillId.Defense || a.Skill == SkillId.Walking)).OrderBy(a => a.Price)) GameSession.Learn(a);
             // druhé kouzlo jde dát na klávesu až po SecondSpell; ostatní aktivní schopnosti by bot neměl kam dát
-            if (state.Abilities.Has(AbilityId.SecondSpell))
-                foreach (var id in new[] { AbilityId.MagicShield, AbilityId.Heal })
+            foreach (var id in new[] { AbilityId.MagicShield, AbilityId.Heal })
                     if (own.Contains(config.skills.Ability(id).Teacher)) GameSession.Learn(config.skills.Ability(id));
             EquipSecondSpell();
             return false;
@@ -112,7 +112,6 @@ namespace TFC.Tests.PlayMode
         private void EquipSecondSpell()
         {
             var book = GameSession.State.Abilities;
-            if (!book.Has(AbilityId.SecondSpell)) return;
             foreach (var id in new[] { AbilityId.MagicShield, AbilityId.Heal })
                 if (book.Has(id)) { book.Equip(1, config.skills.Ability(id)); return; }
         }

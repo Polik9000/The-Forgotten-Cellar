@@ -22,11 +22,27 @@ namespace TFC.Core
             cooldown = shotCooldown;
         }
 
-        public KiteMove Decide(float distanceToPlayer)
+        /// <summary>O kolik za hranici dojde, než se zastaví, a jak dlouho musí hráče vidět, aby už neobcházel (s).</summary>
+        private const float Settle = 0.7f, SeeTime = 0.3f;
+        private KiteMove move = KiteMove.Hold;
+        private float seen;
+
+        /// <summary>
+        /// Kam jít. Co začne, to dokončí s rezervou: kdyby se rozhodoval každý snímek znovu, na hranici odstupu nebo u rohu by cukal
+        /// sem a tam.
+        /// </summary>
+        /// <param name="hidden">Hráč je za zdí.</param>
+        /// <param name="cornered">Dalším couváním by hráče ztratil z očí: radši zůstane stát.</param>
+        public KiteMove Decide(float distanceToPlayer, bool hidden = false, bool cornered = false, float dt = 0f)
         {
-            if (distanceToPlayer < MinRange) return KiteMove.Retreat;
-            if (distanceToPlayer > MaxRange) return KiteMove.Approach;
-            return KiteMove.Hold;
+            seen = hidden ? 0f : seen + dt;
+            if (hidden) return move = KiteMove.Approach;
+            float settle = Math.Min(Settle, (MaxRange - MinRange) * 0.4f);
+            if (move == KiteMove.Retreat && distanceToPlayer >= MinRange + settle) move = KiteMove.Hold;
+            else if (move == KiteMove.Approach && distanceToPlayer <= MaxRange - settle && (seen >= SeeTime || distanceToPlayer < MinRange)) move = KiteMove.Hold;
+            if (distanceToPlayer > MaxRange) move = KiteMove.Approach;
+            else if (move == KiteMove.Hold && distanceToPlayer < MinRange) move = KiteMove.Retreat;
+            return move == KiteMove.Retreat && cornered ? KiteMove.Hold : move;
         }
 
         /// <summary>Posune čas. Vrací true, když má pavouk právě teď vystřelit.</summary>

@@ -96,7 +96,7 @@ namespace TFC.EditorTools
             A(AbilityId.Lockpick, "Lockpick", "Opens locked chests. They hold more than the others.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 6, 30, false, 0, 0, 1, 0, 0);
             A(AbilityId.Light, "Light", "A bright glow around you. Shadows cannot stand it.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 15, false, 4, 1, 0, 45, 6);
             A(AbilityId.Pickpocket, "Pickpocket", "Stealing from Martin works much more often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 4, 20, false, 0, 0, 0.2f, 0, 0);
-            A(AbilityId.HeavyStrike, "Heavy Strike", "A slow swing that hits very hard.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 10, 30, true, 0, 3, 2.8f, 0.4f, 0.3f);
+            A(AbilityId.HeavyStrike, "Heavy Strike", "Hits very hard and stops an attack in its windup. Miss, and you stagger.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 10, 30, true, 0, 3, 3.2f, 0.25f, 0.3f);
             A(AbilityId.Spin, "Spin", "Hits everyone around you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 20, 110, true, 0, 4, 1.9f, 0, 0.5f);
             A(AbilityId.Bleeding, "Bleeding", "Some of your hits leave a bleeding wound.", AbilityKind.Passive, SkillId.Melee, SpecialistId.Knight, 3, 18, false, 0, 0, 0.3f, 0, 0.25f);
             A(AbilityId.ShieldBash, "Shield Bash", "Stuns whoever stands in front of you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 5, 25, false, 0, 4, 0.8f, 1.2f, 1.8f);
@@ -109,7 +109,7 @@ namespace TFC.EditorTools
             A(AbilityId.LayTrap, "Lay Trap", "A snare that wounds and holds the first one to step in.", AbilityKind.Press, SkillId.Ranged, SpecialistId.Archer, 5, 25, false, 0, 5, 2, 2, 2);
             A(AbilityId.PoisonArrows, "Poison Arrows", "Some of your arrows are poisoned.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 7, 30, false, 0, 0, 0.35f, 0, 0.3f);
             A(AbilityId.DoubleShot, "Double Shot", "Sometimes you loose two arrows at once.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 8, 35, false, 0, 0, 0.25f, 0, 0);
-            A(AbilityId.SecondSpell, "Second Spell", "Keep a second spell ready on its own button.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 10, 30, true, 0, 0, 1, 0, 0);
+            A(AbilityId.SecondSpell, "Thrifty Magic", "Your spells cost a quarter less mana.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 10, 30, true, 0, 0, 0.25f, 0, 0);
             A(AbilityId.ChargedSpell, "Charged Spell", "After a pause, your next spell is much stronger.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 20, 110, true, 0, 0, 0.6f, 4, 0);
             A(AbilityId.Cooking, "Cooking", "Raw meat is cooked before you eat it. It never makes you sick.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 2, 15, false, 2, 0, 1, 0, 0);
             A(AbilityId.Fireball, "Fireball", "Explodes and sets monsters on fire.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 20, false, 5, 1, 1.65f, 0.25f, 7);
@@ -117,7 +117,7 @@ namespace TFC.EditorTools
             A(AbilityId.IceTrap, "Ice Trap", "Freezes the ground. Whoever steps in is hurt and slowed.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 6, 28, false, 6, 3, 1.6f, 0.5f, 1.8f);
             A(AbilityId.ChainLightning, "Chain Lightning", "Jumps from one monster to the next.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 8, 35, false, 7, 2, 1.7f, 4, 6);
             A(AbilityId.MagicShield, "Magic Shield", "Takes the next blows instead of you.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 7, 30, false, 10, 8, 8, 10, 0);
-            A(AbilityId.Block, "Block", "Hold (tap on a phone): softens front hits, but you walk slowly.", AbilityKind.Hold, SkillId.Defense, SpecialistId.Knight, 10, 30, true, 0, 0, 0.8f, 0.35f, 0.5f);
+            A(AbilityId.Block, "Block", "Hold (tap on a phone): softens front hits, but you walk slowly. The shield can break.", AbilityKind.Hold, SkillId.Defense, SpecialistId.Knight, 10, 30, true, 0, 0, 0.8f, 0.35f, 0.5f);
             A(AbilityId.LastStand, "Last Stand", "Once per floor, a deadly blow leaves you alive.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 20, 110, true, 0, 0, 1, 0, 0);
             A(AbilityId.Regeneration, "Regeneration", "You slowly heal in the dungeon.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 4, 25, false, 0, 0, 1, 14, 0);
             A(AbilityId.PoisonResistance, "Poison Resistance", "Poison hurts you half as much.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 5, 25, false, 0, 0, 0.5f, 0, 0);
@@ -167,11 +167,11 @@ namespace TFC.EditorTools
 
             var shop = AssetKit.Load<ShopConfig>("Assets/Data/ShopConfig.asset");
             // zbraně neprodává Martin, ale specialisté (pořadí SpecialistId: stopař, překupník, rytíř, lukostřelec, mág, kněz)
-            if (!shop.Weapons.Any()) AssetKit.Set(shop, ("specialistWeapons", new[] { null, null, Item("HandAxe"), huntingBow, oakStaff, null }));
+            if (!shop.Weapons.Any()) AssetKit.Set(shop, ("specialistWeapons", new[] { null, Item("Dagger"), Item("HandAxe"), huntingBow, oakStaff, null }));
             var crypt = AssetKit.Load<LootTableDefinition>(Loot + "CryptLoot.asset");
             if (!crypt.Pool.Contains(elvenBow)) AssetKit.Set(crypt, ("pool", crypt.Pool.Concat(new[] { elvenBow, elvenStaff }).ToArray()));
 
-            AssetKit.Ensure<PlayerDefinition>(Characters + "Mage.asset", ("id", "mage"), ("displayName", "Kuba"), ("className", "Mage"),
+            AssetKit.Ensure<PlayerDefinition>(Characters + "Mage.asset", ("id", "mage"), ("displayName", "Jake"), ("className", "Mage"),
                 ("description", "Weak body, strong spells. Starts with a staff, Fireball and Cooking."), ("maxHp", 17), ("moveSpeed", 4.75f), ("baseDefense", 0), ("baseMana", 20), ("weapon", WeaponKind.Staff),
                 ("spriteRight", Sprite(Art + "mag/R.png")), ("spriteLeft", Sprite(Art + "mag/L.png")), ("startingItems", new[] { oldStaff }),
                 ("startingAbilities", new[] { Ability(AbilityId.Fireball), Ability(AbilityId.Cooking) }),
@@ -238,7 +238,7 @@ namespace TFC.EditorTools
         private static void BuildCryptEnemies()
         {
             var soldier = CryptEnemy("SkeletonSoldier", "skeleton_soldier", "Skeleton Soldier", EnemyBehavior.Shielded, ("maxHp", 10), ("dmg", 3.6f), ("xp", 5), ("speed", 2.2f),
-                ("attackSpeed", 1.4f), ("attackRange", 0.6f), ("chaseRange", 9), ("attackWindup", 0.5f), ("shieldHp", 4), ("shieldArc", 140), ("turnSpeed", 90), ("packMax", 2), ("leavesBones", true));
+                ("attackSpeed", 1.4f), ("attackRange", 0.6f), ("chaseRange", 9), ("attackWindup", 0.6f), ("shieldHp", 4), ("shieldArc", 140), ("turnSpeed", 90), ("packMax", 2), ("leavesBones", true));
             var archer = CryptEnemy("SkeletonArcher", "skeleton_archer", "Skeleton Archer", EnemyBehavior.Archer, ("maxHp", 6), ("dmg", 3), ("xp", 5), ("speed", 2),
                 ("attackSpeed", 2), ("attackRange", 0.3f), ("chaseRange", 11), ("attackWindup", 0.7f), ("keepDistanceMin", 3.5f), ("keepDistanceMax", 7), ("shotCooldown", 1.8f), ("shotSpeed", 9), ("leavesBones", true));
             var small = CryptEnemy("SmallSlime", "small_slime", "Small Slime", EnemyBehavior.Pack, ("maxHp", 4), ("dmg", 1.2f), ("xp", 1), ("speed", 3.2f),
@@ -253,7 +253,7 @@ namespace TFC.EditorTools
             CryptEnemy("Mimic", "mimic", "Mimic", EnemyBehavior.Mimic, ("maxHp", 14), ("dmg", 4.4f), ("xp", 8), ("speed", 3.4f),
                 ("attackSpeed", 1.2f), ("attackRange", 0.3f), ("chaseRange", 14), ("ambushRange", 1.2f), ("maxPerFloor", 1));
             CryptEnemy("BoneKnight", "bone_knight", "Bone Knight", EnemyBehavior.BoneKnight, ("maxHp", 500), ("dmg", 13.5f), ("xp", 80), ("speed", 1.8f), ("scalesWithFloor", false),
-                ("attackSpeed", 1.8f), ("attackRange", 1.5f), ("chaseRange", 14), ("bodyRadius", 1), ("attackWindup", 0.7f),
+                ("attackSpeed", 1.8f), ("attackRange", 1.5f), ("chaseRange", 14), ("bodyRadius", 1), ("attackWindup", 0.85f),
                 ("telegraphTime", 0.8f), ("chargeDuration", 1), ("stunTime", 1.5f), ("idleTime", 5), ("chargeSpeed", 10), ("aimLockTime", 0.35f), ("chargeDistance", 3.5f),
                 ("reviveTime", 6), ("reviveHpFraction", 0.5f), ("urnHp", 8));
         }

@@ -42,3 +42,4 @@ MonoBehaviour:
   - 0.14
   insertPrice: 5
   extractPrice: 10
+  sellPrice: 60

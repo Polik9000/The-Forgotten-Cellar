@@ -74,6 +74,18 @@ namespace TFC.Core
             return RuneResult.Ok;
         }
 
+        /// <summary>Prodá runu, kterou má zrovna na skladě. Drahá je schválně: runy se mají hledat v kobce.</summary>
+        public RuneResult Buy(GameState state, int price)
+        {
+            if (state.IsOnRun) return RuneResult.NotInVillage;
+            if (!state.RuneOffer.HasValue) return RuneResult.InvalidSlot;
+            if (state.Coins < price) return RuneResult.NotEnoughCoins;
+            if (!state.Inventory.TryTake(itemOf(new Rune(state.RuneOffer.Value, 1)))) return RuneResult.InventoryFull;
+            state.Coins -= price;
+            state.RuneOffer = null;
+            return RuneResult.Ok;
+        }
+
         private static void Replace(Inventory inventory, SlotRef slot, IReadOnlyList<Rune> runes)
         {
             var item = inventory.Remove(slot);

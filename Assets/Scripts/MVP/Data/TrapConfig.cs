@@ -21,7 +21,8 @@ namespace TFC.Game
         [Header("Propadlo")]
         [Tooltip("Jak dlouho na něm jde stát, než se probourá (s).")]
         public float pitDelay = 0.45f;
-        public float pitDamage = 4f;
+        [Tooltip("Jaký díl plných životů vezme pád; brnění nepomůže.")]
+        [Range(0f, 1f)] public float pitShare = 0.12f;
         [Header("Rozmístění")]
         [Tooltip("Nejmenší vzdálenost mezi pastmi, od truhel, schodů a dveří (dlaždice).")]
         public float spacing = 3f;

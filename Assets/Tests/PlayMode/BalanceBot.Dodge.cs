@@ -67,7 +67,7 @@ namespace TFC.Tests.PlayMode
                 if (dogRuns && d < 6f && Noticed(e)) { Escape(); return Move(SideStep(pos, at)); }
                 // jazyk ropuchy: zmizet z dosahu, nebo dojít až k ní
                 if (e.Brain is ToadAI toad && toad.Committed && Noticed(e)) { Escape(); return Move(d < e.Definition.TongueRange * 0.5f ? (at - pos).normalized : FleeDir(pos, at)); }
-                if (e.Brain.IsWindingUp && !(e.Brain is GolemAI) && d < ContactRange(e) + 0.4f && Noticed(e) && !input.HoldAbility) { Escape(); return Move(FleeDir(pos, at)); }
+                if (e.IsWindingUp && !(e.Brain is GolemAI) && d < ContactRange(e) + 0.4f && Noticed(e) && !input.HoldAbility) { Escape(); return Move(FleeDir(pos, at)); }
                 if (d < closest) { closest = d; close = e; }
             }
             if (!kite || Novice || close == null || closest >= (Ranged ? 3f : ContactRange(close) + 0.05f)) return false;
@@ -151,6 +151,7 @@ namespace TFC.Tests.PlayMode
                 walkableOf = dg;
                 walkable.Clear();
                 walkable.UnionWith(dg.Floor.Passable);
+                walkable.ExceptWith(dg.Floor.Solid);
                 foreach (var t in dg.Traps) if (!(t is DartTrap)) walkable.Remove(BuiltFloor.CellOf(t.Position));
                 return walkable;
             }

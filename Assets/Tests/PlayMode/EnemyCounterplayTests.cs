@@ -111,6 +111,8 @@ namespace TFC.Tests.PlayMode
             Assert.AreSame(bread, inv.Get(SlotRef.Hotbar(1)));
             GameSession.Hunger.Tick(150f, 1f); // 100 → 50
             float full = toad.Hp;
+            for (int i = 0; i < 60 && !toad.IsAlerted; i++) yield return null; // do zad by dýka brala trojnásobek
+            Assert.IsTrue(toad.IsAlerted);
 
             input.Attack();
             yield return null; yield return null;

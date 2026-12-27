@@ -228,6 +228,7 @@ namespace TFC.EditorTools
                 chestClosed = S(t + "Truhla_Zavrena.png"), chestOpen = S(t + "Truhla_Otevrena.png"), coin = S(t + "Items/Coin.png"),
                 webProjectile = S(t + "Nepřátelé/WebProjectile.png"), webZone = S(t + "Nepřátelé/WebZone.png"),
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
+                playerShield = Enumerable.Range(0, 3).Select(n => S(t + "MVP/PlayerShield" + n + ".png")).ToArray(),
                 skeletonShield = S(t + "Nepřátelé/SkeletonShield.png"), arrow = S(t + "Nepřátelé/Arrow.png"), bones = S(t + "Nepřátelé/Bones.png"),
                 urn = S(t + "Nepřátelé/Urn.png"), urnBroken = S(t + "Nepřátelé/Urn_Broken.png"),
                 villageBackground = S(t + "Village/VillageBackground.png"), villageWell = S(t + "Village/VillageWell.png"),

@@ -35,7 +35,8 @@ namespace TFC.Tests
             Assert.AreSame(TestState.Item("HandAxe"), cfg.WeaponOf(SpecialistId.Knight));
             Assert.AreSame(TestState.Item("HuntingBow"), cfg.WeaponOf(SpecialistId.Archer));
             Assert.AreSame(TestState.Item("OakStaff"), cfg.WeaponOf(SpecialistId.Mage));
-            foreach (var who in new[] { SpecialistId.Tracker, SpecialistId.Fence, SpecialistId.Priest }) Assert.IsNull(cfg.WeaponOf(who), who.ToString());
+            foreach (var who in new[] { SpecialistId.Tracker, SpecialistId.Priest }) Assert.IsNull(cfg.WeaponOf(who), who.ToString());
+            Assert.AreSame(TestState.Item("Dagger"), cfg.WeaponOf(SpecialistId.Fence));
             Assert.AreEqual(60, cfg.ForeignWeaponPrice);
             foreach (var w in cfg.Weapons) Assert.AreEqual(40, w.BuyPrice, w.Id);
         }

@@ -39,7 +39,7 @@ namespace TFC.Tests
             var b = Load("MotherOfSpiders");
             Assert.AreEqual(1.0f, b.BodyRadius, 1e-6f);
             Assert.AreEqual(1.2f, b.AttackRange, 1e-6f);
-            Assert.AreEqual(0.6f, b.AttackWindup, 1e-6f);
+            Assert.AreEqual(0.8f, b.AttackWindup, 1e-6f);
             Assert.AreEqual(6, b.MaxWebZones);
             Assert.AreEqual(1.2f, b.WebZoneRadius, 1e-6f);
             Assert.IsNotNull(b.EggSprite);
