@@ -1,4 +1,4 @@
-# The Forgotten Cellar 2: koncept a MVP
+# The Forgotten Cellar: koncept a MVP
 
 Verze z 18. 10. 2026. Část A je celá vize hry, část B je první hratelná verze (MVP), která má ověřit, jestli hra baví. Tento dokument nahrazuje všechny dřívější pracovní soubory.
 

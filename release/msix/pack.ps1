@@ -14,7 +14,7 @@ param(
   [string]$MakeAppx = ''
 )
 $ErrorActionPreference = 'Stop'
-if (-not (Test-Path "$Build/TheForgottenCellar2.exe")) { throw "V $Build není hra, nejdřív ji sestav." }
+if (-not (Test-Path "$Build/TheForgottenCellar.exe")) { throw "V $Build není hra, nejdřív ji sestav." }
 if (-not $MakeAppx) {
   $MakeAppx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue |
     Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1 -ExpandProperty FullName
@@ -32,7 +32,7 @@ $values = @{ IDENTITY_NAME = $IdentityName; PUBLISHER = $Publisher; PUBLISHER_NA
 foreach ($k in $values.Keys) { $xml = $xml.Replace("{$k}", [Security.SecurityElement]::Escape($values[$k])) }
 [IO.File]::WriteAllText((Join-Path (Resolve-Path $stage) 'AppxManifest.xml'), $xml)
 
-$msix = Join-Path $OutDir "TheForgottenCellar2_${Version}.0_x64.msix"
+$msix = Join-Path $OutDir "TheForgottenCellar_${Version}.0_x64.msix"
 & $MakeAppx pack /o /h SHA256 /d $stage /p $msix
 if ($LASTEXITCODE -ne 0) { throw "makeappx skončil s chybou $LASTEXITCODE" }
 Remove-Item $stage -Recurse -Force

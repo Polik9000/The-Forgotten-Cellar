@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Projekt
-The Forgotten Cellar 2: pixel-art extraction roguelite v Unity 2D (pokračování The Forgotten Cellar). Hra umí anglicky a česky (přepínač v nastavení), dokumentace a komentáře jsou česky.
+The Forgotten Cellar: pixel-art extraction roguelite v Unity 2D (pokračování první hry). Hra umí anglicky a česky (přepínač v nastavení), dokumentace a komentáře jsou česky.
 
 - **Zdroj pravdy:** [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md). Část A je celá hra, část B bylo MVP (hotové). Od 23. 12. 2026 se dělá **plná hra podle části A** kromě A10. Čísla z B3 platí dál, čísla, která dokument neuvádí, jsou předběžná v assetech a vypsaná v BLOCKED.md.
 - **Plán:** [`TODO.md`](TODO.md). Pracuj položku po položce v daném pořadí, nezačínej položku s nehotovými závislostmi. Hotovou položku odškrtni až po splnění všech kritérií „Hotovo když“.

@@ -20,7 +20,7 @@
     <Resource Language="cs-cz" />
   </Resources>
   <Applications>
-    <Application Id="Game" Executable="TheForgottenCellar2.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
+    <Application Id="Game" Executable="TheForgottenCellar.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
       <uap:VisualElements DisplayName="{DISPLAY_NAME}" Description="{DISPLAY_NAME}" BackgroundColor="#141414"
         Square150x150Logo="Images\Square150x150Logo.png" Square44x44Logo="Images\Square44x44Logo.png" />
     </Application>

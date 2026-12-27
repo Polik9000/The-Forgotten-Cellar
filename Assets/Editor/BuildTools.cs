@@ -14,7 +14,7 @@ namespace TFC.EditorTools
     public static class BuildTools
     {
         public const string OutDir = "Builds/Windows";
-        public const string ExeName = "TheForgottenCellar2.exe";
+        public const string ExeName = "TheForgottenCellar.exe";
 
         [MenuItem("TFC/Build/Windows playtest (Development)")]
         public static void BuildPlaytest() => Build(true);
@@ -26,7 +26,7 @@ namespace TFC.EditorTools
         [MenuItem("TFC/Build/Windows release")]
         public static void BuildRelease() => Build(false);
 
-        public const string ApkPath = "Builds/Android/TheForgottenCellar2.apk";
+        public const string ApkPath = "Builds/Android/TheForgottenCellar.apk";
         private const string AndroidId = "com.mathe.theforgottencellar2";
 
         /// <summary>

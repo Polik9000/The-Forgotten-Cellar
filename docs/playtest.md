@@ -4,7 +4,7 @@ Testuješ **The Forgotten Cellar**, pixel-art extraction roguelite. Hra umí če
 
 ## 1. Spuštění
 1. Rozbal ZIP, který ti poslal Tobias, kamkoli (třeba na plochu). Hra nepotřebuje instalaci ani Unity.
-2. Spusť `TheForgottenCellar2.exe`.
+2. Spusť `TheForgottenCellar.exe`.
 3. Když Windows ukáže modré okno „Systém Windows ochránil váš počítač“, klikni na **Další informace → Přesto spustit**. Hra není podepsaná, to je u testovacích verzí normální.
    Pokud máš zapnuté **Smart App Control** (Windows 11), nepodepsanou hru zablokuje úplně a „Přesto spustit“ nenabídne. Pak napiš Tobiasovi. Smart App Control kvůli testu nevypínej, protože ho nejde zapnout zpátky bez přeinstalace Windows.
 4. Hra běží přes celou obrazovku, okno se zapne v **Nastavení**. Ukončíš ji v hlavním menu tlačítkem **Konec** (ze hry přes Esc), nebo **Alt+F4**.
@@ -81,5 +81,5 @@ Pošli Tobiasovi zprávu s tímhle (stačí v bodech):
 ## 5. Pro Tobiase: jak build připravit
 1. V Unity spusť menu **TFC/Build/Windows playtest (Development)**. Výsledek je v `Builds/Windows/` (složka je v `.gitignore`).
    Z příkazové řádky (Unity zavřené): `Unity.exe -batchmode -quit -projectPath . -executeMethod TFC.EditorTools.BuildTools.BuildPlaytest -logFile build.log`
-2. Složku `Builds/Windows/` zabal do ZIPu **bez** podsložky `*_BurstDebugInformation_DoNotShip` a pošli testerům. Než ZIP pošleš, hru aspoň jednou spusť sám: zástupce na plochu vytvoří `tools/launcher/create-shortcut.ps1` a spouští vždy poslední build. **Ikonu, jméno ani verzi hry teď neměň:** Windows (Smart App Control) nepodepsané `TheForgottenCellar2.exe` v noci na 22. 12. blokovaly a pustily ho až o pár hodin později. Nejspíš rozhodují podle otisku souboru, takže změněné exe by mohly zase zablokovat. Změny ve hře samotné nevadí, ty jsou v `TheForgottenCellar2_Data`.
+2. Složku `Builds/Windows/` zabal do ZIPu **bez** podsložky `*_BurstDebugInformation_DoNotShip` a pošli testerům. Než ZIP pošleš, hru aspoň jednou spusť sám: zástupce na plochu vytvoří `tools/launcher/create-shortcut.ps1` a spouští vždy poslední build. **Ikonu, jméno ani verzi hry teď neměň:** Windows (Smart App Control) nepodepsané `TheForgottenCellar.exe` v noci na 22. 12. blokovaly a pustily ho až o pár hodin později. Nejspíš rozhodují podle otisku souboru, takže změněné exe by mohly zase zablokovat. Změny ve hře samotné nevadí, ty jsou v `TheForgottenCellar_Data`.
 3. Výsledky zapisuj do nového souboru `docs/playtest-log.md` (zatím neexistuje, TODO 15): 3–5 testerů, medián délky výpravy k bossovi má být 12–15 minut.

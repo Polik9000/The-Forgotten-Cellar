@@ -91,7 +91,7 @@ jobs:
           allowDirtyBuild: true
       - name: Vyhodit ladicí soubory
         run: |
-          test -f Builds/Windows/TheForgottenCellar2.exe
+          test -f Builds/Windows/TheForgottenCellar.exe
           sudo rm -rf Builds/Windows/*DoNotShip* Builds/Windows/*DontShipItWithYourGame* Builds/Windows/DirectML.Debug.dll
       - uses: actions/upload-artifact@v7
         with:

@@ -4,7 +4,7 @@ Větev `overnight/2026-12-24` (z `feature/plna-hra`), jen lokální commity. Nic
 
 **Výsledek**
 - **Vyvážení je hotové:** na Medium dohraje hru každá třída a stát u bosse nestačí. Měřil to bot, ne člověk.
-- **Mobil:** APK je hotové (65 MB, `Builds/Android/TheForgottenCellar2.apk`), jen na šířku, a běží v emulátoru. Dřívější verze běží na Tobiasově telefonu.
+- **Mobil:** APK je hotové (65 MB, `Builds/Android/TheForgottenCellar.apk`), jen na šířku, a běží v emulátoru. Dřívější verze běží na Tobiasově telefonu.
 - **Koncept:** žádná celá část A1–A9 nechybí, pár menších věcí jsem doplnil. Na GitHubu nejsou žádná issues.
 - **Vydání:** workflow, balíček pro Microsoft Store, texty, obrázky a trailer jsou připravené. Začni v `release/README.md`.
 - **Steam se platí** (100 USD za hru), takže pro něj nic připravené není. itch.io a Microsoft Store jsou zdarma.
@@ -33,7 +33,7 @@ Tvoje vlastní změny v `ProjectSettings.asset` a `The-Forgotten-Cellar.slnx` js
 | Kampaně bota na Medium | 13 ze 13 dohráno (zloděj, rytíř, mág 3 ze 3, lukostřelec 4 ze 4) |
 | Kampaně na Easy / Hard | 8 z 8 / 0 ze 7, bot tam došel na patro 12–13 |
 | Stání u bosse | 0 výher ze 100, s uhýbáním 100 ze 100 |
-| Windows build | prošel, `TheForgottenCellar2.exe` má stejný otisk jako dřív |
+| Windows build | prošel, `TheForgottenCellar.exe` má stejný otisk jako dřív |
 | Balíček MSIX | zabalil se lokálně se zkušebními údaji, do Store se neposílal |
 | Trailer | 58 s, 1920×1080, zvuk v každé vteřině; `Builds/Promo/trailer.mp4` (není v gitu) |
 | Android | emulátor Pixel 7, Android 16: menu, výběr postavy, intro, dvorek, vesnice, barák, inventář, sestup do sklepa, útok, kouzlo, pauza a návrat z pozadí fungují, žádná chyba v logu, 289 MB paměti. **Nezkoušel jsem** souboj s nepřítelem, truhlu ani plynulost |

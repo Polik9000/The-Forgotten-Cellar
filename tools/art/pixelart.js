@@ -1,4 +1,4 @@
-// Generátor placeholder pixel artu pro MVP (The Forgotten Cellar 2).
+// Generátor placeholder pixel artu pro MVP (The Forgotten Cellar).
 // Spuštění z kořene repa:  node tools/art/pixelart.js
 // Výstup: PNG do Assets/Textury/... (názvy a složky podle docs/art-brief.md), tools/art/manifest.json
 // a kontaktní listy v tools/art/preview/. Existující PNG, která generátor nevytvořil, se NIKDY nepřepisují.
