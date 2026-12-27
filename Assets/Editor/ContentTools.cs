@@ -117,7 +117,7 @@ namespace TFC.EditorTools
             A(AbilityId.IceTrap, "Ice Trap", "Freezes the ground. Whoever steps in is hurt and slowed.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 6, 28, false, 6, 3, 1.6f, 0.5f, 1.8f);
             A(AbilityId.ChainLightning, "Chain Lightning", "Jumps from one monster to the next.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 8, 35, false, 7, 2, 1.7f, 4, 6);
             A(AbilityId.MagicShield, "Magic Shield", "Takes the next blows instead of you.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 7, 30, false, 10, 8, 8, 10, 0);
-            A(AbilityId.Block, "Block", "Stops most of a blow from the front. You walk slowly. Attacking lowers it briefly.", AbilityKind.Hold, SkillId.Defense, SpecialistId.Knight, 10, 30, true, 0, 0, 0.8f, 0.35f, 0.5f);
+            A(AbilityId.Block, "Block", "Hold (tap on a phone): softens front hits, but you walk slowly.", AbilityKind.Hold, SkillId.Defense, SpecialistId.Knight, 10, 30, true, 0, 0, 0.8f, 0.35f, 0.5f);
             A(AbilityId.LastStand, "Last Stand", "Once per floor, a deadly blow leaves you alive.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 20, 110, true, 0, 0, 1, 0, 0);
             A(AbilityId.Regeneration, "Regeneration", "You slowly heal in the dungeon.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 4, 25, false, 0, 0, 1, 14, 0);
             A(AbilityId.PoisonResistance, "Poison Resistance", "Poison hurts you half as much.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 5, 25, false, 0, 0, 0.5f, 0, 0);

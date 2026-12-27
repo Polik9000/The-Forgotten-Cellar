@@ -30,6 +30,22 @@ namespace TFC.Game
         {
             var def = Body.Definition;
             Body.Renderer.flipX = Body.DirToPlayer.x > 0;
+            // za hráčem se nesmí (startovní místnost): nechá toho, i rozdělané kouzlo, a jde domů
+            if (Body.Roam != null && !Body.CanFollow)
+            {
+                if (mark != null) Destroy(mark);
+                if (ball != null) Destroy(ball);
+                mark = ball = null;
+                cycle.Jump(Rest);
+                Body.Approach(dt, def.Speed);
+                return;
+            }
+            // při lovu přes celé patro se k hráči nejdřív musí dostat, nepřemisťuje se k němu odkudkoli
+            if (cycle.Phase == Rest && Body.FarFromFight)
+            {
+                Body.Approach(dt, def.Speed);
+                return;
+            }
             if (cycle.Tick(dt))
             {
                 switch (cycle.Phase)

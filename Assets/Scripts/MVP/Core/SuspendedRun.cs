@@ -51,6 +51,8 @@ namespace TFC.Core
         public string id = "";
         public int room;
         public float x, y, hp;
+        /// <summary>Plné životy; 0 = uložila je starší verze.</summary>
+        public float maxHp;
         public bool revived;
         /// <summary>Věděl o hráči.</summary>
         public bool alerted;

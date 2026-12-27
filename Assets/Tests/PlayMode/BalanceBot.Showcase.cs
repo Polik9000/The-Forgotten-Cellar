@@ -412,6 +412,77 @@ namespace TFC.Tests.PlayMode
                 Give(SlotRef.Backpack(i++), Item(id));
         }
 
+        /// <summary>Snímky oken a míst přidaných v „těžší hře“ (new-*.png do $TFC_OUT): varianty, vlastní nastavení, obchod, zbraně u specialistů, útěk.</summary>
+        [UnityTest, Explicit("Screenshoty nových oken, spouštět jen ručně a s grafikou"), Timeout(300000)]
+        public IEnumerator RecordNewWindows()
+        {
+            string outDir = Environment.GetEnvironmentVariable("TFC_OUT");
+            if (string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Application.temporaryCachePath, "showcase");
+            Directory.CreateDirectory(outDir);
+            autoShots = false; pendingShot = null;
+            bool phone = Environment.GetEnvironmentVariable("TFC_TOUCH") == "1";
+            UiInput.Setup(phone);
+            showcase = new ShowcaseCapture(null, outDir, phone ? 1650 : ShowcaseW, ShowcaseH, Fps);
+            try
+            {
+                yield return SceneManager.LoadSceneAsync(SceneNames.Menu);
+                yield return null;
+                Loc.Set(RecordingLanguage);
+                var menu = FindIn<MainMenuController>();
+                menu.Characters.Open();
+                yield return Shot("new-01-characters");
+                menu.Characters.Hide();
+                var tuning = Object.FindObjectsByType<TuningWindow>(FindObjectsInactive.Include, FindObjectsSortMode.None)[0];
+                tuning.Open();
+                yield return Shot("new-02-tuning");
+
+                foreach (var who in new[] { "knight", "mage" })
+                {
+                    GameSession.NewGame(config, config.CharacterFor(who));
+                    GameSession.State.IntroSeen = true;
+                    GameSession.State.Coins = 163;
+                    yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+                    VillageBootstrap village = null;
+                    yield return WaitVillage(v => village = v);
+                    yield return Idle(1f);
+                    foreach (var id in new[] { SpecialistId.Knight, SpecialistId.Archer, SpecialistId.Mage })
+                    {
+                        village.Abilities.OpenTeacher(id);
+                        yield return Shot("new-03-" + who + "-at-" + id);
+                        village.Abilities.Close();
+                        yield return null;
+                    }
+                    village.Shop.Open();
+                    village.Shop.Buy(Item("lantern"));
+                    yield return Shot("new-04-shop-" + who);
+                    village.Shop.Close();
+                    yield return null;
+                }
+
+                GameSession.StartRun();
+                DescendTo(6); // sám označí bosse na patře 4 za poraženého, jinak by dolů nešlo
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                dg.Player.transform.position = dg.WayUp.transform.position + new Vector3(0, -1.2f, 0);
+                yield return Shot("new-05-way-up", 1.2f);
+                Assert.IsTrue(GameSession.Climb());
+                yield return LoadDungeon();
+                yield return Shot("new-06-escape-start", 1f);
+                dg.Player.Invulnerable = true;
+                yield return Shot("new-07-escape-hunted", 5f);
+                dg.Player.transform.position = dg.WayUp.transform.position + new Vector3(0, -1.2f, 0);
+                yield return Shot("new-08-escape-stairs", 1.2f);
+            }
+            finally
+            {
+                RestoreLanguage();
+                UiInput.Setup();
+                showcase.Dispose();
+                showcase = null;
+                autoShots = true;
+            }
+        }
+
         /// <summary>
         /// Snímky všech oken a místností pro kontrolu vzhledu (jen PNG do $TFC_OUT, soubory ui-*.png). Stavy se nastavují přímo,
         /// nic se tu neměří. Spouštět ručně a s grafikou.

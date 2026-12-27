@@ -192,13 +192,13 @@ namespace TFC.Game
             if (IsBossArena)
             {
                 // boss začne na svém místě, ale s životy, které mu zbyly; pomocníci a vajíčka zmizí. Rozpadlý kostěný rytíř má nulu a žije dál.
-                p.enemies = Enemies.Where(e => e != null && e.Definition.IsBoss && e.SpawnIndex == 0).Select(e => new EnemyProgress { index = 0, id = e.Definition.Id, hp = e.Hp }).ToArray();
+                p.enemies = Enemies.Where(e => e != null && e.Definition.IsBoss && e.SpawnIndex == 0).Select(e => new EnemyProgress { index = 0, id = e.Definition.Id, hp = e.Hp, maxHp = e.MaxHp }).ToArray();
                 return p;
             }
             p.rooms = Layout.Rooms.Where(r => Map.Memory.IsVisited(r.Id)).Select(r => r.Id).ToArray();
             p.enemies = Enemies.Where(e => e != null && e.Hp > 0).Select(e => new EnemyProgress
             {
-                index = e.SpawnIndex, id = e.Definition.Id, room = e.RoomId, x = e.transform.position.x, y = e.transform.position.y, hp = e.Hp, revived = e.Revived, alerted = e.IsAlerted,
+                index = e.SpawnIndex, id = e.Definition.Id, room = e.RoomId, x = e.transform.position.x, y = e.transform.position.y, hp = e.Hp, maxHp = e.MaxHp, revived = e.Revived, alerted = e.IsAlerted,
             }).ToArray();
             p.chests = chestOrder.Select(c => c.chest.openContents()).Select(items => new ChestProgress
             {
@@ -225,7 +225,7 @@ namespace TFC.Game
                     foreach (var b in Enemies)
                     {
                         var was = System.Array.Find(p.enemies, x => x.id == b.Definition.Id);
-                        if (was != null) b.Restore(b.transform.position, was.hp, false, false);
+                        if (was != null) b.Restore(b.transform.position, was.hp, was.maxHp, false, false);
                     }
                     return;
                 }
@@ -237,7 +237,7 @@ namespace TFC.Game
             foreach (var e in Enemies.ToList())
             {
                 var was = System.Array.Find(p.enemies, x => x.index == e.SpawnIndex && x.id == e.Definition.Id);
-                if (was != null) { e.Restore(new Vector2(was.x, was.y), was.hp, was.revived, was.alerted); continue; }
+                if (was != null) { e.Restore(new Vector2(was.x, was.y), was.hp, was.maxHp, was.revived, was.alerted); continue; }
                 Enemies.Remove(e);
                 e.gameObject.SetActive(false); // hned, Destroy počká až na konec snímku
                 Destroy(e.gameObject);
@@ -252,7 +252,7 @@ namespace TFC.Game
                 var e = EnemyController.Create(config, def, GameSession.State.Run.Floor, extra.room, room.Area, pos, Player, GameSession.State.Run.CurrentFloorSeed + Enemies.Count);
                 e.Dungeon = this;
                 e.Roam = roam;
-                e.Restore(pos, extra.hp, extra.revived, extra.alerted);
+                e.Restore(pos, extra.hp, extra.maxHp, extra.revived, extra.alerted);
                 if (Escaping) e.Hunt(config.escape.graceSeconds);
                 Enemies.Add(e);
             }
@@ -608,7 +608,7 @@ namespace TFC.Game
             if (wellReminded || Well == null || st.Run == null || st.Run.IsEscaping || st.Run.EscapeLength == 0) return false;
             if (!WellSend.HasSendableLoot(st, GameSession.Village.WellCapacity(st), GameSession.Village.WellSlots(st))) return false;
             wellReminded = true;
-            GameSession.Say(Loc.T("The well is still unused. Press again to climb."));
+            GameSession.Say(Loc.T("The well can still take an item. Press again to climb."));
             return true;
         }
 

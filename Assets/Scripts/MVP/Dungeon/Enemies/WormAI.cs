@@ -37,6 +37,7 @@ namespace TFC.Game
                 if (Body.Dist > 0.3f) Body.Approach(dt, def.Speed);
                 transform.position += new Vector3(Mathf.Sin(Time.time * 30f) * TrailWobble * dt * 10f, 0, 0);
                 if (!Body.CanFollow) return; // do startovní místnosti nesmí
+                if (Body.FarFromFight) return; // daleko: jen se plíží, nevynoří se pod hráčem přes celé patro
             }
             if (!cycle.Tick(dt)) return;
             switch (cycle.Phase)

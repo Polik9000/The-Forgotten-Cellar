@@ -12,6 +12,15 @@ namespace TFC.Tests
             AssetDatabase.LoadAssetAtPath<FloorConfig>("Assets/Data/Floors/" + f + ".asset");
 
         [Test]
+        public void TakenFromTheWell_CountsTwoOfTheSameItemSeparately()
+        {
+            var bread = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/Data/Items/Bread.asset");
+            var before = new IItem[] { bread, bread };
+            Assert.AreEqual(2, WellSend.Taken(before, new IItem[0]).Count);
+            Assert.AreEqual(1, WellSend.Taken(before, new IItem[] { bread }).Count);
+        }
+
+        [Test]
         public void Generator_PlacesWellOnlyOnConfiguredFloors_ThousandSeeds()
         {
             foreach (var f in new[] { "Floor1", "Floor2", "Floor3", "FloorBoss" })

@@ -184,7 +184,7 @@ namespace TFC.Game
 
         private IEnumerable<Row> BedRows()
         {
-            yield return RepairRow(Repair.Bed, Loc.T("Repair the bed"), Loc.F("You start every run with {0} extra HP.", (int)NextEffect(Repair.Bed)));
+            yield return RepairRow(Repair.Bed, Loc.T("Repair the bed"), Loc.F("You start every run with {0} extra HP.", HudText.Num(NextEffect(Repair.Bed))));
         }
 
         private IEnumerable<Row> WorkshopRows()

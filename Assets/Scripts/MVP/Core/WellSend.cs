@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace TFC.Core
 {
     public enum WellSendResult { Ok, NotOnRun, AlreadyUsedThisRun, WellOccupied, EmptySlot, TooHeavy }
@@ -35,6 +37,14 @@ namespace TFC.Core
             for (int i = 0; i < Inventory.BackpackSize; i++) if (Loot(state.Inventory.Get(SlotRef.Backpack(i)), capacity)) return true;
             for (int i = 0; i < Inventory.HotbarSize; i++) if (Loot(state.Inventory.Get(SlotRef.Hotbar(i)), capacity)) return true;
             return false;
+        }
+
+        /// <summary>Co ze studny ubylo. Dvě stejné věci jsou dvě: odečítá se po kusech.</summary>
+        public static List<IItem> Taken(IEnumerable<IItem> before, IEnumerable<IItem> left)
+        {
+            var taken = new List<IItem>(before);
+            foreach (var i in left) taken.Remove(i);
+            return taken;
         }
 
         private static bool Loot(IItem item, float capacity) => item != null && item.Origin == ItemOrigin.Dungeon && item.Weight <= capacity;

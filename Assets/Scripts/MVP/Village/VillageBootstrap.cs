@@ -433,8 +433,7 @@ namespace TFC.Game
             if (res == TradeResult.Ok)
             {
                 var left = GameSession.State.WellItems;
-                before.RemoveAll(left.Contains);
-                string took = Loc.F("Took {0} from the well.", Names(before));
+                string took = Loc.F("Took {0} from the well.", Names(WellSend.Taken(before, left)));
                 GameSession.Say(left.Count > 0 ? took + " " + Loc.T("Your backpack is full.") : took);
             }
             else if (res == TradeResult.InventoryFull) GameSession.Say(Loc.T("Your backpack is full."));

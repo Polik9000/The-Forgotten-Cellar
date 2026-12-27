@@ -266,6 +266,17 @@ namespace TFC.Game
             PlayerHp = Mathf.Min(PlayerHp, Stats.MaxHp + Village.Effect(State, Repair.Bed));
         }
         public static void SetTuning(DifficultyRules values) => SetTuning(TuningChoice.Own(values));
+
+        /// <summary>
+        /// Klik v okně ladění: životy a mana se počítají z toho, co hráč měl při otevření okna, ne z předchozího kliku. Jinak by
+        /// snížení a vrácení maxima životy natrvalo ubralo a zvýšení maxima many ji zadarmo doplnilo.
+        /// </summary>
+        public static void SetTuning(TuningChoice tuning, float keptHp, float keptMana)
+        {
+            SetTuning(tuning);
+            PlayerHp = Mathf.Min(keptHp, Stats.MaxHp + Village.Effect(State, Repair.Bed));
+            Mana.Restore(keptMana);
+        }
         public static void SaveTuning() => AutoSave.Save(State, SaveReason.SettingsChanged);
 
         public static string ExportSettings() =>

@@ -100,7 +100,7 @@ namespace TFC.Tests
             var floor = new FloorProgress
             {
                 x = 4.5f, y = 6f, rooms = new[] { 0, 2 },
-                enemies = new[] { new EnemyProgress { index = 1, id = "rat", room = 2, x = 5, y = 7, hp = 2.5f } },
+                enemies = new[] { new EnemyProgress { index = 1, id = "rat", room = 2, x = 5, y = 7, hp = 2.5f, maxHp = 4f } },
                 chests = new[] { new ChestProgress { opened = true, items = new[] { "bread" } }, new ChestProgress() },
                 drops = new[] { new DropProgress { item = "raw_meat", x = 1, y = 2 } },
                 poison = 2f, curse = 6f,
@@ -128,12 +128,43 @@ namespace TFC.Tests
                 Assert.AreEqual(4.5f, back.x);
                 CollectionAssert.AreEqual(new[] { 0, 2 }, back.rooms);
                 Assert.AreEqual(2.5f, back.enemies.Single().hp);
+                Assert.AreEqual(4f, back.enemies.Single().maxHp);
                 Assert.IsTrue(back.chests[0].opened);
                 Assert.AreEqual("bread", back.chests[0].items.Single());
                 Assert.IsFalse(back.chests[1].opened);
                 Assert.AreEqual("raw_meat", back.drops.Single().item);
                 Assert.IsNull(GameSession.TakeUnfinishedFloor(), "další patro už musí začít od schodů");
             }
+        }
+
+        /// <summary>Klikání v okně ladění nesmí ubrat životy natrvalo ani zadarmo doplnit manu.</summary>
+        [Test]
+        public void TuningClicks_CountFromTheValuesAtOpening()
+        {
+            GameSession.NewGame(config);
+            GameSession.State.Skills.Defense.Restore(10, 0);
+            GameSession.State.Skills.Magic.Restore(10, 0);
+            var values = GameSession.State.Values;
+            var opened = TuningChoice.Own(values);
+            var lower = TuningChoice.Own(values.With(TuneValue.UpgradePower, values.UpgradePower * 0.5f));
+            var higher = TuningChoice.Own(values.With(TuneValue.UpgradePower, values.UpgradePower * 1.5f));
+            GameSession.SetTuning(opened); // ať maxima odpovídají levelům
+            float maxHp = GameSession.Stats.MaxHp, maxMana = GameSession.Mana.Max;
+            float hp = GameSession.PlayerHp = maxHp;
+            float mana = maxMana - 1f;
+            GameSession.Mana.Restore(mana);
+
+            GameSession.SetTuning(lower, hp, mana);
+            Assert.Less(GameSession.Stats.MaxHp, maxHp);
+            Assert.Less(GameSession.PlayerHp, hp);
+            GameSession.SetTuning(opened, hp, mana);
+            Assert.AreEqual(hp, GameSession.PlayerHp, 1e-3f);
+            Assert.AreEqual(mana, GameSession.Mana.Value, 1e-3f);
+
+            GameSession.SetTuning(higher, hp, mana);
+            Assert.Greater(GameSession.Mana.Max, maxMana);
+            Assert.AreEqual(mana, GameSession.Mana.Value, 1e-3f);
+            Assert.AreEqual(hp, GameSession.PlayerHp, 1e-3f);
         }
 
         /// <summary>Sestup hned po uložení: nové patro nesmí zdědit stav toho předchozího.</summary>

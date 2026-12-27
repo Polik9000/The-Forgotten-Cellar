@@ -37,12 +37,11 @@ namespace TFC.Game
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public float Hp { get; private set; }
-        public float MaxHp => (ownHp ?? Definition.MaxHpOnFloor(Floor)) * hpMultiplier;
-        private float? ownHp, ownDamage;
-        /// <summary>Násobič životů platný při vzniku; změna ladění za hry stojícím nepřátelům životy nemění.</summary>
-        private float hpMultiplier = 1f;
+        /// <summary>Spočítá se jednou při vzniku: změna ladění za hry stojícím nepřátelům životy nemění, ani po uložení a načtení.</summary>
+        public float MaxHp { get; private set; }
+        private float? ownDamage;
         /// <summary>Jiná síla, než má v assetu (boss vyvolaný pánem zla). Životy se doplní do plných.</summary>
-        public void SetStrength(float maxHp, float damage) { ownHp = maxHp; ownDamage = damage; hpMultiplier = GameSession.Difficulty.Hp(Definition.IsBoss); Hp = MaxHp; }
+        public void SetStrength(float maxHp, float damage) { ownDamage = damage; MaxHp = maxHp * GameSession.Difficulty.Hp(Definition.IsBoss); Hp = MaxHp; }
         /// <summary>Síla jeho rány podle hloubky a obtížnosti.</summary>
         public float Damage => (ownDamage ?? Definition.DmgOnFloor(Floor)) * GameSession.Difficulty.Damage(Definition.IsBoss);
         /// <summary>Oživil ho hrobník: podruhé už za něj XP ani maso nejsou, jinak by šlo donekonečna sbírat.</summary>
@@ -50,10 +49,12 @@ namespace TFC.Game
         /// <summary>Kolikátý nepřítel patra to je (pořadí ze seedu, kvůli uložené hře); −1 = přibyl až během hry.</summary>
         public int SpawnIndex { get; set; } = -1;
         /// <summary>Vrátí nepřítele do stavu z uložené hry.</summary>
-        public void Restore(Vector2 at, float hp, bool revived, bool alerted)
+        /// <param name="maxHp">Plné životy z uložené hry; 0 = starší save, platí ty spočítané při vzniku.</param>
+        public void Restore(Vector2 at, float hp, float maxHp, bool revived, bool alerted)
         {
             // schovaný mimik se tváří jako truhla, uprostřed chodby by vypadal divně
             if (Definition.Behavior != EnemyBehavior.Mimic) transform.position = new Vector3(at.x, at.y, transform.position.z);
+            if (maxHp > 0) MaxHp = maxHp;
             Hp = Mathf.Clamp(hp, 0.1f, MaxHp);
             Revived = revived;
             if (alerted) { awareness.Alert(); wasAlerted = true; }
@@ -131,11 +132,11 @@ namespace TFC.Game
             }
             var e = go.GetComponent<EnemyController>();
             if (e == null) e = go.AddComponent<EnemyController>();
-            e.hpMultiplier = GameSession.Difficulty.Hp(def.IsBoss);
             e.config = config; e.Definition = def; e.Floor = floor; e.RoomId = roomId; e.area = area; e.home = pos; e.player = player;
             e.sr = go.GetComponent<SpriteRenderer>();
             // sprite nesmí přesahovat do zdi, takže střed drží od okraje místnosti půl šířky spritu
             e.edge = e.sr.sprite != null ? e.sr.sprite.bounds.extents.x * go.transform.lossyScale.x : 0.5f;
+            e.MaxHp = def.MaxHpOnFloor(floor) * GameSession.Difficulty.Hp(def.IsBoss);
             e.Hp = e.MaxHp;
             e.rng = new System.Random(seed);
             // vlastní generátor: hlídkování nesmí posouvat hody (maso, netopýr), které se řídí seedem
@@ -251,6 +252,8 @@ namespace TFC.Game
         public bool AtHome => area.Contains(transform.position);
         /// <summary>Dá se za hráčem dojít: kamkoli po patře kromě startovní místnosti, bez patra jen ve vlastní místnosti.</summary>
         public bool CanFollow => PlayerInHome || (Roam != null && Roam.IsFree(player.transform.position));
+        /// <summary>Hráč je dál než ChaseRange a nejde o boj v domovské místnosti (tam se i přes celou místnost bojuje normálně).</summary>
+        public bool FarFromFight => !(PlayerInHome && AtHome) && Dist > Definition.ChaseRange;
         /// <summary>Je tam volno a smí tam?</summary>
         public bool CanStandAt(Vector2 p) => (Roam ?? area).IsFree(p);
         /// <summary>Hráč stojí v chodbě: tam se rozběhu uhnout nedá.</summary>

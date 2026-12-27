@@ -31,9 +31,15 @@ namespace TFC.Game
             if (cfg.tuningEnabled)
             {
                 bool changed = false;
+                float hp = 0f, mana = 0f; // stav při otevření okna ladění
                 var tuning = TuningWindow.Create(cfg, canvas.transform, () => GameSession.State.Tuning,
-                    c => { GameSession.SetTuning(c); changed = true; }, GameSession.ExportSettings, true);
-                menu.window.TuningChosen += () => menu.Swap(tuning);
+                    c => { GameSession.SetTuning(c, hp, mana); changed = true; }, GameSession.ExportSettings, true);
+                menu.window.TuningChosen += () =>
+                {
+                    hp = GameSession.PlayerHp;
+                    mana = GameSession.Mana.Value;
+                    menu.Swap(tuning);
+                };
                 tuning.Closed += () =>
                 {
                     if (changed) GameSession.SaveTuning();
