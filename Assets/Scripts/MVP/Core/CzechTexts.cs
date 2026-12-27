@@ -663,7 +663,7 @@ namespace TFC.Core
             { "They notice you from a distance {0} % shorter. You can sneak up on sleepers.", "Všimnou si tě o {0} % blíž. Ke spícím se připlížíš." },
             { "Hunger –{0} %.", "Hlad –{0} %." },
             { "Slowing –{0} %.", "Zpomalení –{0} %." },
-            { "Works on the small map and on the big one (M).", "Platí pro malou mapu i pro velkou (M)." },
+            { "Works on the small map and on the big one.", "Platí pro malou mapu i pro velkou." },
             { "Chance of one more item +{0} %.", "Šance na věc navíc +{0} %." },
             { "Chance of meat +{0} %.", "Šance na maso +{0} %." },
             { "Chance to steal +{0} %.", "Šance na krádež +{0} %." },

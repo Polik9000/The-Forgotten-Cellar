@@ -61,6 +61,57 @@ namespace TFC.Tests.PlayMode
             Assert.Less(Vector2.Distance(dg.WellBase.PushOut(well), well + new Vector2(0, -1.24f)), 0.05f, "kdo je uložený ve studni, má stát před ní");
         }
 
+        /// <summary>U studny se nedá schovat: kam se hráč postaví, tam za ním nepřátelé smějí.</summary>
+        [UnityTest]
+        public IEnumerator Well_IsNotASafeSpot()
+        {
+            int floor = 1;
+            yield return Enter(5, floor);
+            while (dg.Layout.WellRoom == null && floor < 7) yield return Enter(5, ++floor);
+            yield return WithoutEnemies();
+            var body = dg.Player.GetComponent<Rigidbody2D>();
+            var area = dg.Floor.Rooms[dg.Layout.WellRoom.Id].Area;
+            Vector2 well = dg.WellBase.transform.position;
+            foreach (var side in new[] { Vector2.left, Vector2.right, Vector2.up, Vector2.down })
+            {
+                dg.Player.Place(well + side * 2f);
+                for (int i = 0; i < 40; i++) { body.linearVelocity = -side * 4f; yield return new WaitForFixedUpdate(); }
+                Assert.IsTrue(area.IsFree(dg.Player.transform.position), "strana " + side + ": " + ((Vector2)dg.Player.transform.position - well));
+            }
+        }
+
+        /// <summary>Čertík jedná pořád, ale ve spánku ne; pauza těsně po otřesu nesmí odvézt kameru.</summary>
+        [UnityTest]
+        public IEnumerator SleepingImp_DoesNothing_AndPauseDoesNotMoveTheCamera()
+        {
+            yield return Enter(1, 1);
+            yield return WithoutEnemies();
+            var def = GameSession.Config.floors.SelectMany(f => f.EnemyPool).First(d => d.Behavior == EnemyBehavior.Blinker);
+            var room = dg.Floor.Rooms.Values.First();
+            Vector2 at = room.Interior.center;
+            dg.Player.Place(at + new Vector2(-3f, 0));
+            var imp = EnemyController.Create(GameSession.Config, def, 1, 0, room.Area, at + new Vector2(1f, 0), dg.Player, 1);
+            imp.Active = true;
+            imp.FallAsleep();
+            Assert.IsTrue(imp.IsAsleep);
+            Vector2 slept = imp.transform.position;
+            float hp = GameSession.PlayerHp;
+            for (float t = 0; t < 4f; t += Time.deltaTime) yield return null;
+            Assert.IsTrue(imp.IsAsleep);
+            Assert.Less(Vector2.Distance(slept, imp.transform.position), 0.01f, "ve spánku se přenesl");
+            Assert.AreEqual(hp, GameSession.PlayerHp, 0.01f);
+
+            CameraShake.Kick(0.4f);
+            yield return null;
+            Time.timeScale = 0f;
+            yield return null;
+            var before = dg.Cam.transform.position;
+            for (int i = 0; i < 30; i++) yield return null;
+            var after = dg.Cam.transform.position;
+            Time.timeScale = 1f;
+            Assert.Less(Vector3.Distance(before, after), 0.01f);
+        }
+
         [UnityTest]
         public IEnumerator Fall_TakesAShareOfHealth_EvenThroughArmor()
         {

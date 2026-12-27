@@ -8,8 +8,9 @@ namespace TFC.Game
     /// </summary>
     public class WellObject : MonoBehaviour
     {
-        /// <summary>Kámen na zemi vůči středu obrázku (dlaždice), podle řádků 13–28 z 30 v obrázku.</summary>
-        private static readonly Rect Base = new Rect(-0.93f, -0.87f, 1.86f, 0.97f);
+        /// <summary>Kámen na zemi vůči středu obrázku (dlaždice), podle řádků 13–28 z 30 v obrázku. Po stranách a vzadu
+        /// o kousek širší, aby hráč nemohl stát na políčku, kam za ním nepřátelé nesmějí (3 políčka kolem středu).</summary>
+        private static readonly Rect Base = new Rect(-1.21f, -0.87f, 2.42f, 1.08f);
         /// <summary>Kde se dá za stříšku schovat (dlaždice kolem středu) a jak moc zprůhlední.</summary>
         private static readonly Rect Behind = new Rect(-1.1f, 0f, 2.2f, 1.3f);
         private const float SeeThrough = 0.4f, FadeSpeed = 6f, BodyRadius = 0.32f;

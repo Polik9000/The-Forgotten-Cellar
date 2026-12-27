@@ -56,7 +56,7 @@ namespace TFC.Game
                     trampled.Clear();
                     dirLock = Vector2.zero;
                     // drží si odstup na rozběh: ze vzdálenosti nula by se rozběhu uhnout nedalo
-                    if (corridor) { if (Body.Dist > Body.Radius * 1.1f && !Body.IsBiting) Body.Approach(dt, def.Speed); Body.ContactAttack(); }
+                    if (corridor || Body.IsBiting) { if (Body.Dist > Body.Radius * 1.1f && !Body.IsBiting) Body.Approach(dt, def.Speed); Body.ContactAttack(); }
                     else if (!Body.CanFollow || (Body.Dist > def.ChargeDistance && (Body.Dist < def.ChaseRange * 0.6f || !Body.PlayerInHome))) Body.Approach(dt, def.Speed);
                     break;
                 case ChargerPhase.Telegraph:

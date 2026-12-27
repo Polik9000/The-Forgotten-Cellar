@@ -31,7 +31,7 @@ namespace TFC.Game
                 case AbilityId.SilentStep: return Loc.F("They notice you from a distance {0} % shorter. You can sneak up on sleepers.", Percent(a.Power));
                 case AbilityId.Endurance: return Loc.F("Hunger –{0} %.", Percent(a.Power));
                 case AbilityId.LightFoot: return Loc.F("Slowing –{0} %.", Percent(a.Power));
-                case AbilityId.Orientation: return Loc.T("Works on the small map and on the big one (M).");
+                case AbilityId.Orientation: return Loc.T("Works on the small map and on the big one.");
                 case AbilityId.LuckyHand: return Loc.F("Chance of one more item +{0} %.", Percent(a.Power));
                 case AbilityId.Butcher: return Loc.F("Chance of meat +{0} %.", Percent(a.Power));
                 case AbilityId.Pickpocket: return Loc.F("Chance to steal +{0} %.", Percent(a.Power));

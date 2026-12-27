@@ -46,9 +46,14 @@ namespace TFC.Tests
                     var way = layout.WayToStairs();
                     Assert.AreEqual(layout.StairsDown.DistanceFromStart + 1, way.Count, "seed " + seed);
                     Assert.AreSame(layout.Start, way[0]);
-                    var plan = EnemySpawnPlanner.Plan(layout, Config.FloorFor(floor).ToEscapeSpec(floor, rules.minEnemies, rules.maxEnemies), new System.Random(seed));
-                    var guarded = EnemySpawnPlanner.GuardTheWay(plan, layout);
+                    var spec = Config.FloorFor(floor).ToEscapeSpec(floor, rules.minEnemies, rules.maxEnemies);
+                    var plan = EnemySpawnPlanner.Plan(layout, spec, new System.Random(seed));
+                    var guarded = EnemySpawnPlanner.GuardTheWay(plan, layout, spec.Pool);
                     Assert.AreEqual(plan.Count, guarded.Count);
+                    foreach (var o in spec.Pool.Where(o => o.Companions != null))
+                        foreach (var e in guarded.Where(e => e.EnemyId == o.Id))
+                            Assert.IsTrue(guarded.Any(x => x.RoomId == e.RoomId && o.Companions.Contains(x.EnemyId)), o.Id + " přišel o společníky");
+                    if (guarded.Any(e => spec.Pool.Any(o => o.Id == e.EnemyId && o.Companions != null))) continue; // ti drží pohromadě, někde pak nikdo nestojí
                     int packs = plan.Select(e => e.PackId).Distinct().Count(), held = way.Count(r => guarded.Any(e => e.RoomId == r.Id));
                     Assert.AreEqual(System.Math.Min(packs, way.Count - 1), held, "patro " + floor + ", seed " + seed);
                 }

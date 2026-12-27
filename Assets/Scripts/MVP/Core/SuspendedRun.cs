@@ -41,6 +41,9 @@ namespace TFC.Core
         /// <summary>Kolik sekund ještě zbývá jedu, zpomalení a kletbě: vypnutí hry z nich nesmí vyléčit.</summary>
         public float poison, slow, curse;
         public bool lastStandUsed;
+        /// <summary>Podle jakých pravidel se stavělo útěkové patro; 0 = verze 0.3.0. Zvýšit, když se z jeho seedu začne stavět jiné patro.</summary>
+        public int escapeRules;
+        public const int EscapeRules = 1;
     }
 
     [Serializable]

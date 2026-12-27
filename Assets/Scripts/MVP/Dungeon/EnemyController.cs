@@ -389,6 +389,12 @@ namespace TFC.Game
             bool sees = UpdateAwareness(dt);
             bool committed = brain.Committed || IsBiting, idle = !awareness.IsAlerted && !committed && brain.Patrols;
             if (!brain.OwnsColor) sr.color = afflictions.IsBurning ? BurningColor : afflictions.IsBleeding ? BleedingColor : afflictions.IsPoisoned ? PoisonedColor : afflictions.IsChilled ? ChilledColor : Color.white;
+            // spí: ani mozek, který jinak jedná pořád (čertík, hrobník u kostí), nic nedělá
+            if (IsAsleep)
+            {
+                if (flash > 0) sr.color = HitColor;
+                return;
+            }
             if (idle)
             {
                 if (AtHome) PatrolStep(dt);

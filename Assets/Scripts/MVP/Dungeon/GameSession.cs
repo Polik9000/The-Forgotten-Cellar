@@ -190,7 +190,7 @@ namespace TFC.Game
         private static void Resume()
         {
             var at = State.Suspended;
-            PlayerHp = Mathf.Min(Stats.MaxHp + Village.Effect(State, Repair.Bed) + PrepPower(RunPrep.Blessing), at.Hp);
+            PlayerHp = Mathf.Min(StartHp, at.Hp);
             Hunger.Restore(at.Hunger);
             if (at.Mana >= 0) Mana.Restore(at.Mana);
             unfinished = at.Progress;
@@ -286,7 +286,7 @@ namespace TFC.Game
             ApplyRules();
             Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
             Mana.SetMax(MaxMana);
-            PlayerHp = Mathf.Min(PlayerHp, Stats.MaxHp + Village.Effect(State, Repair.Bed));
+            PlayerHp = Mathf.Min(PlayerHp, StartHp);
         }
         public static void SetTuning(DifficultyRules values) => SetTuning(TuningChoice.Own(values));
 
@@ -297,9 +297,11 @@ namespace TFC.Game
         public static void SetTuning(TuningChoice tuning, float keptHp, float keptMana)
         {
             SetTuning(tuning);
-            PlayerHp = Mathf.Min(keptHp, Stats.MaxHp + Village.Effect(State, Repair.Bed));
+            PlayerHp = Mathf.Min(keptHp, StartHp);
             Mana.Restore(keptMana);
         }
+        /// <summary>S kolika životy výprava začíná: vyspaný v opravené posteli a s požehnáním jich má víc než maximum.</summary>
+        private static float StartHp => Stats.MaxHp + Village.Effect(State, Repair.Bed) + PrepPower(RunPrep.Blessing);
         public static void SaveTuning() => AutoSave.Save(State, SaveReason.SettingsChanged);
 
         public static string ExportSettings() =>
@@ -331,7 +333,7 @@ namespace TFC.Game
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
             // vyspaný hráč má na začátku o něco víc životů, než kolik se dá doléčit
-            PlayerHp = Stats.MaxHp + Village.Effect(State, Repair.Bed) + PrepPower(RunPrep.Blessing);
+            PlayerHp = StartHp;
             if (State.Village.Ambushed) PlayerHp *= 1f - Village.Rules.AttackDamage;
             State.Village.Ambushed = false;
             GameEvents.RaiseRunStarted(seed);

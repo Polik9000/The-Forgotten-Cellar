@@ -114,7 +114,7 @@ namespace TFC.Game
         {
             bool sees = !LineOfSight.Blocked(Pos, PlayerPos);
             if (!IsWindingUp)
-                switch (sees ? kite.Decide(Body.Dist) : KiteMove.Approach)
+                switch (kite.Decide(Body.Dist, !sees, Body.LosesSightBackwards, dt))
                 {
                     case KiteMove.Approach: Body.Approach(dt, Def.Speed); break;
                     case KiteMove.Retreat: Body.Move(-Body.DirToPlayer * Def.Speed * dt); break;

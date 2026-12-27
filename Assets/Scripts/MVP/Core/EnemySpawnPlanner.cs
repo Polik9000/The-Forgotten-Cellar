@@ -54,9 +54,9 @@ namespace TFC.Core
 
         /// <summary>
         /// Útěk: v každé místnosti na cestě ke schodům někdo stojí. Smečky z vedlejších místností (nebo odtud, kde jich je víc)
-        /// se přestěhují tam, kde nikdo není; nikdo nepřibude.
+        /// se přestěhují tam, kde nikdo není; nikdo nepřibude. Kdo potřebuje společníky (hrobník), od nich neodejde a oni od něj taky ne.
         /// </summary>
-        public static List<SpawnEntry> GuardTheWay(List<SpawnEntry> plan, FloorLayout layout)
+        public static List<SpawnEntry> GuardTheWay(List<SpawnEntry> plan, FloorLayout layout, IReadOnlyList<SpawnOption> pool)
         {
             var way = layout.WayToStairs();
             var result = new List<SpawnEntry>(plan);
@@ -66,6 +66,7 @@ namespace TFC.Core
                 int pack = -1;
                 foreach (var e in result)
                 {
+                    if (BelongsTogether(e, result, pool)) continue;
                     bool onWay = way.Exists(r => r.Id == e.RoomId);
                     if (onWay && !result.Exists(o => o.RoomId == e.RoomId && o.PackId != e.PackId)) continue;
                     pack = e.PackId;
@@ -76,6 +77,19 @@ namespace TFC.Core
                     if (result[i].PackId == pack) result[i] = new SpawnEntry(room.Id, result[i].EnemyId, pack, result[i].Floor);
             }
             return result;
+        }
+
+        private static bool BelongsTogether(SpawnEntry who, List<SpawnEntry> all, IReadOnlyList<SpawnOption> pool)
+        {
+            foreach (var o in pool)
+            {
+                if (o.Companions == null) continue;
+                bool needs = o.Id == who.EnemyId;
+                if (!needs && !Contains(o.Companions, who.EnemyId)) continue;
+                foreach (var e in all)
+                    if (e.RoomId == who.RoomId && e.PackId != who.PackId && (needs ? Contains(o.Companions, e.EnemyId) : e.EnemyId == o.Id)) return true;
+            }
+            return false;
         }
 
         /// <summary>Kolik kusů se ještě vejde pod strop na patro.</summary>

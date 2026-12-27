@@ -534,46 +534,46 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 Zdroj: Tobiasovo hraní a rozhovor 27. 12. 2026. Rozehraná výprava ze starší verze musí jít dohrát (nová náhoda jen z vlastního generátoru).
 
 **Chyby**
-- [ ] Rány nejdou přes zeď ani sloup (nepřátelé i hráč, výjimka duch); boss za sloupem nezůstane stát.
-- [ ] Lučištník a pavouk se necukají doleva a doprava (nejdřív zopakovat testem).
-- [ ] Zaměřovač je na počítači vidět vždycky, i s Těžkým úderem na tlačítku.
-- [ ] Studna: spodek pevný, vršek zprůhlední, když za ním někdo je; netopýr se kreslí nahoře.
-- [ ] Materiál se ukazuje jen u oprav.
-- [ ] Runotepec: bez runy nejde vybrat věc, kromě té, ve které runa už je.
+- [x] Rány nejdou přes zeď ani sloup (nepřátelé i hráč, výjimka duch); boss za sloupem nezůstane stát.
+- [x] Lučištník a pavouk se necukají doleva a doprava (nejdřív zopakovat testem).
+- [x] Zaměřovač je na počítači vidět vždycky, i s Těžkým úderem na tlačítku.
+- [x] Studna: spodek pevný, vršek zprůhlední, když za ním někdo je; netopýr se kreslí nahoře.
+- [x] Materiál se ukazuje jen u oprav.
+- [x] Runotepec: bez runy nejde vybrat věc, kromě té, ve které runa už je.
 
 **Souboje**
-- [ ] Animace útoku u všech nepřátel i hráčů, červené nápřahy pryč; krátký nápřah i u krysy, netopýra, pavouka, ropuchy, slizu a hrobníka.
-- [ ] Matka pavouků: skok s kruhem kolem dopadu, omráčení po dopadu, pod půlkou životů častěji, nikdy dva skoky za sebou, méně životů; nový útok od 7./5./3. výpravy.
-- [ ] Blok: výdrž, rozbití a dobití, praskání je vidět; vylepšený (rytíř u učitele) se nerozbije. Štít je vidět před postavou.
-- [ ] Těžký úder: minutí = zakymácení, zásah o něco silnější, zásah do nápřahu přeruší a omráčí.
-- [ ] Q (druhá schopnost) pro všechny třídy, i na telefonu; Druhé kouzlo dostane nový účinek.
-- [ ] Úskok zloděje se u zvednutí stropu vylepší.
-- [ ] Rány zezadu: do nepřítele, který neví nebo spí, 2×, dýkou 3×; hráč do zad 1,25× (ne při automatickém míření).
-- [ ] Spící nepřátelé, Tichý krok kolem nich projde.
-- [ ] Pavučina zpomalí i útok, dýka z ní vyseká.
-- [ ] Nepřátelé a pasti se zraní navzájem.
-- [ ] Ropucha občas s pastí v dráze jazyka.
-- [ ] Urna Kostěného rytíře je do prvního pádu zapečetěná; jeho rozběh projde i štítem.
-- [ ] Propadlo obranu nepočítá, je vidět, kolik ubralo.
-- [ ] Krvácení je červené a oddělené od jedu.
-- [ ] Dobíjení úderu na slotu se zbraní.
+- [x] Animace útoku u všech nepřátel i hráčů, červené nápřahy pryč; krátký nápřah i u krysy, netopýra, pavouka, ropuchy, slizu a hrobníka.
+- [x] Matka pavouků: skok s kruhem kolem dopadu, omráčení po dopadu, pod půlkou životů častěji, nikdy dva skoky za sebou, méně životů; nový útok od 7./5./3. výpravy.
+- [x] Blok: výdrž, rozbití a dobití, praskání je vidět; vylepšený (rytíř u učitele) se nerozbije. Štít je vidět před postavou.
+- [x] Těžký úder: minutí = zakymácení, zásah o něco silnější, zásah do nápřahu přeruší a omráčí.
+- [x] Q (druhá schopnost) pro všechny třídy, i na telefonu; Druhé kouzlo dostane nový účinek.
+- [x] Úskok zloděje se u zvednutí stropu vylepší.
+- [x] Rány zezadu: do nepřítele, který neví nebo spí, 2×, dýkou 3×; hráč do zad 1,25× (ne při automatickém míření).
+- [x] Spící nepřátelé, Tichý krok kolem nich projde.
+- [x] Pavučina zpomalí i útok, dýka z ní vyseká.
+- [x] Nepřátelé a pasti se zraní navzájem.
+- [x] Ropucha občas s pastí v dráze jazyka.
+- [x] Urna Kostěného rytíře je do prvního pádu zapečetěná; jeho rozběh projde i štítem.
+- [x] Propadlo obranu nepočítá, je vidět, kolik ubralo.
+- [x] Krvácení je červené a oddělené od jedu.
+- [x] Dobíjení úderu na slotu se zbraní.
 
 **Texty a okna**
-- [ ] Chris a Jake v angličtině.
-- [ ] Dovednosti: co přidává level, kde se zastaví a kdo strop zvedne.
-- [ ] Schopnosti: přesná čísla a pasivní / aktivní, i u učitele.
-- [ ] Léčení, Orientace, Regenerace, Protiútok, Úder štítem, Krvácení srozumitelně.
-- [ ] Jak změnit schopnost na tlačítku; po naučení ji nabídnout.
-- [ ] Krádež: „vyjde: 32 %“.
-- [ ] Truhla zastaví hru.
-- [ ] Hrobník: lopata jako lopata a je vidět, že oživuje.
+- [x] Chris a Jake v angličtině.
+- [x] Dovednosti: co přidává level, kde se zastaví a kdo strop zvedne.
+- [x] Schopnosti: přesná čísla a pasivní / aktivní, i u učitele.
+- [x] Léčení, Orientace, Regenerace, Protiútok, Úder štítem, Krvácení srozumitelně.
+- [x] Jak změnit schopnost na tlačítku; po naučení ji nabídnout.
+- [x] Krádež: „vyjde: 32 %“.
+- [x] Truhla zastaví hru.
+- [x] Hrobník: lopata jako lopata a je vidět, že oživuje.
 
 **Vesnice a vyvážení**
-- [ ] Runotepec draze prodává nejslabší runy; specialisté prodávají něco ze svého (lepší šípy u lukostřelce).
-- [ ] Truhly nedávají jídlo a lektvary, když jich má hráč dost.
-- [ ] Útěk nahoru: schody dál, nepřátelé v cestě.
+- [x] Runotepec draze prodává nejslabší runy; specialisté prodávají něco ze svého (lepší šípy u lukostřelce).
+- [x] Truhly nedávají jídlo a lektvary, když jich má hráč dost.
+- [x] Útěk nahoru: schody dál, nepřátelé v cestě.
 - [ ] Bot: nováček, průměr, zkušený; štít, střídání a Těžký úder; do logu životy bosse při smrti.
-- [ ] Uložená hra ze 0.3.0 jde načíst (test).
+- [x] Uložená hra ze 0.3.0 jde načíst (test).
 - [ ] Windows build a APK.
 - [ ] Nakonec, když zbude čas: achievementy a easter eggy.
 

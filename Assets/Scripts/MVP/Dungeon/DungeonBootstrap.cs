@@ -88,6 +88,8 @@ namespace TFC.Game
             World.SetAmbient(IsBossArena ? FloorCfg.Layer.ArenaAmbient : FloorCfg.Layer.Ambient);
 
             var saved = GameSession.TakeUnfinishedFloor();
+            // útěkové patro ze starší verze mělo jiné rozložení: začne se znovu od schodů (životy, hlad a věci zůstanou)
+            if (saved != null && Escaping && saved.escapeRules != FloorProgress.EscapeRules) saved = null;
             Vector2 startPos;
             if (IsBossArena)
             {
@@ -141,7 +143,7 @@ namespace TFC.Game
             if (saved != null && Map != null) foreach (int id in saved.rooms) Map.Memory.Visit(id);
             UpdateCurrentRoom();
             var pp = Player.transform.position;
-            Cam.transform.position = new Vector3(pp.x, pp.y, -10);
+            Cam.transform.position = cameraAt = new Vector3(pp.x, pp.y, -10);
             Built = true;
             if (Escaping)
             {
@@ -193,7 +195,7 @@ namespace TFC.Game
             var run = GameSession.State.Run;
             if (!Built || Player == null || run == null || run.Floor != builtFloor || run.EscapeStep != builtStep || config.FloorFor(run.MapFloor) != FloorCfg) return null;
             var at = (Vector2)Player.transform.position;
-            var p = new FloorProgress { x = at.x, y = at.y, bossDefeated = run.BossDefeated, stolen = ItemCode.Encode(GameSession.StolenItem),
+            var p = new FloorProgress { x = at.x, y = at.y, escapeRules = FloorProgress.EscapeRules, bossDefeated = run.BossDefeated, stolen = ItemCode.Encode(GameSession.StolenItem),
                 poison = (float)GameSession.Poison.Remaining, slow = (float)GameSession.Slow.Remaining, curse = GameSession.CurseLeft, lastStandUsed = Player.Abilities.LastStandUsed };
             p.drops = Pickup.All.Select(d => new DropProgress { item = d.item != null ? d.item.Id : "", coins = d.coins, x = d.transform.position.x, y = d.transform.position.y }).ToArray();
             if (IsBossArena)
@@ -289,7 +291,7 @@ namespace TFC.Game
             // při útěku mají sílu patra, kde se hráč otočil, i ve sklepě
             var spec = Escaping ? FloorCfg.ToEscapeSpec(run.Floor, config.escape.minEnemies, config.escape.maxEnemies) : FloorCfg.ToSpec();
             var plan = EnemySpawnPlanner.Plan(Layout, spec, rng);
-            if (Escaping) plan = EnemySpawnPlanner.GuardTheWay(plan, Layout);
+            if (Escaping) plan = EnemySpawnPlanner.GuardTheWay(plan, Layout, spec.Pool);
             var placed = EnemyPlacement.Place(plan, Floor, new System.Random(run.CurrentFloorSeed + 3), id => byId[id].Behavior == EnemyBehavior.Mimic);
             var roam = RoomArea.ForFloor(Floor, Layout.Start.Id);
             var sky = RoomArea.ForFloor(Floor, Layout.Start.Id, flying: true);
@@ -778,12 +780,16 @@ namespace TFC.Game
             foreach (var e in Enemies) if (e != null) e.Active = e.RoomId == CurrentRoomId || (e.Active && (e.Brain.StaysActive || e.IsAlerted || !e.AtHome));
         }
 
+        /// <summary>Kde by kamera byla bez otřesu. Otřes se k ní jen přičítá, jinak by v pauze odjížděla.</summary>
+        private Vector3 cameraAt;
+
         /// <summary>Kamera plynule sleduje hráče (jako ve scéně Hra), nepřeskakuje po místnostech.</summary>
         private void FollowCamera()
         {
             var p = Player.transform.position;
             var target = new Vector3(p.x, p.y, -10);
-            Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, 1f - Mathf.Exp(-CameraSmooth * Time.deltaTime)) + CameraShake.Offset;
+            cameraAt = Vector3.Lerp(cameraAt, target, 1f - Mathf.Exp(-CameraSmooth * Time.deltaTime));
+            Cam.transform.position = cameraAt + CameraShake.Offset;
         }
 
         private void LateUpdate()
