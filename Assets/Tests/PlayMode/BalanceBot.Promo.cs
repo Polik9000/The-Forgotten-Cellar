@@ -155,18 +155,20 @@ namespace TFC.Tests.PlayMode
                 GameSession.PlayerHp = Mathf.Max(GameSession.PlayerHp, GameSession.Stats.MaxHp * 0.4f);
                 var foe = Hittables.Nearest(pos, 12f, h => !LineOfSight.Blocked(pos, h.Position));
                 input.Move = Vector2.zero;
+                bool hidden = foe == null; // zašel za náhrobek: obejít ho, ne skončit
+                if (hidden) foe = Hittables.Nearest(pos, 4f);
                 if (foe == null) { alone += Dt; yield return Tick(); continue; }
                 alone = 0f;
                 var to = (Vector2)foe.Position - pos;
                 float gap = to.magnitude - foe.ExtraReach;
-                if (clock <= jumpIn || gap > 3.5f)
+                if (!hidden && (clock <= jumpIn || gap > 3.5f))
                 {
                     if (gap > 0.9f) input.Move = to.normalized;
                     if (AnyInReach(pos)) { input.Attack(); clock += Dt; }
                 }
                 else
                 {
-                    if (clock - Dt <= jumpIn && dodges) Escape();
+                    if (!hidden && clock - Dt <= jumpIn && dodges) Escape();
                     foreach (int turn in new[] { 110, 70, 150, -110, -70, 180 })
                     {
                         Vector2 dir = Quaternion.Euler(0, 0, turn * side) * to.normalized;
@@ -436,8 +438,15 @@ namespace TFC.Tests.PlayMode
                 yield return null;
                 Vector2 wide = at + new Vector2(-1.4f, 0.1f);
                 yield return Art("hero-3840x2160", 3840, 2160, wide, 2.7f);
-                yield return Art("cover-1920x1080", 1920, 1080, wide + new Vector2(0, -0.6f), 3.1f, "The Forgotten Cellar", 62, -190);
-                yield return Art("itch-630x500", 630, 500, wide + new Vector2(0, -0.5f), 3.1f, "The Forgotten\nCellar", 66, -200);
+                // s názvem: dál od zdi, aby se vešla celá koruna
+                Vector2 down = at + new Vector2(0.4f, -2.4f);
+                lord.transform.position = down;
+                dg.Player.transform.position = down + new Vector2(-2.8f, 0.1f);
+                yield return null;
+                yield return Art("cover-1920x1080", 1920, 1080, down + new Vector2(-1.4f, 0.75f), 2.9f, "The Forgotten Cellar", 74, -205);
+                // náhled na itch.io je malý, proto velký název
+                yield return Art("itch-630x500", 630, 500, down + new Vector2(-1.3f, 0.28f), 3.1f, "The Forgotten\nCellar", 108, -230);
+                lord.transform.position = at;
                 dg.Player.transform.position = at + new Vector2(-1.7f, -2.4f);
                 yield return null;
                 yield return Art("poster-1440x2160", 1440, 2160, at + new Vector2(-0.6f, -1.9f), 4.7f, title, 78, -260);
