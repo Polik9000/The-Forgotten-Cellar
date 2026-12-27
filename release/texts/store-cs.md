@@ -15,8 +15,9 @@ Každý sestup je sázka. Co vyneseš, je tvoje a můžeš to prodat. Když umř
 - **Na každého nepřítele něco platí.** Rozbij štít, uhni výpadu, zapal pochodeň, znič urnu.
 - **Skilly rostou používáním.** Šest skillů a 40 schopností, které tě naučí lidé ve vesnici.
 - **Vesnice, která si tě všímá.** Obchoduj, opravuj barák, vkládej runy, klidně i krať. Jen nevypadej moc bohatě.
-- **Hlad, pasti a studna,** která pošle jeden předmět bezpečně domů.
-- Tři obtížnosti. Čeština a angličtina.
+- **Hlad, pasti a studna,** která pošle předmět bezpečně domů.
+- **Útěk nahoru.** Cesta domů z hloubky vede přes krátká patra plná nepřátel.
+- Tři obtížnosti po třech variantách a vlastní nastavení. Čeština a angličtina.
 
 **Ovládání:** klávesnice a myš.
 

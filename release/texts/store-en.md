@@ -15,8 +15,9 @@ Every descent is a bet. What you carry out is yours to keep and sell. If you die
 - **Enemies with a trick to them.** Break the shield, dodge the charge, light a torch, destroy the urn.
 - **Skills that grow by using them.** Six skills and 40 abilities you learn from people in the village.
 - **A village that notices you.** Trade, repair your house, socket runes, steal if you dare. Just don't look too rich.
-- **Hunger, traps and one well** that sends an item safely home.
-- Three difficulty levels. English and Czech.
+- **Hunger, traps and a well** that sends an item safely home.
+- **The way back up is an escape.** From the deep floors you have to fight your way home.
+- Three difficulty levels with three variants each, plus your own settings. English and Czech.
 
 **Controls:** keyboard and mouse.
 

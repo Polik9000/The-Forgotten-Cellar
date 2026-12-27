@@ -28,7 +28,7 @@ Podmínky se mění, před registrací si je u obchodu přečti znovu.
 3. Texty: `texts/store-en.md` (případně `store-cs.md`). Cover: `media/itch-630x500.png`. Obrázky: 4–5 kusů z `media/screenshots/`.
 4. Trailer nahraj na YouTube a vlož odkaz. Soubor: `Builds/Promo/trailer.mp4`.
 5. Vyplň otázku na generativní AI. Stránku nech jako **Draft**.
-6. Nahraj ZIP s hrou (z workflow, nebo zabal `Builds/Windows` bez složek `*DoNotShip`), zaškrtni Windows, stáhni a vyzkoušej. Pak teprve **Public**.
+6. Nahraj ZIP s hrou z GitHub Releases (nebo z workflow) a zaškrtni Windows. **Nebal `Builds/Windows`:** to je vývojářský build, který poslouchá na síti, a proto se Windows ptají na firewall. Přidej návod z `texts/itch-install.md`, stáhni a vyzkoušej. Pak teprve **Public**.
 
 Windows u nepodepsané hry ukáže varování a zapnuté Smart App Control ji zablokuje úplně. Ve verzi z Microsoft Store tohle odpadá, protože ji podepíše Store.
 
