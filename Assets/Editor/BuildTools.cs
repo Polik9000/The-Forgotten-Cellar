@@ -27,7 +27,7 @@ namespace TFC.EditorTools
         public static void BuildRelease() => Build(false);
 
         public const string ApkPath = "Builds/Android/TheForgottenCellar.apk";
-        private const string AndroidId = "com.mathe.theforgottencellar2";
+        private const string AndroidId = "com.mathe.theforgottencellar";
 
         /// <summary>
         /// APK pro telefon (arm64) i emulátor (x86-64), podepsané ladicím klíčem, takže jde nainstalovat, ale ne nahrát do obchodu.

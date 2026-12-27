@@ -10,7 +10,7 @@ Pixelartová extraction roguelite v Unity 2D. Scházíš do sklepa pod opuštěn
 - Vesnice s obchodem, specialisty a podezřením, opravy vlastního baráku
 - Čeština a angličtina
 
-Navazuje na první verzi hry, která vznikla jako projekt pro stříbrnou úroveň programu Duke of Edinburgh's International Award. Zbytky první hry jsou ještě v `Assets/Scripts` mimo složku `MVP`.
+Navazuje na první verzi hry, která vznikla jako projekt pro stříbrnou úroveň programu Duke of Edinburgh's International Award. Zbytky první verze jsou ještě v `Assets/Scripts` mimo složku `MVP`.
 
 ## Ovládání
 

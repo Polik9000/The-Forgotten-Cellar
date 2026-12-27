@@ -18,7 +18,7 @@ Větev `overnight/2026-12-24` (z `feature/plna-hra`), jen lokální commity. Nic
 | Doplnění podle konceptu | skill Obrana přidává obranu, netopýři chodí po víc kusech, Zlodějské oko ukáže mimika na mapě, opravený text deníku |
 | Bot a nahrávání | `Assets/Tests/PlayMode/BalanceBot*.cs` (nový `BalanceBot.Promo.cs`) |
 | Vydání | `.github/workflows/release.yml`, `release/` |
-| Dokumentace | `README.md` (přepsaný na dvojku), `docs/balance-bot-2026-12-24.md`, `docs/playtest.md`, `docs/art-brief.md`, `BLOCKED.md`, `TODO.md` |
+| Dokumentace | `README.md` (přepsaný), `docs/balance-bot-2026-12-24.md`, `docs/playtest.md`, `docs/art-brief.md`, `BLOCKED.md`, `TODO.md` |
 
 **Mimo repozitář:** v Unity přibyl modul Android (po tvém potvrzení). V emulátoru zůstala nainstalovaná hra.
 
