@@ -176,7 +176,7 @@ namespace TFC.Game
             WellPoint = well.AddComponent<Interactable>();
             WellPoint.radius = 1.9f;
             WellPoint.prompt = () => GameSession.State.WellItems.Count > 0 ? Loc.F("F: Take {0} from the well", Names(GameSession.State.WellItems)) : Loc.T("F: Repair the well");
-            WellPoint.onUse = () => { if (GameSession.State.WellItems.Count > 0) CollectFromWell(); else Services.OpenWell(); };
+            WellPoint.onUse = () => { if (GameSession.State.WellItems.Count > 0) CollectFromWell(); else if (++wellKnocks % KnocksToAnswer == 0) AnswerFromWell(); else Services.OpenWell(); };
 
             // plot s brankou, kudy vede pěšina
             Wall(At(here, new Vector2(5.17f, 6.5f)), new Vector2(0.3f, 4.2f));
@@ -425,6 +425,15 @@ namespace TFC.Game
         }
 
         private static string Names(System.Collections.Generic.IEnumerable<IItem> items) => string.Join(", ", System.Linq.Enumerable.Select(items, GameSession.Name));
+
+        /// <summary>Kolikrát hráč za tuhle návštěvu vesnice nakoukl do prázdné studny. Po sedmé se někdo ozve.</summary>
+        private int wellKnocks;
+        private const int KnocksToAnswer = 7;
+        private static void AnswerFromWell()
+        {
+            GameSession.Speak(Loc.T("The well: Stop knocking. Some of us sleep down here."));
+            Achievements.Grant(AchievementId.WellListener);
+        }
 
         public TradeResult CollectFromWell()
         {

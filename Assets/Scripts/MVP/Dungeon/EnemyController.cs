@@ -258,6 +258,7 @@ namespace TFC.Game
             if (!CanBeHit || Definition.IsBoss || !(IsAlerted || Hunts) || dmg <= 0f) return;
             flash = 0.12f;
             Lose(dmg);
+            if (dead) Achievements.Grant(AchievementId.NotMyFault);
         }
 
         private void Lose(float hp)
@@ -272,6 +273,7 @@ namespace TFC.Game
             if (dead) return;
             dead = true;
             GameEvents.RaiseEnemyKilled(Definition.Id, Floor);
+            if (Definition.Behavior == EnemyBehavior.Mimic) Achievements.Grant(AchievementId.NotAChest);
             if (!Revived) GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor), lastHitBy);
             if (brain != null) brain.OnDeath();
             if (Definition.LeavesBones) BonePile.Create(this);

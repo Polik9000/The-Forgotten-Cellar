@@ -65,6 +65,9 @@ namespace TFC.Game
         public static event Action UrnBroken;
         /// <summary>Boss dopadl po skoku.</summary>
         public static event Action BossLanded;
+        /// <summary>Hráč získal nový úspěch.</summary>
+        public static event Action AchievementEarned;
+        public static void RaiseAchievementEarned() => AchievementEarned?.Invoke();
         public static void RaiseBossLanded() => BossLanded?.Invoke();
         /// <summary>Štít hráče: true = praskl, false = jen zastavil ránu.</summary>
         public static event Action<bool> ShieldStruck;

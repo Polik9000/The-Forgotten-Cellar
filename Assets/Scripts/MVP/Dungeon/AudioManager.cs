@@ -57,6 +57,7 @@ namespace TFC.Game
             GameEvents.BossEngaged += OnBossEngaged;
             GameEvents.BossDefeated += OnBossDefeated;
             GameEvents.SkillLevelUp += OnLevelUp;
+            GameEvents.AchievementEarned += OnAchievement;
             GameEvents.AbilityUsed += OnAbility;
             GameEvents.AbilityLearned += OnLearned;
             GameEvents.RuneInserted += OnRune;
@@ -88,6 +89,7 @@ namespace TFC.Game
             GameEvents.BossEngaged -= OnBossEngaged;
             GameEvents.BossDefeated -= OnBossDefeated;
             GameEvents.SkillLevelUp -= OnLevelUp;
+            GameEvents.AchievementEarned -= OnAchievement;
             GameEvents.AbilityUsed -= OnAbility;
             GameEvents.AbilityLearned -= OnLearned;
             GameEvents.RuneInserted -= OnRune;
@@ -163,6 +165,7 @@ namespace TFC.Game
         private void OnPlayerHurt(float dmg, string source) => Play(Slots?.playerHurt);
         private void OnEnemyHit(string id) => Play(Slots?.enemyHit);
         private void OnEnemyKilled(string id, int floor) => Play(Slots?.enemyDeath);
+        private void OnAchievement() => OnLevelUp("", 0);
         private void OnPlayerDied(int floor, int room, Vector2 pos, string cause) { Play(Slots?.playerDeath); SetMusic(MusicMood.Dungeon); }
         private void OnChestOpened(int floor) => Play(Slots?.chestOpen);
         private void OnWellSent(string item, int floor) => Play(Slots?.wellUse);

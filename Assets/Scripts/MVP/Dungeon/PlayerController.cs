@@ -424,7 +424,9 @@ namespace TFC.Game
                 var enemy = e as EnemyController;
                 float share = enemy != null && !HoldsRanged ? enemy.BackstabMultiplier : 1f;
                 // nejdřív přerušit: po ráně už nemusí žít, a co ho zastihlo v nápřahu, se počítá před ní
+                if (enemy != null && enemy.IsAsleep) Achievements.Grant(AchievementId.SweetDreams);
                 bool stopped = interruptStun > 0f && enemy != null && enemy.Interrupt(interruptStun);
+                if (stopped && enemy.Definition.IsBoss) Achievements.Grant(AchievementId.WrongMoment);
                 if (stopped) DamageText.Show(e.Position + Vector3.up * 1.4f, Loc.T("Interrupted!"), DamageText.Good);
                 else if (share > 1f) DamageText.Show(e.Position + Vector3.up * 1.4f, "×" + share.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture), DamageText.Good);
                 hurtSomebody |= e.TakeDamage(dmg * share, transform.position, SkillId.Melee, runes);

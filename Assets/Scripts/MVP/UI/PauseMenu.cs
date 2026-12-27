@@ -17,6 +17,7 @@ namespace TFC.Game
         public PauseWindow Window => window;
         public SettingsWindow Settings { get; private set; }
         public TutorialWindow Tutorial { get; private set; }
+        public AchievementsWindow Trophies { get; private set; }
 
         /// <param name="inDungeon">V kobce tlačítko říká, že se výprava uloží.</param>
         public static PauseMenu Create(GameConfig cfg, Camera cam, PlayerController player, bool inDungeon = false)
@@ -28,6 +29,7 @@ namespace TFC.Game
             menu.window = PauseWindow.Create(cfg, canvas.transform, inDungeon);
             menu.Settings = SettingsWindow.Create(cfg, canvas.transform);
             menu.Tutorial = TutorialWindow.Create(cfg, canvas.transform);
+            menu.Trophies = AchievementsWindow.Create(cfg, canvas.transform);
             if (cfg.tuningEnabled)
             {
                 bool changed = false;
@@ -52,6 +54,8 @@ namespace TFC.Game
             menu.window.TutorialChosen += () => menu.Swap(menu.Tutorial);
             menu.Settings.Closed += menu.window.Open;
             menu.Tutorial.Closed += menu.window.Open;
+            menu.window.AchievementsChosen += () => menu.Swap(menu.Trophies);
+            menu.Trophies.Closed += menu.window.Open;
             return menu;
         }
 
@@ -96,20 +100,21 @@ namespace TFC.Game
 
         private GameConfig config;
 
-        public event System.Action SettingsChosen, TutorialChosen, TuningChosen;
+        public event System.Action SettingsChosen, TutorialChosen, TuningChosen, AchievementsChosen;
         public Button LeaveButton { get; private set; }
 
         public static PauseWindow Create(GameConfig cfg, Transform canvas, bool inDungeon)
         {
             var w = Create<PauseWindow>("Pause", canvas);
             w.config = cfg;
-            int rows = cfg.tuningEnabled ? 5 : 4;
+            int rows = cfg.tuningEnabled ? 6 : 5;
             var frame = PixelUi.Panel("Frame", w.transform, Width, HeaderHeight + rows * Pitch + 9);
             Header(frame, cfg.font, 1, Width - 2, Loc.Key("Paused"));
             w.AddButton(frame, 0, Loc.Key("Continue"), w.Close);
             w.AddButton(frame, 1, Loc.Key("Tutorial"), () => w.TutorialChosen?.Invoke());
             w.AddButton(frame, 2, Loc.Key("Settings"), () => w.SettingsChosen?.Invoke());
-            if (cfg.tuningEnabled) w.AddButton(frame, 3, Loc.Key("Tuning"), () => w.TuningChosen?.Invoke());
+            w.AddButton(frame, 3, Loc.Key("Achievements"), () => w.AchievementsChosen?.Invoke());
+            if (cfg.tuningEnabled) w.AddButton(frame, 4, Loc.Key("Tuning"), () => w.TuningChosen?.Invoke());
             w.LeaveButton = w.AddButton(frame, rows - 1, inDungeon ? Loc.Key("Save and quit") : Loc.Key("Main menu"), Leave);
             return w;
         }

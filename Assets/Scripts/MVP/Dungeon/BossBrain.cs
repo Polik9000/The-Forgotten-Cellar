@@ -65,6 +65,7 @@ namespace TFC.Game
                 if (way != "") GameSession.Say(way.Trim());
             }
             else GameSession.Say(DefeatText + way);
+            Achievements.BossDown(boss.Definition.Behavior);
             GameEvents.RaiseBossDefeated(fightTime); // délka boje v sekundách
         }
     }

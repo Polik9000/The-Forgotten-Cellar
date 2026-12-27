@@ -286,6 +286,83 @@ namespace TFC.Tests.PlayMode
             Assert.IsFalse(GameSession.UiBlocksInput);
         }
 
+        /// <summary>Studna se po sedmém nakouknutí ozve, úspěch se uloží vedle hry a je vidět v pauze.</summary>
+        [UnityTest]
+        public IEnumerator Achievement_IsEarned_Saved_AndShownInThePause()
+        {
+            string dir = System.IO.Path.Combine(Application.temporaryCachePath, "achievements-" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            GameSession.Saves = new SaveFile(System.IO.Path.Combine(dir, "save.json"));
+            try
+            {
+                GameSession.NewGame(config);
+                GameSession.State.WellItems.Clear();
+                yield return Load(SceneNames.Village);
+                var village = Object.FindAnyObjectByType<VillageBootstrap>();
+                for (int i = 0; i < 7; i++)
+                {
+                    Assert.IsFalse(Achievements.List.Has(AchievementId.WellListener));
+                    village.WellPoint.onUse();
+                    yield return null;
+                    if (GameSession.UiOpen) yield return Click("Close (Esc)");
+                }
+                Assert.IsTrue(Achievements.List.Has(AchievementId.WellListener));
+                StringAssert.Contains("WellListener", System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "achievements.txt")));
+                yield return null;
+                var toast = Object.FindAnyObjectByType<AchievementToast>();
+                Assert.IsNotNull(toast);
+                var cam = village.GetComponentInChildren<Camera>() ?? Camera.main;
+                var canvas = toast.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 1f;
+                yield return null;
+                Picture(cam, "toast.png");
+                Object.Destroy(toast.gameObject);
+
+                village.Pause.Open();
+                yield return Click("Achievements");
+                Assert.IsTrue(village.Pause.Trophies.IsOpen);
+                yield return null;
+                Picture(cam, "achievements.png");
+                Loc.Set(Language.Czech);
+                village.Pause.Trophies.Open();
+                yield return null;
+                Picture(cam, "achievements-cs.png");
+                Loc.Set(Language.English);
+                yield return null;
+                yield return Click("Back");
+                Assert.IsTrue(village.Pause.Window.IsOpen);
+                Picture(cam, "pause.png");
+                yield return Click("Continue");
+            }
+            finally
+            {
+                GameSession.Speak(""); // ať věta nevisí do dalšího testu
+                GameSession.Saves = null;
+                System.IO.Directory.Delete(dir, true);
+            }
+        }
+
+        /// <summary>S proměnnou TFC_OUT uloží, co kamera vidí.</summary>
+        private static void Picture(Camera cam, string name)
+        {
+            string dir = System.Environment.GetEnvironmentVariable("TFC_OUT");
+            if (string.IsNullOrEmpty(dir)) return;
+            var rt = new RenderTexture(1280, 720, 24);
+            var was = cam.targetTexture;
+            cam.targetTexture = rt;
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            RenderTexture.active = null;
+            cam.targetTexture = was;
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, name), tex.EncodeToPNG());
+            Object.Destroy(tex);
+            Object.Destroy(rt);
+        }
+
         [UnityTest]
         public IEnumerator Pause_DoesNotOpenOverAnotherWindow()
         {

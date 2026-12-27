@@ -343,11 +343,15 @@ namespace TFC.Game
         {
             int floor = State.IsOnRun ? State.Run.Floor : 0; // Run se při návratu zahodí
             bool wasOnRun = State.IsOnRun;
+            bool barely = wasOnRun && PlayerHp > 0f && PlayerHp < Stats.MaxHp * 0.1f;
             Speak(""); // poslední věta z kobky nesmí viset doma
             AutoSave.ReturnToVillage(State, Hunger, Arrive);
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
-            if (wasOnRun) GameEvents.RaiseReturnedToVillage(floor);
+            if (!wasOnRun) return;
+            GameEvents.RaiseReturnedToVillage(floor);
+            Achievements.Grant(AchievementId.HomeAlive);
+            if (barely) Achievements.Grant(AchievementId.ByAHair);
         }
 
         /// <summary>Doma jed ani pavučina nepůsobí (vesnice je netiká), proto se po návratu a smrti zruší.</summary>
@@ -474,6 +478,7 @@ namespace TFC.Game
             var taken = new System.Collections.Generic.List<IItem>();
             var res = AutoSave.CollectFromWell(State, taken);
             foreach (var item in taken) GameEvents.RaiseWellCollected(item.Id);
+            if (taken.Count > 0) Achievements.Grant(AchievementId.SpecialDelivery);
             return res;
         }
 
@@ -519,7 +524,12 @@ namespace TFC.Game
 
         private static float StealBonus => Character.StealBonus + Power(AbilityId.Pickpocket);
         public static float StealChance(IItem item) => Village.StealChance(State, item, StealBonus);
-        public static VillageResult Steal(IItem item) => AutoSave.Village(State, () => Village.TrySteal(State, item, StealBonus, Rng));
+        public static VillageResult Steal(IItem item)
+        {
+            var res = AutoSave.Village(State, () => Village.TrySteal(State, item, StealBonus, Rng));
+            if (res == VillageResult.Ok) Achievements.Grant(AchievementId.StickyFingers);
+            return res;
+        }
         /// <summary>Hráč si doma něco uložil nebo vzal.</summary>
         public static void StorageChanged() => AutoSave.Save(State, SaveReason.VillageChanged);
 
