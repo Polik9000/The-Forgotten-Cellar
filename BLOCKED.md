@@ -1,5 +1,13 @@
 # BLOCKED
 
+## Opravy po hraní 0.3.0 (27. 12. 2026): předběžná čísla
+Koncept je neuvádí, jsou v assetech a čekají na hraní.
+- **Přípravy na jednu výpravu:** broušení, lepší šípy a křišťál po 15 mincích (+15 % poškození), jídlo na cestu 10 mincí (hlad o 20 % pomaleji), požehnání 12 mincí (+4 životy).
+- **Runotepec** prodává nejslabší runu za 60 mincí, překupník dýku za 40.
+- **Matka pavouků:** skok po 6,5 s, pod půlkou životů po 3,5 s, provaz po 11 s.
+- **Rány zezadu** 2×, dýkou 3×. **Propadlo** ubere 12 % životů. **Truhly:** dost jídla od hladu 65, dost lektvarů od 3 kusů.
+- **Prsteny, rukavice a boty** jsou odložené, sloty pro ně zůstávají zašedlé.
+
 ## Noc 2026-12-24 (větev `overnight/2026-12-24`): co čeká na tebe
 
 **Co zbývá udělat**
@@ -23,7 +31,7 @@
 
 | Co říká koncept | Jak to je | Doporučení |
 |---|---|---|
-| A8: za mince se kupují i runy | runotepec je jen vkládá a vyndává | nechat, runy mají být z kobky |
+| A8: za mince se kupují i runy | runotepec prodává jednu náhodnou nejslabší runu za návrat, 60 mincí | nechat, lepší runy zůstanou z kobky |
 | A6: The Bone Throne jako vrstva | jediné patro s pánem zla | nechat |
 | A7: útok vesničanů | další výprava začne se 60 % životů, ve vesnici se nebojuje | nechat |
 | A2: cesta domů | z arén vede jen dolů, domů až z dalšího patra | nechat |
@@ -51,7 +59,7 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Ceny:** schopnosti 15–35 mincí, strop 10 za 30, strop 20 za 110. Vychází to z výdělku v `docs/balance-bot-2026-12-23.md`.
 - **Ze startovní místnosti patra střely ven neletí.** Nepřátelé do ní nesmějí, takže by je odtud šlo beztrestně postřílet.
 - **Vesnice (`Assets/Data/VillageConfig.asset`):** opravy stojí mince i materiál od Martina (úložiště 5 a 10 míst, postel +3 a +6 životů na začátku výpravy, dílna +10 % poškození zbraní, studna uveze 4, pak 8 a po druhé opravě 2 věci za výpravu (26. 12. 2026), zámek proti vykradení). Odčarování 40, vzácná věc 90.
-- **Útěk (`GameConfig.escape`, 26. 12. 2026):** útěkové patro má 3–4 místnosti a 3–4 nepřátele, po příchodu 1,5 s milosti. S 5–7 nepřáteli byl útěk z patra 6 a hlouběji skoro jistá smrt (bot se vrátil 3× z 66), s 3–4 se vrátí zhruba 4 z 10 (27. 12. 2026).
+- **Útěk (`GameConfig.escape`, 26. 12. 2026):** útěkové patro má 3–4 místnosti a 3–4 nepřátele, po příchodu 1,5 s milosti. S 5–7 nepřáteli byl útěk z patra 6 a hlouběji skoro jistá smrt (bot se vrátil 3× z 66), s 3–4 se vrátí zhruba 4 z 10 (27. 12. 2026). *(27. 12. 2026 po hraní: 4–5 místností, 4–5 nepřátel, schody aspoň 3 místnosti daleko a část nepřátel stojí v cestě.)*
 - **Podezření** roste od 5. prodané věci za návštěvu, za brnění z kobky na sobě, od 100 mincí a za chycenou krádež. Od 30 Martin zdraží o čtvrtinu, od 50 hrozí prohlídka (čtvrtina mincí), od 65 vykradená studna, od 85 útok. **Útok vesničanů není boj ve vesnici**, jen další výprava začne se 60 % zdraví.
 - **Krást jde u Martina přímo v obchodě,** tlačítko ukazuje šanci. Zloděj má o 35 procentních bodů víc.
 - **Obtížnosti (`DifficultyConfig.asset`)** se volí u výběru postavy a každá má tři varianty, plus vlastní nastavení (26. 12. 2026). Lehká: nepřátelé 88 % životů a 85 % síly, hlad 87 %. Těžká: 105 %, 105 % a 110 %, bossové 110 %. Rozdíl dělá hlavně síla kořisti (83, 75 a 72 %), vylepšení z vesnice (133, 130 a 130 %) a léčení prstenem (70, 50 a 40 %). Změřeno v `docs/balance-bot-2026-12-27.md`. Starší uložená hra je Střední.

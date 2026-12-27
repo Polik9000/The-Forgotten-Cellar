@@ -98,7 +98,7 @@ MonoBehaviour:
   zoneRadius: 2.4
   zoneDelay: 1
   zoneCount: 3
-  zoneDamage: 1.4
+  zoneDamage: 1.2
   helper: {fileID: 0}
   maxHelpers: 0
   props: 0

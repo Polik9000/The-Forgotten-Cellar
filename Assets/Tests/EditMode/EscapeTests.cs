@@ -71,6 +71,20 @@ namespace TFC.Tests
             Assert.IsFalse(new RunState(5, Plan).Climb(), "z prvního patra se jde rovnou domů");
         }
 
+        /// <summary>Výprava z hraní 0.3.0: z pátého patra byly schody nahoru hned vedle a útěk trval pár vteřin.</summary>
+        [Test]
+        public void ReportedRun_HasTheStairsFarAway()
+        {
+            var run = RunState.Resume(863727519, Plan, 5, null);
+            var rules = Config.escape;
+            while (run.Climb())
+            {
+                var layout = FloorGenerator.Generate(run.CurrentFloorSeed, rules.minRooms, rules.maxRooms, 4, 0, minStairsDistance: rules.stairsDistance);
+                Assert.GreaterOrEqual(layout.StairsDown.DistanceFromStart, 3);
+                Assert.Greater(layout.WayToStairs().Count(), 1);
+            }
+        }
+
         [Test]
         public void EscapeEnemies_HaveTheStrengthOfTheTurningFloor_EvenInTheCellar()
         {

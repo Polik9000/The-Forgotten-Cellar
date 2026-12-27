@@ -218,7 +218,13 @@ namespace TFC.Tests.PlayMode
                 return;
             }
             float hp = GameSession.PlayerHp;
-            if (hp < lastHp - 0.5f && !GameSession.Hunger.IsStarving && !GameSession.Poison.IsActive) hitsTaken++;
+            if (hp < lastHp - 0.5f && !GameSession.Hunger.IsStarving && !GameSession.Poison.IsActive)
+            {
+                hitsTaken++;
+                if (style.HasValue && FindBoss() is EnemyController m && m.Brain is BossAI mother)
+                    Debug.Log("[balance] mother_hit t=" + F1(frame * Dt) + " dmg=" + F1(lastHp - hp) + " blocking=" + P.Abilities.Blocking + " wants=" + P.Abilities.WantsBlock + " shield=" + F1(P.Abilities.ShieldShare) + " mastered=" + GameSession.Mastered(AbilityId.Block)
+                        + " mother=" + mother.LeapPhase + " boss=" + F1(m.Hp));
+            }
             lastHp = hp;
             prevHp = hp; prevStarving = GameSession.Hunger.IsStarving; prevPoison = GameSession.Poison.IsActive;
             lastDmg = GameSession.Stats.AttackDamage; lastDef = GameSession.Stats.Defense; // výbava před případnou smrtí (smrt ji smaže)
@@ -519,7 +525,7 @@ namespace TFC.Tests.PlayMode
             Assert.IsNotNull(ai, "Boss nemá BossBrain");
             var spiderlingDef = boss.Definition.Spiderling;
             var seen = new HashSet<int>();
-            careful = tactic == BossTactic.Dodge || style == MotherStyle.Shield; // kdo jen stojí a bije, ten se ani nekryje
+            careful = tactic == BossTactic.Dodge || ShieldStyle; // kdo jen stojí a bije, ten se ani nekryje
             int startFrame = frame, engagedFrame = -1, hitsAtStart = hitsTaken;
             // žádné statické události bosse (v hlavní větvi nahrazeny GameEvents): stav se čte přímo z BossAI
             {
@@ -584,7 +590,7 @@ namespace TFC.Tests.PlayMode
                     else { input.Move = Vector2.zero; nav.Reset(); }
 
                     UseAbility(pos);
-                    if (!input.HoldAbility && AnyInReach(pos)) input.Attack(); // útok by shodil kryt
+                    if (!ShieldStyle && !input.HoldAbility && AnyInReach(pos)) input.Attack(); // útok by shodil kryt
                     yield return Tick();
                 }
             }

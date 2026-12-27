@@ -550,7 +550,6 @@ namespace TFC.Game
         private static float MaxMana => Character.BaseMana + State.Skills.ManaBonus;
 
         public static bool Knows(AbilityId id) => State != null && State.Abilities.Has(id);
-        /// <summary>Síla naučené schopnosti z assetu, 0 = hráč ji neumí.</summary>
         /// <summary>
         /// Postava schopnost umí od začátku a specialista jí k tomu zvedl strop: umí ji líp než ostatní (rytířův štít se nerozbije,
         /// zloděj se dřív přebije).
@@ -562,6 +561,7 @@ namespace TFC.Game
             foreach (var own in Character.StartingAbilities) if (own.Id == id) return true;
             return false;
         }
+        /// <summary>Síla naučené schopnosti z assetu, 0 = hráč ji neumí.</summary>
         public static float Power(AbilityId id) => Knows(id) ? Config.skills.Ability(id).Power : 0f;
 
         public static void TickMana(float dt) => Mana.Tick(dt, Config.skills.ManaRegen * (Mana.Max / Character.BaseMana));

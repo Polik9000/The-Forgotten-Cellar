@@ -37,7 +37,7 @@ namespace TFC.Tests.PlayMode
             float d = Vector2.Distance(pos, near.Position) - near.ExtraReach;
             foreach (var (id, range) in new[] { (AbilityId.Fireball, 6f), (AbilityId.ChainLightning, 5.5f), (AbilityId.PiercingShot, 6f), (AbilityId.HeavyStrike, 1.4f), (AbilityId.Spin, 1.4f), (AbilityId.ShieldBash, 1.4f) })
                 if (d < range && Ready(id) && !(id == AbilityId.HeavyStrike && style == MotherStyle.Heavy && !HeavyFits(near)) && !(saveMana && config.skills.Ability(id).ManaCost > 0)) input.Ability();
-            if (style == MotherStyle.Shield) { HoldTheShield(near as EnemyController, d); return; }
+            if (ShieldStyle) { HoldTheShield(near as EnemyController, d); return; }
             if (careful && GameSession.State.Abilities.Slot(0) == AbilityId.Block && near is EnemyController e)
                 input.HoldAbility = Swinging(e) && d < ContactRange(e) + 0.6f && Noticed(e);
         }
