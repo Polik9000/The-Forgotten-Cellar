@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: mimic
   displayName: Mimic
-  maxHp: 11
-  dmg: 4
+  maxHp: 14
+  dmg: 4.4
   xp: 8
   speed: 3.4
   attackSpeed: 1.2

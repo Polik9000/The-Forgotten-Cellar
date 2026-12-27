@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: guildmaster
   displayName: Guild Master
-  maxHp: 380
-  dmg: 19
+  maxHp: 345
+  dmg: 17
   xp: 120
   speed: 2.8
   attackSpeed: 1.2

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: mother_of_spiders
   displayName: Mother of Spiders
-  maxHp: 150
-  dmg: 6
+  maxHp: 230
+  dmg: 6.5
   xp: 50
   speed: 1
   attackSpeed: 2

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: dark_lord
   displayName: The Dark Lord
-  maxHp: 350
-  dmg: 13
+  maxHp: 430
+  dmg: 14
   xp: 200
   speed: 2
   attackSpeed: 0

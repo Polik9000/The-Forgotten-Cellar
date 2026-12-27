@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: slime
   displayName: Slime
-  maxHp: 7
-  dmg: 2
+  maxHp: 9
+  dmg: 2.4
   xp: 3
   speed: 2.2
   attackSpeed: 1.2

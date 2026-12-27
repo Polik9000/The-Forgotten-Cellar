@@ -18,7 +18,7 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 2. **Sestup:** vždy začínáš ve sklepě (1. patro). Patra jsou při každém sestupu jiná, protože pán zla přeskupuje podzemí (viz A9).
 3. **Cestou:** nepřátelé, pasti, truhly, hlad. Jednou za výpravu můžeš poslat předmět studnou nahoru, po druhé opravě studny dva. *(rozhodl Tobias 26. 12. 2026)*
 4. **Návrat a útěk:** na začátku každého patra jsou schody nahoru. *(rozhodl Tobias 26. 12. 2026)* Z prvního patra a po poražení posledního bosse vedou rovnou domů. Odjinud začíná **útěk**, protože pán zla tě nechce pustit: jedno krátké patro za každou navštívenou vrstvu, od té současné po sklep (ze sklepa 1, z krypt 2, z kaple 3), a pak vesnice.
-   - Útěkové patro má 3–4 místnosti s dlaždicemi, ovzduším a nepřáteli své vrstvy (5–7, bez mimika). Nejsou v něm truhly, pasti, deníky, zamčená truhla, studna ani boss. Začínáš ve startovní místnosti, schody nahoru jsou v nejvzdálenější, dolů se nejde a zpátky taky ne.
+   - Útěkové patro má 3–4 místnosti s dlaždicemi, ovzduším a nepřáteli své vrstvy (3–4, bez mimika). Nejsou v něm truhly, pasti, deníky, zamčená truhla, studna ani boss. Začínáš ve startovní místnosti, schody nahoru jsou v nejvzdálenější, dolů se nejde a zpátky taky ne.
    - Nepřátelé mají sílu patra, na kterém ses otočil (životy, poškození, brnění, štít i XP), i ve sklepě. Vědí o tobě od začátku a loví tě; po příchodu je krátká chvilka milosti a do startovní místnosti nesmí.
    - Hlad ubývá dál rychlostí dané vrstvy, prsten při útěku neléčí. Smrt je obyčejná smrt, teprve na konci jsi doma se vším, co neseš.
    - Když útěk začínáš z patra s nevyužitou studnou a neseš věc z kobky, kterou by vzala, hra se jednou zeptá (stačí stisknout znovu).
@@ -50,7 +50,7 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 | (doplní se) | Lukostřelec | útok na dálku, rychlejší | průstřel nebo odskok |
 
 **Ovládání:** WSAD pohyb, levé tlačítko útok, čísla hotbar, pravé tlačítko schopnost třídy.
-**Obtížnosti:** Easy / Medium / Hard násobí staty nepřátel, rychlost hladu a citlivost vesnice.
+**Obtížnosti:** Easy / Medium / Hard násobí staty nepřátel, rychlost hladu a citlivost vesnice. *(rozhodl Tobias 26. 12. 2026)* Cíl jsou výpravy do dohrání: Lehká 6–8, Střední 12–15, Těžká 20 a víc. Každá má variantu Mírnější, Doporučená a Ostřejší a jde si nastavit i vlastní hodnoty. Kořist sama na pána zla stačit nemá, rozhodují vylepšení z vesnice.
 
 ## A5. Podzemí
 
@@ -239,7 +239,7 @@ Vyvolávání jednotek (oživené sošky) a elitní nepřátelé s náhodnými v
 | Pes | 12 | 4 | rozběh | 5 |
 | Pavouk | 10 | 3 | pavučina zpomalí | 5 |
 | Ropucha | 15 | 3 | jazykem přitáhne | 6 |
-| Matka pavouků | 150 | 6 | pavučiny, vajíčka s pavoučky | 50 |
+| Matka pavouků *(26. 12. 2026, dřív 150 a 6)* | 230 | 6,5 | pavučiny, vajíčka s pavoučky | 50 |
 
 Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 

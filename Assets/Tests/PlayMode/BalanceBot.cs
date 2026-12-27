@@ -405,7 +405,8 @@ namespace TFC.Tests.PlayMode
             while (t < timeout && !Stop && P != null)
             {
                 Vector2 pos = P.transform.position;
-                if (!Evade(pos, false) && nav.Step(Walkable, pos, target, tol, Dt)) break;
+                // v úzké chodbě by před jazykem ropuchy couval donekonečna; po 15 s se cestou probije
+                if (!(t < 15f && Evade(pos, false)) && nav.Step(Walkable, pos, target, tol, Dt)) break;
                 WaitOutside(pos);
                 UseAbility(pos);
                 if (!input.HoldAbility && AnyInReach(pos)) input.Attack(); // útok by shodil kryt

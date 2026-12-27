@@ -8,6 +8,10 @@ namespace TFC.Tests
     /// <summary>Texty panelů Compare a Stats v inventáři.</summary>
     public class InventoryTextTests
     {
+        /// <summary>Sílu kořisti nastavuje obtížnost a zůstává po jiných testech; tady se počítají čísla z assetů.</summary>
+        [SetUp]
+        public void FullLootPower() => LootScaling.Multiplier = 1f;
+
         [Test]
         public void ItemDetails_Weapon_ShowsDamageAndThatItSurvivesDeath() =>
             Assert.AreEqual("Weapon\nDamage 2\nHold it to hit\nKept if you die", HudText.ItemDetails(TestState.Item("Dagger")));

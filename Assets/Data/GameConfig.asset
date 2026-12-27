@@ -46,8 +46,8 @@ MonoBehaviour:
   escape:
     minRooms: 3
     maxRooms: 4
-    minEnemies: 5
-    maxEnemies: 7
+    minEnemies: 3
+    maxEnemies: 4
     graceSeconds: 1.5
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}

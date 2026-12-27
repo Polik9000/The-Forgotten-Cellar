@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: small_slime
   displayName: Small Slime
-  maxHp: 3
-  dmg: 1
+  maxHp: 4
+  dmg: 1.2
   xp: 1
   speed: 3.2
   attackSpeed: 1

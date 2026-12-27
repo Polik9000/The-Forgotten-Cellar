@@ -82,7 +82,7 @@ namespace TFC.Tests
                 var layout = FloorGenerator.Generate(seed, rules.minRooms, rules.maxRooms, 4);
                 Assert.That(layout.Rooms.Count, Is.InRange(3, 4));
                 var plan = EnemySpawnPlanner.Plan(layout, cellar.ToEscapeSpec(10, rules.minEnemies, rules.maxEnemies), new System.Random(seed));
-                Assert.That(plan.Count, Is.InRange(5, 7), "seed " + seed);
+                Assert.That(plan.Count, Is.InRange(rules.minEnemies, rules.maxEnemies), "seed " + seed);
                 Assert.IsTrue(plan.All(e => e.Floor == 10 && e.RoomId != layout.Start.Id));
             }
             foreach (var def in cellar.EscapePool())

@@ -24,6 +24,6 @@ MonoBehaviour:
   raisesCap: 0
   manaCost: 5
   cooldown: 1
-  power: 1.8
+  power: 1.65
   duration: 0.25
   range: 7

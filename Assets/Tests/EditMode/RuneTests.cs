@@ -11,6 +11,10 @@ namespace TFC.Tests
     /// <summary>TODO 20: runy podle A7 a A8. Pravidla v Core, čísla a sloty v assetech, ukládání.</summary>
     public class RuneTests
     {
+        /// <summary>Sílu kořisti nastavuje obtížnost a zůstává po jiných testech; tady se počítají čísla z assetů.</summary>
+        [SetUp]
+        public void FullLootPower() => LootScaling.Multiplier = 1f;
+
         private static readonly RuneKind[] Kinds = (RuneKind[])Enum.GetValues(typeof(RuneKind));
 
         private static GameConfig Cfg() => AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");

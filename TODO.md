@@ -525,6 +525,11 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 ## 33. Opravdová vesnice `[A7]`
 - [x] Dvorek podle náčrtu (cesta, plot, pěšina, studna, barák), vnitřek baráku se vstupem do sklepa a vesnice s domy a cedulemi. *(hotovo 23. 12. 2026, `VillageWalkTests` celou cestu projde)*
 
+## 34. Těžší hra (issue #9) `[A2, A4, A5, A7, B3]`
+- [x] Tři obtížnosti po třech variantách, vlastní nastavení a kód k poslání; útěk nahoru místo návratu jedním krokem; studna na více patrech; zbraně u specialistů; útok i se štítem.
+- [x] Čísla podle měření botem: Lehká 6–8 výprav, Střední 12–15, Těžká 20 a víc. *(27. 12. 2026, `docs/balance-bot-2026-12-27.md`)*
+- [ ] Konečná čísla podle ručního hraní (kód z okna ladění).
+
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.
 - [ ] Zvuky a hudba.

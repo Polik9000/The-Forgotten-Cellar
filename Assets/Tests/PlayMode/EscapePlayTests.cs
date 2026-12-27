@@ -66,7 +66,7 @@ namespace TFC.Tests.PlayMode
                 Assert.IsNull(dg.Well);
                 Assert.IsNull(dg.StairsDown);
                 Assert.IsNull(dg.DiaryPoint);
-                Assert.That(dg.Enemies.Count, Is.InRange(5, 7));
+                Assert.That(dg.Enemies.Count, Is.InRange(cfg.escape.minEnemies, cfg.escape.maxEnemies));
                 Assert.IsTrue(dg.Enemies.All(e => e.Floor == 6 && e.Hunts && e.Definition.Behavior != EnemyBehavior.Mimic));
                 Assert.AreSame(dg.Layout.StairsDown, dg.Layout.At(World.GridOf(dg.WayUp.transform.position)), "východ je v nejvzdálenější místnosti");
                 Assert.IsTrue(dg.Floor.IsPassable(dg.WayUp.transform.position));

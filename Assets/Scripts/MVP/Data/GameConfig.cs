@@ -171,8 +171,8 @@ namespace TFC.Game
     {
         public int minRooms = 3;
         public int maxRooms = 4;
-        public int minEnemies = 5;
-        public int maxEnemies = 7;
+        public int minEnemies = 3;
+        public int maxEnemies = 4;
         [Tooltip("Po příchodu na útěkové patro: jak dlouho (s) hráče nic nezraní a nepřátelé se ještě nehrnou.")]
         public float graceSeconds = 1.5f;
     }

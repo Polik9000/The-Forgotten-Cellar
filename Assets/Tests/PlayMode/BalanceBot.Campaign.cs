@@ -87,7 +87,7 @@ namespace TFC.Tests.PlayMode
             while (d.Result == null)
             {
                 int floor = d.Floor = GameSession.State.Run.Floor;
-                if (mayGoHome && floor > 1 && dg.WayUp != null && ShouldGoHome()) { yield return ClimbHome(ok => d.Result = ok ? "home" : dead ? "escape_death" : frame >= capFrame ? "timeout" : "stuck"); break; }
+                if (mayGoHome && floor > 1 && dg.WayUp != null && dg.WayUp.enabledForUse && ShouldGoHome()) { yield return ClimbHome(ok => d.Result = ok ? "home" : dead ? "escape_death" : frame >= capFrame ? "timeout" : "stuck"); break; }
                 if (dg.IsBossArena)
                 {
                     var br = new BossResult();

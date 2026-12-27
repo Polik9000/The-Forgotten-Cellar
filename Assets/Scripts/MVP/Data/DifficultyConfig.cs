@@ -36,15 +36,15 @@ namespace TFC.Game
 
         [SerializeField] private Row[] presets =
         {
-            new Row(Difficulty.Easy, Variant.Milder, 0.65f, 0.55f, 0.65f, 0.55f, 1.06f, 0.65f, 0.5f, 1f, 1.2f, 0.85f, 1.15f, 1.15f),
-            new Row(Difficulty.Easy, Variant.Recommended, 0.8f, 0.7f, 0.8f, 0.7f, 1.08f, 0.8f, 0.6f, 1f, 1f, 1f, 1f, 1f),
-            new Row(Difficulty.Easy, Variant.Harsher, 0.95f, 0.85f, 0.95f, 0.85f, 1.09f, 0.95f, 0.8f, 0.75f, 0.9f, 1.1f, 0.95f, 0.95f),
-            new Row(Difficulty.Medium, Variant.Milder, 0.85f, 0.85f, 0.85f, 0.85f, 1.06f, 0.85f, 0.8f, 1f, 1.15f, 0.9f, 1.1f, 1.1f),
-            new Row(Difficulty.Medium, Variant.Recommended, 1f, 1f, 1f, 1f, 1.08f, 1f, 1f, 1f, 1f, 1f, 1f, 1f),
-            new Row(Difficulty.Medium, Variant.Harsher, 1.15f, 1.2f, 1.15f, 1.2f, 1.1f, 1.15f, 1.25f, 0.75f, 0.85f, 1.15f, 0.9f, 0.9f),
-            new Row(Difficulty.Hard, Variant.Milder, 1.05f, 1.1f, 1.05f, 1.1f, 1.07f, 1f, 1.25f, 1f, 1.1f, 0.95f, 1.05f, 1.05f),
-            new Row(Difficulty.Hard, Variant.Recommended, 1.25f, 1.3f, 1.25f, 1.3f, 1.08f, 1.2f, 1.5f, 1f, 1f, 1f, 1f, 1f),
-            new Row(Difficulty.Hard, Variant.Harsher, 1.45f, 1.55f, 1.45f, 1.55f, 1.1f, 1.4f, 1.8f, 0.5f, 0.8f, 1.25f, 0.85f, 0.85f),
+            new Row(Difficulty.Easy, Variant.Milder, 0.85f, 0.8f, 0.8f, 0.8f, 1.1f, 0.85f, 0.5f, 0.75f, 1f, 1f, 1.35f, 0.85f),
+            new Row(Difficulty.Easy, Variant.Recommended, 0.88f, 0.85f, 0.84f, 0.85f, 1.11f, 0.87f, 0.6f, 0.7f, 1f, 1f, 1.33f, 0.83f),
+            new Row(Difficulty.Easy, Variant.Harsher, 0.95f, 0.92f, 0.92f, 0.92f, 1.12f, 0.9f, 0.7f, 0.6f, 1f, 1f, 1.3f, 0.8f),
+            new Row(Difficulty.Medium, Variant.Milder, 0.97f, 0.95f, 0.95f, 0.95f, 1.13f, 0.95f, 0.8f, 0.6f, 1f, 1f, 1.3f, 0.78f),
+            new Row(Difficulty.Medium, Variant.Recommended, 1f, 1f, 1f, 1f, 1.14f, 1f, 1f, 0.5f, 1f, 1f, 1.3f, 0.75f),
+            new Row(Difficulty.Medium, Variant.Harsher, 1.03f, 1.03f, 1.05f, 1.05f, 1.14f, 1.05f, 1.2f, 0.45f, 1f, 1f, 1.3f, 0.74f),
+            new Row(Difficulty.Hard, Variant.Milder, 1.04f, 1.04f, 1.07f, 1.07f, 1.14f, 1.05f, 1.3f, 0.45f, 1f, 1f, 1.3f, 0.73f),
+            new Row(Difficulty.Hard, Variant.Recommended, 1.05f, 1.05f, 1.1f, 1.1f, 1.14f, 1.1f, 1.4f, 0.4f, 1f, 1f, 1.3f, 0.72f),
+            new Row(Difficulty.Hard, Variant.Harsher, 1.1f, 1.1f, 1.2f, 1.2f, 1.15f, 1.1f, 1.5f, 0.35f, 1f, 1f, 1.3f, 0.7f),
         };
 
         [Header("Od kterého patra roste síla nepřátel pomaleji než +20 % z B3 (o kolik, je v předvolbách)")]

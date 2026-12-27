@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.SummonDefinition
   boss: {fileID: 11400000, guid: ce981ac2181243f58fcf2fd0fbb268e3, type: 2}
   atHpShare: 0.75
-  maxHp: 70
-  damage: 11
+  maxHp: 78
+  damage: 12
   line: 'Dark lord: You killed my pet. Look, she forgives nothing.'

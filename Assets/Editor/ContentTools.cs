@@ -112,7 +112,7 @@ namespace TFC.EditorTools
             A(AbilityId.SecondSpell, "Second Spell", "Keep a second spell ready on its own button.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 10, 30, true, 0, 0, 1, 0, 0);
             A(AbilityId.ChargedSpell, "Charged Spell", "After a pause, your next spell is much stronger.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 20, 110, true, 0, 0, 0.6f, 4, 0);
             A(AbilityId.Cooking, "Cooking", "Raw meat is cooked before you eat it. It never makes you sick.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 2, 15, false, 2, 0, 1, 0, 0);
-            A(AbilityId.Fireball, "Fireball", "Explodes and sets monsters on fire.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 20, false, 5, 1, 1.8f, 0.25f, 7);
+            A(AbilityId.Fireball, "Fireball", "Explodes and sets monsters on fire.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 20, false, 5, 1, 1.65f, 0.25f, 7);
             A(AbilityId.Heal, "Healing", "Gives you back some health.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 4, 25, false, 12, 6, 5, 0, 0);
             A(AbilityId.IceTrap, "Ice Trap", "Freezes the ground. Whoever steps in is hurt and slowed.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 6, 28, false, 6, 3, 1.6f, 0.5f, 1.8f);
             A(AbilityId.ChainLightning, "Chain Lightning", "Jumps from one monster to the next.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 8, 35, false, 7, 2, 1.7f, 4, 6);
@@ -237,22 +237,22 @@ namespace TFC.EditorTools
         /// <summary>Základní čísla; HP, poškození a štít se jako ve sklepě násobí 1,2 za patro, takže na patře 5 platí zhruba dvojnásobek.</summary>
         private static void BuildCryptEnemies()
         {
-            var soldier = CryptEnemy("SkeletonSoldier", "skeleton_soldier", "Skeleton Soldier", EnemyBehavior.Shielded, ("maxHp", 8), ("dmg", 3), ("xp", 5), ("speed", 2.2f),
+            var soldier = CryptEnemy("SkeletonSoldier", "skeleton_soldier", "Skeleton Soldier", EnemyBehavior.Shielded, ("maxHp", 10), ("dmg", 3.6f), ("xp", 5), ("speed", 2.2f),
                 ("attackSpeed", 1.4f), ("attackRange", 0.6f), ("chaseRange", 9), ("attackWindup", 0.5f), ("shieldHp", 4), ("shieldArc", 140), ("turnSpeed", 90), ("packMax", 2), ("leavesBones", true));
-            var archer = CryptEnemy("SkeletonArcher", "skeleton_archer", "Skeleton Archer", EnemyBehavior.Archer, ("maxHp", 5), ("dmg", 2.5f), ("xp", 5), ("speed", 2),
+            var archer = CryptEnemy("SkeletonArcher", "skeleton_archer", "Skeleton Archer", EnemyBehavior.Archer, ("maxHp", 6), ("dmg", 3), ("xp", 5), ("speed", 2),
                 ("attackSpeed", 2), ("attackRange", 0.3f), ("chaseRange", 11), ("attackWindup", 0.7f), ("keepDistanceMin", 3.5f), ("keepDistanceMax", 7), ("shotCooldown", 1.8f), ("shotSpeed", 9), ("leavesBones", true));
-            var small = CryptEnemy("SmallSlime", "small_slime", "Small Slime", EnemyBehavior.Pack, ("maxHp", 3), ("dmg", 1), ("xp", 1), ("speed", 3.2f),
+            var small = CryptEnemy("SmallSlime", "small_slime", "Small Slime", EnemyBehavior.Pack, ("maxHp", 4), ("dmg", 1.2f), ("xp", 1), ("speed", 3.2f),
                 ("attackSpeed", 1), ("attackRange", 0.2f), ("chaseRange", 14), ("bodyRadius", 0.45f));
-            CryptEnemy("Slime", "slime", "Slime", EnemyBehavior.Splitter, ("maxHp", 7), ("dmg", 2), ("xp", 3), ("speed", 2.2f),
+            CryptEnemy("Slime", "slime", "Slime", EnemyBehavior.Splitter, ("maxHp", 9), ("dmg", 2.4f), ("xp", 3), ("speed", 2.2f),
                 ("attackSpeed", 1.2f), ("attackRange", 0.25f), ("chaseRange", 9), ("splitInto", small), ("splitCount", 2), ("packMax", 2));
             CryptEnemy("Ghost", "ghost", "Ghost", EnemyBehavior.Phaser, ("maxHp", 6), ("dmg", 3), ("xp", 6), ("speed", 2),
                 ("attackSpeed", 1.6f), ("attackRange", 0.4f), ("chaseRange", 30), ("attackWindup", 0.6f), ("etherealDamage", 0.5f), ("solidTime", 1));
-            CryptEnemy("Gravedigger", "gravedigger", "Gravedigger", EnemyBehavior.Reviver, ("maxHp", 7), ("dmg", 2), ("xp", 7), ("speed", 1.8f),
+            CryptEnemy("Gravedigger", "gravedigger", "Gravedigger", EnemyBehavior.Reviver, ("maxHp", 9), ("dmg", 2.4f), ("xp", 7), ("speed", 1.8f),
                 ("attackSpeed", 1.5f), ("attackRange", 0.4f), ("chaseRange", 9), ("reviveRange", 2.5f), ("reviveTime", 2), ("reviveCooldown", 4), ("reviveHpFraction", 0.5f),
                 ("maxPerFloor", 1), ("companions", new[] { soldier, archer }));
-            CryptEnemy("Mimic", "mimic", "Mimic", EnemyBehavior.Mimic, ("maxHp", 11), ("dmg", 4), ("xp", 8), ("speed", 3.4f),
+            CryptEnemy("Mimic", "mimic", "Mimic", EnemyBehavior.Mimic, ("maxHp", 14), ("dmg", 4.4f), ("xp", 8), ("speed", 3.4f),
                 ("attackSpeed", 1.2f), ("attackRange", 0.3f), ("chaseRange", 14), ("ambushRange", 1.2f), ("maxPerFloor", 1));
-            CryptEnemy("BoneKnight", "bone_knight", "Bone Knight", EnemyBehavior.BoneKnight, ("maxHp", 260), ("dmg", 12), ("xp", 80), ("speed", 1.8f), ("scalesWithFloor", false),
+            CryptEnemy("BoneKnight", "bone_knight", "Bone Knight", EnemyBehavior.BoneKnight, ("maxHp", 500), ("dmg", 13.5f), ("xp", 80), ("speed", 1.8f), ("scalesWithFloor", false),
                 ("attackSpeed", 1.8f), ("attackRange", 1.5f), ("chaseRange", 14), ("bodyRadius", 1), ("attackWindup", 0.7f),
                 ("telegraphTime", 0.8f), ("chargeDuration", 1), ("stunTime", 1.5f), ("idleTime", 5), ("chargeSpeed", 10), ("aimLockTime", 0.35f), ("chargeDistance", 3.5f),
                 ("reviveTime", 6), ("reviveHpFraction", 0.5f), ("urnHp", 8));
@@ -296,9 +296,9 @@ namespace TFC.EditorTools
                 ("keepDistanceMin", 3), ("keepDistanceMax", 7), ("zoneRadius", 1.35f), ("zoneDelay", 1.1f), ("zoneCount", 5), ("zoneDamage", 1.1f), ("urnHp", 14), ("props", 2));
             Teacher("Commander", "commander", "Commander", EnemyBehavior.Commander, "Characters/Knight", ("maxHp", 370), ("dmg", 17.5f), ("speed", 2.1f), ("attackSpeed", 1.2f), ("attackRange", 1.2f), ("bodyRadius", 0.8f),
                 ("attackWindup", 0.65f), ("telegraphTime", 0.9f), ("chargeSpeed", 16), ("stunTime", 1.8f), ("shieldArc", 150), ("turnSpeed", 65), ("moveTime", 4), ("zoneRadius", 2.4f), ("zoneDelay", 1), ("zoneDamage", 1.05f));
-            Teacher("Huntmaster", "huntmaster", "Master Hunter", EnemyBehavior.Huntmaster, "Characters/Archer", ("maxHp", 290), ("dmg", 15), ("speed", 2.4f), ("attackWindup", 0.6f), ("shotCooldown", 1.3f), ("shotSpeed", 9),
+            Teacher("Huntmaster", "huntmaster", "Master Hunter", EnemyBehavior.Huntmaster, "Characters/Archer", ("maxHp", 275), ("dmg", 15), ("speed", 2.4f), ("attackWindup", 0.6f), ("shotCooldown", 1.3f), ("shotSpeed", 9),
                 ("keepDistanceMin", 3.5f), ("keepDistanceMax", 8), ("moveTime", 2.5f), ("props", 8), ("helper", dog), ("maxHelpers", 1));
-            Teacher("Guildmaster", "guildmaster", "Guild Master", EnemyBehavior.Guildmaster, "Player", ("maxHp", 380), ("dmg", 19), ("speed", 2.8f), ("attackSpeed", 1.2f), ("attackRange", 0.9f),
+            Teacher("Guildmaster", "guildmaster", "Guild Master", EnemyBehavior.Guildmaster, "Player", ("maxHp", 345), ("dmg", 17), ("speed", 2.8f), ("attackSpeed", 1.2f), ("attackRange", 0.9f),
                 ("attackWindup", 0.5f), ("telegraphTime", 0.75f), ("chargeSpeed", 14), ("stunTime", 1.4f), ("moveTime", 2.2f), ("zoneRadius", 1.4f), ("zoneDamage", 1.3f), ("helper", copy), ("maxHelpers", 2));
         }
 
@@ -306,16 +306,16 @@ namespace TFC.EditorTools
 
         private static void BuildDarkLord()
         {
-            CryptEnemy("DarkLord", "dark_lord", "The Dark Lord", EnemyBehavior.DarkLord, ("maxHp", 350), ("dmg", 13), ("xp", 200), ("scalesWithFloor", false), ("speed", 2), ("chaseRange", 30), ("bodyRadius", 0.7f),
+            CryptEnemy("DarkLord", "dark_lord", "The Dark Lord", EnemyBehavior.DarkLord, ("maxHp", 430), ("dmg", 14), ("xp", 200), ("scalesWithFloor", false), ("speed", 2), ("chaseRange", 30), ("bodyRadius", 0.7f),
                 ("attackWindup", 0.6f), ("shotCooldown", 1.4f), ("shotSpeed", 8), ("keepDistanceMin", 1.2f), ("keepDistanceMax", 6), ("moveRest", 2.5f), ("stunTime", 2.6f),
                 ("zoneRadius", 1.25f), ("zoneDelay", 0.95f), ("zoneDamage", 1));
             SummonDefinition Summon(string file, EnemyDefinition boss, float at, float hp, float dmg, string line) =>
                 AssetKit.Ensure<SummonDefinition>("Assets/Data/Summons/" + file + ".asset", ("boss", boss), ("atHpShare", at), ("maxHp", hp), ("damage", dmg), ("line", line));
             AssetKit.Ensure<ThroneConfig>("Assets/Data/ThroneConfig.asset", ("summons", new[]
             {
-                Summon("UndeadMother", Enemy("MotherOfSpiders"), 0.75f, 70, 11, "Dark lord: You killed my pet. Look, she forgives nothing."),
-                Summon("UndeadKnight", Enemy("BoneKnight"), 0.5f, 85, 11, "Dark lord: Rise, knight. You have not served your time."),
-                Summon("UndeadTeacher", null, 0.25f, 100, 11, "Dark lord: You left your teacher lying in the chapel. I did not."),
+                Summon("UndeadMother", Enemy("MotherOfSpiders"), 0.75f, 78, 12, "Dark lord: You killed my pet. Look, she forgives nothing."),
+                Summon("UndeadKnight", Enemy("BoneKnight"), 0.5f, 95, 12, "Dark lord: Rise, knight. You have not served your time."),
+                Summon("UndeadTeacher", null, 0.25f, 110, 12, "Dark lord: You left your teacher lying in the chapel. I did not."),
             }));
         }
 

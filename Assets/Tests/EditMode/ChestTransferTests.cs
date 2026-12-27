@@ -212,6 +212,10 @@ namespace TFC.Tests
     /// <summary>TODO 2b: popis předmětu v řádku panelu (jen ASCII, anglicky).</summary>
     public class ItemTooltipTests
     {
+        /// <summary>Sílu kořisti nastavuje obtížnost a zůstává po jiných testech; tady se počítají čísla z assetů.</summary>
+        [SetUp]
+        public void FullLootPower() => LootScaling.Multiplier = 1f;
+
         [Test]
         public void Weapon_ShowsDamageAndOrigin()
         {

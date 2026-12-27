@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: skeleton_archer
   displayName: Skeleton Archer
-  maxHp: 5
-  dmg: 2.5
+  maxHp: 6
+  dmg: 3
   xp: 5
   speed: 2
   attackSpeed: 2

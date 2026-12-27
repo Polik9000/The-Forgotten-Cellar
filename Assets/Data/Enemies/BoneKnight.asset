@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: bone_knight
   displayName: Bone Knight
-  maxHp: 260
-  dmg: 12
+  maxHp: 500
+  dmg: 13.5
   xp: 80
   speed: 1.8
   attackSpeed: 1.8

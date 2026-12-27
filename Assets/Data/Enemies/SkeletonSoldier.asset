@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: skeleton_soldier
   displayName: Skeleton Soldier
-  maxHp: 8
-  dmg: 3
+  maxHp: 10
+  dmg: 3.6
   xp: 5
   speed: 2.2
   attackSpeed: 1.4

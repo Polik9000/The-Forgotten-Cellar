@@ -76,16 +76,21 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void Presets_AllNine_AndMediumRecommendedIsNeutral()
+        public void Presets_AllNine_GetHarderStepByStep()
         {
             foreach (Difficulty d in Enum.GetValues(typeof(Difficulty)))
             {
                 DifficultyRules mild = Config.difficulty.Rules(d, Variant.Milder), mid = Config.difficulty.Rules(d), harsh = Config.difficulty.Rules(d, Variant.Harsher);
                 Assert.Less(mild.EnemyHp, mid.EnemyHp);
                 Assert.Greater(harsh.EnemyHp, mid.EnemyHp);
-                Assert.AreEqual(mid.EnemyDamage, mid.BossDamage);
+                Assert.Less(mild.BossHp, mid.BossHp);
+                Assert.Greater(harsh.BossHp, mid.BossHp);
             }
-            Assert.AreEqual(DifficultyRules.Neutral, Config.difficulty.Rules(Difficulty.Medium));
+            // Střední se měří proti číslům v assetech; ladí se jen výbava, prsten, vylepšení a růst hluboko dole
+            DifficultyRules m = Config.difficulty.Rules(Difficulty.Medium);
+            foreach (float one in new[] { m.EnemyHp, m.EnemyDamage, m.BossHp, m.BossDamage, m.Hunger, m.Suspicion, m.CoinGain, m.Prices }) Assert.AreEqual(1f, one);
+            Assert.Less(m.LootPower, 1f, "samotná kořist na pána zla stačit nesmí");
+            Assert.Greater(m.UpgradePower, 1f, "vylepšení ve vesnici mají rozhodovat");
         }
 
         [Test]
