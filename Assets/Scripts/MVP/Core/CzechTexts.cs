@@ -211,6 +211,9 @@ namespace TFC.Core
             { "Sold {0} for {1}", "Prodáno: {0} za {1}" },
             { "Not enough coins.", "Nemáš dost mincí." },
             { "Martin does not buy that.", "Tohle Martin nekupuje." },
+            { "Already owned", "Už máš" },
+            { "Abilities", "Schopnosti" },
+            { "Not your class weapon. It uses {0}, your level is {1}.", "Zbraň jiné třídy. Rozhoduje u ní {0}, máš úroveň {1}." },
             { "Nothing to sell. Bring gear or food from the cellar.", "Nemáš co prodat. Přines ze sklepa výbavu nebo jídlo." },
 
             // ---------- runotepec ----------

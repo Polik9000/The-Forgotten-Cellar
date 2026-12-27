@@ -266,7 +266,8 @@ namespace TFC.Core
         /// <param name="bonus">Zloděj a schopnost Kapsář.</param>
         public float StealChance(GameState s, IItem item, float bonus)
         {
-            if (s.Village.CaughtThisVisit) return 0f;
+            // co už hráč má, to z pultu nevezme
+            if (s.Village.CaughtThisVisit || Shop.Owns(s, item)) return 0f;
             float chance = Rules.StealBase + bonus + s.Skills.Looting.Level * Rules.StealPerLevel - item.BuyPrice * Rules.StealPerCoin - s.Village.StolenThisVisit * Rules.StealRepeat;
             return Math.Max(0f, Math.Min(Rules.StealMax, chance));
         }

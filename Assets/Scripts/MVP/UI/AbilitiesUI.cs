@@ -8,7 +8,7 @@ namespace TFC.Game
 {
     /// <summary>
     /// Okno schopností. Klávesa K ukáže, co hráč umí, a dá schopnost na pravé tlačítko nebo na Q. U specialisty ukáže, co učí, za kolik
-    /// a jaký level k tomu hráč potřebuje.
+    /// a jaký level k tomu hráč potřebuje; rytíř, lukostřelec a mág nahoře ještě prodávají zbraň.
     /// </summary>
     public class AbilitiesUI : MonoBehaviour
     {
@@ -154,6 +154,9 @@ namespace TFC.Game
             foreach (Transform t in list) Destroy(t.gameObject);
             var book = GameSession.State.Abilities;
             float y = 0;
+            var weapon = teacher.HasValue ? config.shop.WeaponOf(teacher.Value) : null;
+            if (weapon != null) y = WeaponSection(weapon);
+            float abilitiesFrom = y;
             // nejdřív to, co se dá dát na tlačítko
             var shown = teacher.HasValue ? config.skills.Abilities.Where(a => a.Teacher == teacher.Value).OrderBy(a => a.Skill).ThenBy(a => a.RequiredLevel)
                 : config.skills.Abilities.Where(a => book.Has(a.Id)).OrderBy(a => a.Kind == AbilityKind.Passive);
@@ -175,7 +178,48 @@ namespace TFC.Game
                 y -= RowHeight;
             }
             UiKit.FitRows(list, -y);
-            if (y == 0) UiKit.Text("None", list, config.font, Loc.T("You know no abilities yet. The specialists in the village teach them."), 12, Muted, new Vector2(0, 1), Vector2.zero, new Vector2(ListWidth, 20));
+            if (y == abilitiesFrom && weapon == null) UiKit.Text("None", list, config.font, Loc.T("You know no abilities yet. The specialists in the village teach them."), 12, Muted, new Vector2(0, 1), Vector2.zero, new Vector2(ListWidth, 20));
+        }
+
+        /// <summary>Koupě zbraně od specialisty.</summary>
+        public TradeResult BuyWeapon(ItemDefinition weapon)
+        {
+            int price = GameSession.Shop.PriceOf(GameSession.State, weapon);
+            var res = GameSession.Buy(weapon); // uloží se po úspěšném nákupu
+            messageText.text = res == TradeResult.Ok ? Loc.F("Bought {0} for {1}", weapon.DisplayName, price) : ShopUI.Describe(res);
+            Refresh();
+            return res;
+        }
+
+        /// <summary>Zbraň na prodej, oddělená od schopností vlastním nadpisem a rámečkem. Vrací, kde pod ní začínají schopnosti.</summary>
+        private float WeaponSection(ItemDefinition weapon)
+        {
+            const float label = 20f, box = 60f;
+            var tl = new Vector2(0, 1);
+            var state = GameSession.State;
+            bool owned = Shop.Owns(state, weapon);
+            UiKit.Text("WeaponHeader", list, config.font, Loc.T("Weapon"), 12, PixelUi.Bone, tl, Vector2.zero, new Vector2(300, 16));
+            float y = -label;
+            UiKit.Image("WeaponBox", list, tl, new Vector2(0, y), new Vector2(ListWidth, box), new Color(0.2f, 0.14f, 0.09f));
+            var cell = UiKit.Image("Icon", list, tl, new Vector2(8, y - (box - 45f) / 2f), new Vector2(45, 45), owned ? UiKit.Disabled : PixelUi.Paper);
+            var picture = PixelUi.IconIn(cell.rectTransform);
+            PixelUi.SetIcon(picture, weapon.Icon);
+            if (owned) picture.color = UiKit.DisabledIcon;
+            UiKit.Text("Name", list, config.font, weapon.DisplayName, 14, owned ? Muted : Color.white, tl, new Vector2(64, y - 6), new Vector2(560, 18));
+            UiKit.Text("Effect", list, config.font, HudText.ItemEffect(weapon), 11, Muted, tl, new Vector2(64, y - 26), new Vector2(560, 14));
+            if (GameSession.Shop.IsForeign(weapon))
+            {
+                var skill = weapon.WeaponKind.Skill();
+                UiKit.Text("Hint", list, config.font, Loc.F("Not your class weapon. It uses {0}, your level is {1}.", Loc.T(skill.ToString()), state.Skills[skill].Level), 11, new Color(1f, 0.9f, 0.4f), tl,
+                    new Vector2(64, y - 42), new Vector2(560, 14));
+            }
+            int price = GameSession.Shop.PriceOf(state, weapon);
+            float at = y - (box - 45f) / 2f;
+            if (owned) Button(at, 8, 170, Loc.T("Already owned"), UiKit.Disabled, () => { });
+            else Button(at, 8, 170, Loc.F("Buy {0}", price), state.Coins >= price ? Accent : Calm, () => BuyWeapon(weapon));
+            y -= box + 8f;
+            UiKit.Text("AbilitiesHeader", list, config.font, Loc.T("Abilities"), 12, PixelUi.Bone, tl, new Vector2(0, y), new Vector2(300, 16));
+            return y - label;
         }
 
         private void TeachButton(float y, AbilityDefinition a)

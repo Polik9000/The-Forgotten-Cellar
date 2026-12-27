@@ -20,7 +20,7 @@ namespace TFC.Game
         [Tooltip("Obrana, kterou má i bez výbavy.")]
         [SerializeField] private float baseDefense;
         [SerializeField] private float baseMana = 10f;
-        [Tooltip("Zbraně, které mu padají z truhel a které mu nabídne Martin.")]
+        [Tooltip("Zbraně, které mu padají z truhel a které od specialisty koupí levněji.")]
         [SerializeField] private WeaponKind weapon;
         [Tooltip("Co umí od začátku. První použitelná je na pravém tlačítku.")]
         [SerializeField] private List<AbilityDefinition> startingAbilities = new List<AbilityDefinition>();

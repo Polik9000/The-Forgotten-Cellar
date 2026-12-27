@@ -144,8 +144,10 @@ Vyvolaní bossové jsou slabší verze originálů.
 - **Městečko:** náměstí s kašnou a trhem, domy těsně vedle sebe a obyvatelé, kteří jen tak chodí nebo si povídají (nejde s nimi mluvit).
 - **Domy ve vesnici:** každý člověk stojí před svým domem a nad ním je cedule s obrázkem a jménem, aby bylo zdálky poznat, kdo je kde.
 - **Studna:** vyzvedneš předmět poslaný z kobky. Opravy zvyšují nosnost a přidají zámek.
-- **Obchodník Martin:** nákup a prodej, jídlo, materiál na opravy.
+- **Obchodník Martin:** nákup a prodej: jídlo, lektvary, oblečení, lucerna a materiál na opravy. Zbraně neprodává. *(rozhodl Tobias 26. 12. 2026)*
 - **Specialisté:** stopař, překupník, rytíř, lukostřelec, mág, kněz. Učí stropy skillů a nové schopnosti.
+- **Zbraně u specialistů** *(rozhodl Tobias 26. 12. 2026)*: mág prodává hůl, lukostřelec luk a rytíř sekeru. Koupit si je může každá třída; komu zbraň patří, platí méně (B3); sekera patří rytíři i zlodějovi, oba bojují zblízka. S cizí zbraní se útočí podle ní a roste skill, který k ní patří, od úrovně 1. Truhly dál dávají jen zbraně vlastní třídy.
+- **Už máš** *(rozhodl Tobias 26. 12. 2026)*: co stačí mít jednou (oblečení, lucerna, zbraň), zůstane v obchodě na svém místě zašedlé a nejde koupit ani ukrást, dokud to hráč má u sebe, na sobě, v úložišti doma nebo ve studni. Po ztrátě to jde koupit znovu. Lepší kus do stejného místa nákup neblokuje. Jídlo, lektvary a materiál jdou koupit vždycky.
 - **Runotepec:** vkládá runy. **Odčarovač:** za hodně mincí odčaruje výbavu z kobky.
 - **Podezření:** ukazatel, jak moc jsi vesnici nápadný.
   - Roste, když prodáš hodně věcí naráz, chodíš v brnění, máš moc peněz nebo tě chytí při krádeži.
@@ -157,7 +159,7 @@ Vyvolaní bossové jsou slabší verze originálů.
 
 ### Měna
 Jediná měna jsou **mince**. Zůstávají i po smrti. Dole jsou vzácné, hlavní příjem je prodej vynesené výbavy.
-**Za mince se platí:** stropy a schopnosti u specialistů, výbava, jídlo, runy, odčarování a opravy.
+**Za mince se platí:** stropy a schopnosti u specialistů, zbraně (u specialistů) a výbava, jídlo, runy, odčarování a opravy.
 
 ### Skilly
 - **Level skillu roste používáním.** Každý level dá malý pasivní bonus a je trvalý. Level postavy nahrazují levely skillů.
@@ -254,6 +256,8 @@ Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 | Chléb | 3 mince |
 | Lektvar léčení | 10 mincí |
 | Vesnická výbava (kus) | 15–40 mincí |
+| Zbraň od specialisty, vlastní třída *(rozhodl Tobias 26. 12. 2026)* | 40 mincí |
+| Zbraň od specialisty, cizí třída *(rozhodl Tobias 26. 12. 2026)* | 60 mincí |
 | Prodej běžné výbavy z kobky | 5 mincí |
 | Prodej vzácné výbavy z kobky | 20 mincí |
 | Prodej jídla z kobky | 1 mince |

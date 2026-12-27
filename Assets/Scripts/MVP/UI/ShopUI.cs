@@ -107,13 +107,14 @@ namespace TFC.Game
             return res;
         }
 
-        private static string Describe(TradeResult r)
+        public static string Describe(TradeResult r)
         {
             switch (r)
             {
                 case TradeResult.NotEnoughCoins: return Loc.T("Not enough coins.");
                 case TradeResult.InventoryFull: return Loc.T("Your backpack is full.");
                 case TradeResult.NotSellable: return Loc.T("Martin does not buy that.");
+                case TradeResult.AlreadyOwned: return Loc.T("Already owned");
                 default: return r.ToString();
             }
         }
@@ -128,6 +129,11 @@ namespace TFC.Game
             foreach (var item in GameSession.Stock)
             {
                 var it = item;
+                if (Shop.Owns(state, it))
+                {
+                    OwnedRow(buyList, ref y, GameSession.Icon(it), it.DisplayName, HudText.ItemEffect(it));
+                    continue;
+                }
                 float chance = GameSession.StealChance(it);
                 if (chance > 0) Button(buyList, y, 100 + UiKit.Gap, 76, Loc.F("Steal {0} %", Mathf.RoundToInt(chance * 100)), StealColor, () => Steal(it));
                 Row(buyList, ref y, GameSession.Icon(it), it.DisplayName, HudText.ItemEffect(it), Loc.F("Buy {0}", GameSession.Shop.PriceOf(state, it)), BuyColor, () => Buy(it));
@@ -135,7 +141,9 @@ namespace TFC.Game
             var village = GameSession.Village;
             Row(buyList, ref y, config.art.material, Loc.T("Building material"), Loc.F("For repairs. You have {0}.", state.Village.Material), Loc.F("Buy {0}", village.Price(state, village.Rules.MaterialPrice)), BuyColor,
                 () => Extra(GameSession.BuyMaterial, Loc.T("The material is waiting at your house.")));
-            if (!state.Village.PlainClothes)
+            if (state.Village.PlainClothes)
+                OwnedRow(buyList, ref y, config.art.plainClothes, Loc.T("Plain clothes"), Loc.T("Hide your armor in the village"));
+            else
                 Row(buyList, ref y, config.art.plainClothes, Loc.T("Plain clothes"), Loc.T("Hide your armor in the village"), Loc.F("Buy {0}", village.Price(state, village.Rules.PlainClothesPrice)), BuyColor,
                     () => Extra(GameSession.BuyPlainClothes, Loc.T("Now you look like one of them.")));
             UiKit.FitRows(buyList, -y);
@@ -153,16 +161,23 @@ namespace TFC.Game
 
         private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), StealColor = new Color(0.36f, 0.28f, 0.42f), Muted = new Color(0.6f, 0.6f, 0.6f);
 
-        /// <summary>Řádek obchodu: ikona, jméno, pod ním co věc dělá, a vpravo tlačítko.</summary>
+        /// <summary>Zašedlý řádek věci, kterou hráč už má: zůstane na svém místě, ale nejde koupit ani ukrást.</summary>
+        private void OwnedRow(RectTransform list, ref float y, Sprite icon, string name, string effect) =>
+            Row(list, ref y, icon, name, effect, Loc.T("Already owned"), UiKit.Disabled, null);
+
+        /// <summary>Řádek obchodu: ikona, jméno, pod ním co věc dělá, a vpravo tlačítko. Bez akce je řádek zašedlý.</summary>
         private void Row(RectTransform list, ref float y, Sprite icon, string name, string effect, string action, Color color, System.Action onClick)
         {
+            bool owned = onClick == null;
             var tl = new Vector2(0, 1);
             // šedé pole jako v inventáři: výbava Stealth je černá a na tmavém panelu by nebyla vidět
             var slot = UiKit.Image("Slot", list, tl, new Vector2(0, y), new Vector2(45, 45), PixelUi.Paper);
-            PixelUi.SetIcon(PixelUi.IconIn(slot.rectTransform), icon);
-            UiKit.Text("Name", list, config.font, name, 14, Color.white, tl, new Vector2(54, y - 7), new Vector2(194, 18));
+            var picture = PixelUi.IconIn(slot.rectTransform);
+            PixelUi.SetIcon(picture, icon);
+            if (owned) { picture.color = UiKit.DisabledIcon; slot.color = UiKit.Disabled; }
+            UiKit.Text("Name", list, config.font, name, 14, owned ? Muted : Color.white, tl, new Vector2(54, y - 7), new Vector2(194, 18));
             UiKit.Text("Effect", list, config.font, effect, 11, Muted, tl, new Vector2(54, y - 25), new Vector2(210, 14));
-            Button(list, y, 0, 100, action, color, onClick);
+            Button(list, y, 0, owned ? 120 : 100, action, color, onClick ?? (() => { }));
             y -= RowHeight;
         }
 

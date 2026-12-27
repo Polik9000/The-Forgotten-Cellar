@@ -63,6 +63,9 @@ namespace TFC.Game
             return t;
         }
 
+        /// <summary>Barvy řádku, se kterým už nejde nic dělat (věc, kterou hráč má).</summary>
+        public static readonly Color Disabled = new Color(0.22f, 0.2f, 0.19f), DisabledIcon = new Color(0.45f, 0.45f, 0.45f);
+
         /// <summary>Výška tlačítka v okně. Na telefonu vyšší, aby se dalo trefit prstem.</summary>
         public static float ButtonHeight => UiInput.Touch ? 40f : 30f;
         /// <summary>Horní pruh okna s nadpisem a odstup od okrajů a mezi tlačítky.</summary>

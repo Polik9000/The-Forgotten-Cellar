@@ -90,7 +90,7 @@ namespace TFC.Tests
         public void CryptGear_IsBetterThanAnythingFromAboveIt()
         {
             ItemDefinition[] Pool(string file) => AssetDatabase.LoadAssetAtPath<LootTableDefinition>("Assets/Data/Loot/" + file + ".asset").Pool.ToArray();
-            var above = Pool("ChestLoot").Concat(TestState.ShopCfg().Stock).ToArray();
+            var above = Pool("ChestLoot").Concat(TestState.ShopCfg().Stock).Concat(TestState.ShopCfg().Weapons).ToArray();
             var gear = Pool("CryptLoot").Where(i => i.IsEquipment()).ToArray();
             Assert.GreaterOrEqual(gear.Length, 4);
             Assert.IsTrue(gear.Any(i => i.Rarity == Rarity.Rare), "aspoň jeden vzácný kus, aby Martin měl co vykoupit za 20 (B3)");

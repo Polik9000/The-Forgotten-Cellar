@@ -247,6 +247,7 @@ namespace TFC.Game
             Shop = Config.shop.CreateShop(Village);
             Shop.PriceMultiplier = r.Prices;
             Shop.CoinGain = r.CoinGain;
+            Shop.OwnWeapon = Config.CharacterFor(State.CharacterId).Weapon;
             Runesmith = new Runesmith(DifficultyRules.Amount(Config.runes.InsertPrice, r.Prices), DifficultyRules.Amount(Config.runes.ExtractPrice, r.Prices), Config.catalog.Find);
             State.Skills.Power = r.UpgradePower;
             LootScaling.Multiplier = r.LootPower;
@@ -523,11 +524,11 @@ namespace TFC.Game
             return res;
         }
 
-        /// <summary>Hodí se tahle zbraň postavě? Truhly i Martin dávají každé třídě jen její zbraně; ostatní věci se hodí vždycky.</summary>
+        /// <summary>Hodí se tahle zbraň postavě? Truhly dávají každé třídě jen její zbraně; ostatní věci se hodí vždycky. Koupit jde kteroukoli.</summary>
         public static bool Suits(IItem item) => item.Type != ItemType.Weapon || item.WeaponKind == Character.Weapon;
 
-        /// <summary>Co Martin nabízí téhle postavě.</summary>
-        public static System.Collections.Generic.IEnumerable<ItemDefinition> Stock => Config.shop.Stock.Where(Suits);
+        /// <summary>Co nabízí Martin.</summary>
+        public static System.Collections.Generic.IEnumerable<ItemDefinition> Stock => Config.shop.Stock;
 
         /// <summary>Vaření: syrové maso v ruce se před jídlem upeče, když na to je mana.</summary>
         private static IItem Cook(IItem food)

@@ -163,6 +163,19 @@ namespace TFC.Tests.PlayMode
             Time.captureFramerate = 0;
         }
 
+        /// <summary>Zkušební čísla bez zásahu do assetů: TFC_TUNE, např. „lp=0.8;dg=1.14“ (klíče z DifficultyRules.Keys, zbytek z obtížnosti).</summary>
+        private static DifficultyRules Tuned(DifficultyRules rules, string tune)
+        {
+            foreach (var part in tune.Split(';'))
+            {
+                var kv = part.Split('=');
+                int i = System.Array.IndexOf(DifficultyRules.Keys, kv[0]);
+                if (i < 0) throw new System.ArgumentException("TFC_TUNE nezná " + kv[0]);
+                rules = rules.With((TuneValue)i, float.Parse(kv[1], CultureInfo.InvariantCulture));
+            }
+            return rules;
+        }
+
         private void NewGame(GameConfig cfg, int seed, int level)
         {
             GameSession.NextRunSeed = seed;
@@ -171,6 +184,8 @@ namespace TFC.Tests.PlayMode
             // za koho bot hraje: proměnná TFC_CHARACTER (např. knight), jinak první postava, tedy zloděj
             System.Enum.TryParse(System.Environment.GetEnvironmentVariable("TFC_DIFFICULTY") ?? "Medium", out Difficulty difficulty);
             GameSession.NewGame(cfg, cfg.CharacterFor(System.Environment.GetEnvironmentVariable("TFC_CHARACTER")), difficulty);
+            var tune = System.Environment.GetEnvironmentVariable("TFC_TUNE");
+            if (!string.IsNullOrEmpty(tune)) GameSession.SetTuning(Tuned(cfg.difficulty.Rules(difficulty, Variant.Recommended), tune));
             GameSession.State.Skills.Melee.Restore(level, 0);
             GameSession.State.Skills.Defense.Restore(level, 0);
             GameSession.PlayerHp = GameSession.Stats.MaxHp;

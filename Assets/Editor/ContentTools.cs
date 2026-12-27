@@ -166,7 +166,8 @@ namespace TFC.EditorTools
                 ("type", ItemType.Food), ("origin", ItemOrigin.Dungeon), ("nutrition", 25));
 
             var shop = AssetKit.Load<ShopConfig>("Assets/Data/ShopConfig.asset");
-            if (!shop.Stock.Contains(huntingBow)) AssetKit.Set(shop, ("stock", shop.Stock.Concat(new[] { huntingBow, oakStaff }).ToArray()));
+            // zbraně neprodává Martin, ale specialisté (pořadí SpecialistId: stopař, překupník, rytíř, lukostřelec, mág, kněz)
+            if (!shop.Weapons.Any()) AssetKit.Set(shop, ("specialistWeapons", new[] { null, null, Item("HandAxe"), huntingBow, oakStaff, null }));
             var crypt = AssetKit.Load<LootTableDefinition>(Loot + "CryptLoot.asset");
             if (!crypt.Pool.Contains(elvenBow)) AssetKit.Set(crypt, ("pool", crypt.Pool.Concat(new[] { elvenBow, elvenStaff }).ToArray()));
 

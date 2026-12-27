@@ -1,9 +1,10 @@
 using System;
+using System;
 using System.Collections.Generic;
 
 namespace TFC.Core
 {
-    public enum TradeResult { Ok, NotEnoughCoins, InventoryFull, NotForSale, NotSellable, EmptySlot, NotInVillage }
+    public enum TradeResult { Ok, NotEnoughCoins, InventoryFull, NotForSale, NotSellable, EmptySlot, NotInVillage, AlreadyOwned }
 
     /// <summary>Čísla obchodníka (z ShopConfig): výkupní ceny a nabídka.</summary>
     public readonly struct ShopRules
@@ -11,16 +12,21 @@ namespace TFC.Core
         public int SellCommon { get; }
         public int SellRare { get; }
         public int SellFood { get; }
+        /// <summary>Zboží Martina.</summary>
         public IReadOnlyList<IItem> Stock { get; }
+        /// <summary>Zbraně, které prodávají specialisté. Třída, které zbraň patří, platí BuyPrice, ostatní <see cref="ForeignWeaponPrice"/>.</summary>
+        public IReadOnlyList<IItem> Weapons { get; }
+        public int ForeignWeaponPrice { get; }
 
-        public ShopRules(int sellCommon, int sellRare, IReadOnlyList<IItem> stock, int sellFood = 1)
+        public ShopRules(int sellCommon, int sellRare, IReadOnlyList<IItem> stock, int sellFood = 1, IReadOnlyList<IItem> weapons = null, int foreignWeaponPrice = 0)
         {
             SellCommon = sellCommon; SellRare = sellRare; SellFood = sellFood; Stock = stock;
+            Weapons = weapons ?? Array.Empty<IItem>(); ForeignWeaponPrice = foreignWeaponPrice;
         }
     }
 
     /// <summary>
-    /// Obchodník Martin. Nákup za BuyPrice předmětu; výkup jen věcí z kobky:
+    /// Obchod Martina a zbraně od specialistů. Nákup za BuyPrice předmětu; výkup (u Martina) jen věcí z kobky:
     /// výbavy (běžná/vzácná dle rarity) a jídla. Vesnické věci neodkoupí. Neplatný obchod nic nezmění.
     /// </summary>
     public class Shop
@@ -34,9 +40,29 @@ namespace TFC.Core
         public float PriceMultiplier { get; set; } = 1f;
         public float CoinGain { get; set; } = 1f;
 
+        /// <summary>Druh zbraně postavy, která nakupuje.</summary>
+        public WeaponKind OwnWeapon { get; set; }
+
+        /// <summary>Zbraň, se kterou se postava nenarodila: u specialisty za ni zaplatí víc.</summary>
+        public bool IsForeign(IItem item) => item.Type == ItemType.Weapon && item.WeaponKind != OwnWeapon;
+
+        /// <summary>
+        /// Má hráč tuhle věc (i s runami) v batohu, v hotbaru, na sobě, v úložišti doma nebo ve studni? Jen u věcí, kterých
+        /// stačí jeden kus. Lepší kus ve stejném místě se nepočítá, rozhoduje jen tatáž věc.
+        /// </summary>
+        public static bool Owns(GameState state, IItem item)
+        {
+            if (!item.IsBoughtOnce()) return false;
+            foreach (var it in state.Inventory.AllItems()) if (it.Id == item.Id) return true;
+            foreach (var it in state.Village.Storage) if (it.Id == item.Id) return true;
+            foreach (var it in state.WellItems) if (it.Id == item.Id) return true;
+            return false;
+        }
+
         public int PriceOf(GameState state, IItem item)
         {
-            int price = DifficultyRules.Amount(item.BuyPrice, PriceMultiplier);
+            int basePrice = IsForeign(item) && Contains(rules.Weapons, item) ? rules.ForeignWeaponPrice : item.BuyPrice;
+            int price = DifficultyRules.Amount(basePrice, PriceMultiplier);
             return village != null ? village.Price(state, price) : price;
         }
 
@@ -45,14 +71,19 @@ namespace TFC.Core
         public TradeResult TryBuy(GameState state, IItem item)
         {
             if (state.IsOnRun) return TradeResult.NotInVillage;
-            bool inStock = false;
-            foreach (var s in rules.Stock) if (ReferenceEquals(s, item) || s.Id == item.Id) { inStock = true; break; }
-            if (!inStock) return TradeResult.NotForSale;
+            if (!Contains(rules.Stock, item) && !Contains(rules.Weapons, item)) return TradeResult.NotForSale;
+            if (Owns(state, item)) return TradeResult.AlreadyOwned;
             int price = PriceOf(state, item);
             if (state.Coins < price) return TradeResult.NotEnoughCoins;
             if (!state.Inventory.TryTake(item)) return TradeResult.InventoryFull;
             state.Coins -= price;
             return TradeResult.Ok;
+        }
+
+        private static bool Contains(IReadOnlyList<IItem> list, IItem item)
+        {
+            foreach (var s in list) if (s.Id == item.Id) return true;
+            return false;
         }
 
         public bool IsSellable(IItem item) =>

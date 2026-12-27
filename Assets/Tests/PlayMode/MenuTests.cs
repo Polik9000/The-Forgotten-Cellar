@@ -459,6 +459,10 @@ namespace TFC.Tests.PlayMode
             yield return null;
             AssertNoEnglish("obchod");
             village.Shop.Close();
+            village.Abilities.OpenTeacher(SpecialistId.Mage); // zloději je hůl cizí, takže je vidět i nápověda
+            yield return null;
+            AssertNoEnglish("zbraň u mága");
+            village.Abilities.Close();
             GameSession.State.Inventory.TryAdd(config.catalog.Find("elven_mail"));
             GameSession.State.Inventory.TryAdd(config.catalog.Find("rune_stone1"));
             village.RunePanel.Open();
