@@ -1,0 +1,31 @@
+using System;
+using UnityEditor;
+using UnityEditor.Android;
+using UnityEngine;
+
+/// <summary>Jen v kopii projektu: sestaví APK s SDK, NDK a JDK mimo složku Unity a nastavení cest zase vrátí.</summary>
+public static class ApkLocal
+{
+    public static void Build()
+    {
+        string sdk = AndroidExternalToolsSettings.sdkRootPath, ndk = AndroidExternalToolsSettings.ndkRootPath, jdk = AndroidExternalToolsSettings.jdkRootPath;
+        Debug.Log("[Apk] puvodni sdk=" + sdk + " ndk=" + ndk + " jdk=" + jdk);
+        EditorApplication.quitting += () => Restore(sdk, ndk, jdk);
+        try
+        {
+            AndroidExternalToolsSettings.sdkRootPath = Environment.GetEnvironmentVariable("TFC_SDK");
+            AndroidExternalToolsSettings.ndkRootPath = Environment.GetEnvironmentVariable("TFC_NDK");
+            AndroidExternalToolsSettings.jdkRootPath = Environment.GetEnvironmentVariable("TFC_JDK");
+            Debug.Log("[Apk] ted sdk=" + AndroidExternalToolsSettings.sdkRootPath + " ndk=" + AndroidExternalToolsSettings.ndkRootPath + " jdk=" + AndroidExternalToolsSettings.jdkRootPath);
+            PlayerSettings.SetAdditionalIl2CppArgs("--jobs=4");
+            TFC.EditorTools.BuildTools.BuildAndroid();
+        }
+        finally { Restore(sdk, ndk, jdk); }
+    }
+
+    private static void Restore(string sdk, string ndk, string jdk)
+    {
+        AndroidExternalToolsSettings.sdkRootPath = sdk; AndroidExternalToolsSettings.ndkRootPath = ndk; AndroidExternalToolsSettings.jdkRootPath = jdk;
+        Debug.Log("[Apk] vraceno");
+    }
+}
