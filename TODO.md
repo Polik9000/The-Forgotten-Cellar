@@ -574,7 +574,7 @@ Zdroj: Tobiasovo hraní a rozhovor 27. 12. 2026. Rozehraná výprava ze starší
 - [x] Útěk nahoru: schody dál, nepřátelé v cestě.
 - [x] Bot: nováček a zkušený (průměrný profil není); štít, střídání a Těžký úder; do logu životy bosse při smrti. Zkušenému trvá Střední průměrně 10,7 výpravy, pod cílem 12–15, rozhodne hraní.
 - [x] Uložená hra ze 0.3.0 jde načíst (test).
-- [x] Windows build a APK (vydání v0.4.0-alpha).
+- [x] Windows build a APK (vydání v0.4.1-alpha).
 - [x] Nakonec, když zbude čas: achievementy a easter eggy (14 úspěchů v pauze, jeden tajný).
 
 ## Mimo kritickou cestu
