@@ -62,6 +62,9 @@ namespace TFC.Game
             }
         }
 
+        /// <summary>Jak daleko je nápřah spuštěný přes <see cref="WindUp"/> (0–1).</summary>
+        public float Progress => timedLeft > 0f ? 1f - timedLeft / timed : 0f;
+
         /// <summary>Nápřah, který si nehlídá mozek (rozběh, zvláštní útok bosse): po tolika sekundách přejde do úderu.</summary>
         public void WindUp(Vector2 towards, float seconds)
         {

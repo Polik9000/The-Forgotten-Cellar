@@ -66,7 +66,7 @@ namespace TFC.Tests.PlayMode
                 for (int i = 0; i < 600 && e != null && shot < Shots; i++)
                 {
                     yield return null;
-                    float w = e != null ? e.WindupProgress : 0f; // i střelci, kteří jako „napřahuje se“ schválně hlášení nedávají
+                    float w = e != null ? Mathf.Max(e.WindupProgress, e.View.Progress) : 0f; // i střelci, kteří jako „napřahuje se“ schválně hlášení nedávají
                     if (w > 0f) seen = true;
                     if (shot == 1 && w > 0.15f || shot == 2 && w > 0.5f || shot == 3 && w > 0.85f) Take();
                     else if (seen && w <= 0f && last > 0f) { while (shot < 4) Take(); after = 1; }

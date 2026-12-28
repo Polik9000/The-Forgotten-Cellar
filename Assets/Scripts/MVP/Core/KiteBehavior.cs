@@ -45,6 +45,9 @@ namespace TFC.Core
             return move == KiteMove.Retreat && cornered ? KiteMove.Hold : move;
         }
 
+        /// <summary>Do výstřelu zbývá nejvýš tolik sekund a hráč je na dostřel: čas se napřáhnout.</summary>
+        public bool AboutToShoot(float lead, float distanceToPlayer) => cooldown <= lead && distanceToPlayer <= MaxRange;
+
         /// <summary>Posune čas. Vrací true, když má pavouk právě teď vystřelit.</summary>
         public bool Tick(float dt, float distanceToPlayer)
         {
