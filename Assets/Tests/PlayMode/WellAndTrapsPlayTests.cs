@@ -112,6 +112,46 @@ namespace TFC.Tests.PlayMode
             Assert.Less(Vector3.Distance(before, after), 0.01f);
         }
 
+        /// <summary>Úspěchy z kobky: střela do spícího, soupeř dobitý někým jiným a návrat s posledními silami. Smrt se za návrat nepočítá.</summary>
+        [UnityTest]
+        public IEnumerator Achievements_FromTheDungeon()
+        {
+            yield return Enter(1, 1);
+            yield return WithoutEnemies();
+            string dir = System.IO.Path.Combine(Application.temporaryCachePath, "achievements-" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            GameSession.Saves = new SaveFile(System.IO.Path.Combine(dir, "save.json"));
+            try
+            {
+                var have = Achievements.List;
+                Assert.AreEqual(0, have.Count);
+                var def = GameSession.Config.floors[0].EnemyPool.First(d => !d.IsBoss);
+                var room = dg.Floor.Rooms.Values.First();
+                var enemy = EnemyController.Create(GameSession.Config, def, 1, 0, room.Area, (Vector2)room.Interior.center + Vector2.right, dg.Player, 1);
+                enemy.Active = true;
+                yield return null;
+                enemy.FallAsleep();
+                enemy.TakeDamage(0.01f, enemy.transform.position + Vector3.left, SkillId.Ranged);
+                Assert.IsTrue(have.Has(AchievementId.SweetDreams), "střela do spícího se nepočítá");
+                Assert.IsFalse(have.Has(AchievementId.NotMyFault));
+                enemy.HurtByOther(9999f);
+                Assert.IsTrue(have.Has(AchievementId.NotMyFault));
+
+                GameSession.Die("test");
+                Assert.IsFalse(have.Has(AchievementId.HomeAlive), "smrt není návrat");
+                GameSession.StartRun();
+                GameSession.PlayerHp = GameSession.Stats.MaxHp * 0.05f;
+                GameSession.ReturnToVillage();
+                Assert.IsTrue(have.Has(AchievementId.HomeAlive));
+                Assert.IsTrue(have.Has(AchievementId.ByAHair));
+            }
+            finally
+            {
+                GameSession.Saves = null;
+                System.IO.Directory.Delete(dir, true);
+            }
+        }
+
         [UnityTest]
         public IEnumerator Fall_TakesAShareOfHealth_EvenThroughArmor()
         {

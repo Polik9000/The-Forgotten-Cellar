@@ -574,7 +574,7 @@ Zdroj: Tobiasovo hraní a rozhovor 27. 12. 2026. Rozehraná výprava ze starší
 - [x] Útěk nahoru: schody dál, nepřátelé v cestě.
 - [ ] Bot: nováček, průměr, zkušený; štít, střídání a Těžký úder; do logu životy bosse při smrti.
 - [x] Uložená hra ze 0.3.0 jde načíst (test).
-- [ ] Windows build a APK.
+- [x] Windows build a APK (vydání v0.4.0-alpha).
 - [x] Nakonec, když zbude čas: achievementy a easter eggy (14 úspěchů v pauze, jeden tajný).
 
 ## Mimo kritickou cestu

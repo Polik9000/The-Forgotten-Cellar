@@ -222,6 +222,7 @@ namespace TFC.Game
             // střela, která doletí po smrti hráče: výprava už skončila a není komu co připsat
             if (!CanBeHit || (player != null && player.IsDead)) return false;
             GameEvents.RaiseEnemyHit(Definition.Id);
+            if (IsAsleep) Achievements.Grant(AchievementId.SweetDreams); // i střelou a kouzlem
             lastHitBy = by;
             if (brain != null) dmg = brain.FilterDamage(dmg, from, by == SkillId.Magic);
             if (dmg <= 0) return false; // rána skončila na štítu
