@@ -57,6 +57,16 @@ namespace TFC.Tests
         }
 
         [Test]
+        public void Bed_GivesWholeHp_WhenUpgradesAreStronger()
+        {
+            var tuned = Config.village.Create(1f, 1.3f); // Střední: 3 × 1,3 = 3,9 a 6 × 1,3 = 7,8
+            Assert.AreEqual(VillageResult.Ok, tuned.TryRepair(state, Repair.Bed));
+            Assert.AreEqual(4f, tuned.Effect(state, Repair.Bed));
+            Assert.AreEqual(VillageResult.Ok, tuned.TryRepair(state, Repair.Bed));
+            Assert.AreEqual(8f, tuned.Effect(state, Repair.Bed));
+        }
+
+        [Test]
         public void Repair_WithoutCoinsOrMaterial_ChangesNothing()
         {
             state.Village.Material = 0;

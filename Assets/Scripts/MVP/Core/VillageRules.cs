@@ -57,7 +57,8 @@ namespace TFC.Core
             {
                 // místa v truhle a nosnost studny se nemění, ať nezůstanou uvězněné věci
                 float power = i == (int)Repair.Bed || i == (int)Repair.Workshop ? upgrades : 1f;
-                r.Repairs[i] = Array.ConvertAll(Repairs[i], s => new RepairStep(DifficultyRules.Amount(s.Coins, prices), s.Material, s.Effect * power, s.Items));
+                r.Repairs[i] = Array.ConvertAll(Repairs[i], s => new RepairStep(DifficultyRules.Amount(s.Coins, prices), s.Material,
+                    i == (int)Repair.Bed ? (float)Math.Round(s.Effect * power, MidpointRounding.AwayFromZero) : s.Effect * power, s.Items)); // postel dává celé HP
             }
             return r;
         }
