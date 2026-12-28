@@ -339,7 +339,8 @@ namespace TFC.Game
             GameEvents.RaiseRunStarted(seed);
         }
 
-        public static void ReturnToVillage()
+        /// <param name="onFoot">Hráč vyšel po schodech. Nouzový návrat (výprava nešla načíst) úspěchy nedává.</param>
+        public static void ReturnToVillage(bool onFoot = false)
         {
             int floor = State.IsOnRun ? State.Run.Floor : 0; // Run se při návratu zahodí
             bool wasOnRun = State.IsOnRun;
@@ -350,6 +351,7 @@ namespace TFC.Game
             ClearStatuses();
             if (!wasOnRun) return;
             GameEvents.RaiseReturnedToVillage(floor);
+            if (!onFoot) return;
             Achievements.Grant(AchievementId.HomeAlive);
             if (barely) Achievements.Grant(AchievementId.ByAHair);
         }

@@ -140,8 +140,11 @@ namespace TFC.Tests.PlayMode
                 GameSession.Die("test");
                 Assert.IsFalse(have.Has(AchievementId.HomeAlive), "smrt není návrat");
                 GameSession.StartRun();
-                GameSession.PlayerHp = GameSession.Stats.MaxHp * 0.05f;
                 GameSession.ReturnToVillage();
+                Assert.IsFalse(have.Has(AchievementId.HomeAlive), "nouzový návrat není po svých");
+                GameSession.StartRun();
+                GameSession.PlayerHp = GameSession.Stats.MaxHp * 0.05f;
+                GameSession.ReturnToVillage(onFoot: true);
                 Assert.IsTrue(have.Has(AchievementId.HomeAlive));
                 Assert.IsTrue(have.Has(AchievementId.ByAHair));
             }

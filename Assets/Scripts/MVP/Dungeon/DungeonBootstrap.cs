@@ -628,7 +628,7 @@ namespace TFC.Game
             if (leaving) return;
             if (RemindWell()) return;
             if (GameSession.Climb()) { LeaveTo(SceneNames.Dungeon); return; }
-            GameSession.ReturnToVillage();
+            GameSession.ReturnToVillage(onFoot: true);
             LeaveTo(MenuFlow.SceneAfterRun(GameSession.State));
         }
 
