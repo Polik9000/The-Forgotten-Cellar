@@ -572,7 +572,7 @@ Zdroj: Tobiasovo hraní a rozhovor 27. 12. 2026. Rozehraná výprava ze starší
 - [x] Runotepec draze prodává nejslabší runy; specialisté prodávají něco ze svého (lepší šípy u lukostřelce).
 - [x] Truhly nedávají jídlo a lektvary, když jich má hráč dost.
 - [x] Útěk nahoru: schody dál, nepřátelé v cestě.
-- [ ] Bot: nováček, průměr, zkušený; štít, střídání a Těžký úder; do logu životy bosse při smrti.
+- [x] Bot: nováček a zkušený (průměrný profil není); štít, střídání a Těžký úder; do logu životy bosse při smrti. Zkušenému trvá Střední průměrně 10,7 výpravy, pod cílem 12–15, rozhodne hraní.
 - [x] Uložená hra ze 0.3.0 jde načíst (test).
 - [x] Windows build a APK (vydání v0.4.0-alpha).
 - [x] Nakonec, když zbude čas: achievementy a easter eggy (14 úspěchů v pauze, jeden tajný).
