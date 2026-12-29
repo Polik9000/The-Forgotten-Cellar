@@ -39,18 +39,31 @@ namespace TFC.Tests
             foreach (Repair r in Enum.GetValues(typeof(Repair)))
             {
                 float before = village.Effect(state, r);
+                int slots = village.WellSlots(state);
                 while (village.Next(state, r) is RepairStep step)
                 {
                     int coins = state.Coins, material = state.Village.Material;
                     Assert.AreEqual(VillageResult.Ok, village.TryRepair(state, r));
                     Assert.AreEqual(coins - step.Coins, state.Coins);
                     Assert.AreEqual(material - step.Material, state.Village.Material);
-                    Assert.Greater(village.Effect(state, r), before, r.ToString());
+                    // druhá oprava studny nezvedne nosnost, přidá druhou věc
+                    Assert.IsTrue(village.Effect(state, r) > before || village.WellSlots(state) > slots, r.ToString());
+                    slots = village.WellSlots(state);
                     before = village.Effect(state, r);
                 }
                 Assert.AreEqual(VillageResult.AlreadyDone, village.TryRepair(state, r));
             }
             Assert.LessOrEqual(village.StorageSize(state), ChestUI.Capacity, "úložiště se musí vejít do okna truhly");
+        }
+
+        [Test]
+        public void Bed_GivesWholeHp_WhenUpgradesAreStronger()
+        {
+            var tuned = Config.village.Create(1f, 1.3f); // Střední: 3 × 1,3 = 3,9 a 6 × 1,3 = 7,8
+            Assert.AreEqual(VillageResult.Ok, tuned.TryRepair(state, Repair.Bed));
+            Assert.AreEqual(4f, tuned.Effect(state, Repair.Bed));
+            Assert.AreEqual(VillageResult.Ok, tuned.TryRepair(state, Repair.Bed));
+            Assert.AreEqual(8f, tuned.Effect(state, Repair.Bed));
         }
 
         [Test]
@@ -101,7 +114,7 @@ namespace TFC.Tests
             state.Village.PlainClothes = true;
             RunFlow.StartRun(state, 1);
             var loaded = SaveSerializer.FromJson(SaveSerializer.ToJson(state), Config.catalog, Config.skills, out _, out var lost);
-            Assert.IsNotNull(lost, "odchod z výpravy = smrt");
+            Assert.IsNotNull(lost, "bez stavu výpravy se save počítá jako smrt");
             Assert.AreEqual("elven_helm", loaded.Village.Storage.Single().Id);
             Assert.AreEqual(1, loaded.Village.Level(Repair.Storage));
             Assert.AreEqual(42f, loaded.Village.Suspicion);
@@ -157,16 +170,16 @@ namespace TFC.Tests
 
             state.Village.AddSuspicion(-100);
             state.Village.AddSuspicion(r.WellTheftFrom + r.SuspicionDecay + 1);
-            state.WellItem = Find("dagger");
+            state.WellItems.Add(Find("dagger"));
             Assert.AreEqual(VillageEvent.WellRobbed, village.OnArrival(state, Lucky, out _));
-            Assert.IsNull(state.WellItem);
+            Assert.IsEmpty(state.WellItems);
 
-            state.WellItem = Find("dagger");
+            state.WellItems.Add(Find("dagger"));
             state.Village.SetLevel(Repair.WellLock, 1);
             state.Village.AddSuspicion(-100);
             state.Village.AddSuspicion(r.WellTheftFrom + r.SuspicionDecay + 1);
             Assert.AreNotEqual(VillageEvent.WellRobbed, village.OnArrival(state, Lucky, out _), "zámek studnu ochrání");
-            Assert.IsNotNull(state.WellItem);
+            Assert.IsNotEmpty(state.WellItems);
 
             state.Village.AddSuspicion(100);
             Assert.AreEqual(VillageEvent.Attack, village.OnArrival(state, Lucky, out _));

@@ -15,17 +15,19 @@ namespace TFC.Game
             public int coins, material;
             [Tooltip("Úložiště: počet míst. Postel: HP navíc. Dílna: poškození navíc (0,1 = o 10 %). Studna: nosnost.")]
             public float effect;
-            public Step(int coins, int material, float effect) { this.coins = coins; this.material = material; this.effect = effect; }
+            [Tooltip("Jen studna: kolik předmětů za výpravu vezme (0 = 1).")]
+            public int items;
+            public Step(int coins, int material, float effect, int items = 0) { this.coins = coins; this.material = material; this.effect = effect; this.items = items; }
         }
 
         [Header("Opravy, každý prvek je jeden stupeň")]
         [SerializeField] private Step[] storage = { new Step(10, 2, 5), new Step(25, 4, 10) };
         [SerializeField] private Step[] bed = { new Step(15, 2, 3), new Step(35, 4, 6) };
         [SerializeField] private Step[] workshop = { new Step(40, 4, 0.1f) };
-        [SerializeField] private Step[] well = { new Step(15, 2, 4), new Step(30, 4, 8) };
+        [SerializeField] private Step[] well = { new Step(15, 2, 8), new Step(30, 4, 8, 2) };
         [SerializeField] private Step[] wellLock = { new Step(15, 1, 1) };
         [Tooltip("Kolik váhy uveze neopravená studna.")]
-        [SerializeField] private float wellBaseCapacity = 2f;
+        [SerializeField] private float wellBaseCapacity = 4f;
         [SerializeField] private int materialPrice = 4;
         [Header("Odčarovač")]
         [SerializeField] private int disenchantCommon = 40;
@@ -68,14 +70,16 @@ namespace TFC.Game
         [SerializeField] private float stealRepeat = 0.25f;
         [SerializeField, Range(0, 1)] private float stealMax = 0.9f;
 
-        public Village Create() => new Village(new VillageRules
+        public Village Create(float prices = 1f, float upgrades = 1f) => new Village(Build().Scaled(prices, upgrades));
+
+        private VillageRules Build() => new VillageRules
         {
-            Repairs = new[] { storage, bed, workshop, well, wellLock }.Select(a => a.Select(x => new RepairStep(x.coins, x.material, x.effect)).ToArray()).ToArray(), // pořadí jako Repair
+            Repairs = new[] { storage, bed, workshop, well, wellLock }.Select(a => a.Select(x => new RepairStep(x.coins, x.material, x.effect, x.items)).ToArray()).ToArray(), // pořadí jako Repair
             WellBaseCapacity = wellBaseCapacity, MaterialPrice = materialPrice, DisenchantCommon = disenchantCommon, DisenchantRare = disenchantRare,
             FreeSales = freeSales, SuspicionPerSale = perSale, SuspicionPerWornPiece = perWornPiece, RichCoins = richCoins, SuspicionRich = rich, SuspicionCaught = caught, SuspicionStolen = stolen,
             SuspicionDecay = decayPerRun, PlainClothesPrice = plainClothesPrice, PlainClothesDecay = plainClothesDecay, BribePrice = bribePrice, BribeRelief = bribeRelief, GiftPrice = giftPrice, GiftRelief = giftRelief,
             PricesFrom = pricesFrom, PriceRise = priceRise, SearchFrom = searchFrom, SearchFine = searchFine, WellTheftFrom = wellTheftFrom, AttackFrom = attackFrom, AttackDamage = attackDamage, EventChance = eventChance, EventRelief = eventRelief,
             StealBase = stealBase, StealPerLevel = stealPerLootingLevel, StealPerCoin = stealPerCoin, StealRepeat = stealRepeat, StealMax = stealMax,
-        });
+        };
     }
 }

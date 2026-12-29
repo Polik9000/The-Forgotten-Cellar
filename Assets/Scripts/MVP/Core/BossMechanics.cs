@@ -83,7 +83,8 @@ namespace TFC.Core
         }
 
         /// <summary>Posune čas, vrací akce, které má boss provést v tomto kroku, a počet právě vylíhlých pavouků.</summary>
-        public BossAction Tick(float dt, out int newSpiderlings)
+        /// <param name="eggPace">Kolikrát rychleji klade vajíčka (rozzuřená); líhnou se pořád stejně dlouho.</param>
+        public BossAction Tick(float dt, out int newSpiderlings, float eggPace = 1f)
         {
             var action = BossAction.None;
             newSpiderlings = 0;
@@ -100,7 +101,7 @@ namespace TFC.Core
                 action |= BossAction.SpinWeb;
             }
 
-            eggTimer -= dt;
+            eggTimer -= dt * eggPace;
             if (eggTimer <= 1e-5f)
             {
                 eggTimer += p.EggInterval;

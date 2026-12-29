@@ -6,6 +6,10 @@ namespace TFC.Tests
 {
     public class InventoryTests
     {
+        /// <summary>Sílu kořisti nastavuje obtížnost a zůstává po jiných testech; tady se počítají čísla z assetů.</summary>
+        [SetUp]
+        public void FullLootPower() => LootScaling.Multiplier = 1f;
+
         [Test]
         public void Sizes_MatchB3()
         {

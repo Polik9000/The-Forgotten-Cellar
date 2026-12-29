@@ -25,7 +25,7 @@ namespace TFC.EditorTools
             so.FindProperty("scalesWithFloor").boolValue = false;
             so.FindProperty("bodyRadius").floatValue = 1.0f;
             so.FindProperty("attackRange").floatValue = 1.2f;
-            so.FindProperty("attackWindup").floatValue = 0.6f;
+            so.FindProperty("attackWindup").floatValue = 0.8f;
             so.FindProperty("maxWebZones").intValue = 6;
             so.FindProperty("webZoneRadius").floatValue = 1.2f;
             so.FindProperty("spiderling").objectReferenceValue = spiderling;

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace TFC.Game
 {
-    /// <summary>Past na podlaze nebo ve zdi. Zraňuje jen hráče; nepřátelé o ní vědí.</summary>
+    /// <summary>Past na podlaze nebo ve zdi. Hroty zraní i nepřítele, který se honí za hráčem.</summary>
     public abstract class Trap : MonoBehaviour
     {
         protected const float StepRadius = 0.55f;
@@ -38,7 +38,12 @@ namespace TFC.Game
         {
             if (!dungeon.Built || Player == null || Player.IsDead) return;
             Tick(Time.deltaTime);
+            if (Time.time < warnUntil) sr.color = Color.Lerp(Color.white, new Color(1f, 0.2f, 0.15f), 0.5f + 0.5f * Mathf.Sin(Time.time * 20f));
         }
+
+        private float warnUntil;
+        /// <summary>Někdo na ni právě láká (ropucha míří jazykem): bliká, ať to hráč vidí předem.</summary>
+        public void Warn() => warnUntil = Time.time + 0.15f;
     }
 
     /// <summary>Hroty: jezdí pravidelně, chce to počkat, až zajedou.</summary>
@@ -46,6 +51,7 @@ namespace TFC.Game
     {
         private SpikeCycle cycle;
         private bool struck;
+        private readonly System.Collections.Generic.HashSet<EnemyController> pierced = new System.Collections.Generic.HashSet<EnemyController>();
         public SpikePhase Phase => cycle.Phase;
 
         protected override void Setup(System.Random rng) =>
@@ -59,7 +65,10 @@ namespace TFC.Game
             sr.color = Phase == SpikePhase.Down ? Look : Color.white;
             // varování: hroty cvaknou a zatřesou se
             transform.localScale = Vector3.one * World.SpriteScale * (Phase == SpikePhase.Warning ? 1f + 0.12f * Mathf.Abs(Mathf.Sin(Time.time * 25f)) : 1f);
-            if (Phase != SpikePhase.Up) { struck = false; return; }
+            if (Phase != SpikePhase.Up) { struck = false; pierced.Clear(); return; }
+            foreach (var e in EnemyController.AllCopy())
+                if (e.Brain != null && !e.Brain.PassesWalls && e.Definition.Behavior != EnemyBehavior.Erratic && Vector2.Distance(e.transform.position, transform.position) < StepRadius && pierced.Add(e))
+                    e.HurtByOther(EnemyScaling.Scale(numbers.spikesDamage, GameSession.State.Run.Floor));
             if (struck || !PlayerOn) return;
             struck = Player.Hurt(Damage(numbers.spikesDamage), "spikes");
         }
@@ -76,8 +85,10 @@ namespace TFC.Game
             bool fell = fuse.Tick(dt, PlayerOn);
             sr.color = Color.Lerp(Look, Color.white, fuse.Progress * 2f);
             if (!fell) return;
-            Player.Hurt(Damage(numbers.pitDamage), "pit");
-            if (!Player.IsDead) dungeon.FallDown();
+            // pád bere díl plných životů a brnění proti němu nepomůže; zloděj umí padat líp
+            float hurt = GameSession.Stats.MaxHp * numbers.pitShare * GameSession.Character.TrapDamage;
+            Player.HurtTrue(hurt, "pit");
+            if (!Player.IsDead) dungeon.FallDown(hurt);
         }
     }
 

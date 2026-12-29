@@ -1,30 +1,78 @@
 # BLOCKED
 
+## Opravy po hraní 0.3.0 (27. 12. 2026): předběžná čísla
+Koncept je neuvádí, jsou v assetech a čekají na hraní.
+- **Přípravy na jednu výpravu:** broušení, lepší šípy a křišťál po 15 mincích (+15 % poškození), jídlo na cestu 10 mincí (hlad o 20 % pomaleji), požehnání 12 mincí (+4 životy).
+- **Runotepec** prodává nejslabší runu za 60 mincí, překupník dýku za 40.
+- **Matka pavouků:** skok po 6,5 s, pod půlkou životů po 3,5 s, provaz po 11 s.
+- **Rány zezadu** 2×, dýkou 3×. **Propadlo** ubere 12 % životů. **Truhly:** dost jídla od hladu 65, dost lektvarů od 3 kusů.
+- **Prsteny, rukavice a boty** jsou odložené, sloty pro ně zůstávají zašedlé.
+
+## Noc 2026-12-24 (větev `overnight/2026-12-24`): co čeká na tebe
+
+**Co zbývá udělat**
+1. **Android: doinstalovat SDK, NDK a Javu do Unity.** Hlavní modul už v Unity je, zbytek chtěl ještě jedno potvrzení správce. APK jsem proto sestavil s nástroji v dočasné složce, která časem zmizí.
+   - Co udělat: Unity Hub → Installs → 6000.3.14f1 → Add modules → zaškrtnout „Android SDK & NDK Tools“ a „OpenJDK“ a potvrdit okno Windows. Je to potřeba jen pro další buildy APK na tomhle počítači.
+   - Build: `Unity.exe -batchmode -quit -projectPath . -buildTarget Android -executeMethod TFC.EditorTools.BuildTools.BuildAndroid`. Na 16 vláknech mu nestačila paměť, zavři při něm ostatní programy.
+   - **Vulkan je na Androidu vypnutý:** hra s ním v emulátoru padala hned po startu. Jede na OpenGL ES 3. Jestli padá i na opravdovém telefonu, ověřené není.
+   - Na širokém telefonu jsou po stranách dvorku úzké černé pruhy. Jde o vzhled, oprava by chtěla rozšířit mapu.
+2. **Smazání uložené hry pro čistý start.** V noci jsem ji nechal být, bez dozoru nic nemažu. Stačí New Game, nebo smazat `save.json` a `save.json.bak` v `%USERPROFILE%\AppData\LocalLow\Mathé\The Forgotten Cellar\`.
+
+**Před zveřejněním rozhodni** (postup je v `release/README.md`)
+
+3. ~~**Hudba**~~ Vyřešeno 24. 12. 2026: složil ji Martin Lednický přímo pro hru a s použitím souhlasí. Uvedený je v hlavním menu i v textech.
+4. **Věk a účty:** itch.io chce 18 let nebo souhlas rodiče. U Microsoft Store jsem hranici neověřil.
+5. **Cena:** zdarma, dobrovolný příspěvek, nebo placená. Doporučení: zdarma na itch.io a nejdřív sbírat ohlasy.
+6. **Steam** stojí 100 USD za hru. Doporučení: počkat, jak se hra chytne jinde.
+7. **Statistiky Unity:** v ProjectSettings je `submitAnalytics: 1`, takže engine může posílat anonymní údaje o hardwaru. Možnosti: nechat a uvést v zásadách soukromí (návrh to tak má), nebo vypnout. Doporučení: vypnout, zásady pak budou jednodušší. Nesahal jsem na to, v souboru máš vlastní neuloženou změnu.
+8. **AI:** obchody se na ni ptají. Texty to přiznávají, doporučuju to tak nechat.
+
+**Kde se hra liší od konceptu** (nic z toho nebrání hraní)
+
+| Co říká koncept | Jak to je | Doporučení |
+|---|---|---|
+| A8: za mince se kupují i runy | runotepec prodává jednu náhodnou nejslabší runu za návrat, 60 mincí | nechat, lepší runy zůstanou z kobky |
+| A6: The Bone Throne jako vrstva | jediné patro s pánem zla | nechat |
+| A7: útok vesničanů | další výprava začne se 60 % životů, ve vesnici se nebojuje | nechat |
+| A2: cesta domů | z arén vede jen dolů, domů až z dalšího patra | nechat |
+| Runy v truhlách | až od krypt, ve sklepě nejsou | nechat |
+| A4: jména postav | rytíř a lukostřelec ho nemají | vymyslet, pole `displayName` v `Assets/Data/Characters` |
+| A6: arcimág ve 2. fázi kouzlí tvoje kouzla | umí jen tři z nich | nechat |
+
+### Drobnosti z revize 24. 12., které zůstaly
+- **Schody do sklepa** jsou vidět hlavně díky šipce, samotné splývají s podlahou.
+- **Rytíř a lukostřelec nemají jméno**, na rozdíl od zloděje a mága. Jména musíš dodat ty.
+- **Kolemjdoucí ve vesnici** můžou na chvíli zakrýt hráče.
+- **Mezery mezi tlačítky hlavní nabídky** jsou ve scéně, ruční úprava scény je na tobě.
+- **Pokračování v kobce** si nepamatuje zapálené pochodně, kosti a rozbité štíty.
+
 ## Plná hra podle části A (větev `feature/plna-hra`, od 23. 12. 2026): co jsem zvolil
 Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 
 - **Druhá schopnost je na klávese Q** a patří tam jen kouzla, až po naučení Druhého kouzla. Okno schopností je na K.
 - **Manu mají všechny třídy** (mág 20, ostatní 8–10), jinak by se nemág neměl proč učit kouzla. Hůl střílí slabý výboj zadarmo, luk nepotřebuje šípy.
 - **Startovní schopnosti:** zloděj úskok, rytíř blok, mág ohnivá koule a Vaření, lukostřelec odskok. Strop skillu tím nezvedají, ten se platí zvlášť.
+- **Blok a útok:** útok spustí kryt na 0,35 s (`Block.asset`, trvání), pak se sám zvedne. Na telefonu se blok klepnutím zapíná a vypíná.
 - **Průstřel je strop 20** (tak je v tabulce A8), proto s ním lukostřelec nezačíná, i když ho A4 nabízí jako jednu z možností.
 - **Vaření je pasivní:** syrové maso se upeče samo při jídle, když na to má hráč manu.
 - **Truhly i Martin dávají jen zbraně třídy, za kterou hraješ.** Ostatní věci jsou společné.
 - **Ceny:** schopnosti 15–35 mincí, strop 10 za 30, strop 20 za 110. Vychází to z výdělku v `docs/balance-bot-2026-12-23.md`.
 - **Ze startovní místnosti patra střely ven neletí.** Nepřátelé do ní nesmějí, takže by je odtud šlo beztrestně postřílet.
-- **Vesnice (`Assets/Data/VillageConfig.asset`):** opravy stojí mince i materiál od Martina (úložiště 5 a 10 míst, postel +3 a +6 životů na začátku výpravy, dílna +10 % poškození zbraní, studna uveze 2, pak 4 a 8, zámek proti vykradení). Odčarování 40, vzácná věc 90.
+- **Vesnice (`Assets/Data/VillageConfig.asset`):** opravy stojí mince i materiál od Martina (úložiště 5 a 10 míst, postel +3 a +6 životů na začátku výpravy, dílna +10 % poškození zbraní, studna uveze 4, pak 8 a po druhé opravě 2 věci za výpravu (26. 12. 2026), zámek proti vykradení). Odčarování 40, vzácná věc 90.
+- **Útěk (`GameConfig.escape`, 26. 12. 2026):** útěkové patro má 3–4 místnosti a 3–4 nepřátele, po příchodu 1,5 s milosti. S 5–7 nepřáteli byl útěk z patra 6 a hlouběji skoro jistá smrt (bot se vrátil 3× z 66), s 3–4 se vrátí zhruba 4 z 10 (27. 12. 2026). *(27. 12. 2026 po hraní: 4–5 místností, 4–5 nepřátel, schody aspoň 3 místnosti daleko a část nepřátel stojí v cestě.)*
 - **Podezření** roste od 5. prodané věci za návštěvu, za brnění z kobky na sobě, od 100 mincí a za chycenou krádež. Od 30 Martin zdraží o čtvrtinu, od 50 hrozí prohlídka (čtvrtina mincí), od 65 vykradená studna, od 85 útok. **Útok vesničanů není boj ve vesnici**, jen další výprava začne se 60 % zdraví.
 - **Krást jde u Martina přímo v obchodě,** tlačítko ukazuje šanci. Zloděj má o 35 procentních bodů víc.
-- **Obtížnosti (`DifficultyConfig.asset`)** se volí u výběru postavy a za hry nejdou změnit. Lehká: nepřátelé 80 % životů a 70 % síly, hlad 80 %. Těžká: 125 %, 130 % a 120 %. Starší uložená hra je Střední.
+- **Obtížnosti (`DifficultyConfig.asset`)** se volí u výběru postavy a každá má tři varianty, plus vlastní nastavení (26. 12. 2026). Lehká: nepřátelé 88 % životů a 85 % síly, hlad 87 %. Těžká: 105 %, 105 % a 110 %, bossové 110 %. Rozdíl dělá hlavně síla kořisti (83, 75 a 72 %), vylepšení z vesnice (133, 130 a 130 %) a léčení prstenem (70, 50 a 40 %). Změřeno v `docs/balance-bot-2026-12-27.md`. Starší uložená hra je Střední.
 - **Pasti (`TrapConfig.asset`)** zraňují jen hráče, ne nepřátele, a jdou vždycky obejít. Propadlo shodí o patro níž; nad arénou bosse žádné není.
 - **Paklíč** otevírá zamčenou truhlu, která je na patře navíc (šance 50 % od patra 2, dvojitý obsah). Bez něj hráč o nic běžného nepřijde.
 - **Mág se jmenuje Kuba (A4), rytíř a lukostřelec jméno nemají.** Sprity mága, lukostřelce, specialistů, luků, holí a ikon jsou ze skriptu, na překreslení.
-- **Stínová kaple (patra 9–12):** od patra 9 roste síla nepřátel o 8 % za patro místo 20 % (`DifficultyConfig.deepFrom/deepMultiplier`), jinak by na patře 12 byli skoro osmkrát silnější než na začátku. Hlad tam ubývá 2,2–2,5×, studna je na patře 10.
+- **Stínová kaple (patra 9–12):** od patra 9 roste síla nepřátel na Střední o 14 % za patro místo 20 % (`DifficultyConfig`, `deepFrom` a `deepGrowth`; do 26. 12. 2026 to bylo 8 %), jinak by na patře 12 byli skoro osmkrát silnější než na začátku. Hlad tam ubývá 2,2–2,5×, studna je na patrech 10 a 11.
 - **Tma:** hráč vidí 3,2 dlaždice kolem sebe, s lucernou (Martin, 30 mincí, stačí ji nosit) nebo s kouzlem Světlo 5. Pochodně hoří asi dvě z pěti, ostatní jde zapálit klávesou F. V aréně učitele tma není.
 - **Slabiny nepřátel kaple jsou bonus, ne podmínka:** golema zraní každá rána aspoň z 35 %, těžký úder a led víc. Stín jde trefit všude, kam hráč vidí, na silném světle dostává 1,5×.
-- **Učitelé:** 330–430 HP, dvě fáze, mezi obyčejnými ranami střídají zvláštní útoky. Arcimág ve druhé fázi kouzlí jen to, co hráč umí (jinak ohnivou kouli). Ukradená věc se vrátí zásahem, smrtí šéfa cechu i smrtí hráče.
+- **Učitelé:** 275–370 HP *(27. 12. 2026)*, dvě fáze, mezi obyčejnými ranami střídají zvláštní útoky. Arcimág ve druhé fázi kouzlí jen to, co hráč umí (jinak ohnivou kouli). Ukradená věc se vrátí zásahem, smrtí šéfa cechu i smrtí hráče.
 - **Měření botem (výbava z kaple, skilly 11, jen začáteční schopnosti, Medium):** kdo jen stojí a bije, s žádným učitelem nevyhraje (0 z 26), kdo uhýbá, vyhraje skoro vždycky (25 z 26).
-- **Kostěný trůn (patro 13):** jen aréna s pánem zla, 400 HP. Prsten při příchodu zahojí rány a doplní manu, protože se tam jde rovnou od učitele (koncept to neuvádí).
-- **Vyvolaní bossové** mají 70, 85 a 100 HP a vlastní sílu (`Assets/Data/Summons`). Matka pavouků umí všechno, Kostěný rytíř nemá urnu a podruhé nevstane, učitel nemá druhou fázi. Pán zla se přes každého doléčí nejvýš o 10 % svých životů.
+- **Kostěný trůn (patro 13):** jen aréna s pánem zla, 430 HP *(27. 12. 2026, dřív 350)*. Prsten hned po smrti učitele zahojí část ran a doplní manu, protože se tam jde rovnou od učitele (koncept to neuvádí).
+- **Vyvolaní bossové** mají 78, 95 a 110 HP a vlastní sílu (`Assets/Data/Summons`). Matka pavouků umí všechno, Kostěný rytíř nemá urnu a podruhé nevstane, učitel nemá druhou fázi. Pán zla se přes každého doléčí nejvýš o 10 % svých životů.
 - **Propast** stojí 4 životy bez ohledu na obranu a prsten vrátí hráče na nejbližší pevné místo, rovnou nezabíjí. Úskokem se dá přeskočit. Mosty mezi ostrůvky se přesouvají po 9 s a vždycky se dá dojít všude.
 - **Měření botem (výbava z kaple, skilly 12, čtyři lektvary, Medium):** kdo stojí a bije, nevyhraje (0 z 24), kdo uhýbá, vyhraje 23 z 24. Nejtěžší to má zloděj.
 - **Příběh (`Assets/Data/StoryConfig.asset`):** devět deníků, po jednom na patrech 1–3, 5–7 a 9–11. Leží tam, dokud je hráč nenajde, smrt je nebere a při čtení stojí čas. Lidé ve vesnici říkají víc po 3 a 6 denících a jinak po konci.
@@ -33,7 +81,7 @@ Koncept tahle čísla a detaily neuvádí. Všechno je v assetech a jde změnit.
 - **Hudba** je od Tobiasova kamaráda: základ a melodie, 32 s, které se dají hrát přes sebe. V menu hraje jen základ, v intru se přidá melodie, ve vesnici je melodie s tichým základem, v kobce tišší základ a u bosse obojí naplno. Poměry a rychlost přelévání jsou v `GameConfig` → `audio`. Další skladby: přepsat `Assets/Hudba/Zaklad.wav` a `Melodie.wav` stejně dlouhými soubory. *(Zbývá: jméno autora do titulků a jeho souhlas, až se hra bude zveřejňovat.)*
 - **Zvuky** (`Assets/Zvuky`) jsou předběžné ze skriptu `tools/audio/sfx.js`, stačí je přepsat vlastním WAV stejného jména.
 - **Vesnice:** dovnitř se chodí jen do hráčova baráku. Ostatní stojí před svým domem, jinak by byl nákup po každé výpravě samé přecházení. Po nové hře se začíná na cestě, po návratu, smrti a Continue doma. Domy kreslí `tools/art/pixelart.js`, polohy domů, věcí a trasy obyvatel jsou v `TownLayout`.
-- **Kamenný golem** má míň životů a tenčí kůži (11 HP, brnění 0,35, rána 3,6). S původními čísly na něj slabší zbraň potřebovala kolem 40 zásahů a měl na svědomí víc než půlku smrtí botů.
+- *(Zrušeno 24. 12. 2026: chyba byla v botovi, který neuměl utéct z dopadu. Golem má zase 14 HP, brnění 0,6 a ránu 4,4.)* **Kamenný golem** má míň životů a tenčí kůži (11 HP, brnění 0,35, rána 3,6). S původními čísly na něj slabší zbraň potřebovala kolem 40 zásahů a měl na svědomí víc než půlku smrtí botů.
 - **Prsten zahojí rány po každém bossovi** (vstup do krypt, kaple a trůnní síně, `healsOnEntry` ve vrstvě). Koncept to neuvádí; bez toho se boti do kaple dostávali polomrtví a skoro nikdo hru nedohrál.
 
 ## Noc 2026-12-22, rozšíření za MVP (větev `overnight/2026-12-22-expansion`)
@@ -48,14 +96,14 @@ Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu j
 2. **Cesta z arény sklepa vede jen dolů.** Po smrti Matky pavouků se otevře cesta do krypt. Kdo chce domů, sejde na patro 5 a hned v první místnosti najde cestu nahoru (A2, bod 4). Každá výprava začíná na patře 1, protože to tak říká A2, bod 2. Zadání „návrat k poslednímu patru“ jsem proto nečetl jako zkratku na poslední dosažené patro.
    - Možnosti: (a) nechat, (b) z arény otevřít obě cesty, (c) zkratka na patro 5 pro toho, kdo už Matku pavouků porazil (třeba za mince).
    - Doporučení: (a), a podle playtestu případně (c). Opakovat celý sklep může časem nudit.
-3. **Schopnosti na pravém tlačítku nejsou** (blok rytíře, úskok zloděje). Dokument si v tom odporuje: podle A4 je má třída od začátku, podle A8 se úskok a blok odemykají na levelu 10 u specialisty. Navíc je v TODO tvoje rozhodnutí, že pravé tlačítko do MVP nepatří.
+3. **Schopnosti na pravém tlačítku nejsou** *(vyřešeno 23. 12. 2026: jsou, start podle A4)* (blok rytíře, úskok zloděje). Dokument si v tom odporuje: podle A4 je má třída od začátku, podle A8 se úskok a blok odemykají na levelu 10 u specialisty. Navíc je v TODO tvoje rozhodnutí, že pravé tlačítko do MVP nepatří.
    - Možnosti: (a) od začátku podle A4, (b) až u specialisty podle A8, (c) slabá verze od začátku a silnější u specialisty.
    - Doporučení: (a). Třídy se teď liší jen čísly a tohle by z nich udělalo dva různé způsoby hraní.
 4. **Rytíř nemá jméno.** V A4 je „(doplní se)“, takže ve výběru je místo jména prázdno. Doplníš ho v `Assets/Data/Characters/Knight.asset`, pole `displayName`.
-5. **Mimika nejde předem poznat.** A6 říká, že ho prozradí Zlodějské oko, to je ale schopnost u specialisty (A8) a specialisté zatím nejsou. Teď vypadá i nabízí nápovědu přesně jako truhla, první kousnutí ale přijde až po 0,4 s.
+5. **Mimika nejde předem poznat.** *(vyřešeno: Zlodějské oko ho ukáže na mapě červeně)* A6 říká, že ho prozradí Zlodějské oko, to je ale schopnost u specialisty (A8) a specialisté zatím nejsou. Teď vypadá i nabízí nápovědu přesně jako truhla, první kousnutí ale přijde až po 0,4 s.
    - Možnosti: (a) nechat jako past, (b) drobný rozdíl v kresbě, (c) počkat na Zlodějské oko. Doporučení: (b), stačí o pixel jinak nakreslené víko.
 6. **Runy: co dokument neříká.** Oheň, Jed, Led a Krev jdou jen do zbraně, Kámen a Vítr jen do brnění. Padají až v kryptách, ve sklepě ne, aby zůstal podle B3. Runotepec runy neprodává, jen vkládá (5 mincí za stupeň) a vyndává (10 za stupeň, nebo zadarmo, když se runa zničí). Spojení tří je zadarmo. Martin za výbavu s runami platí stejně jako bez nich.
-7. **Stropy skillů, specialisté, podezření, pasti a odčarovač** (A5, A7, A8) nejsou. Skilly končí na levelu 10 a dál to nejde. Vesnice by na specialisty potřebovala víc než jednu obrazovku.
+7. **Stropy skillů, specialisté, podezření, pasti a odčarovač** *(vyřešeno 23. 12. 2026: všechno ve hře je)* (A5, A7, A8) nejsou. Skilly končí na levelu 10 a dál to nejde. Vesnice by na specialisty potřebovala víc než jednu obrazovku.
 
 **Předběžná čísla k odsouhlasení (nejsou v B3, všechna jsou v assetech)**
 
@@ -69,7 +117,7 @@ Seřazeno podle důležitosti. Nic z toho práci nezastavilo, u každého bodu j
 | Hrobník | 7 HP, 2 poškození, 7 XP; nejvýš jeden na patře, oživuje 2 s, kostlivec vstane s 50 % HP a už za něj nejsou XP | `Enemies/Gravedigger.asset` |
 | Mimik | 11 HP, 4 poškození, 8 XP; nejvýš jeden na patře | `Enemies/Mimic.asset` |
 | Kostěný rytíř | 260 HP, 12 poškození, 80 XP, neškáluje se; složí se za 6 s s 50 % HP, urna 8 HP | `Enemies/BoneKnight.asset` |
-| Patra 5–8 | hlad ×1,8 / 1,9 / 2,0 / 2,1, studna na patře 6, 3 truhly na patro | `Floors/` |
+| Patra 5–8 | hlad ×1,8 / 1,9 / 2,0 / 2,1, studna na patrech 6 a 7, 3 truhly na patro | `Floors/` |
 | Kořist krypt | čepel 4 (vzácná), přilba 2, zbroj 3 (vzácná), holenice 2, elfí chléb +30 sytosti, Zaprášený lektvar +7 HP; chléb má v poolu váhu 3, lektvar 2, výbava po 1 | `Items/Elven*.asset`, `Items/DustyPotion.asset`, `Loot/CryptLoot.asset` |
 | Sloty na runy | elfí čepel a zbroj 3, přilba a holenice 2; výbava Stealth, vesta a sekyrka 1; ostatní 0 | `Items/` |
 | Runy (stupeň 1/2/3) | Oheň 2/4/7 HP za sekundu po 3 s, Jed 1/2/3,5 po 8 s, Led 20/35/50 % na 2 s, Krev +0,2/0,4/0,7 HP za zásah, Kámen +1/2/3 obrany, Vítr +4/8/14 % rychlosti; 30 % truhel krypt má runu navíc | `RuneConfig.asset`, `Loot/CryptLoot.asset` |
@@ -88,7 +136,7 @@ Tvoje tři připomínky (Martin na pultu, truhla, „díry“ v podlaze) a chyby
 1. **Sklep zatím nemá čím odměnit.** *(Krypty už ano: elfí výbava včetně dvou vzácných kusů, výkup za 20 mincí tedy nastat může. Sklep je beze změny, návrh níže platí dál.)* Pravidlo A3 říká, že vesnická výbava je slabší, ale teď je to naopak: z truhel padají jen čepice a kalhoty Stealth (obrana 1 a 1), u Martina koupíš vestu s obranou 2 a sekeru s poškozením 3. **Vzácný předmět neexistuje žádný**, takže výkup za 20 mincí z B3 nemůže nastat. Za celou výpravu si vyneseš nejvýš dva kusy po 5 mincích. Přitom „hlouběji, nebo domů“ stojí právě na kořisti.
    - Návrh (jen data, čísla k odsouhlasení): čepice a kalhoty Stealth obrana 2; jeden vzácný kus výbavy na tělo (obrana 3) a jedna vzácná zbraň (poškození 4), oba jen z truhel. Jména a sprity jsou na tobě.
 2. ~~Vyvážení pater 2–3~~ Změřeno znovu, viz bod 1 v rozšíření nahoře. Původní text: (data v `docs/balance-bot-2026-12-22.md`, běh 3). Po opravě pohybu bot dohrál 2 z 20 výprav, běžným nepřátelům ale pořád neuhýbá. Nejčastěji umírá na hada a jed (kousnutí 2 + 5 HP z 22). Zkusil jsem varianty: s lektvarem v truhlách došel o kousek dál (53 pater místo 49), s obranou 2 u výbavy z kobky poprvé vyhrál (2 z 20). Na 5 seedech jsou to náznaky, ne důkaz. Doporučení: nejdřív bod 1, pak playtest.
-3. ~~V nové hře není menu na Esc.~~ Přidáno 2026-12-22 (Pokračovat, Tutoriál, Nastavení, Hlavní menu). Odchod do menu uprostřed výpravy se počítá jako smrt, stejně jako vypnutí hry, a chce druhé kliknutí. **K potvrzení.**
+3. ~~V nové hře není menu na Esc.~~ Přidáno 2026-12-22 (Pokračovat, Tutoriál, Nastavení, Hlavní menu). ~~Odchod do menu uprostřed výpravy se počítá jako smrt.~~ Od 24. 12. 2026 se rozehraná výprava uloží a pokračuje, i po vypnutí hry.
 4. **Nepřátelé splývají s tmavou podlahou**, hlavně krysa a pavouk. Jsou to tvoje sprity a tvůj styl, takže jsem je nechal. Možnosti: světlo kolem hráče (lucerna), nebo světlejší obrys spritů.
 5. **Levely skillů u bosse.** Kdo jde rovnou ke schodům, má u bosse Melee kolem levelu 4, jak chce B3. Kdo vybije všechny místnosti, má 7–9. Zatím bych nic neměnil; ladicí log levely zapisuje, playtest ukáže, co je běžné.
 6. **Čísla mimo assety.** V kódu zůstávají konstanty, které nejsou v B3: dosah hráče 1,7, pauza útoku 0,4 s, nesmrtelnost po zásahu 0,5 s, přitažení ropuchou (14 dlaždic/s, 0,25 s), výpad hada (3× rychlost, 0,25 s), první rána bosse a lučištníka po začátku boje (0,6 a 0,8 s), první kousnutí mimika (0,4 s). Rychlost pavučiny je od rozšíření v `Spider.asset` (`shotSpeed`). Pokud je chceš ladit v Inspectoru, přesunu je.

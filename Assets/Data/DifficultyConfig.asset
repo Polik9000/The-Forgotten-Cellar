@@ -12,20 +12,132 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00efcb70fe8e2fc45bd4cfea6e62fdf5, type: 3}
   m_Name: DifficultyConfig
   m_EditorClassIdentifier: TFC.Game::TFC.Game.DifficultyConfig
-  easy:
-    enemyHp: 0.8
-    enemyDamage: 0.7
-    hunger: 0.8
+  presets:
+  - level: 0
+    variant: 0
+    enemyHp: 0.85
+    enemyDamage: 0.8
+    bossHp: 0.8
+    bossDamage: 0.8
+    deepGrowth: 1.1
+    hunger: 0.85
+    suspicion: 0.5
+    ringHeal: 0.75
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.35
+    lootPower: 0.85
+  - level: 0
+    variant: 1
+    enemyHp: 0.88
+    enemyDamage: 0.85
+    bossHp: 0.84
+    bossDamage: 0.85
+    deepGrowth: 1.11
+    hunger: 0.87
     suspicion: 0.6
-  medium:
+    ringHeal: 0.7
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.33
+    lootPower: 0.83
+  - level: 0
+    variant: 2
+    enemyHp: 0.95
+    enemyDamage: 0.92
+    bossHp: 0.92
+    bossDamage: 0.92
+    deepGrowth: 1.12
+    hunger: 0.9
+    suspicion: 0.7
+    ringHeal: 0.6
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.3
+    lootPower: 0.8
+  - level: 1
+    variant: 0
+    enemyHp: 0.97
+    enemyDamage: 0.95
+    bossHp: 0.95
+    bossDamage: 0.95
+    deepGrowth: 1.13
+    hunger: 0.95
+    suspicion: 0.8
+    ringHeal: 0.6
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.3
+    lootPower: 0.78
+  - level: 1
+    variant: 1
     enemyHp: 1
     enemyDamage: 1
+    bossHp: 1
+    bossDamage: 1
+    deepGrowth: 1.14
     hunger: 1
     suspicion: 1
-  hard:
-    enemyHp: 1.25
-    enemyDamage: 1.3
-    hunger: 1.2
+    ringHeal: 0.5
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.3
+    lootPower: 0.75
+  - level: 1
+    variant: 2
+    enemyHp: 1.03
+    enemyDamage: 1.03
+    bossHp: 1.05
+    bossDamage: 1.05
+    deepGrowth: 1.14
+    hunger: 1.05
+    suspicion: 1.2
+    ringHeal: 0.45
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.3
+    lootPower: 0.74
+  - level: 2
+    variant: 0
+    enemyHp: 1.04
+    enemyDamage: 1.04
+    bossHp: 1.07
+    bossDamage: 1.07
+    deepGrowth: 1.14
+    hunger: 1.05
+    suspicion: 1.3
+    ringHeal: 0.45
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.3
+    lootPower: 0.73
+  - level: 2
+    variant: 1
+    enemyHp: 1.05
+    enemyDamage: 1.05
+    bossHp: 1.1
+    bossDamage: 1.1
+    deepGrowth: 1.14
+    hunger: 1.1
+    suspicion: 1.4
+    ringHeal: 0.4
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.3
+    lootPower: 0.72
+  - level: 2
+    variant: 2
+    enemyHp: 1.1
+    enemyDamage: 1.1
+    bossHp: 1.2
+    bossDamage: 1.2
+    deepGrowth: 1.15
+    hunger: 1.1
     suspicion: 1.5
+    ringHeal: 0.35
+    coinGain: 1
+    prices: 1
+    upgradePower: 1.3
+    lootPower: 0.7
+  motherRopeFromRun: 070000000500000003000000
   deepFrom: 8
-  deepMultiplier: 1.08

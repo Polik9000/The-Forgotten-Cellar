@@ -40,12 +40,23 @@ namespace TFC.Game
     /// <summary>Sebratelný předmět nebo mince na zemi (maso z nepřátel, přebytek z truhly).</summary>
     public class Pickup : MonoBehaviour
     {
+        public static readonly List<Pickup> All = new List<Pickup>();
         private const float FullNoticeEvery = 3f;
 
         public ItemDefinition item;
         public int coins;
         public PlayerController player;
         private float age, nextFullNotice;
+
+        private void OnEnable() { All.Add(this); }
+        private void OnDisable() { All.Remove(this); }
+
+        /// <summary>Zmizí hned. Destroy počká na konec snímku a uložení mezitím by věc zapsalo u hráče i na zemi.</summary>
+        private void Vanish()
+        {
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
 
         private void Update()
         {
@@ -54,9 +65,9 @@ namespace TFC.Game
             // mrtvý hráč nic nesebere: pravidla smrti už proběhla a věc z kobky by si odnesl domů
             if (player == null || player.IsDead || age < 0.4f) return;
             if (Vector2.Distance(player.transform.position, transform.position) > 0.8f) return;
-            if (coins > 0) { GameSession.State.Coins += coins; GameSession.Say(Loc.F("+{0} coins", coins)); Destroy(gameObject); return; }
+            if (coins > 0) { GameSession.State.Coins += coins; GameSession.Say(Loc.F("+{0} coins", coins)); Vanish(); return; }
             if (item == null) return;
-            if (GameSession.State.Inventory.TryTake(item)) { GameSession.Say(Loc.F("Picked up {0}", item.DisplayName)); Destroy(gameObject); }
+            if (GameSession.State.Inventory.TryTake(item)) { GameSession.Say(Loc.F("Picked up {0}", item.DisplayName)); Vanish(); }
             else if (age >= nextFullNotice) { nextFullNotice = age + FullNoticeEvery; GameSession.Say(Loc.T("Your backpack is full.")); }
         }
     }

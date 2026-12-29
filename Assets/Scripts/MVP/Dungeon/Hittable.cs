@@ -13,6 +13,10 @@ namespace TFC.Game
         float ExtraReach { get; }
         /// <summary>Jak vysoko nad Position sahá tělo (postavy mají Position u nohou), kvůli střelám namířeným do těla.</summary>
         float Height => 0f;
+        /// <summary>Duch: zeď ho před zbraní neschová, stejně jako jeho ruce nezastaví.</summary>
+        bool ThroughWalls => false;
+        /// <summary>Dosáhne na něj rána z tohohle místa, nebo stojí za zdí?</summary>
+        bool InTheOpen(Vector2 from) => ThroughWalls || !LineOfSight.Blocked(from, Position);
         /// <param name="by">Čím hráč útočí. Magie zraní i nehmotného ducha a XP za zabití jde do tohohle skillu.</param>
         /// <param name="runes">Účinky run ve zbrani, které zásah na cíli nechá (hoření, jed, zpomalení).</param>
         /// <returns>True, když cíl opravdu něco ztratil (ránu nezastavil štít).</returns>

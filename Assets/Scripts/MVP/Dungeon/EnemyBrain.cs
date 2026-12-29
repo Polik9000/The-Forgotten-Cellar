@@ -32,7 +32,16 @@ namespace TFC.Game
         public virtual bool Committed => false;
 
         /// <summary>Napřahuje se k ráně zblízka: je čas ustoupit nebo se krýt.</summary>
-        public virtual bool IsWindingUp => false;
+        public virtual bool IsWindingUp => WindupProgress > 0f;
+
+        /// <summary>Jak daleko je nápřah (0 = žádný, 1 = teď udeří). Podle něj se pohybuje tělo.</summary>
+        public virtual float WindupProgress => 0f;
+
+        /// <summary>Těžký úder do nápřahu: přestane s ním. Vrací false, když nebylo co přerušit nebo to nejde.</summary>
+        public virtual bool Interrupt() => false;
+
+        /// <summary>Uprostřed něčeho, z čeho ho nic nevytrhne (skok, rozběh bosse): omráčení neplatí.</summary>
+        public virtual bool Unshakable => false;
 
         /// <summary>Kdo o hráči neví, chodí po místnosti. Ne nástraha (schovaný had, mimik) ani boss.</summary>
         public virtual bool Patrols => true;
@@ -51,6 +60,9 @@ namespace TFC.Game
 
         /// <summary>Došly mu životy. True = přesto neumírá (Kostěný rytíř se jen rozpadl).</summary>
         public virtual bool SurvivesZeroHp() => false;
+
+        /// <summary>Začíná lovit hráče (útěk): kdo jen číhá v úkrytu, musí ven, jinak by nikam nešel.</summary>
+        public virtual void OnHunt() { }
 
         /// <summary>Volá se při smrti, než objekt zmizí (sliz se rozdělí, z mimika něco vypadne).</summary>
         public virtual void OnDeath() { }

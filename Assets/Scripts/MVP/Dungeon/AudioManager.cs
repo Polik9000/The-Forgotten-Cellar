@@ -57,14 +57,18 @@ namespace TFC.Game
             GameEvents.BossEngaged += OnBossEngaged;
             GameEvents.BossDefeated += OnBossDefeated;
             GameEvents.SkillLevelUp += OnLevelUp;
+            GameEvents.AchievementEarned += OnAchievement;
             GameEvents.AbilityUsed += OnAbility;
             GameEvents.AbilityLearned += OnLearned;
             GameEvents.RuneInserted += OnRune;
             GameEvents.FoodEaten += OnFood;
             GameEvents.PotionUsed += OnPotion;
             GameEvents.Descended += OnStairs;
+            GameEvents.Climbed += OnClimbed;
             GameEvents.ReturnedToVillage += OnStairs;
             GameEvents.UrnBroken += OnUrnBroken;
+            GameEvents.BossLanded += OnBossLanded;
+            GameEvents.ShieldStruck += OnShield;
             GameEvents.BossCollapsed += OnBossCollapsed;
             GameEvents.DiaryFound += OnDiary;
         }
@@ -85,14 +89,18 @@ namespace TFC.Game
             GameEvents.BossEngaged -= OnBossEngaged;
             GameEvents.BossDefeated -= OnBossDefeated;
             GameEvents.SkillLevelUp -= OnLevelUp;
+            GameEvents.AchievementEarned -= OnAchievement;
             GameEvents.AbilityUsed -= OnAbility;
             GameEvents.AbilityLearned -= OnLearned;
             GameEvents.RuneInserted -= OnRune;
             GameEvents.FoodEaten -= OnFood;
             GameEvents.PotionUsed -= OnPotion;
             GameEvents.Descended -= OnStairs;
+            GameEvents.Climbed -= OnClimbed;
             GameEvents.ReturnedToVillage -= OnStairs;
             GameEvents.UrnBroken -= OnUrnBroken;
+            GameEvents.BossLanded -= OnBossLanded;
+            GameEvents.ShieldStruck -= OnShield;
             GameEvents.BossCollapsed -= OnBossCollapsed;
             GameEvents.DiaryFound -= OnDiary;
         }
@@ -157,6 +165,7 @@ namespace TFC.Game
         private void OnPlayerHurt(float dmg, string source) => Play(Slots?.playerHurt);
         private void OnEnemyHit(string id) => Play(Slots?.enemyHit);
         private void OnEnemyKilled(string id, int floor) => Play(Slots?.enemyDeath);
+        private void OnAchievement() => OnLevelUp("", 0);
         private void OnPlayerDied(int floor, int room, Vector2 pos, string cause) { Play(Slots?.playerDeath); SetMusic(MusicMood.Dungeon); }
         private void OnChestOpened(int floor) => Play(Slots?.chestOpen);
         private void OnWellSent(string item, int floor) => Play(Slots?.wellUse);
@@ -170,7 +179,10 @@ namespace TFC.Game
         private void OnFood(string item, string result) => Play(Slots?.eat);
         private void OnPotion(string item, float heal) => Play(Slots?.drink);
         private void OnStairs(int floor) => Play(Slots?.stairs);
+        private void OnClimbed() => OnStairs(0);
         private void OnUrnBroken() => Play(Slots?.shatter);
+        private void OnBossLanded() => Play(Slots?.enemyDeath);
+        private void OnShield(bool broke) => Play(broke ? Slots?.shatter : Slots?.enemyHit);
         private void OnBossCollapsed() => Play(Slots?.shatter);
         private void OnDiary(string id) => Play(Slots?.diary);
     }

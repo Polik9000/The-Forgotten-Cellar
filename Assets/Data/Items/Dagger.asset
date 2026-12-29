@@ -18,7 +18,7 @@ MonoBehaviour:
   type: 0
   gearSlot: 0
   rarity: 0
-  buyPrice: 0
+  buyPrice: 40
   origin: 0
   nutrition: 0
   healAmount: 0
@@ -28,6 +28,7 @@ MonoBehaviour:
   weaponKind: 0
   attackCooldown: 0
   range: 0
+  dagger: 1
   lightRadius: 0
   weight: 2
   runeSlots: 0

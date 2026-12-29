@@ -22,7 +22,7 @@ namespace TFC.Game
             public bool Ready = true;
         }
 
-        private const float RowHeight = 50f, Width = 700f, ClickPause = 0.3f;
+        private const float RowHeight = 50f, Width = 700f, ListHeight = 5 * RowHeight - 5f, ClickPause = 0.3f;
         private static readonly Color Accent = new Color(0.76f, 0.35f, 0.12f), Calm = new Color(0.3f, 0.34f, 0.42f), Locked = new Color(0.22f, 0.2f, 0.19f), Muted = new Color(0.65f, 0.65f, 0.65f);
 
         private GameConfig config;
@@ -54,22 +54,24 @@ namespace TFC.Game
             canvas.transform.SetParent(transform, false);
             var f = cfg.font;
             Vector2 c = new Vector2(0.5f, 0.5f), tl = new Vector2(0, 1), tr = new Vector2(1, 1);
-            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(Width + 40, 400));
+            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(Width + 40, UiKit.WindowHeight(UiKit.Header + ListHeight)));
             panel = rt.gameObject;
             panel.AddComponent<Image>().color = new Color(0.1f, 0.09f, 0.08f);
             UiKit.Image("Border", rt, new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(Width + 40, 4), Accent, null, new Vector2(0.5f, 1));
-            titleText = UiKit.Text("Title", rt, f, "", 24, Color.white, tl, new Vector2(20, -16), new Vector2(400, 30));
-            coinsText = UiKit.Text("Coins", rt, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, -20), new Vector2(330, 24), TextAlignmentOptions.TopRight, tr);
-            list = UiKit.ScrollList("Rows", rt, new Vector2(20, -58), new Vector2(Width, 5.6f * RowHeight), RowHeight);
-            messageText = UiKit.Text("Msg", rt, f, "", 13, new Color(1f, 0.9f, 0.4f), Vector2.zero, new Vector2(20, 18), new Vector2(530, 20), TextAlignmentOptions.BottomLeft, Vector2.zero);
-            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 14), new Vector2(150, 30), Accent, Close);
+            titleText = UiKit.Text("Title", rt, f, "", 24, Color.white, tl, new Vector2(20, 0), new Vector2(400, UiKit.Header), TextAlignmentOptions.MidlineLeft);
+            coinsText = UiKit.Text("Coins", rt, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-20, 0), new Vector2(330, UiKit.Header), TextAlignmentOptions.MidlineRight, tr);
+            list = UiKit.ScrollList("Rows", rt, new Vector2(20, -UiKit.Header), new Vector2(Width, ListHeight), RowHeight);
+            messageText = UiKit.FooterText(rt, f, 530);
+            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, UiKit.Margin), new Vector2(150, UiKit.ButtonHeight), Accent, Close);
             panel.SetActive(false);
         }
 
-        private void Open(string title, string message, Func<IEnumerable<Row>> content)
+        /// <param name="material">Ukázat i stavební materiál (jen tam, kde se jím platí).</param>
+        private void Open(string title, string message, Func<IEnumerable<Row>> content, bool material = true)
         {
             if (GameSession.UiOpen) return;
             rows = content;
+            showMaterial = material;
             openedFrame = Time.frameCount;
             titleText.text = title;
             messageText.text = message;
@@ -87,12 +89,14 @@ namespace TFC.Game
 
         private void Update()
         {
-            if (IsOpen && Time.frameCount != openedFrame && Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (IsOpen && Time.frameCount != openedFrame && UiInput.Back) Close();
         }
+
+        private bool showMaterial;
 
         private void Refresh()
         {
-            coinsText.text = Loc.F("Coins {0}   Material {1}", GameSession.State.Coins, GameSession.State.Village.Material);
+            coinsText.text = showMaterial ? Loc.F("Coins {0}   Material {1}", GameSession.State.Coins, GameSession.State.Village.Material) : Loc.F("Coins {0}", GameSession.State.Coins);
             foreach (Transform t in list) Destroy(t.gameObject);
             float y = 0;
             var tl = new Vector2(0, 1);
@@ -104,7 +108,7 @@ namespace TFC.Game
                 UiKit.Text("Name", list, config.font, r.Name, 13, Color.white, tl, new Vector2(54, y - 5), new Vector2(450, 18));
                 UiKit.Text("Info", list, config.font, r.Info, 11, Muted, tl, new Vector2(54, y - 25), new Vector2(450, 16));
                 if (r.Button != null)
-                    UiKit.Button("Action", list, config.font, r.Button, 11, new Vector2(1, 1), new Vector2(0, y - 9), new Vector2(180, 28), r.OnClick == null ? Locked : r.Ready ? Accent : Calm, () =>
+                    UiKit.Button("Action", list, config.font, r.Button, 11, new Vector2(1, 1), new Vector2(0, y - (45f - UiKit.ButtonHeight) / 2f), new Vector2(180, UiKit.ButtonHeight), r.OnClick == null ? Locked : r.Ready ? Accent : Calm, () =>
                     {
                         if (r.OnClick == null || Time.unscaledTime < nextClick) return;
                         nextClick = Time.unscaledTime + ClickPause;
@@ -170,7 +174,7 @@ namespace TFC.Game
             int size = Village.StorageSize(State);
             if (size > 0) yield return new Row
             {
-                Icon = config.art.chestClosed, Name = Loc.T("Storage"), Info = Loc.F("{0} of {1} places used", State.Village.Storage.Count, size), Button = Loc.T("Open"),
+                Icon = config.art.repairs[(int)Repair.Storage], Name = Loc.T("Storage"), Info = Loc.F("{0} of {1} places used", State.Village.Storage.Count, size), Button = Loc.T("Open"),
                 OnClick = () => { Close(); storage.OpenStorage(State.Village.Storage, size); },
             };
             int found = State.Story.Diaries.Count;
@@ -184,7 +188,7 @@ namespace TFC.Game
 
         private IEnumerable<Row> BedRows()
         {
-            yield return RepairRow(Repair.Bed, Loc.T("Repair the bed"), Loc.F("You start every run with {0} extra HP.", (int)NextEffect(Repair.Bed)));
+            yield return RepairRow(Repair.Bed, Loc.T("Repair the bed"), Loc.F("You start every run with {0} extra HP.", HudText.Num(NextEffect(Repair.Bed))));
         }
 
         private IEnumerable<Row> WorkshopRows()
@@ -196,11 +200,14 @@ namespace TFC.Game
 
         private IEnumerable<Row> WellRows()
         {
-            yield return RepairRow(Repair.Well, Loc.T("Stronger rope"), Loc.F("Lifts weight up to {0}. Now it lifts {1}.", HudText.Num(NextEffect(Repair.Well)), HudText.Num(Village.WellCapacity(State))));
+            int slots = Village.Next(State, Repair.Well)?.Items ?? Village.WellSlots(State);
+            yield return slots > 1
+                ? RepairRow(Repair.Well, Loc.T("Second bucket"), Loc.F("Items per run: {0}. Now: {1}.", slots, Village.WellSlots(State)))
+                : RepairRow(Repair.Well, Loc.T("Stronger rope"), Loc.F("Lifts weight up to {0}. Now it lifts {1}.", HudText.Num(NextEffect(Repair.Well)), HudText.Num(Village.WellCapacity(State))));
             yield return RepairRow(Repair.WellLock, Loc.T("Lock"), Loc.T("Nobody robs your well, not even when they suspect you."));
         }
 
-        public void OpenDisenchanter() => Open(Loc.T("Disenchanter"), Loc.T("Things freed from the curse stay with you when you die."), DisenchantRows);
+        public void OpenDisenchanter() => Open(Loc.T("Disenchanter"), Loc.T("Things freed from the curse stay with you when you die."), DisenchantRows, false);
 
         /// <summary>Řádek „zeptat se“ u lidí, kteří mají místo okna schopností jen služby.</summary>
         private Row TalkRow(TalkerId who, string name, Sprite face, Action back) => new Row
@@ -230,7 +237,7 @@ namespace TFC.Game
             if (!any) yield return new Row { Icon = config.art.ring, Name = Loc.T("Nothing to free"), Info = Loc.T("Bring gear or a weapon from the cellar.") };
         }
 
-        public void OpenGuard() => Open(Loc.T("Village guard"), GuardMessage(), GuardRows);
+        public void OpenGuard() => Open(Loc.T("Village guard"), GuardMessage(), GuardRows, false);
 
         private static string GuardMessage()
         {

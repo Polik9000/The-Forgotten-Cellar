@@ -50,8 +50,8 @@ namespace TFC.Game
             body.enableWordWrapping = true;
             body.lineSpacing = 12f;
             counter = UiKit.Text("Counter", rt, cfg.font, "", 13, Ink, Vector2.zero, new Vector2(28, 24), new Vector2(200, 18), TextAlignmentOptions.BottomLeft, Vector2.zero);
-            UiKit.Button("Close", rt, cfg.font, Loc.Key("Close (Esc)"), 14, br, new Vector2(-20, 14), new Vector2(150, 30), Accent, Close);
-            nextButton = UiKit.Button("Next", rt, cfg.font, Loc.Key("Next page"), 14, br, new Vector2(-180, 14), new Vector2(170, 30), new Color(0.3f, 0.34f, 0.42f), Next).gameObject;
+            UiKit.Button("Close", rt, cfg.font, Loc.Key("Close (Esc)"), 14, br, new Vector2(-20, UiKit.Margin), new Vector2(150, UiKit.ButtonHeight), Accent, Close);
+            nextButton = UiKit.Button("Next", rt, cfg.font, Loc.Key("Next page"), 14, br, new Vector2(-170 - UiKit.Gap, UiKit.Margin), new Vector2(170, UiKit.ButtonHeight), new Color(0.3f, 0.34f, 0.42f), Next).gameObject;
             panel.SetActive(false);
         }
 
@@ -122,7 +122,7 @@ namespace TFC.Game
         private void Update()
         {
             if (!IsOpen || Time.frameCount == openedFrame) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (UiInput.Back) Close();
             else if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) { if (page < pages.Count - 1) Next(); else Close(); }
         }
     }

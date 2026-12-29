@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.SummonDefinition
   boss: {fileID: 11400000, guid: 553335770082ab14fa7006c6382ef98e, type: 2}
   atHpShare: 0.5
-  maxHp: 85
-  damage: 11
+  maxHp: 95
+  damage: 12
   line: 'Dark lord: Rise, knight. You have not served your time.'

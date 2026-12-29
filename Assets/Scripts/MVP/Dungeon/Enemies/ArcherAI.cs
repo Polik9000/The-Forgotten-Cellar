@@ -20,6 +20,15 @@ namespace TFC.Game
 
         public bool IsAiming => shot != null && shot.Phase == BossAttackPhase.Windup;
         public override bool Committed => IsAiming;
+        public override float WindupProgress => shot != null ? shot.WindupProgress : 0f;
+        /// <summary>Míří zdálky, zblízka se mu bránit nemusí.</summary>
+        public override bool IsWindingUp => false;
+        public override bool Interrupt()
+        {
+            if (!shot.Cancel()) return false;
+            nocked.enabled = false;
+            return true;
+        }
 
         protected override void OnInit()
         {
@@ -39,7 +48,7 @@ namespace TFC.Game
             bool hidden = !Body.CanFollow || LineOfSight.Blocked(transform.position, Body.Player.transform.position);
             if (!IsAiming)
             {
-                switch (hidden ? KiteMove.Approach : kite.Decide(dist))
+                switch (kite.Decide(dist, hidden, Body.LosesSightBackwards, dt))
                 {
                     case KiteMove.Approach: Body.Approach(dt, def.Speed); break;
                     case KiteMove.Retreat: Body.Move(-Body.DirToPlayer * def.Speed * dt); break;

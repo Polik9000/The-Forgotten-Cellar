@@ -250,7 +250,7 @@ namespace TFC.Tests.PlayMode
                 yield return null; yield return null;
                 vp = village.Player;
                 yield return Wait(1.2f);
-                L("back in village, wellItem=" + (GameSession.State.WellItem != null));
+                L("back in village, wellItem=" + (GameSession.State.WellItems.Count > 0));
                 village.LeaveHouse();
                 yield return UseInteractable(vp, village.WellPoint);
                 yield return Wait(1.5f);
@@ -356,7 +356,7 @@ namespace TFC.Tests.PlayMode
                 }
                 else { dg.WellPanel.Close(); yield return Wait(0.5f); }
                 yield return Wait(1.0f);
-                L("well used=" + GameSession.State.WellUsedThisRun + ", wellItem=" + (GameSession.State.WellItem != null ? GameSession.State.WellItem.Id : "none"));
+                L("well sent=" + GameSession.State.WellSentThisRun + ", wellItem=" + (GameSession.State.WellItems.Count > 0 ? GameSession.State.WellItems[0].Id : "none"));
             }
             // 3) patro 1: schody dolů; patro 2: cesta nahoru
             if (floor == 1)
@@ -371,6 +371,16 @@ namespace TFC.Tests.PlayMode
             {
                 yield return GoToRoom(dg, dg.Layout.Start);
                 yield return UseInteractable(p, dg.WayUp);
+                // z druhého patra domů jde jen útěkem
+                while (GameSession.State.IsOnRun && GameSession.State.Run.IsEscaping)
+                {
+                    yield return Wait(1f);
+                    var up = Object.FindAnyObjectByType<DungeonBootstrap>();
+                    up.InputSource = input;
+                    up.Player.Input = input;
+                    yield return GoToRoom(up, up.Layout.StairsDown);
+                    yield return UseInteractable(up.Player, up.WayUp);
+                }
             }
             yield return Wait(0.3f);
         }

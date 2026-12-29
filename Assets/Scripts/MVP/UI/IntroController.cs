@@ -63,8 +63,8 @@ namespace TFC.Game
             body = UiKit.Text("Body", canvas.transform, f, "", 16, new Color(0.92f, 0.88f, 0.8f), top, new Vector2(0, -312), new Vector2(800, 170), TextAlignmentOptions.Center);
             body.enableWordWrapping = true;
             counter = UiKit.Text("Counter", canvas.transform, f, "", 14, new Color(0.6f, 0.6f, 0.6f), new Vector2(0, 0), new Vector2(24, 24), new Vector2(100, 20), TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
-            UiKit.Text("Hint", canvas.transform, f, "", 14, new Color(0.6f, 0.6f, 0.6f), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(600, 20), TextAlignmentOptions.Bottom, new Vector2(0.5f, 0)).Localize("Click or press any key to continue");
-            UiKit.Button("Skip", canvas.transform, f, Loc.Key("Skip (Esc)"), 14, new Vector2(1, 0), new Vector2(-90, 40), new Vector2(140, 32), new Color(0.76f, 0.35f, 0.12f), Skip);
+            UiKit.Text("Hint", canvas.transform, f, "", 14, new Color(0.6f, 0.6f, 0.6f), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(600, 20), TextAlignmentOptions.Bottom, new Vector2(0.5f, 0)).Localize(UiInput.Touch ? "Tap to continue" : "Click or press any key to continue");
+            UiKit.Button("Skip", canvas.transform, f, Loc.Key("Skip (Esc)"), 14, new Vector2(1, 0), new Vector2(-24, 20), new Vector2(150, UiKit.ButtonHeight), new Color(0.76f, 0.35f, 0.12f), Skip);
             Show();
         }
 
@@ -74,7 +74,8 @@ namespace TFC.Game
             float t = pageTime += Time.deltaTime;
             shown.alpha = Mathf.Clamp01(t / FadeSeconds);
             picture.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(DriftX, -DriftX, t / DriftSeconds) * (Sequence.Index % 2 == 0 ? 1 : -1), 0);
-            if (Input.GetKeyDown(KeyCode.Escape)) { Skip(); return; }
+            // gesto Zpět se na telefonu udělá snadno omylem, tam jen otočí stránku; přeskočit jde tlačítkem
+            if (UiInput.Back) { if (UiInput.Touch) Next(); else Skip(); return; }
             if (Time.unscaledTime - shownAt < config.introMinSecondsPerPage) return;
             if (!Input.anyKeyDown) return;
             // kliknutí na tlačítko Skip nemá zároveň otočit stránku

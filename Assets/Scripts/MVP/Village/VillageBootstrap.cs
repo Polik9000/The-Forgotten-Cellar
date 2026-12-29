@@ -49,7 +49,7 @@ namespace TFC.Game
         private static readonly Rect[] Areas = { new Rect(0, 0, 16, 9), new Rect(40, 0, TownLayout.Width, TownLayout.Height), new Rect(100, 0, 16, 9) };
         private const float ViewWidth = 16f, ViewHeight = 9f;
         /// <summary>Blíž už kamera nesmí, aby hráč na spodním okraji nezmizel z obrazu (na hodně širokém monitoru zůstanou pruhy).</summary>
-        private const float ClosestCamera = 4.1f;
+        private const float ClosestCamera = 3.4f;
         private const float FadeSeconds = 0.3f;
 
         // ---------- kde co stojí (souřadnice od levého dolního rohu místa) ----------
@@ -63,9 +63,12 @@ namespace TFC.Game
         private Image fade;
         private SpriteRenderer[] furnitureArt;
 
+        /// <summary>Telefon hru na pozadí ukončí bez varování.</summary>
+        private void OnApplicationPause(bool paused) { if (paused && Built) GameSession.AutoSave.Save(GameSession.State, SaveReason.Quit); }
+
         private void Start()
         {
-            if (InputSource == null) InputSource = new KeyboardInput();
+            if (InputSource == null) InputSource = UiInput.ForPlayer();
             Build();
         }
 
@@ -76,6 +79,7 @@ namespace TFC.Game
             GameCursor.Show(config);
             GameSession.Init(config);
             if (GameSession.State.IsOnRun) GameSession.ReturnToVillage();
+            GameSession.ClearStatuses(); // než se vesnice načetla, mohla hráče ve sklepě ještě chytit pavučina
             GameSession.PlayerHp = GameSession.Stats.MaxHp;
             GameSession.UiOpen = false;
             cam = World.EnsureCamera(ViewHeight / 2f);
@@ -128,6 +132,7 @@ namespace TFC.Game
 
         private void Update()
         {
+            if (Built) GameSession.State.Log.Tick(Time.deltaTime);
             if (!Built) return;
             if (fade.color.a > 0f) fade.color = new Color(0, 0, 0, Mathf.MoveTowards(fade.color.a, 0f, Time.unscaledDeltaTime / FadeSeconds));
             float y = Player.transform.position.y;
@@ -170,8 +175,8 @@ namespace TFC.Game
             Wall(At(here, new Vector2(7.9f, 1.8f)), new Vector2(1.7f, 1f));
             WellPoint = well.AddComponent<Interactable>();
             WellPoint.radius = 1.9f;
-            WellPoint.prompt = () => GameSession.State.WellItem != null ? Loc.F("F: Take {0} from the well", GameSession.Name(GameSession.State.WellItem)) : Loc.T("F: Repair the well");
-            WellPoint.onUse = () => { if (GameSession.State.WellItem != null) CollectFromWell(); else Services.OpenWell(); };
+            WellPoint.prompt = () => GameSession.State.WellItems.Count > 0 ? Loc.F("F: Take {0} from the well", Names(GameSession.State.WellItems)) : Loc.T("F: Repair the well");
+            WellPoint.onUse = () => { if (GameSession.State.WellItems.Count > 0) CollectFromWell(); else if (++wellKnocks % KnocksToAnswer == 0) AnswerFromWell(); else Services.OpenWell(); };
 
             // plot s brankou, kudy vede pěšina
             Wall(At(here, new Vector2(5.17f, 6.5f)), new Vector2(0.3f, 4.2f));
@@ -419,11 +424,27 @@ namespace TFC.Game
             Wall(At(area, new Vector2(x1 + 0.5f, y)), new Vector2(1, h + 2));
         }
 
+        private static string Names(System.Collections.Generic.IEnumerable<IItem> items) => string.Join(", ", System.Linq.Enumerable.Select(items, GameSession.Name));
+
+        /// <summary>Kolikrát hráč za tuhle návštěvu vesnice nakoukl do prázdné studny. Po sedmé se někdo ozve.</summary>
+        private int wellKnocks;
+        private const int KnocksToAnswer = 7;
+        private static void AnswerFromWell()
+        {
+            GameSession.Speak(Loc.T("The well: Stop knocking. Some of us sleep down here."));
+            Achievements.Grant(AchievementId.WellListener);
+        }
+
         public TradeResult CollectFromWell()
         {
-            var item = GameSession.State.WellItem;
+            var before = new System.Collections.Generic.List<IItem>(GameSession.State.WellItems);
             var res = GameSession.CollectFromWell();
-            if (res == TradeResult.Ok) GameSession.Say(Loc.F("Took {0} from the well.", GameSession.Name(item)));
+            if (res == TradeResult.Ok)
+            {
+                var left = GameSession.State.WellItems;
+                string took = Loc.F("Took {0} from the well.", Names(WellSend.Taken(before, left)));
+                GameSession.Say(left.Count > 0 ? took + " " + Loc.T("Your backpack is full.") : took);
+            }
             else if (res == TradeResult.InventoryFull) GameSession.Say(Loc.T("Your backpack is full."));
             else GameSession.Say(Loc.T("The well is empty."));
             return res;

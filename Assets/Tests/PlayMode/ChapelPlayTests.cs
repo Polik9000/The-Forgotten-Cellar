@@ -182,11 +182,11 @@ namespace TFC.Tests.PlayMode
         public IEnumerator GolemSlam_MissesWhoWalksAway([Values(false, true)] bool walk)
         {
             var e = Spawn(EnemyBehavior.Crusher, 7f, 4.5f);
-            yield return Until(() => e.Brain.IsWindingUp, 5f, "nenapřáhl se");
+            yield return Until(() => e.IsWindingUp, 5f, "nenapřáhl se");
             float hp = GameSession.PlayerHp;
             for (int i = 0; i < 15; i++) yield return null; // reakce
             if (walk) input.Move = Vector2.left;
-            yield return Until(() => !e.Brain.IsWindingUp, 3f, "neudeřil");
+            yield return Until(() => !e.IsWindingUp, 3f, "neudeřil");
             yield return null; yield return null;
             input.Move = Vector2.zero;
             if (walk) Assert.AreEqual(hp, GameSession.PlayerHp, 1e-3f); else Assert.Less(GameSession.PlayerHp, hp);

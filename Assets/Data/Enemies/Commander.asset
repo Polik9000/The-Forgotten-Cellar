@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: commander
   displayName: Commander
-  maxHp: 420
+  maxHp: 370
   dmg: 17.5
   xp: 120
   speed: 2.1
@@ -57,12 +57,23 @@ MonoBehaviour:
   eggHatchTime: 0
   maxEggs: 0
   attackWindup: 0.65
+  contactWindup: 0.3
   maxWebZones: 0
   webZoneRadius: 0
   spiderling: {fileID: 0}
   eggSprite: {fileID: 0}
   eggCrackingSprite: {fileID: 0}
   eggCrackTime: 2
+  leapRest: 6.5
+  leapRestRage: 3.5
+  leapCrouch: 0.95
+  leapAir: 0.45
+  leapAtDistance: 3.6
+  rageSpeed: 1.35
+  rageEggs: 1.6
+  ropeRest: 11
+  ropeDelay: 0.9
+  ropeDamage: 0.5
   shieldHp: 0
   shieldArc: 150
   turnSpeed: 65

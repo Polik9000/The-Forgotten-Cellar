@@ -71,7 +71,7 @@ namespace TFC.EditorTools
         /// <summary>
         /// Čísla na konci řádku: mana, přebití (s), síla, trvání (s), dosah. Síla je u útoků násobič poškození, u pasivních bonus nebo šance.
         /// Zvláštní význam: Dodge a Backstep: dosah = délka skoku, síla = jak dlouho po něm ještě chrání. Sprint: dosah = násobič hladu.
-        /// Block: dosah = násobič rychlosti chůze. Bleeding a PoisonArrows: dosah = zranění za sekundu jako díl poškození zbraně.
+        /// Block: dosah = násobič rychlosti chůze, trvání = na jak dlouho útok kryt spustí. Bleeding a PoisonArrows: dosah = zranění za sekundu jako díl poškození zbraně.
         /// LayTrap: dosah = kolik pastí smí ležet. ChainLightning: trvání = kolik cílů. Fireball: trvání = hoření jako díl síly.
         /// IceTrap: trvání = zpomalení. Regeneration: trvání = po kolika sekundách přibude síla HP.
         /// </summary>
@@ -89,14 +89,14 @@ namespace TFC.EditorTools
             A(AbilityId.SilentStep, "Silent Step", "Monsters notice you from half the distance.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 5, 25, false, 0, 0, 0.45f, 0, 0);
             A(AbilityId.Endurance, "Endurance", "You get hungry a quarter slower.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 7, 30, false, 0, 0, 0.25f, 0, 0);
             A(AbilityId.LightFoot, "Light Foot", "Webs and frost slow you much less.", AbilityKind.Passive, SkillId.Walking, SpecialistId.Tracker, 8, 30, false, 0, 0, 0.65f, 0, 0);
-            A(AbilityId.ThiefsEye, "Thief's Eye", "Unopened chests show on the map.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 10, 30, true, 0, 0, 1, 0, 0);
+            A(AbilityId.ThiefsEye, "Thief's Eye", "Unopened chests show on the map. A red mark is a mimic.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 10, 30, true, 0, 0, 1, 0, 0);
             A(AbilityId.LuckyHand, "Lucky Hand", "Chests often hold one more item.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 20, 110, true, 0, 0, 0.6f, 0, 0);
             A(AbilityId.Butcher, "Butcher", "Animals drop meat almost twice as often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 3, 15, false, 0, 0, 0.8f, 0, 0);
             A(AbilityId.TrapDetector, "Trap Detector", "Traps glow, so you see them in time.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 5, 20, false, 0, 0, 1, 0, 0);
             A(AbilityId.Lockpick, "Lockpick", "Opens locked chests. They hold more than the others.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 6, 30, false, 0, 0, 1, 0, 0);
             A(AbilityId.Light, "Light", "A bright glow around you. Shadows cannot stand it.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 15, false, 4, 1, 0, 45, 6);
             A(AbilityId.Pickpocket, "Pickpocket", "Stealing from Martin works much more often.", AbilityKind.Passive, SkillId.Looting, SpecialistId.Fence, 4, 20, false, 0, 0, 0.2f, 0, 0);
-            A(AbilityId.HeavyStrike, "Heavy Strike", "A slow swing that hits very hard.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 10, 30, true, 0, 3, 2.8f, 0.4f, 0.3f);
+            A(AbilityId.HeavyStrike, "Heavy Strike", "Hits very hard and stops an attack in its windup. Miss, and you stagger.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 10, 30, true, 0, 3, 3.2f, 0.25f, 0.3f);
             A(AbilityId.Spin, "Spin", "Hits everyone around you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 20, 110, true, 0, 4, 1.9f, 0, 0.5f);
             A(AbilityId.Bleeding, "Bleeding", "Some of your hits leave a bleeding wound.", AbilityKind.Passive, SkillId.Melee, SpecialistId.Knight, 3, 18, false, 0, 0, 0.3f, 0, 0.25f);
             A(AbilityId.ShieldBash, "Shield Bash", "Stuns whoever stands in front of you.", AbilityKind.Press, SkillId.Melee, SpecialistId.Knight, 5, 25, false, 0, 4, 0.8f, 1.2f, 1.8f);
@@ -109,15 +109,15 @@ namespace TFC.EditorTools
             A(AbilityId.LayTrap, "Lay Trap", "A snare that wounds and holds the first one to step in.", AbilityKind.Press, SkillId.Ranged, SpecialistId.Archer, 5, 25, false, 0, 5, 2, 2, 2);
             A(AbilityId.PoisonArrows, "Poison Arrows", "Some of your arrows are poisoned.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 7, 30, false, 0, 0, 0.35f, 0, 0.3f);
             A(AbilityId.DoubleShot, "Double Shot", "Sometimes you loose two arrows at once.", AbilityKind.Passive, SkillId.Ranged, SpecialistId.Archer, 8, 35, false, 0, 0, 0.25f, 0, 0);
-            A(AbilityId.SecondSpell, "Second Spell", "Keep a second spell ready on the Q key.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 10, 30, true, 0, 0, 1, 0, 0);
+            A(AbilityId.SecondSpell, "Thrifty Magic", "Your spells cost a quarter less mana.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 10, 30, true, 0, 0, 0.25f, 0, 0);
             A(AbilityId.ChargedSpell, "Charged Spell", "After a pause, your next spell is much stronger.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 20, 110, true, 0, 0, 0.6f, 4, 0);
             A(AbilityId.Cooking, "Cooking", "Raw meat is cooked before you eat it. It never makes you sick.", AbilityKind.Passive, SkillId.Magic, SpecialistId.Mage, 2, 15, false, 2, 0, 1, 0, 0);
-            A(AbilityId.Fireball, "Fireball", "Explodes and sets monsters on fire.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 20, false, 5, 1, 1.8f, 0.25f, 7);
+            A(AbilityId.Fireball, "Fireball", "Explodes and sets monsters on fire.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 3, 20, false, 5, 1, 1.65f, 0.25f, 7);
             A(AbilityId.Heal, "Healing", "Gives you back some health.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 4, 25, false, 12, 6, 5, 0, 0);
             A(AbilityId.IceTrap, "Ice Trap", "Freezes the ground. Whoever steps in is hurt and slowed.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 6, 28, false, 6, 3, 1.6f, 0.5f, 1.8f);
             A(AbilityId.ChainLightning, "Chain Lightning", "Jumps from one monster to the next.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 8, 35, false, 7, 2, 1.7f, 4, 6);
             A(AbilityId.MagicShield, "Magic Shield", "Takes the next blows instead of you.", AbilityKind.Press, SkillId.Magic, SpecialistId.Mage, 7, 30, false, 10, 8, 8, 10, 0);
-            A(AbilityId.Block, "Block", "Hold to stop most of a blow from the front. You walk slowly.", AbilityKind.Hold, SkillId.Defense, SpecialistId.Knight, 10, 30, true, 0, 0, 0.8f, 0, 0.5f);
+            A(AbilityId.Block, "Block", "Hold (tap on a phone): softens front hits, but you walk slowly. The shield can break.", AbilityKind.Hold, SkillId.Defense, SpecialistId.Knight, 10, 30, true, 0, 0, 0.8f, 0.35f, 0.5f);
             A(AbilityId.LastStand, "Last Stand", "Once per floor, a deadly blow leaves you alive.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 20, 110, true, 0, 0, 1, 0, 0);
             A(AbilityId.Regeneration, "Regeneration", "You slowly heal in the dungeon.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 4, 25, false, 0, 0, 1, 14, 0);
             A(AbilityId.PoisonResistance, "Poison Resistance", "Poison hurts you half as much.", AbilityKind.Passive, SkillId.Defense, SpecialistId.Priest, 5, 25, false, 0, 0, 0.5f, 0, 0);
@@ -166,11 +166,12 @@ namespace TFC.EditorTools
                 ("type", ItemType.Food), ("origin", ItemOrigin.Dungeon), ("nutrition", 25));
 
             var shop = AssetKit.Load<ShopConfig>("Assets/Data/ShopConfig.asset");
-            if (!shop.Stock.Contains(huntingBow)) AssetKit.Set(shop, ("stock", shop.Stock.Concat(new[] { huntingBow, oakStaff }).ToArray()));
+            // zbraně neprodává Martin, ale specialisté (pořadí SpecialistId: stopař, překupník, rytíř, lukostřelec, mág, kněz)
+            if (!shop.Weapons.Any()) AssetKit.Set(shop, ("specialistWeapons", new[] { null, Item("Dagger"), Item("HandAxe"), huntingBow, oakStaff, null }));
             var crypt = AssetKit.Load<LootTableDefinition>(Loot + "CryptLoot.asset");
             if (!crypt.Pool.Contains(elvenBow)) AssetKit.Set(crypt, ("pool", crypt.Pool.Concat(new[] { elvenBow, elvenStaff }).ToArray()));
 
-            AssetKit.Ensure<PlayerDefinition>(Characters + "Mage.asset", ("id", "mage"), ("displayName", "Kuba"), ("className", "Mage"),
+            AssetKit.Ensure<PlayerDefinition>(Characters + "Mage.asset", ("id", "mage"), ("displayName", "Jake"), ("className", "Mage"),
                 ("description", "Weak body, strong spells. Starts with a staff, Fireball and Cooking."), ("maxHp", 17), ("moveSpeed", 4.75f), ("baseDefense", 0), ("baseMana", 20), ("weapon", WeaponKind.Staff),
                 ("spriteRight", Sprite(Art + "mag/R.png")), ("spriteLeft", Sprite(Art + "mag/L.png")), ("startingItems", new[] { oldStaff }),
                 ("startingAbilities", new[] { Ability(AbilityId.Fireball), Ability(AbilityId.Cooking) }),
@@ -236,23 +237,23 @@ namespace TFC.EditorTools
         /// <summary>Základní čísla; HP, poškození a štít se jako ve sklepě násobí 1,2 za patro, takže na patře 5 platí zhruba dvojnásobek.</summary>
         private static void BuildCryptEnemies()
         {
-            var soldier = CryptEnemy("SkeletonSoldier", "skeleton_soldier", "Skeleton Soldier", EnemyBehavior.Shielded, ("maxHp", 8), ("dmg", 3), ("xp", 5), ("speed", 2.2f),
-                ("attackSpeed", 1.4f), ("attackRange", 0.6f), ("chaseRange", 9), ("attackWindup", 0.5f), ("shieldHp", 4), ("shieldArc", 140), ("turnSpeed", 90), ("packMax", 2), ("leavesBones", true));
-            var archer = CryptEnemy("SkeletonArcher", "skeleton_archer", "Skeleton Archer", EnemyBehavior.Archer, ("maxHp", 5), ("dmg", 2.5f), ("xp", 5), ("speed", 2),
+            var soldier = CryptEnemy("SkeletonSoldier", "skeleton_soldier", "Skeleton Soldier", EnemyBehavior.Shielded, ("maxHp", 10), ("dmg", 3.6f), ("xp", 5), ("speed", 2.2f),
+                ("attackSpeed", 1.4f), ("attackRange", 0.6f), ("chaseRange", 9), ("attackWindup", 0.6f), ("shieldHp", 4), ("shieldArc", 140), ("turnSpeed", 90), ("packMax", 2), ("leavesBones", true));
+            var archer = CryptEnemy("SkeletonArcher", "skeleton_archer", "Skeleton Archer", EnemyBehavior.Archer, ("maxHp", 6), ("dmg", 3), ("xp", 5), ("speed", 2),
                 ("attackSpeed", 2), ("attackRange", 0.3f), ("chaseRange", 11), ("attackWindup", 0.7f), ("keepDistanceMin", 3.5f), ("keepDistanceMax", 7), ("shotCooldown", 1.8f), ("shotSpeed", 9), ("leavesBones", true));
-            var small = CryptEnemy("SmallSlime", "small_slime", "Small Slime", EnemyBehavior.Pack, ("maxHp", 3), ("dmg", 1), ("xp", 1), ("speed", 3.2f),
+            var small = CryptEnemy("SmallSlime", "small_slime", "Small Slime", EnemyBehavior.Pack, ("maxHp", 4), ("dmg", 1.2f), ("xp", 1), ("speed", 3.2f),
                 ("attackSpeed", 1), ("attackRange", 0.2f), ("chaseRange", 14), ("bodyRadius", 0.45f));
-            CryptEnemy("Slime", "slime", "Slime", EnemyBehavior.Splitter, ("maxHp", 7), ("dmg", 2), ("xp", 3), ("speed", 2.2f),
+            CryptEnemy("Slime", "slime", "Slime", EnemyBehavior.Splitter, ("maxHp", 9), ("dmg", 2.4f), ("xp", 3), ("speed", 2.2f),
                 ("attackSpeed", 1.2f), ("attackRange", 0.25f), ("chaseRange", 9), ("splitInto", small), ("splitCount", 2), ("packMax", 2));
             CryptEnemy("Ghost", "ghost", "Ghost", EnemyBehavior.Phaser, ("maxHp", 6), ("dmg", 3), ("xp", 6), ("speed", 2),
                 ("attackSpeed", 1.6f), ("attackRange", 0.4f), ("chaseRange", 30), ("attackWindup", 0.6f), ("etherealDamage", 0.5f), ("solidTime", 1));
-            CryptEnemy("Gravedigger", "gravedigger", "Gravedigger", EnemyBehavior.Reviver, ("maxHp", 7), ("dmg", 2), ("xp", 7), ("speed", 1.8f),
+            CryptEnemy("Gravedigger", "gravedigger", "Gravedigger", EnemyBehavior.Reviver, ("maxHp", 9), ("dmg", 2.4f), ("xp", 7), ("speed", 1.8f),
                 ("attackSpeed", 1.5f), ("attackRange", 0.4f), ("chaseRange", 9), ("reviveRange", 2.5f), ("reviveTime", 2), ("reviveCooldown", 4), ("reviveHpFraction", 0.5f),
                 ("maxPerFloor", 1), ("companions", new[] { soldier, archer }));
-            CryptEnemy("Mimic", "mimic", "Mimic", EnemyBehavior.Mimic, ("maxHp", 11), ("dmg", 4), ("xp", 8), ("speed", 3.4f),
+            CryptEnemy("Mimic", "mimic", "Mimic", EnemyBehavior.Mimic, ("maxHp", 14), ("dmg", 4.4f), ("xp", 8), ("speed", 3.4f),
                 ("attackSpeed", 1.2f), ("attackRange", 0.3f), ("chaseRange", 14), ("ambushRange", 1.2f), ("maxPerFloor", 1));
-            CryptEnemy("BoneKnight", "bone_knight", "Bone Knight", EnemyBehavior.BoneKnight, ("maxHp", 260), ("dmg", 12), ("xp", 80), ("speed", 1.8f), ("scalesWithFloor", false),
-                ("attackSpeed", 1.8f), ("attackRange", 1.5f), ("chaseRange", 14), ("bodyRadius", 1), ("attackWindup", 0.7f),
+            CryptEnemy("BoneKnight", "bone_knight", "Bone Knight", EnemyBehavior.BoneKnight, ("maxHp", 500), ("dmg", 13.5f), ("xp", 80), ("speed", 1.8f), ("scalesWithFloor", false),
+                ("attackSpeed", 1.8f), ("attackRange", 1.5f), ("chaseRange", 14), ("bodyRadius", 1), ("attackWindup", 0.85f),
                 ("telegraphTime", 0.8f), ("chargeDuration", 1), ("stunTime", 1.5f), ("idleTime", 5), ("chargeSpeed", 10), ("aimLockTime", 0.35f), ("chargeDistance", 3.5f),
                 ("reviveTime", 6), ("reviveHpFraction", 0.5f), ("urnHp", 8));
         }
@@ -291,13 +292,13 @@ namespace TFC.EditorTools
                 ("attackSpeed", 1), ("attackRange", 0.3f), ("chaseRange", 30), ("telegraphTime", 0.7f), ("chargeDuration", 0.8f), ("stunTime", 1.4f), ("idleTime", 1.4f), ("chargeSpeed", 9));
             var copy = CryptEnemy("Decoy", "decoy", "Decoy", EnemyBehavior.Lurker, ("maxHp", 1), ("dmg", 9), ("xp", 0), ("speed", 2.8f), ("scalesWithFloor", false),
                 ("attackSpeed", 1.6f), ("attackRange", 0.6f), ("chaseRange", 30), ("attackWindup", 0.6f), ("keepDistanceMax", 3), ("sprite", Sprite(EnemyArt + "Guildmaster.png")));
-            Teacher("Archmage", "archmage", "Archmage", EnemyBehavior.Archmage, "Characters/Mage", ("maxHp", 340), ("dmg", 13), ("speed", 1.9f), ("attackWindup", 0.6f), ("shotCooldown", 1.5f), ("shotSpeed", 8),
+            Teacher("Archmage", "archmage", "Archmage", EnemyBehavior.Archmage, "Characters/Mage", ("maxHp", 280), ("dmg", 13), ("speed", 1.9f), ("attackWindup", 0.6f), ("shotCooldown", 1.5f), ("shotSpeed", 8),
                 ("keepDistanceMin", 3), ("keepDistanceMax", 7), ("zoneRadius", 1.35f), ("zoneDelay", 1.1f), ("zoneCount", 5), ("zoneDamage", 1.1f), ("urnHp", 14), ("props", 2));
-            Teacher("Commander", "commander", "Commander", EnemyBehavior.Commander, "Characters/Knight", ("maxHp", 420), ("dmg", 17.5f), ("speed", 2.1f), ("attackSpeed", 1.2f), ("attackRange", 1.2f), ("bodyRadius", 0.8f),
+            Teacher("Commander", "commander", "Commander", EnemyBehavior.Commander, "Characters/Knight", ("maxHp", 370), ("dmg", 17.5f), ("speed", 2.1f), ("attackSpeed", 1.2f), ("attackRange", 1.2f), ("bodyRadius", 0.8f),
                 ("attackWindup", 0.65f), ("telegraphTime", 0.9f), ("chargeSpeed", 16), ("stunTime", 1.8f), ("shieldArc", 150), ("turnSpeed", 65), ("moveTime", 4), ("zoneRadius", 2.4f), ("zoneDelay", 1), ("zoneDamage", 1.05f));
-            Teacher("Huntmaster", "huntmaster", "Master Hunter", EnemyBehavior.Huntmaster, "Characters/Archer", ("maxHp", 330), ("dmg", 14), ("speed", 2.4f), ("attackWindup", 0.6f), ("shotCooldown", 1.3f), ("shotSpeed", 9),
+            Teacher("Huntmaster", "huntmaster", "Master Hunter", EnemyBehavior.Huntmaster, "Characters/Archer", ("maxHp", 275), ("dmg", 15), ("speed", 2.4f), ("attackWindup", 0.6f), ("shotCooldown", 1.3f), ("shotSpeed", 9),
                 ("keepDistanceMin", 3.5f), ("keepDistanceMax", 8), ("moveTime", 2.5f), ("props", 8), ("helper", dog), ("maxHelpers", 1));
-            Teacher("Guildmaster", "guildmaster", "Guild Master", EnemyBehavior.Guildmaster, "Player", ("maxHp", 430), ("dmg", 19), ("speed", 2.8f), ("attackSpeed", 1.2f), ("attackRange", 0.9f),
+            Teacher("Guildmaster", "guildmaster", "Guild Master", EnemyBehavior.Guildmaster, "Player", ("maxHp", 345), ("dmg", 17), ("speed", 2.8f), ("attackSpeed", 1.2f), ("attackRange", 0.9f),
                 ("attackWindup", 0.5f), ("telegraphTime", 0.75f), ("chargeSpeed", 14), ("stunTime", 1.4f), ("moveTime", 2.2f), ("zoneRadius", 1.4f), ("zoneDamage", 1.3f), ("helper", copy), ("maxHelpers", 2));
         }
 
@@ -305,16 +306,16 @@ namespace TFC.EditorTools
 
         private static void BuildDarkLord()
         {
-            CryptEnemy("DarkLord", "dark_lord", "The Dark Lord", EnemyBehavior.DarkLord, ("maxHp", 400), ("dmg", 14), ("xp", 200), ("scalesWithFloor", false), ("speed", 2), ("chaseRange", 30), ("bodyRadius", 0.7f),
+            CryptEnemy("DarkLord", "dark_lord", "The Dark Lord", EnemyBehavior.DarkLord, ("maxHp", 430), ("dmg", 14), ("xp", 200), ("scalesWithFloor", false), ("speed", 2), ("chaseRange", 30), ("bodyRadius", 0.7f),
                 ("attackWindup", 0.6f), ("shotCooldown", 1.4f), ("shotSpeed", 8), ("keepDistanceMin", 1.2f), ("keepDistanceMax", 6), ("moveRest", 2.5f), ("stunTime", 2.6f),
                 ("zoneRadius", 1.25f), ("zoneDelay", 0.95f), ("zoneDamage", 1));
             SummonDefinition Summon(string file, EnemyDefinition boss, float at, float hp, float dmg, string line) =>
                 AssetKit.Ensure<SummonDefinition>("Assets/Data/Summons/" + file + ".asset", ("boss", boss), ("atHpShare", at), ("maxHp", hp), ("damage", dmg), ("line", line));
             AssetKit.Ensure<ThroneConfig>("Assets/Data/ThroneConfig.asset", ("summons", new[]
             {
-                Summon("UndeadMother", Enemy("MotherOfSpiders"), 0.75f, 70, 11, "Dark lord: You killed my pet. Look, she forgives nothing."),
-                Summon("UndeadKnight", Enemy("BoneKnight"), 0.5f, 85, 11, "Dark lord: Rise, knight. You have not served your time."),
-                Summon("UndeadTeacher", null, 0.25f, 100, 11, "Dark lord: You left your teacher lying in the chapel. I did not."),
+                Summon("UndeadMother", Enemy("MotherOfSpiders"), 0.75f, 78, 12, "Dark lord: You killed my pet. Look, she forgives nothing."),
+                Summon("UndeadKnight", Enemy("BoneKnight"), 0.5f, 95, 12, "Dark lord: Rise, knight. You have not served your time."),
+                Summon("UndeadTeacher", null, 0.25f, 110, 12, "Dark lord: You left your teacher lying in the chapel. I did not."),
             }));
         }
 
@@ -334,8 +335,8 @@ namespace TFC.EditorTools
                 ("chaseRange", 9), ("attackWindup", 2.2f), ("shotCooldown", 4), ("keepDistanceMin", 3), ("keepDistanceMax", 6), ("curseTime", 8), ("maxPerFloor", 3));
             CryptEnemy("Imp", "imp", "Imp", EnemyBehavior.Blinker, ("maxHp", 5), ("dmg", 3), ("xp", 6), ("speed", 1.5f), ("attackSpeed", 1), ("attackRange", 0.3f),
                 ("chaseRange", 10), ("idleTime", 1.2f), ("telegraphTime", 0.9f), ("attackWindup", 0.7f), ("shotSpeed", 7), ("keepDistanceMin", 2.5f), ("keepDistanceMax", 5));
-            CryptEnemy("StoneGolem", "stone_golem", "Stone Golem", EnemyBehavior.Crusher, ("maxHp", 11), ("dmg", 3.6f), ("xp", 10), ("speed", 1.3f), ("attackSpeed", 1.6f), ("attackRange", 1.3f),
-                ("chaseRange", 8), ("attackWindup", 1), ("bodyRadius", 0.8f), ("armor", 0.35f), ("maxPerFloor", 2));
+            CryptEnemy("StoneGolem", "stone_golem", "Stone Golem", EnemyBehavior.Crusher, ("maxHp", 14), ("dmg", 4.4f), ("xp", 10), ("speed", 1.3f), ("attackSpeed", 1.6f), ("attackRange", 1.3f),
+                ("chaseRange", 8), ("attackWindup", 1), ("bodyRadius", 0.8f), ("armor", 0.6f), ("maxPerFloor", 2));
             CryptEnemy("Worm", "worm", "Worm", EnemyBehavior.Burrower, ("maxHp", 8), ("dmg", 3.6f), ("xp", 8), ("speed", 3), ("attackSpeed", 1), ("attackRange", 1.1f),
                 ("chaseRange", 8), ("idleTime", 1.6f), ("telegraphTime", 0.9f), ("stunTime", 2.6f), ("bodyRadius", 0.7f), ("maxPerFloor", 3));
         }
@@ -349,13 +350,13 @@ namespace TFC.EditorTools
             // hlad by s +20 % za patro (B3) byl na patře 7 třikrát rychlejší než na prvním a jídla by se nedalo unést dost, proto dál roste pomaleji
             Floor(5, first, 1.8f, false);
             Floor(6, second, 1.9f, true);
-            Floor(7, third, 2.0f, false);
+            Floor(7, third, 2.0f, true);
             AssetKit.Ensure<FloorConfig>(Floors + "FloorBoneKnight.asset", ("floor", 8), ("isBossFloor", true), ("enemyPool", new[] { Enemy("BoneKnight") }),
                 ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.1f), ("hasWell", false), ("chestCount", 0));
 
             var cellar = AssetKit.Ensure<LayerConfig>(Layers + "Cellar.asset", ("id", "cellar"), ("displayName", "The Cellar"),
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.RoomSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChestLoot.asset")));
-            var crypts = AssetKit.Ensure<LayerConfig>(Layers + "Crypts.asset", ("id", "crypts"), ("healsOnEntry", true), ("displayName", "The Elven Crypts"),
+            var crypts = AssetKit.Ensure<LayerConfig>(Layers + "Crypts.asset", ("id", "crypts"), ("displayName", "The Elven Crypts"),
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.CryptSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "CryptLoot.asset")));
             AssetKit.Ensure<DifficultyConfig>("Assets/Data/DifficultyConfig.asset");
             AssetKit.Ensure<TrapConfig>("Assets/Data/TrapConfig.asset");
@@ -367,22 +368,22 @@ namespace TFC.EditorTools
             Traps("Floor7", 5, TrapKind.Darts, TrapKind.Spikes);
             var early = new[] { Enemy("Shadow"), Enemy("Cultist"), Enemy("Imp") };
             var middle = early.Concat(new[] { Enemy("StoneGolem") }).ToArray();
-            Floor(9, early, 2.2f, false);
-            Floor(10, middle, 2.3f, true);
-            Floor(11, middle.Concat(new[] { Enemy("Worm") }).ToArray(), 2.4f, false);
+            Floor(9, early, 2.15f, false);
+            Floor(10, middle, 2.2f, true);
+            Floor(11, middle.Concat(new[] { Enemy("Worm") }).ToArray(), 2.25f, true);
             AssetKit.Ensure<FloorConfig>(Floors + "FloorTeacher.asset", ("floor", 12), ("isBossFloor", true),
                 ("enemyPool", new[] { Enemy("Guildmaster"), Enemy("Commander"), Enemy("Archmage"), Enemy("Huntmaster") }),
-                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.5f), ("hasWell", false), ("chestCount", 0));
+                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.3f), ("hasWell", false), ("chestCount", 0));
             AssetKit.Ensure<FloorConfig>(Floors + "FloorDarkLord.asset", ("floor", 13), ("isBossFloor", true), ("enemyPool", new[] { Enemy("DarkLord") }),
-                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.6f), ("hasWell", false), ("chestCount", 0));
+                ("minEnemies", 1), ("maxEnemies", 1), ("hungerMultiplier", 2.35f), ("hasWell", false), ("chestCount", 0));
             Traps("Floor9", 5, TrapKind.Spikes, TrapKind.Darts, TrapKind.Pit);
             Traps("Floor10", 5, TrapKind.Darts, TrapKind.Spikes, TrapKind.Pit);
             Traps("Floor11", 6, TrapKind.Spikes, TrapKind.Darts);
-            var chapel = AssetKit.Ensure<LayerConfig>(Layers + "Chapel.asset", ("id", "chapel"), ("healsOnEntry", true), ("displayName", "The Shadow Chapel"),
+            var chapel = AssetKit.Ensure<LayerConfig>(Layers + "Chapel.asset", ("id", "chapel"), ("displayName", "The Shadow Chapel"),
                 ("rooms", AssetKit.Load<RoomSet>(RoomTools.ChapelSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")),
                 ("dark", true), ("ambient", 0.09f), ("arenaAmbient", 0.7f));
             SetLayer("FloorDarkLord", AssetKit.Ensure<LayerConfig>(Layers + "Throne.asset", ("id", "throne"), ("displayName", "The Bone Throne"),
-                ("rooms", AssetKit.Load<RoomSet>(RoomTools.ThroneSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")), ("arenaAmbient", 0.75f), ("healsOnEntry", true)));
+                ("rooms", AssetKit.Load<RoomSet>(RoomTools.ThroneSetPath)), ("chestLoot", AssetKit.Load<LootTableDefinition>(Loot + "ChapelLoot.asset")), ("arenaAmbient", 0.75f)));
             foreach (var f in new[] { "Floor9", "Floor10", "Floor11", "FloorTeacher" }) SetLayer(f, chapel);
             foreach (var f in new[] { "Floor1", "Floor2", "Floor3", "FloorBoss" }) SetLayer(f, cellar);
             foreach (var f in new[] { "Floor5", "Floor6", "Floor7", "FloorBoneKnight" }) SetLayer(f, crypts);

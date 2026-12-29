@@ -123,6 +123,15 @@ namespace TFC.Core
             return Add(t, "floor_enter floor=" + I(floor) + " boss=" + Bool(bossArena) + Optional("layer", layer));
         }
 
+        /// <summary>Útěkové patro: uzavře předchozí (reason=escape). floor = kde se hráč otočil (podle něj síla nepřátel).</summary>
+        public IReadOnlyList<string> EscapeEnter(float t, int floor, int step, string layer = null)
+        {
+            var end = CloseFloor(t, "escape");
+            floorStart = t;
+            floorNumber = floor;
+            return AddAll(t, end, "escape_enter floor=" + I(floor) + " step=" + I(step) + Optional("layer", layer));
+        }
+
         /// <summary>Sestup po schodech: uzavře patro (reason=descend).</summary>
         public IReadOnlyList<string> Descend(float t)
         {
@@ -131,7 +140,7 @@ namespace TFC.Core
         }
 
         /// <summary>Smrt: uzavře patro (reason=death) a zapíše místo, příčinu a stav hráče. Výprava tím končí.</summary>
-        public IReadOnlyList<string> Death(float t, int floor, int room, float x, float y, string cause, float maxHp, int melee, int defense)
+        public IReadOnlyList<string> Death(float t, int floor, int room, float x, float y, string cause, float maxHp, int melee, int defense, float bossLeft = -1f)
         {
             var end = CloseFloor(t, "death");
             float run = RunSeconds(t);
@@ -139,7 +148,7 @@ namespace TFC.Core
             runStart = null;
             return AddAll(t, end,
                 "death floor=" + I(floor) + " room=" + I(room) + " x=" + Num(x) + " y=" + Num(y) + " cause=" + Word(cause)
-                + " max_hp=" + Num(maxHp) + " melee=" + I(melee) + " defense=" + I(defense) + " run_seconds=" + Num(run));
+                + " max_hp=" + Num(maxHp) + " melee=" + I(melee) + " defense=" + I(defense) + " run_seconds=" + Num(run) + (bossLeft >= 0f ? " boss_hp_left=" + I((int)Math.Round(bossLeft * 100f)) + "%" : ""));
         }
 
         /// <summary>Návrat do vesnice po schodech nahoru: uzavře patro (reason=return). Výprava tím končí.</summary>

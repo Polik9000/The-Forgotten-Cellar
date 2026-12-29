@@ -81,9 +81,18 @@ namespace TFC.Game
             {
                 bool hit = player != null && !player.IsDead && Contains(player.transform.position) && player.Hurt(damage, source, IsLine ? Center : (Vector2?)null);
                 onBlast?.Invoke(hit);
+                HurtOthers();
             }
             if (left <= -Flash) { Destroy(gameObject); return; }
             Draw();
+        }
+
+        /// <summary>Komu z nepřátel spadne rána na hlavu, toho zraní taky. Bossové si vlastní pomocníky hlídají, jen Matka skáče po všem.</summary>
+        private void HurtOthers()
+        {
+            if (owner == null || (owner.Definition.IsBoss && !(owner.Brain is BossAI))) return;
+            foreach (var other in EnemyController.AllCopy())
+                if (other != owner && Contains(other.transform.position)) other.HurtByOther(damage);
         }
 
         private void Draw()

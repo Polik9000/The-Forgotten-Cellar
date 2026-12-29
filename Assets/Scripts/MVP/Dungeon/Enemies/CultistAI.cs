@@ -48,7 +48,7 @@ namespace TFC.Game
                 Body.Renderer.color = Color.Lerp(Color.white, CastColor, 0.4f + 0.6f * cast.Progress);
                 return;
             }
-            switch (sees ? kite.Decide(Body.Dist) : KiteMove.Approach)
+            switch (kite.Decide(Body.Dist, !sees, Body.LosesSightBackwards, dt))
             {
                 case KiteMove.Approach: Body.Approach(dt, def.Speed); break;
                 case KiteMove.Retreat: Body.Move(-Body.DirToPlayer * def.Speed * dt); break;

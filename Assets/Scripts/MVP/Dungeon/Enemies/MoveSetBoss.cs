@@ -25,7 +25,10 @@ namespace TFC.Game
         /// <summary>Právě dělá zvláštní útok.</summary>
         public bool InMove => move != null;
         public override bool IsWindingUp => strike != null && strike.Phase == BossAttackPhase.Windup;
-        public override bool OwnsColor => InMove || IsWindingUp;
+        public override float WindupProgress => strike != null ? strike.WindupProgress : 0f;
+        /// <summary>Obyčejnou ránu jde přerušit, zvláštní útok ne.</summary>
+        public override bool Interrupt() => !InMove && strike.Cancel();
+        public override bool OwnsColor => InMove;
         public override bool CanBeHit => !hidden;
 
         /// <summary>Barva při zvláštním útoku a délka snímku pro jeho kroky.</summary>
@@ -102,9 +105,8 @@ namespace TFC.Game
         /// <summary>Zblízka: jde k hráči, napřáhne se a udeří.</summary>
         protected void Melee(float dt, float speed)
         {
-            if (!IsWindingUp && Body.Dist > Body.Radius + 0.6f) Body.Approach(dt, speed);
-            if (strike.Tick(dt, Body.InReach)) { Body.Renderer.color = Color.white; if (Body.InReach) Body.HurtPlayer(); }
-            else ShowWindup(strike);
+            if (!IsWindingUp && (Body.Dist > Body.Radius + 0.6f || !Body.HasClearLine)) Body.Approach(dt, speed);
+            if (strike.Tick(dt, Body.InReach) && Body.InReach) Body.HurtPlayer();
         }
 
         /// <summary>Z dálky: drží odstup, natáhne a vystřelí tam, kde hráč je.</summary>
@@ -112,13 +114,12 @@ namespace TFC.Game
         {
             bool sees = !LineOfSight.Blocked(Pos, PlayerPos);
             if (!IsWindingUp)
-                switch (sees ? kite.Decide(Body.Dist) : KiteMove.Approach)
+                switch (kite.Decide(Body.Dist, !sees, Body.LosesSightBackwards, dt))
                 {
                     case KiteMove.Approach: Body.Approach(dt, Def.Speed); break;
                     case KiteMove.Retreat: Body.Move(-Body.DirToPlayer * Def.Speed * dt); break;
                 }
-            if (strike.Tick(dt, sees)) { Body.Renderer.color = Color.white; Fan(shot, count, 14f, 1f); }
-            else ShowWindup(strike);
+            if (strike.Tick(dt, sees)) Fan(shot, count, 14f, 1f);
         }
 
         /// <summary>Vějíř střel k hráči.</summary>

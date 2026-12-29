@@ -56,6 +56,8 @@ namespace TFC.Game
         public Sprite tongue;
         /// <summary>The Elven Crypts: štít kostlivce (shora, hrana doprava), šíp (hrot doprava), kosti po kostlivci, urna bosse.</summary>
         public Sprite skeletonShield;
+        /// <summary>Štít hráče při bloku: celý, nalomený, skoro rozbitý.</summary>
+        public Sprite[] playerShield;
         public Sprite arrow;
         /// <summary>Útoky hráče: výboj z hole, ohnivá koule, blesk (protáhne se), past na zemi, ledová past, zaměřovač.</summary>
         public Sprite magicBolt;
@@ -105,6 +107,12 @@ namespace TFC.Game
         public Sprite skillWalking;
         public Sprite skillLooting;
         public Sprite mouseRight;
+        /// <summary>Tlačítka na displeji telefonu.</summary>
+        public Sprite touchUse;
+        public Sprite touchPause;
+        public Sprite touchAbilities;
+        public Sprite touchMap;
+        public Sprite touchClose;
         /// <summary>Specialisté v pořadí SpecialistId.</summary>
         public Sprite[] specialists;
         public Sprite skillRanged;
@@ -159,6 +167,20 @@ namespace TFC.Game
         [Range(0, 1)] public float musicVolume = 0.5f;
     }
 
+    /// <summary>Útěk po schodech nahoru (A2): jak velké jsou útěkové patro a jeho osazenstvo.</summary>
+    [System.Serializable]
+    public class EscapeSettings
+    {
+        public int minRooms = 4;
+        public int maxRooms = 5;
+        [Tooltip("Kolik dveří je ke schodům nahoru nejmíň.")]
+        public int stairsDistance = 3;
+        public int minEnemies = 4;
+        public int maxEnemies = 5;
+        [Tooltip("Po příchodu na útěkové patro: jak dlouho (s) hráče nic nezraní a nepřátelé se ještě nehrnou.")]
+        public float graceSeconds = 1.5f;
+    }
+
     /// <summary>Kořen konfigurace hry: odkazy na všechny ScriptableObject assety a umění. Drží ho bootstrap objekty scén.</summary>
     [CreateAssetMenu(menuName = "TFC/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
@@ -173,11 +195,14 @@ namespace TFC.Game
         public RuneConfig runes;
         public VillageConfig village;
         public DifficultyConfig difficulty;
+        [Tooltip("Okno ladění obtížnosti ve výběru postavy a v pauze. Vypnout pro vydání bez ladění.")]
+        public bool tuningEnabled = true;
         public TrapConfig traps;
         public ThroneConfig throne;
         public StoryConfig story;
         [Tooltip("Všechna patra kobky za sebou. Vrstvu (místnosti, truhly) má každé patro ve svém assetu.")]
         public FloorConfig[] floors;
+        public EscapeSettings escape = new EscapeSettings();
         public ItemDefinition rawMeat;
         [Tooltip("Co vznikne ze syrového masa kouzlem Vaření.")]
         public ItemDefinition cookedMeat;
@@ -193,6 +218,9 @@ namespace TFC.Game
         [Header("Hlídkování: jak rychle nepřítel chodí (nejvýš), jak dlouho postává (s) a jak dlouho si pamatuje hráče, kterého nevidí")]
         public float alertMemory = 2.5f;
         public float patrolSpeed = 1.2f;
+        [Tooltip("Jaký díl nepřátel na začátku patra spí a na jakou vzdálenost je vzbudí chůze (dlaždice).")]
+        [Range(0f, 1f)] public float sleepChance = 0.25f;
+        public float wakeDistance = 2.8f;
         public float patrolPauseMin = 0.6f;
         public float patrolPauseMax = 2.2f;
         public GameArt art;

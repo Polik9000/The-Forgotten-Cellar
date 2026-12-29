@@ -31,6 +31,10 @@ namespace TFC.Game
         [SerializeField] private int insertPrice = 5;
         [SerializeField] private int extractPrice = 10;
 
+        [Tooltip("Za kolik prodá jednu náhodnou runu 1. stupně (novou má po každém návratu).")]
+        [SerializeField] private int sellPrice = 60;
+
+        public int SellPrice => sellPrice;
         public int InsertPrice => insertPrice;
         public int ExtractPrice => extractPrice;
 

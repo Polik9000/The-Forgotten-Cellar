@@ -20,6 +20,15 @@ namespace TFC.Core
         public LootLuck Plus(float extraItem) => new LootLuck(ExtraItem + extraItem, BetterItem);
     }
 
+    /// <summary>Co hráč (ne)potřebuje: truhla podle toho vynechá jídlo nebo lektvary, nebo jídlo naopak dá určitě.</summary>
+    public readonly struct ChestNeed
+    {
+        public bool NoFood { get; }
+        public bool NoPotions { get; }
+        public bool SureFood { get; }
+        public ChestNeed(bool noFood, bool noPotions, bool sureFood) { NoFood = noFood; NoPotions = noPotions; SureFood = sureFood && !noFood; }
+    }
+
     /// <summary>
     /// Obsah truhly: minItems–maxItems předmětů z poolu (předměty se mohou opakovat)
     /// a s danou šancí mince coinMin–coinMax. Čísla dodává LootTableDefinition (asset).
@@ -65,7 +74,7 @@ namespace TFC.Core
         /// Jídlo a spotřební věci se opakovat smějí. Když z poolu nezbude nic, truhla dá aspoň mince.
         /// Štěstí (Lootění) může přidat předmět a místo obyčejné věci vybrat to nejlepší, co zbývá.
         /// </summary>
-        public LootResult Roll(Random rng, Func<IItem, bool> isOwned = null, LootLuck luck = default)
+        public LootResult Roll(Random rng, Func<IItem, bool> isOwned = null, LootLuck luck = default, ChestNeed need = default)
         {
             int count = rng.Next(minItems, maxItems + 1);
             int foodLeft = maxFood == 0 ? int.MaxValue : maxFood;
@@ -75,7 +84,7 @@ namespace TFC.Core
                 if (maxFood > 0) foodLeft++; // předmět navíc z Lootění smí být i jídlo, jinak by po sebrání výbavy nic nedal
             }
             // bez omezení se kostkou nehází, takže stejný seed dá stejný obsah
-            if (foodChance < 1 && rng.NextDouble() >= foodChance) foodLeft = 0;
+            if (foodChance < 1 && rng.NextDouble() >= foodChance && !need.SureFood) foodLeft = 0;
             var items = new List<IItem>(count);
             var candidates = new List<IItem>(pool.Count);
             for (int i = 0; i < count; i++)
@@ -83,7 +92,8 @@ namespace TFC.Core
                 candidates.Clear();
                 foreach (var it in pool)
                 {
-                    if (it.Type == ItemType.Food && foodLeft == 0) continue;
+                    if (it.Type == ItemType.Food && (foodLeft == 0 || need.NoFood)) continue;
+                    if (it.HealAmount > 0 && need.NoPotions) continue;
                     if (it.IsEquipment())
                     {
                         if (isOwned != null && isOwned(it)) continue;
@@ -92,6 +102,7 @@ namespace TFC.Core
                     candidates.Add(it);
                 }
                 if (candidates.Count == 0) break;
+                if (i == 0 && need.SureFood && candidates.Exists(c => c.Type == ItemType.Food)) candidates.RemoveAll(c => c.Type != ItemType.Food);
                 if (Lucky(rng, luck.BetterItem)) KeepBest(candidates);
                 var pick = candidates[rng.Next(candidates.Count)];
                 if (pick.Type == ItemType.Food) foodLeft--;

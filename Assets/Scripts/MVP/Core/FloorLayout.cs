@@ -75,6 +75,24 @@ namespace TFC.Core
             return At(room.Pos.Step(dir));
         }
 
+        /// <summary>Místnosti na nejkratší cestě od startu ke schodům, obě včetně.</summary>
+        public List<RoomNode> WayToStairs()
+        {
+            var way = new List<RoomNode> { StairsDown };
+            for (var at = StairsDown; at != Start;)
+            {
+                RoomNode closer = null;
+                foreach (var dir in new[] { Doors.North, Doors.East, Doors.South, Doors.West })
+                {
+                    var next = Neighbor(at, dir);
+                    if (next != null && next.DistanceFromStart == at.DistanceFromStart - 1) { closer = next; break; }
+                }
+                if (closer == null) break;
+                way.Insert(0, at = closer);
+            }
+            return way;
+        }
+
         /// <summary>Textový otisk rozložení pro porovnání (seed → stejný otisk).</summary>
         public string Signature()
         {

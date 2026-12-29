@@ -16,8 +16,8 @@ namespace TFC.Tests
         {
             var b = Load("MotherOfSpiders");
             Assert.IsFalse(b.ScalesWithFloor);
-            Assert.AreEqual(150f, b.MaxHpOnFloor(4), 1e-4f);
-            Assert.AreEqual(6f, b.DmgOnFloor(4), 1e-4f);
+            Assert.AreEqual(230f, b.MaxHpOnFloor(4), 1e-4f);
+            Assert.AreEqual(6.5f, b.DmgOnFloor(4), 1e-4f);
             Assert.AreEqual(50, b.Xp);
             Assert.AreEqual(1, b.KillXpFloor(4), "XP za bosse se neškáluje");
         }
@@ -39,7 +39,7 @@ namespace TFC.Tests
             var b = Load("MotherOfSpiders");
             Assert.AreEqual(1.0f, b.BodyRadius, 1e-6f);
             Assert.AreEqual(1.2f, b.AttackRange, 1e-6f);
-            Assert.AreEqual(0.6f, b.AttackWindup, 1e-6f);
+            Assert.AreEqual(0.8f, b.AttackWindup, 1e-6f);
             Assert.AreEqual(6, b.MaxWebZones);
             Assert.AreEqual(1.2f, b.WebZoneRadius, 1e-6f);
             Assert.IsNotNull(b.EggSprite);

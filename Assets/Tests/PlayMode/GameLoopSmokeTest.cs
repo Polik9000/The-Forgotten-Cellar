@@ -262,7 +262,7 @@ namespace TFC.Tests.PlayMode
                 EnemyController boss = null;
                 foreach (var e in dg.Enemies) if (e != null && e.Brain is BossAI) boss = e;
                 Assert.IsNotNull(boss, "V aréně není Matka pavouků");
-                Assert.AreEqual(150f, boss.Hp, 0.001f, "Boss nemá 150 HP z B3");
+                Assert.AreEqual(230f, boss.Hp, 0.001f, "Boss nemá 230 HP z B3");
 
                 // ---------- Smrt bosse otevře cestu dolů ----------
                 boss.TakeDamage(10000f, Vector2.zero);
@@ -280,9 +280,19 @@ namespace TFC.Tests.PlayMode
                 Assert.AreEqual(hpBefore, GameSession.PlayerHp, 0.001f, "přechod do další vrstvy hráče neléčí");
                 Assert.That(crypts.Enemies.Count, Is.InRange(6, 10));
 
-                // ---------- Domů se jde ze startovní místnosti patra (A2) ----------
+                // ---------- Domů se jde ze startovní místnosti patra (A2), z krypt útěkem přes krypty a sklep ----------
                 Assert.IsTrue(crypts.WayUp.enabledForUse);
-                crypts.WayUp.onUse();
+                var up = crypts;
+                for (int step = 1; step <= 2; step++)
+                {
+                    up.WayUp.onUse();
+                    var old = up;
+                    for (float w = 0; old != null && w < 10f; w += Time.unscaledDeltaTime) yield return null;
+                    up = Find<DungeonBootstrap>();
+                    for (float w = 0; !up.Built && w < 10f; w += Time.unscaledDeltaTime) yield return null;
+                    Assert.AreEqual(step, GameSession.State.Run.EscapeStep);
+                }
+                up.WayUp.onUse();
                 yield return WaitForScene(SceneNames.Village);
                 Assert.IsNull(GameSession.State.Run, "Po návratu z krypt výprava pořád běží");
                 Assert.AreEqual(GameSession.Stats.MaxHp, GameSession.PlayerHp, 0.001f);

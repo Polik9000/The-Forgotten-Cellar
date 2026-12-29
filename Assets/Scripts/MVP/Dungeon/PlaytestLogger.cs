@@ -110,6 +110,7 @@ namespace TFC.Game
             GameEvents.RunResumed += OnRunResumed;
             GameEvents.FloorEntered += OnFloorEntered;
             GameEvents.Descended += OnDescended;
+            GameEvents.EscapeFloorEntered += OnEscapeFloor;
             GameEvents.ReturnedToVillage += OnReturned;
             GameEvents.PlayerDied += OnDied;
             GameEvents.FoodEaten += OnFood;
@@ -135,6 +136,7 @@ namespace TFC.Game
             GameEvents.RunResumed -= OnRunResumed;
             GameEvents.FloorEntered -= OnFloorEntered;
             GameEvents.Descended -= OnDescended;
+            GameEvents.EscapeFloorEntered -= OnEscapeFloor;
             GameEvents.ReturnedToVillage -= OnReturned;
             GameEvents.PlayerDied -= OnDied;
             GameEvents.FoodEaten -= OnFood;
@@ -165,9 +167,16 @@ namespace TFC.Game
         private static void OnRunStarted(int seed) => Append(Journal.RunStart(Now, seed, Character));
         private static void OnRunResumed(int floor) => Append(Journal.RunResume(Now, floor));
         private static void OnFloorEntered(int floor, bool boss) => Append(Journal.FloorEnter(Now, floor, boss, LayerOf(floor)));
+        private static void OnEscapeFloor(int floor, int mapFloor, int step) => Append(Journal.EscapeEnter(Now, floor, step, LayerOf(mapFloor)));
         private static void OnDescended(int from) => Append(Journal.Descend(Now));
         private static void OnReturned(int floor) => Append(Journal.Return(Now, floor, Melee, Defense));
-        private static void OnDied(int floor, int room, Vector2 pos, string cause) => Append(Journal.Death(Now, floor, room, pos.x, pos.y, cause, MaxHp, Melee, Defense));
+        private static void OnDied(int floor, int room, Vector2 pos, string cause) => Append(Journal.Death(Now, floor, room, pos.x, pos.y, cause, MaxHp, Melee, Defense, BossLeft()));
+        /// <summary>Kolik životů (0–1) zbývalo bossovi, u kterého hráč umřel; −1 = u žádného.</summary>
+        private static float BossLeft()
+        {
+            foreach (var e in EnemyController.All) if (e != null && e.Definition != null && e.Definition.IsBoss && e.MaxHp > 0f) return e.Hp / e.MaxHp;
+            return -1f;
+        }
         private static void OnFood(string item, string result) => Append(Journal.Food(Now, item, result));
         private static void OnPotion(string item, float heal) => Append(Journal.Potion(Now, item, heal));
         private static void OnWellSent(string item, int floor) => Append(Journal.WellSend(Now, item, floor));

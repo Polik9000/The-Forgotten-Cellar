@@ -13,6 +13,8 @@ namespace TFC.Game
         private BossAttack claw;
 
         public override bool IsWindingUp => claw != null && claw.Phase == BossAttackPhase.Windup;
+        public override float WindupProgress => claw != null ? claw.WindupProgress : 0f;
+        public override bool Interrupt() => claw.Cancel();
         public override bool Committed => IsWindingUp;
         public override bool CanBeHit => Lights.IsLit(transform.position);
 
@@ -36,7 +38,7 @@ namespace TFC.Game
         private void LateUpdate()
         {
             if (Body == null) return;
-            var c = IsWindingUp ? Color.Lerp(Color.white, EnemyController.WindupColor, claw.WindupProgress) : Body.Renderer.color;
+            var c = Body.Renderer.color;
             c.a = CanBeHit ? 1f : 0f;
             Body.Renderer.color = c;
         }

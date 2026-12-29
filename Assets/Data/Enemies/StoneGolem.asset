@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TFC.Game::TFC.Game.EnemyDefinition
   id: stone_golem
   displayName: Stone Golem
-  maxHp: 11
-  dmg: 3.6
+  maxHp: 14
+  dmg: 4.4
   xp: 10
   speed: 1.3
   attackSpeed: 1.6
@@ -57,12 +57,23 @@ MonoBehaviour:
   eggHatchTime: 0
   maxEggs: 0
   attackWindup: 1
+  contactWindup: 0.3
   maxWebZones: 0
   webZoneRadius: 0
   spiderling: {fileID: 0}
   eggSprite: {fileID: 0}
   eggCrackingSprite: {fileID: 0}
   eggCrackTime: 2
+  leapRest: 6.5
+  leapRestRage: 3.5
+  leapCrouch: 0.95
+  leapAir: 0.45
+  leapAtDistance: 3.6
+  rageSpeed: 1.35
+  rageEggs: 1.6
+  ropeRest: 11
+  ropeDelay: 0.9
+  ropeDamage: 0.5
   shieldHp: 0
   shieldArc: 140
   turnSpeed: 90
@@ -79,7 +90,7 @@ MonoBehaviour:
   brightDamage: 1.5
   brightSpeed: 0.6
   curseTime: 0
-  armor: 0.35
+  armor: 0.6
   leastDamage: 0.35
   chilledDamage: 1.3
   moveRest: 2.5

@@ -35,6 +35,17 @@ namespace TFC.Game
         public int TrapCount => trapCount;
         public IReadOnlyList<TrapKind> TrapKinds => trapKinds;
 
+        /// <summary>Nepřátelé útěkového patra: pool tohoto patra bez mimika (truhly tam nejsou).</summary>
+        public List<EnemyDefinition> EscapePool() => enemyPool.FindAll(e => e.Behavior != EnemyBehavior.Mimic);
+
+        /// <summary>Útěkové patro: nepřátelé mají sílu patra, kde se hráč otočil, a nejsou tu truhly ani studna.</summary>
+        public FloorSpec ToEscapeSpec(int turnedFloor, int min, int max)
+        {
+            var pool = new List<SpawnOption>();
+            foreach (var e in EscapePool()) pool.Add(e.ToSpawnOption());
+            return new FloorSpec(turnedFloor, false, pool, min, max, hungerMultiplier, false, 0);
+        }
+
         public FloorSpec ToSpec()
         {
             var pool = new List<SpawnOption>();

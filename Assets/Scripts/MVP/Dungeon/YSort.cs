@@ -10,7 +10,11 @@ namespace TFC.Game
         [SerializeField] private SpriteRenderer target;
         /// <summary>Podle čeho se řadí (výchozí vlastní transform); hráč řadí podle kořene, sprite je potomek.</summary>
         public Transform anchor;
+        /// <summary>Obrázek se přestěhoval na jiný objekt (tělo nepřítele).</summary>
+        public void SortBy(SpriteRenderer sr) => target = sr;
         private void Awake() { if (target == null) target = GetComponentInChildren<SpriteRenderer>(); if (anchor == null) anchor = transform; }
-        private void LateUpdate() { target.sortingOrder = 1000 - Mathf.RoundToInt(anchor.position.y * 10f); }
+        /// <summary>Létá: kreslí se i přes to, co stojí před ním.</summary>
+        public int above;
+        private void LateUpdate() { target.sortingOrder = 1000 + above - Mathf.RoundToInt(anchor.position.y * 10f); }
     }
 }

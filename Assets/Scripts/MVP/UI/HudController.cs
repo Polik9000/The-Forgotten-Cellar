@@ -56,49 +56,71 @@ namespace TFC.Game
             var bc = new Vector2(0.5f, 0);
             var art = cfg.art;
 
-            UiKit.Image("HpBg", canvas.transform, tl, new Vector2(10, -10), new Vector2(204, 20), Color.black);
-            var hpFillImg = UiKit.Image("HpFill", canvas.transform, tl, new Vector2(12, -12), new Vector2(200, 16), new Color(0.8f, 0.12f, 0.15f));
+            // životy, mince a místo: s otevřeným obchodem by z nich zpod okna koukaly jen kousky
+            var status = UiKit.Rect("Status", canvas.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            statusRoot = status.gameObject;
+            placeBack = UiKit.Image("PlaceBack", status, tr, new Vector2(-6, -4), Vector2.zero, new Color(0, 0, 0, 0.85f));
+            UiKit.Image("HpBg", status, tl, new Vector2(10, -10), new Vector2(204, 20), Color.black);
+            var hpFillImg = UiKit.Image("HpFill", status, tl, new Vector2(12, -12), new Vector2(200, 16), new Color(0.8f, 0.12f, 0.15f));
             hpFill = hpFillImg.rectTransform;
-            hpText = UiKit.Text("HpText", canvas.transform, f, "", 14, Color.white, tl, new Vector2(16, -13), new Vector2(190, 16));
+            hpText = UiKit.Text("HpText", status, f, "", 14, Color.white, tl, new Vector2(16, -13), new Vector2(190, 16));
 
-            UiKit.Image("HungerBg", canvas.transform, tl, new Vector2(10, -34), new Vector2(204, 14), Color.black);
-            var hf = UiKit.Image("HungerFill", canvas.transform, tl, new Vector2(12, -36), new Vector2(200, 10), HungerColor);
+            UiKit.Image("HungerBg", status, tl, new Vector2(10, -34), new Vector2(204, 14), Color.black);
+            var hf = UiKit.Image("HungerFill", status, tl, new Vector2(12, -36), new Vector2(200, 10), HungerColor);
             hungerFill = hf.rectTransform;
             hungerFillImg = hf;
-            hungerText = UiKit.Text("HungerText", canvas.transform, f, "", 10, Color.white, tl, new Vector2(16, -35), new Vector2(190, 12));
-            UiKit.Image("HungerIcon", canvas.transform, tl, new Vector2(218, -30), new Vector2(18, 18), Color.white, art.hungerIcon);
+            hungerText = UiKit.Text("HungerText", status, f, "", 10, Color.white, tl, new Vector2(16, -35), new Vector2(190, 12));
+            UiKit.Image("HungerIcon", status, tl, new Vector2(218, -30), new Vector2(18, 18), Color.white, art.hungerIcon);
 
-            poisonIcon = UiKit.Image("Poison", canvas.transform, tl, new Vector2(240, -8), new Vector2(18, 18), Color.white, art.statusPoison);
-            slowIcon = UiKit.Image("Slow", canvas.transform, tl, new Vector2(262, -8), new Vector2(18, 18), Color.white, art.statusSlow);
-            curseIcon = UiKit.Image("Curse", canvas.transform, tl, new Vector2(284, -8), new Vector2(18, 18), Color.white, art.curse);
+            poisonIcon = UiKit.Image("Poison", status, tl, new Vector2(240, -8), new Vector2(18, 18), Color.white, art.statusPoison);
+            slowIcon = UiKit.Image("Slow", status, tl, new Vector2(262, -8), new Vector2(18, 18), Color.white, art.statusSlow);
+            curseIcon = UiKit.Image("Curse", status, tl, new Vector2(284, -8), new Vector2(18, 18), Color.white, art.curse);
             // panel skillů (TODO 12): level a XP do dalšího levelu, pod hladem; s otevřeným oknem se schová, aby nelezl zpod něj
             var skills = UiKit.Rect("Skills", canvas.transform, tl, tl, tl, Vector2.zero, Vector2.zero);
             skillRoot = skills.gameObject;
+            UiKit.Image("SkillsBack", skills, tl, new Vector2(6, -67), new Vector2(270, 126), new Color(0, 0, 0, 0.45f));
             var icons = new[] { art.skillMelee, art.skillDefense, art.skillWalking, art.skillLooting, art.skillRanged, art.skillMagic }; // pořadí jako SkillId
             foreach (var id in SkillSet.All) skillRows[(int)id] = SkillRow(id.ToString(), skills, f, icons[(int)id], -70 - 20 * (int)id);
-            UiKit.Image("ManaBg", canvas.transform, tl, new Vector2(10, -50), new Vector2(204, 14), Color.black);
-            manaFill = UiKit.Image("ManaFill", canvas.transform, tl, new Vector2(12, -52), new Vector2(200, 10), new Color(0.25f, 0.45f, 0.85f)).rectTransform;
-            manaText = UiKit.Text("ManaText", canvas.transform, f, "", 10, Color.white, tl, new Vector2(16, -51), new Vector2(190, 12));
+            UiKit.Image("ManaBg", status, tl, new Vector2(10, -50), new Vector2(204, 14), Color.black);
+            manaFill = UiKit.Image("ManaFill", status, tl, new Vector2(12, -52), new Vector2(200, 10), new Color(0.25f, 0.45f, 0.85f)).rectTransform;
+            manaText = UiKit.Text("ManaText", status, f, "", 10, Color.white, tl, new Vector2(16, -51), new Vector2(190, 12));
             // magický štít: tenký pruh přes životy
-            shieldFill = UiKit.Image("ShieldFill", canvas.transform, tl, new Vector2(12, -12), new Vector2(0, 4), new Color(0.55f, 0.8f, 1f)).rectTransform;
+            shieldFill = UiKit.Image("ShieldFill", status, tl, new Vector2(12, -12), new Vector2(0, 4), new Color(0.55f, 0.8f, 1f)).rectTransform;
 
-            coinsText = UiKit.Text("Coins", canvas.transform, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-12, -10), new Vector2(220, 20), TextAlignmentOptions.TopRight);
-            locationText = UiKit.Text("Location", canvas.transform, f, "", 14, Color.white, tr, new Vector2(-12, -32), new Vector2(220, 18), TextAlignmentOptions.TopRight);
+            coinsText = UiKit.Text("Coins", status, f, "", 16, new Color(1f, 0.85f, 0.3f), tr, new Vector2(-12, -10), new Vector2(220, 20), TextAlignmentOptions.TopRight);
+            locationText = UiKit.Text("Location", status, f, "", 14, Color.white, tr, new Vector2(-12, -32), new Vector2(220, 18), TextAlignmentOptions.TopRight);
 
-            suspicionText = UiKit.Text("Suspicion", canvas.transform, f, "", 12, Color.white, tr, new Vector2(-12, -52), new Vector2(220, 16), TextAlignmentOptions.TopRight);
+            suspicionText = UiKit.Text("Suspicion", status, f, "", 12, Color.white, tr, new Vector2(-12, -52), new Vector2(220, 16), TextAlignmentOptions.TopRight);
             BuildHotbar(f, art);
             BuildAbilitySlots(f, art);
-            promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
+            promptBack = UiKit.Image("PromptBack", canvas.transform, bc, new Vector2(0, 98 + Lift), Vector2.zero, TextBack, null, bc);
+            promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100 + Lift), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
             // hláška nahoře uprostřed, aby ji nepřekrýval panel inventáře, truhly ani studny
-            speechBack = UiKit.Image("SpeechBack", canvas.transform, new Vector2(0.5f, 0), new Vector2(0, 124), new Vector2(560, 54), new Color(0, 0, 0, 0.75f), null, new Vector2(0.5f, 0));
+            speechBack = UiKit.Image("SpeechBack", canvas.transform, new Vector2(0.5f, 0), new Vector2(0, 128 + Lift), new Vector2(560, 54), new Color(0, 0, 0, 0.75f), null, new Vector2(0.5f, 0));
             speechText = UiKit.Text("Speech", speechBack.transform, f, "", 14, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(530, 46), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f));
             speechText.enableWordWrapping = true;
             speechBack.gameObject.SetActive(false);
+            messageBack = UiKit.Image("MessageBack", canvas.transform, new Vector2(0.5f, 1), new Vector2(0, -10), Vector2.zero, TextBack, null, new Vector2(0.5f, 1));
             messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 1));
             deathText = UiKit.Text("Death", canvas.transform, f, "", 56, new Color(0.9f, 0.1f, 0.1f), new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(700, 80), TextAlignmentOptions.Center).Localize("YOU DIED");
             deathText.gameObject.SetActive(false);
             BuildInventoryPanel(f);
+            if (UiInput.Touch) TouchControls.Create(cfg, cam, p, (RectTransform)hotbarRoot.transform, 16f * PixelUi.Scale).transform.SetParent(transform, false);
             player.InventoryToggled += ToggleInventory;
+        }
+
+        private static readonly Color TextBack = new Color(0, 0, 0, 0.6f);
+        private GameObject statusRoot;
+        private Image placeBack, promptBack, messageBack;
+        /// <summary>Na telefonu je spodní okraj pro gesta systému, hotbar a texty nad ním jsou o kousek výš.</summary>
+        private static float Lift => UiInput.Touch ? 12f : 0f;
+
+        /// <summary>Tmavý podklad přesně pod text, ať jde přečíst i přes cedule a nepřátele.</summary>
+        private static void FitBack(Image back, TMP_Text text)
+        {
+            bool any = !string.IsNullOrEmpty(text.text);
+            if (back.enabled != any) back.enabled = any;
+            if (any) back.rectTransform.sizeDelta = new Vector2(text.preferredWidth + 20f, 26f);
         }
 
         /// <summary>Panel skillů je vidět i mimo inventář. Ve vesnici zakrýval cedule a lidi, tam zůstane schovaný.</summary>
@@ -150,14 +172,16 @@ namespace TFC.Game
             if (hotbarCrop == null)
                 hotbarCrop = Sprite.Create(src.texture, new Rect(src.rect.x, src.rect.y, 1 + 16 * Inventory.HotbarSize, src.rect.height), new Vector2(0.5f, 0), src.pixelsPerUnit, 0, SpriteMeshType.FullRect);
             var bc = new Vector2(0.5f, 0);
-            var frame = PixelUi.Frame("Hotbar", canvas.transform, hotbarCrop, bc, new Vector2(0, 8), new Vector2(0.5f, 0));
+            var frame = PixelUi.Frame("Hotbar", canvas.transform, hotbarCrop, bc, new Vector2(0, 8 + Lift), new Vector2(0.5f, 0));
             hotbarRoot = frame.gameObject;
             for (int i = 0; i < Inventory.HotbarSize; i++)
             {
                 float x = 1 + 16 * i;
                 hotbarIcons[i] = PixelUi.Icon(frame, x, 1, CellInterior, CellInterior);
+                // nabíjení úderu: tma na zbrani v ruce mizí odspodu nahoru
+                hotbarCooldown[i] = PixelUi.Fill(frame, x, 1, CellInterior, CellInterior, new Color(0, 0, 0, 0.6f)).GetComponent<RectTransform>();
                 hotbarSelected[i] = PixelUi.Outline(frame, x - 1, 0, CellInterior + 2, CellInterior + 2, Selected);
-                UiKit.Text("Key" + i, frame, f, (i + 1).ToString(), 10, new Color(1, 1, 1, 0.9f), new Vector2(0, 1), new Vector2((x + 1) * PixelUi.Scale, -2 * PixelUi.Scale), new Vector2(14, 12));
+                if (!UiInput.Touch) UiKit.Text("Key" + i, frame, f, (i + 1).ToString(), 10, new Color(1, 1, 1, 0.9f), new Vector2(0, 1), new Vector2((x + 1) * PixelUi.Scale, -2 * PixelUi.Scale), new Vector2(14, 12));
             }
         }
 
@@ -167,6 +191,16 @@ namespace TFC.Game
             public GameObject root;
             public Image icon;
             public RectTransform cooldown;
+        }
+
+        private readonly RectTransform[] hotbarCooldown = new RectTransform[Inventory.HotbarSize];
+
+        private void UpdateWeaponCooldown()
+        {
+            var inv = GameSession.State.Inventory;
+            float left = inv.HeldWeapon != null ? player.CooldownShare : 0f;
+            for (int i = 0; i < hotbarCooldown.Length; i++)
+                hotbarCooldown[i].localScale = new Vector3(1f, inv.SelectedHotbar == i + 1 ? left : 0f, 1f);
         }
 
         private readonly AbilitySlotUi[] abilitySlots = new AbilitySlotUi[AbilityBook.SlotCount];
@@ -192,11 +226,11 @@ namespace TFC.Game
             {
                 var id = GameSession.State.Abilities.Slot(i);
                 var s = abilitySlots[i];
-                s.root.SetActive(id.HasValue && !GameSession.UiOpen);
+                s.root.SetActive(id.HasValue && !GameSession.UiOpen && !UiInput.Touch); // na telefonu jsou schopnosti pod palcem
                 if (!id.HasValue) continue;
                 var a = config.skills.Ability(id.Value);
                 PixelUi.SetIcon(s.icon, a.Icon);
-                s.icon.color = a.ManaCost > GameSession.Mana.Value ? new Color(0.45f, 0.45f, 0.7f) : Color.white;
+                s.icon.color = GameSession.ManaCost(a) > GameSession.Mana.Value ? new Color(0.45f, 0.45f, 0.7f) : Color.white;
                 s.cooldown.sizeDelta = new Vector2(45, 45 * player.Abilities.CooldownLeft(a.Id));
             }
         }
@@ -305,8 +339,8 @@ namespace TFC.Game
             var item = hoveredSlot != null ? hoveredSlot.Item : null;
             if (item == null)
             {
-                pointed.Show(null, Loc.T("Point at an item to see what it does."));
-                equipped.Show(null, Loc.T("Click: equip or move\nDrag: put anywhere\nE / Esc: close"));
+                pointed.Show(null, UiInput.Touch ? Loc.T("Hold an item to see what it does.") : Loc.T("Point at an item to see what it does."));
+                equipped.Show(null, UiInput.Touch ? Loc.T("Tap: equip or move\nDrag: put anywhere") : Loc.T("Click: equip or move\nDrag: put anywhere\nE / Esc: close"));
                 return;
             }
             pointed.Show(item, HudText.ItemDetails(item));
@@ -392,6 +426,7 @@ namespace TFC.Game
             manaText.text = Loc.F("Mana {0}/{1}", Mathf.FloorToInt(mana.Value), Mathf.FloorToInt(mana.Max));
             shieldFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(player.Abilities.Shield / st.MaxHp), 4);
             UpdateAbilitySlots();
+            UpdateWeaponCooldown();
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             curseIcon.enabled = GameSession.IsCursed;
@@ -426,20 +461,25 @@ namespace TFC.Game
             }
             // otevřený panel (inventář, truhla, studna) má hotbar vlastní, tak ten dolní nekreslíme dvakrát
             hotbarRoot.SetActive(!GameSession.UiOpen);
-            skillRoot.SetActive(!GameSession.UiOpen && ShowSkills);
+            skillRoot.SetActive(!GameSession.UiOpen && ShowSkills && !UiInput.Touch); // na telefonu by zakrýval hru, skilly jsou v inventáři
+            statusRoot.SetActive(!GameSession.UiOpen || (!UiInput.Touch && (invOpen || SlotDrops.ActiveChest != null)));
+            float place = Mathf.Max(coinsText.preferredWidth, locationText.preferredWidth, suspicionText.preferredWidth);
+            placeBack.rectTransform.sizeDelta = new Vector2(place + 14f, suspicionText.text.Length > 0 ? 68f : 50f);
             var it = player.NearestInteractable;
             string pr = it != null && it.prompt != null ? it.prompt() : null;
             promptText.text = GameSession.UiOpen ? "" : pr ?? "";
             bool fresh = Time.unscaledTime - GameSession.LastMessageTime < 3f;
             messageText.text = fresh ? GameSession.LastMessage : "";
-            bool talking = Time.unscaledTime - GameSession.LastSpeechTime < SpeechTime;
+            FitBack(promptBack, promptText);
+            FitBack(messageBack, messageText);
+            bool talking = !string.IsNullOrEmpty(GameSession.LastSpeech) && Time.unscaledTime - GameSession.LastSpeechTime < SpeechTime;
             speechBack.gameObject.SetActive(talking);
             if (talking) speechText.text = GameSession.LastSpeech;
 
             if (!invOpen) return;
             invCoins.text = Loc.F("Coins {0}", GameSession.State.Coins);
             invStats.text = HudText.StatsColumn(st, sk);
-            if (Input.GetKeyDown(KeyCode.Escape)) CloseInventory();
+            if (UiInput.Back) CloseInventory();
         }
     }
 }

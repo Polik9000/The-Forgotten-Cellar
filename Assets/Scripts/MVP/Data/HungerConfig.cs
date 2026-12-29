@@ -16,6 +16,17 @@ namespace TFC.Game
         [Tooltip("Od jaké sytosti se léčí.")]
         [SerializeField] private float regenMinHunger = 30f;
 
+        [Header("Jídlo a lektvary v truhlách")]
+        [Tooltip("Kdo má u sebe jídlo aspoň za tolik bodů sytosti, tomu truhly další nedají.")]
+        [SerializeField] private int enoughFood = 65;
+        [Tooltip("Kdo má u sebe aspoň tolik lektvarů, tomu truhly další nedají.")]
+        [SerializeField] private int enoughPotions = 3;
+        [Tooltip("Po tolika truhlách bez jídla dá další jídlo určitě (když ho hráč nemá dost).")]
+        [SerializeField] private int chestsWithoutFood = 3;
+
+        public int EnoughFood => enoughFood;
+        public int EnoughPotions => enoughPotions;
+        public int ChestsWithoutFood => chestsWithoutFood;
         public float Max => max;
         public float SecondsPerPoint => secondsPerPoint;
         public float StarvationInterval => starvationInterval;

@@ -7,6 +7,10 @@ namespace TFC.Tests
 {
     public class PlayerStatsTests
     {
+        /// <summary>Sílu kořisti nastavuje obtížnost a zůstává po jiných testech; tady se počítají čísla z assetů.</summary>
+        [SetUp]
+        public void FullLootPower() => LootScaling.Multiplier = 1f;
+
         private static PlayerDefinition Def() =>
             AssetDatabase.LoadAssetAtPath<PlayerDefinition>("Assets/Data/Player.asset");
 

@@ -16,32 +16,40 @@ MonoBehaviour:
   - coins: 10
     material: 2
     effect: 5
+    items: 0
   - coins: 25
     material: 4
     effect: 10
+    items: 0
   bed:
   - coins: 15
     material: 2
     effect: 3
+    items: 0
   - coins: 35
     material: 4
     effect: 6
+    items: 0
   workshop:
   - coins: 40
     material: 4
     effect: 0.1
+    items: 0
   well:
   - coins: 15
     material: 2
-    effect: 4
+    effect: 8
+    items: 1
   - coins: 30
     material: 4
     effect: 8
+    items: 2
   wellLock:
   - coins: 15
     material: 1
     effect: 1
-  wellBaseCapacity: 2
+    items: 0
+  wellBaseCapacity: 4
   materialPrice: 4
   disenchantCommon: 40
   disenchantRare: 90

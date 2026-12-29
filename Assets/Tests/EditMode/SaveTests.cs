@@ -38,7 +38,7 @@ namespace TFC.Tests
             s.Inventory.Move(SlotRef.Backpack(1), SlotRef.Hotbar(0)); // sekera do ruky
             s.Inventory.Move(SlotRef.Backpack(2), SlotRef.Hotbar(2)); // suchar do hotbaru
             s.Inventory.SelectHotbar(3);
-            s.WellItem = TestState.Item("CapOfStealth");
+            s.WellItems.Add(TestState.Item("CapOfStealth"));
             s.Skills.Melee.Restore(4, 3.5);
             s.Skills.Defense.Restore(2, 0.5);
             s.Skills.Walking.Restore(5, 1.25);
@@ -54,7 +54,7 @@ namespace TFC.Tests
             Assert.AreEqual("hand_axe", r.Inventory.Get(SlotRef.Hotbar(0)).Id);
             Assert.AreEqual("rusk", r.Inventory.Get(SlotRef.Hotbar(2)).Id);
             Assert.AreEqual(3, r.Inventory.SelectedHotbar);
-            Assert.AreEqual("cap_of_stealth", r.WellItem.Id);
+            Assert.AreEqual("cap_of_stealth", r.WellItems[0].Id);
             Assert.AreEqual(4, r.Skills.Melee.Level);
             Assert.AreEqual(3.5, r.Skills.Melee.XpIntoLevel, 1e-6);
             Assert.AreEqual(2, r.Skills.Defense.Level);
@@ -89,7 +89,7 @@ namespace TFC.Tests
             Assert.IsTrue(loaded);
             Assert.AreEqual(0, r.Coins);
             Assert.AreEqual(0, r.Inventory.Count);
-            Assert.IsNull(r.WellItem);
+            Assert.IsEmpty(r.WellItems);
             Assert.AreEqual(1, r.Skills.Melee.Level);
         }
 
@@ -119,7 +119,7 @@ namespace TFC.Tests
             Assert.IsTrue(loaded);
             Assert.AreEqual(5, s.Coins);
             Assert.AreEqual(1, s.Inventory.Count, "jen chléb; dýka ve slotu hlava je neplatná");
-            Assert.IsNull(s.WellItem);
+            Assert.IsEmpty(s.WellItems);
             Assert.AreEqual(1, s.Inventory.SelectedHotbar, "9 není platný slot, zůstane výchozí");
         }
 
@@ -129,7 +129,7 @@ namespace TFC.Tests
             var s = TestState.New(coins: 10);
             s.Inventory.TryAdd(TestState.Item("Bread"));                // vesnický
             s.Inventory.TryAdd(TestState.Item("CapOfStealth"));         // z kobky
-            s.WellItem = TestState.Item("PantsOfStealth");
+            s.WellItems.Add(TestState.Item("PantsOfStealth"));
             s.Skills.Melee.Restore(3, 0);
             RunFlow.StartRun(s, 5);
 
@@ -139,7 +139,7 @@ namespace TFC.Tests
             Assert.IsFalse(r.IsOnRun);
             CollectionAssert.AreEqual(new[] { "bread" }, Ids(r));
             Assert.AreEqual(10, r.Coins);
-            Assert.AreEqual("pants_of_stealth", r.WellItem.Id);
+            Assert.AreEqual("pants_of_stealth", r.WellItems[0].Id);
             Assert.AreEqual(3, r.Skills.Melee.Level);
         }
 

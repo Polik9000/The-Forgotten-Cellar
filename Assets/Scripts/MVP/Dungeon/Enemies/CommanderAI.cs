@@ -58,7 +58,7 @@ namespace TFC.Game
         {
             var dir = Body.DirToPlayer;
             float length = Reach(dir, 12f), gone = 0f;
-            Tint = EnemyController.WindupColor;
+            Body.View.WindUp(dir, Def.TelegraphTime);
             Body.Renderer.flipX = dir.x > 0;
             DangerZone.Line(Body, Pos, dir, length + 0.6f, LungeHalfWidth, Def.TelegraphTime, SpecialDamage);
             yield return Def.TelegraphTime;
@@ -86,9 +86,8 @@ namespace TFC.Game
                 var front = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
                 shield.transform.position = transform.position + (Vector3)(front * ShieldDistance) + Vector3.up * 0.5f;
                 shield.sortingOrder = Body.Renderer.sortingOrder + (front.y > 0.3f ? -1 : 1);
-                if (!IsWindingUp && Body.Dist > Body.Radius + 0.8f) Body.Approach(Dt, Def.Speed * 0.6f);
+                if (!IsWindingUp && (Body.Dist > Body.Radius + 0.8f || !Body.HasClearLine)) Body.Approach(Dt, Def.Speed * 0.6f);
                 if (strike.Tick(Dt, Body.InReach && Immune) && Body.InReach && Immune) Body.HurtPlayer();
-                Tint = Color.Lerp(Color.white, EnemyController.WindupColor, strike.WindupProgress);
                 yield return 0f;
             }
             DropShield();
@@ -107,7 +106,7 @@ namespace TFC.Game
 
         private IEnumerator<float> Slam()
         {
-            Tint = EnemyController.WindupColor;
+            Body.View.WindUp(Body.DirToPlayer, Def.ZoneDelay);
             Vector2 at = Pos;
             DangerZone.Circle(Body, at, Def.ZoneRadius, Def.ZoneDelay, SpecialDamage * 1.2f);
             yield return Def.ZoneDelay;

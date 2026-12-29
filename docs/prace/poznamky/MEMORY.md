@@ -1,0 +1,9 @@
+- [Předloha pro UI a ovládání](ui-reference-minecraft-and-original-game.md): inventář, hotbar a truhla podle Minecraftu, první hry a Tobiasových rámů, ne doslova podle konceptu
+- [Build pro zástupce na ploše](rebuild-for-desktop-shortcut.md): po změnách obnovit Builds/Windows, exe (ikona, jméno, verze) neměnit kvůli Smart App Control
+- [Jméno hry bez dvojky](game-name-without-2.md): jen The Forgotten Cellar, není to druhý díl; platí i pro exe, zástupce a ID Androidu
+- [Těžší hra, issue #9: stav práce](harder-game-issue-9-progress.md) — draft PR #10, v0.4.1-alpha; čeká na Tobiasovo hraní; pravidla pro buildy na tomhle stroji
+- [Připomínky z hraní 0.3.0](feedback-from-playing.md): seznam; ve v0.4.1-alpha hotové vše kromě prstenů, rukavic a bot (odložené)
+- [Rozhodnutí k opravám po hraní 0.3.0](playtest-decisions-0-3-0.md): platí před návrhy v připomínkách; hotové ve v0.4.1-alpha
+- [Připomínky z hraní 0.4.1](feedback-from-playing-0-4-1.md): právě se sbírají, jen zapisovat, pracovat až na pokyn
+- [Nápady ze Shattered Pixel Dungeon](spd-ideas.md): 28 nápadů s porovnáním, čekají na Tobiasův výběr
+- [Laťka kvality: žádné viditelné drobnosti](quality-bar-no-small-flaws.md): kontrola očima hráče před vydáním, agenti povolení

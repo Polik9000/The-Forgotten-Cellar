@@ -20,6 +20,25 @@ namespace TFC.Game
         private readonly List<PlayerTrap> traps = new List<PlayerTrap>();
         private float clock, busy, heavyIn = -1f, stillFor, sinceSpell = 100f, counterFor, shield, shieldFor, lightFor, regen;
         private bool lastStandUsed;
+        private readonly BlockLower lowered = new BlockLower();
+        private ShieldStamina stamina;
+        /// <summary>Kolik štít ještě vydrží (0–1). Kdo blok ovládá jako mistr, tomu se nerozbije.</summary>
+        public float ShieldShare => Has(AbilityId.Block) && !GameSession.Mastered(AbilityId.Block) ? stamina.Share : 1f;
+        public bool ShieldBroken => stamina.Broken && !GameSession.Mastered(AbilityId.Block);
+        /// <summary>Jak daleko je nápřah těžkého úderu (0 = nenapřahuje se).</summary>
+        public float HeavyCharge => heavyIn > 0f ? 1f - Mathf.Clamp01(heavyIn / Def(AbilityId.HeavyStrike).Duration) : 0f;
+
+        /// <summary>Štít zastavil ránu.</summary>
+        public void ShieldTakes(float blows)
+        {
+            bool broke = !GameSession.Mastered(AbilityId.Block) && stamina.Take(blows);
+            GameEvents.RaiseShieldStruck(broke);
+            if (!broke) return;
+            Blocking = false;
+            GameSession.Say(UiInput.Touch ? Loc.T("Your shield broke! It will mend in a moment.") : Loc.T("Your shield broke! Let go of it for a while."));
+        }
+        /// <summary>Poslední vzdor už na tomhle patře zachránil život (drží se i v uložené hře).</summary>
+        public bool LastStandUsed { get => lastStandUsed; set => lastStandUsed = value; }
 
         public bool Blocking { get; private set; }
         public bool Sprinting { get; private set; }
@@ -27,8 +46,19 @@ namespace TFC.Game
         public float LightRadius => lightFor > 0 ? Def(AbilityId.Light).Range : 0f;
         /// <summary>Kolik ještě magický štít pohltí.</summary>
         public float Shield => shieldFor > 0 ? shield : 0f;
-        /// <summary>Kryje se, napřahuje nebo právě kouzlil: zbraní teď neudeří.</summary>
-        public bool HandsBusy => Blocking || heavyIn > 0 || busy > 0;
+        /// <summary>Napřahuje nebo právě kouzlil: zbraní teď neudeří. Kryt útoku nebrání, jen se při něm spustí.</summary>
+        public bool HandsBusy => heavyIn > 0 || busy > 0;
+
+        /// <summary>Útok spustí kryt (doba je Duration schopnosti Block): po tu dobu rány dopadnou celé, pak se sám zvedne.</summary>
+        public void LowerShield()
+        {
+            lowered.Lower(Def(AbilityId.Block).Duration);
+            Blocking = false;
+        }
+        /// <summary>Hráč drží (nebo má zapnutý) blok, i když je kryt kvůli úderu zrovna dole.</summary>
+        public bool WantsBlock { get; private set; }
+        /// <summary>Nejkratší pauza mezi údery zpoza štítu: stejně dlouho je kryt dole jako nahoře. Jinak by se při drženém útoku vůbec nezvedl.</summary>
+        public float ShieldedAttackPause => WantsBlock ? 2f * Def(AbilityId.Block).Duration : 0f;
         public float SpeedMultiplier => Blocking ? Def(AbilityId.Block).Range : heavyIn > 0 ? 0.4f : Sprinting ? 1f + Def(AbilityId.Sprint).Power : 1f;
 
         private SpriteRenderer crosshair;
@@ -36,26 +66,18 @@ namespace TFC.Game
         public void Init(PlayerController p, GameConfig cfg)
         {
             player = p; config = cfg;
+            stamina = cfg.skills.CreateShield();
             crosshair = World.MakeSprite("Crosshair", cfg.art.crosshair, p.transform.position, 6000).GetComponent<SpriteRenderer>();
             crosshair.enabled = false;
         }
 
         private void OnDestroy() { if (crosshair != null) Destroy(crosshair.gameObject); }
 
-        /// <summary>Zaměřovač je vidět jen tomu, kdo má čím mířit: s lukem, holí, nebo se schopností, která má směr.</summary>
+        /// <summary>Kdo hraje s myší, vidí zaměřovač pořád: míří se i úderem a krytem.</summary>
         private void LateUpdate()
         {
-            crosshair.enabled = player.AimPoint.HasValue && !GameSession.UiOpen && !player.IsDead && Time.timeScale > 0f && (player.HoldsRanged || Aimed(0) || Aimed(1));
+            crosshair.enabled = player.AimPoint.HasValue && !GameSession.UiOpen && !player.IsDead && Time.timeScale > 0f;
             if (crosshair.enabled) crosshair.transform.position = player.AimPoint.Value;
-        }
-
-        private static bool Aimed(int slot)
-        {
-            switch (GameSession.State.Abilities.Slot(slot))
-            {
-                case AbilityId.Block: case AbilityId.ShieldBash: case AbilityId.PiercingShot: case AbilityId.Backstep: case AbilityId.Fireball: case AbilityId.ChainLightning: return true;
-                default: return false;
-            }
         }
 
         private AbilityDefinition Def(AbilityId id) => config.skills.Ability(id);
@@ -67,12 +89,16 @@ namespace TFC.Game
         public float CooldownLeft(AbilityId id)
         {
             var d = Def(id);
-            return d == null || d.Cooldown <= 0 || !readyAt.TryGetValue(id, out float at) ? 0f : Mathf.Clamp01((at - clock) / d.Cooldown);
+            return d == null || d.Cooldown <= 0 || !readyAt.TryGetValue(id, out float at) ? 0f : Mathf.Clamp01((at - clock) / CooldownOf(d));
         }
+
+        /// <summary>Mistrovský úskok (umí ho od začátku a nechal si zvednout strop) se přebije dřív.</summary>
+        private float CooldownOf(AbilityDefinition a) => a.Id == AbilityId.Dodge && GameSession.Mastered(a.Id) ? a.Cooldown * config.skills.MasterDodgeCooldown : a.Cooldown;
 
         public void Tick(float dt, PlayerCommands cmd)
         {
             clock += dt;
+            lowered.Tick(dt);
             busy -= dt; sinceSpell += dt; counterFor -= dt; shieldFor -= dt; lightFor -= dt;
             stillFor = player.IsMoving ? 0f : stillFor + dt;
             GameSession.TickMana(dt);
@@ -81,12 +107,18 @@ namespace TFC.Game
                 regen += dt;
                 if (regen >= Def(AbilityId.Regeneration).Duration) { regen = 0; PlayerController.Heal(Power(AbilityId.Regeneration)); }
             }
-            if (heavyIn > 0 && (heavyIn -= dt) <= 0) player.Strike(Power(AbilityId.HeavyStrike), false, Def(AbilityId.HeavyStrike).Range);
+            if (heavyIn > 0 && player.IsStunned) heavyIn = -1f; // omráčený ho nedokončí
+            if (heavyIn > 0 && (heavyIn -= dt) <= 0)
+            {
+                player.Swing(PlayerController.SwingKind.Heavy);
+                if (!player.Strike(Power(AbilityId.HeavyStrike), false, Def(AbilityId.HeavyStrike).Range, config.skills.HeavyInterruptStun)) player.Stagger(config.skills.HeavyMissStun);
+            }
 
             var book = GameSession.State.Abilities;
-            Blocking = Sprinting = false;
+            Blocking = Sprinting = WantsBlock = false;
             Use(book.Slot(0), cmd.ability, cmd.abilityHeld);
             Use(book.Slot(1), cmd.spell, cmd.spellHeld);
+            stamina.Tick(dt, WantsBlock);
         }
 
         private void Use(AbilityId? id, bool pressed, bool held)
@@ -95,15 +127,17 @@ namespace TFC.Game
             var a = Def(id.Value);
             if (a.Kind == AbilityKind.Hold)
             {
-                Blocking |= held && a.Id == AbilityId.Block && heavyIn <= 0;
+                WantsBlock |= held && a.Id == AbilityId.Block;
+                Blocking = WantsBlock && heavyIn <= 0 && !lowered.IsLowered && !ShieldBroken;
                 Sprinting |= held && a.Id == AbilityId.Sprint && player.IsMoving;
                 return;
             }
             if (!pressed || busy > 0 || heavyIn > 0 || CooldownLeft(a.Id) > 0) return;
-            if (GameSession.Mana.Value < a.ManaCost) { GameSession.Say(Loc.T("Not enough mana.")); return; }
+            if (GameSession.Mana.Value < GameSession.ManaCost(a)) { GameSession.Say(Loc.T("Not enough mana.")); return; }
             if (!Cast(a)) return;
-            readyAt[a.Id] = clock + a.Cooldown;
-            if (a.ManaCost > 0) GameSession.SpendMana(a.ManaCost);
+            readyAt[a.Id] = clock + CooldownOf(a);
+            if (a.Skill == SkillId.Magic) player.Swing(PlayerController.SwingKind.Cast);
+            if (a.ManaCost > 0) GameSession.SpendMana(GameSession.ManaCost(a));
             if (a.Skill == SkillId.Magic) { sinceSpell = 0; busy = CastPause; }
             GameEvents.RaiseAbilityUsed(a.Key);
         }
@@ -123,6 +157,7 @@ namespace TFC.Game
                     heavyIn = a.Duration;
                     return true;
                 case AbilityId.Spin:
+                    player.Swing(PlayerController.SwingKind.Spin);
                     player.Strike(a.Power, true, a.Range);
                     return true;
                 case AbilityId.ShieldBash: return Bash(a);
@@ -236,10 +271,11 @@ namespace TFC.Game
 
         private bool Bash(AbilityDefinition a)
         {
+            player.Swing(PlayerController.SwingKind.Bash);
             foreach (var h in Hittables.Copy())
             {
                 Vector2 to = h.Position - transform.position;
-                if (!h.CanBeHit || to.magnitude > a.Range + h.ExtraReach || Vector2.Dot(to.normalized, player.AimDir) < 0.3f) continue;
+                if (!h.CanBeHit || to.magnitude > a.Range + h.ExtraReach || Vector2.Dot(to.normalized, player.AimDir) < 0.3f || !h.InTheOpen(transform.position)) continue;
                 h.TakeDamage(GameSession.Stats.HitDamage * a.Power, transform.position, SkillId.Melee);
                 if (h is EnemyController e) e.Stun(a.Duration);
             }
@@ -267,7 +303,7 @@ namespace TFC.Game
         /// <summary>Krvácení: část úderů zblízka nechá ránu, která dál ubírá.</summary>
         public RuneEffects MeleeEffects(RuneEffects runes) =>
             Has(AbilityId.Bleeding) && GameSession.Rng.NextDouble() < Power(AbilityId.Bleeding)
-                ? runes.And(poison: Def(AbilityId.Bleeding).Range * GameSession.Stats.HitDamage) : runes;
+                ? runes.And(bleed: Def(AbilityId.Bleeding).Range * GameSession.Stats.HitDamage) : runes;
 
         /// <summary>Zastaví kryt ránu z tohohle místa? Kryje půlkruh ve směru, kam hráč míří.</summary>
         public bool Blocks(Vector2 from) => Blocking && Vector2.Dot((from - Pos).normalized, player.AimDir) > 0f;

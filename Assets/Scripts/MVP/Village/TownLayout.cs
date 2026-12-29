@@ -32,7 +32,7 @@ namespace TFC.Game
             new Vector2(3.4f, 12.6f), // Knight
             new Vector2(8.6f, 19.4f), // Archer
             new Vector2(29.1f, 19.4f), // Mage
-            new Vector2(20f, 19.6f), // Priest
+            new Vector2(20f, 19.4f), // Priest
             new Vector2(13f, 4.8f), // Runesmith
             new Vector2(36.4f, 12.6f), // Disenchanter
         };
@@ -90,10 +90,10 @@ namespace TFC.Game
             (TownProp.Bench, 18.5f, 16.2f),
             (TownProp.Bench, 21.5f, 16.2f),
             (TownProp.Notice, 24.9f, 9.7f),
-            (TownProp.Laundry, 5.6f, 9.7f),
+            (TownProp.Laundry, 8.2f, 9.7f),
             (TownProp.Barrel, 11.3f, 12.5f),
             (TownProp.Crates, 28.8f, 12.4f),
-            (TownProp.Flowers, 16.4f, 19.1f),
+            (TownProp.Flowers, 15f, 19.2f),
             (TownProp.Barrel, 11.4f, 19.2f),
             (TownProp.Crates, 31f, 19.2f),
             (TownProp.Crates, 23f, 7f),
@@ -108,7 +108,7 @@ namespace TFC.Game
         /// <summary>Místa, mezi kterými obyvatelé chodí, a úseky ulic, které je spojují.</summary>
         public static readonly Vector2[] Stops =
         {
-            new Vector2(2f, 3f), new Vector2(9f, 2.8f), new Vector2(18.4f, 3f), new Vector2(21.6f, 3.2f), new Vector2(29f, 2.9f), new Vector2(37f, 3f),
+            new Vector2(2f, 3f), new Vector2(9f, 2.8f), new Vector2(18.4f, 3f), new Vector2(21.6f, 2.5f), new Vector2(29f, 2.4f), new Vector2(37f, 3f),
             new Vector2(18.4f, 10.6f), new Vector2(21.6f, 10.6f), new Vector2(12.8f, 11f), new Vector2(7f, 11.2f), new Vector2(2f, 11.4f),
             new Vector2(28f, 11.3f), new Vector2(33.5f, 11.2f), new Vector2(38f, 11.3f), new Vector2(16.9f, 17.6f), new Vector2(23.6f, 17.6f),
             new Vector2(12f, 17.9f), new Vector2(5.5f, 17.8f), new Vector2(28.4f, 17.9f), new Vector2(37f, 17.8f), new Vector2(16.9f, 12.5f), new Vector2(23.3f, 12.5f),

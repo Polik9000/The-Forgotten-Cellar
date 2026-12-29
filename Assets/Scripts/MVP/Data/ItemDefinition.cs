@@ -25,6 +25,8 @@ namespace TFC.Game
         [Tooltip("Pauza mezi útoky (s) a dostřel (dlaždice). 0 = výchozí úder zblízka.")]
         [SerializeField] private float attackCooldown;
         [SerializeField] private float range;
+        [Tooltip("Dýka: nepřítele, který o hráči neví, zraní víc než jiné zbraně, a vyseká z pavučiny.")]
+        [SerializeField] private bool dagger;
         [Tooltip("Lucerna: jak daleko svítí, když ji má hráč u sebe (dlaždice).")]
         [SerializeField] private float lightRadius;
         [Header("Studna")]
@@ -53,6 +55,7 @@ namespace TFC.Game
         public WeaponKind WeaponKind => weaponKind;
         public float AttackCooldown => attackCooldown;
         public float Range => range;
+        public bool IsDagger => dagger;
         public float LightRadius => lightRadius;
         public float Weight => weight;
         public int RuneSlots => runeSlots;

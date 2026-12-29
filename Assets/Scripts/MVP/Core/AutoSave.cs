@@ -21,16 +21,16 @@ namespace TFC.Core
         FloorChanged,
         WellSent,
         Quit,
-        Suspended,
-        Resumed,
+        /// <summary>Průběžně během patra a při odložení hry na pozadí.</summary>
+        Progress,
+        SettingsChanged,
     }
 
     /// <summary>
     /// Herní akce, po kterých se ukládá (TODO 13): návrat do vesnice, smrt, každý nákup a prodej, vyzvednutí ze studny,
     /// a během výpravy sestup, další patro a poslání studnou. Zápis dělá předaný delegát (v Unity SaveFile, v testech záznam).
     /// Odmítnutá akce (málo mincí, plný batoh…) nic neuloží.
-    /// Uložení během výpravy má Run != null, takže se při dalším načtení vyhodnotí jako smrt (odchod ze hry = smrt);
-    /// díky průběžnému ukládání přitom zůstanou mince, levely skillů a předmět poslaný studnou.
+    /// Uložení během výpravy s sebou nese rozehrané patro (<see cref="SuspendedRun"/>), takže se po vypnutí hry pokračuje tam, kde hráč skončil.
     /// </summary>
     public sealed class AutoSave
     {
@@ -64,9 +64,9 @@ namespace TFC.Core
             return r;
         }
 
-        public TradeResult CollectFromWell(GameState state)
+        public TradeResult CollectFromWell(GameState state, List<IItem> taken = null)
         {
-            var r = VillageWell.TryCollect(state);
+            var r = VillageWell.TryCollect(state, taken);
             if (r == TradeResult.Ok) Save(state, SaveReason.WellCollected);
             return r;
         }
@@ -109,9 +109,17 @@ namespace TFC.Core
             return true;
         }
 
-        public WellSendResult SendToWell(GameState state, SlotRef slot, float capacity = float.PositiveInfinity)
+        /// <summary>Schody nahoru při útěku. False, když vedou domů (pak se volá <see cref="ReturnToVillage"/>).</summary>
+        public bool Climb(GameState state)
         {
-            var r = WellSend.TrySend(state, slot, capacity);
+            if (!state.IsOnRun || !state.Run.Climb()) return false;
+            Save(state, SaveReason.FloorChanged);
+            return true;
+        }
+
+        public WellSendResult SendToWell(GameState state, SlotRef slot, float capacity = float.PositiveInfinity, int limit = 1)
+        {
+            var r = WellSend.TrySend(state, slot, capacity, limit);
             if (r == WellSendResult.Ok) Save(state, SaveReason.WellSent);
             return r;
         }

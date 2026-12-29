@@ -16,6 +16,9 @@ namespace TFC.Tests
         public static ItemDefinition Item(string file) =>
             AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/Data/Items/" + file + ".asset");
 
+        public static VillageConfig VillageCfg() =>
+            AssetDatabase.LoadAssetAtPath<VillageConfig>("Assets/Data/VillageConfig.asset");
+
         public static ShopConfig ShopCfg() =>
             AssetDatabase.LoadAssetAtPath<ShopConfig>("Assets/Data/ShopConfig.asset");
     }

@@ -25,32 +25,50 @@ namespace TFC.Game
 
         private void OnDestroy() => mark.Hide();
 
+        public override bool Interrupt()
+        {
+            if (!charger.Interrupt()) return false;
+            mark.Hide();
+            return true;
+        }
+
+        private readonly System.Collections.Generic.HashSet<EnemyController> trampled = new System.Collections.Generic.HashSet<EnemyController>();
+        /// <summary>Kdo se mu při rozběhu připlete do cesty, toho porazí taky.</summary>
+        private void TrampleOthers()
+        {
+            foreach (var other in EnemyController.AllCopy())
+                if (other != Body && Vector2.Distance(other.transform.position, transform.position) < Body.Radius + 0.35f && trampled.Add(other)) other.HurtByOther(Body.Damage);
+        }
+
         public override void Tick(float dt)
         {
             var def = Body.Definition;
             var sr = Body.Renderer;
             // v chodbě se rozběhu uhnout nedá: tam se jen přiblíží a kousne
             bool corridor = Body.PlayerInCorridor && charger.Phase == ChargerPhase.Idle;
-            charger.Update(dt, corridor ? float.MaxValue : Body.Dist);
+            var before = charger.Phase;
+            charger.Update(dt, corridor || Body.IsBiting ? float.MaxValue : Body.Dist);
+            if (before != ChargerPhase.Telegraph && charger.Phase == ChargerPhase.Telegraph) Body.View.WindUp(Body.DirToPlayer, def.TelegraphTime);
             switch (charger.Phase)
             {
                 case ChargerPhase.Idle:
-                    sr.transform.rotation = Quaternion.identity;
+                    Body.View.Tilt = 0f;
+                    trampled.Clear();
                     dirLock = Vector2.zero;
                     // drží si odstup na rozběh: ze vzdálenosti nula by se rozběhu uhnout nedalo
-                    if (corridor) { if (Body.Dist > Body.Radius * 1.1f) Body.Approach(dt, def.Speed); Body.ContactAttack(); }
+                    if (corridor || Body.IsBiting) { if (Body.Dist > Body.Radius * 1.1f && !Body.IsBiting) Body.Approach(dt, def.Speed); Body.ContactAttack(); }
                     else if (!Body.CanFollow || (Body.Dist > def.ChargeDistance && (Body.Dist < def.ChaseRange * 0.6f || !Body.PlayerInHome))) Body.Approach(dt, def.Speed);
                     break;
                 case ChargerPhase.Telegraph:
                     bool aiming = !AimLocked;
                     if (aiming || dirLock == Vector2.zero) dirLock = Body.DirToPlayer;
                     mark.Show(Body, dirLock, aiming);
-                    sr.color = new Color(1f, 0.75f, 0.75f);
                     break;
                 case ChargerPhase.Charge:
                     mark.Hide();
                     if (Body.Move(dirLock * def.ChargeSpeed * dt)) charger.NotifyWallHit();
-                    if (Body.Dist < Body.Radius + 0.35f && charger.RegisterPlayerHit())
+                    TrampleOthers();
+                    if (Body.Dist < Body.Radius + 0.35f && Body.HasClearLine && charger.RegisterPlayerHit())
                     {
                         Body.HurtPlayer();
                         charger.NotifyPlayerImpact();
@@ -58,7 +76,7 @@ namespace TFC.Game
                     break;
                 case ChargerPhase.Stunned:
                     mark.Hide();
-                    sr.transform.rotation = Quaternion.Euler(0, 0, 90f);
+                    Body.View.Tilt = 90f;
                     sr.color = new Color(0.7f, 0.9f, 1f);
                     break;
             }

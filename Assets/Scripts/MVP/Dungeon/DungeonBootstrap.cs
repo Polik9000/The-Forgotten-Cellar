@@ -46,6 +46,13 @@ namespace TFC.Game
         public Interactable LockedChest { get; private set; }
         public BossHealthBar BossBar { get; private set; }
         public bool Built { get; private set; }
+        private int builtFloor, builtStep;
+        /// <summary>Útěkové patro (A2): bez truhel, pastí a studny, schody nahoru jsou v nejvzdálenější místnosti.</summary>
+        public bool Escaping { get; private set; }
+        /// <summary>Připomenutí nevyužité studny zazní na patře nejvýš jednou.</summary>
+        private bool wellReminded;
+        private float protectedUntil;
+        private bool leaving;
 
         /// <summary>Z jaké dálky jde otevřít truhla (dlaždice).</summary>
         public const float ChestReach = 1.4f;
@@ -56,7 +63,7 @@ namespace TFC.Game
 
         private void Start()
         {
-            if (InputSource == null) InputSource = new KeyboardInput();
+            if (InputSource == null) InputSource = UiInput.ForPlayer();
             Build();
         }
 
@@ -68,15 +75,21 @@ namespace TFC.Game
             GameSession.Init(config);
             if (!GameSession.State.IsOnRun) GameSession.StartRun();
             var run = GameSession.State.Run;
-            FloorCfg = config.FloorFor(run.Floor);
-            if (FloorCfg == null || FloorCfg.Layer == null || Rooms == null) { Debug.LogError("[DungeonBootstrap] Patro " + run.Floor + " nemá vrstvu nebo její místnosti (TFC/Dungeon/Build layers)."); return; }
+            FloorCfg = config.FloorFor(run.MapFloor);
+            if (FloorCfg == null || FloorCfg.Layer == null || Rooms == null) { Debug.LogError("[DungeonBootstrap] Patro " + run.MapFloor + " nemá vrstvu nebo její místnosti (TFC/Dungeon/Build layers)."); return; }
             IsBossArena = run.IsBossFloor;
+            Escaping = run.IsEscaping;
+            builtFloor = run.Floor;
+            builtStep = run.EscapeStep;
 
             Cam = World.EnsureCamera(CameraOrtho);
             World.Unlit = config.art.unlit;
             Lights.Dark = FloorCfg.Layer.Dark && !IsBossArena;
             World.SetAmbient(IsBossArena ? FloorCfg.Layer.ArenaAmbient : FloorCfg.Layer.Ambient);
 
+            var saved = GameSession.TakeUnfinishedFloor();
+            // útěkové patro ze starší verze mělo jiné rozložení: začne se znovu od schodů (životy, hlad a věci zůstanou)
+            if (saved != null && Escaping && saved.escapeRules != FloorProgress.EscapeRules) saved = null;
             Vector2 startPos;
             if (IsBossArena)
             {
@@ -87,8 +100,11 @@ namespace TFC.Game
             }
             else
             {
-                Layout = FloorGenerator.Generate(run.CurrentFloorSeed, templateCount: Rooms.templates.Length, hasWell: FloorCfg.HasWell);
-                Floor = FloorBuilder.Build(Layout, Rooms, null);
+                Layout = Escaping
+                    ? FloorGenerator.Generate(run.CurrentFloorSeed, config.escape.minRooms, config.escape.maxRooms, Rooms.templates.Length, extraLinkChance: 0, minStairsDistance: config.escape.stairsDistance)
+                    : FloorGenerator.Generate(run.CurrentFloorSeed, templateCount: Rooms.templates.Length, hasWell: FloorCfg.HasWell);
+                Floor = FloorBuilder.Build(Layout, Rooms, null, Escaping);
+                if (Layout.WellRoom != null) BuildWell(Floor.Rooms[Layout.WellRoom.Id]);
                 // střed místnosti leží na středním kříži, který je v každé šabloně volný
                 startPos = World.RoomCenter(Layout.Start.Pos);
             }
@@ -100,36 +116,171 @@ namespace TFC.Game
             if (!IsBossArena)
             {
                 SpawnEnemies(run);
-                SpawnChests(run);
-                SpawnTraps(run);
-                SpawnDiary(run);
+                if (!Escaping)
+                {
+                    SpawnChests(run);
+                    SpawnTraps(run);
+                    SpawnDiary(run);
+                }
             }
-            else SpawnBoss(run);
+            else if (saved == null || !saved.bossDefeated) SpawnBoss(run); // rozehraný souboj začne u schodů, boss má životy, které mu zbyly
             SpawnFeatures();
+            if (saved != null) Restore(saved);
             SpawnLights(run);
 
             var hudGo = new GameObject("HUD");
             Hud = hudGo.AddComponent<HudController>();
-            Hud.Init(config, Cam, Player, () => Loc.F("{0}, floor {1}", FloorCfg.Layer.DisplayName, run.Floor));
+            Hud.Init(config, Cam, Player, () => Escaping
+                ? Loc.F("{0}, escaping, floors left: {1}", FloorCfg.Layer.DisplayName, run.EscapeFloorsLeft)
+                : Loc.F("{0}, floor {1}", FloorCfg.Layer.DisplayName, run.Floor));
             if (!IsBossArena) Map = MiniMap.Create(Hud.Canvas.transform, this);
             ChestPanel = ChestUI.Create(config, Cam);
             WellPanel = WellUI.Create(config, Cam, SendToWell);
             Reader = StoryUI.Create(config, Cam);
             Abilities = AbilitiesUI.Create(config, Cam);
-            Pause = PauseMenu.Create(config, Cam, Player, () => CanSuspend);
+            Pause = PauseMenu.Create(config, Cam, Player, inDungeon: true);
 
+            if (saved != null && Map != null) foreach (int id in saved.rooms) Map.Memory.Visit(id);
             UpdateCurrentRoom();
             var pp = Player.transform.position;
-            Cam.transform.position = new Vector3(pp.x, pp.y, -10);
+            Cam.transform.position = cameraAt = new Vector3(pp.x, pp.y, -10);
             Built = true;
-            // jen na prvním patře vrstvy, tedy hned po bossovi
-            if (FloorCfg.Layer.HealsOnEntry && run.Floor > 1 && config.FloorFor(run.Floor - 1).Layer != FloorCfg.Layer)
+            if (Escaping)
             {
-                GameSession.PlayerHp = Mathf.Max(GameSession.PlayerHp, GameSession.Stats.MaxHp);
-                GameSession.Mana.Refill();
-                GameSession.Say(Loc.T("The ring grows warm. Your wounds close."));
+                Protect(config.escape.graceSeconds);
+                GameEvents.RaiseEscapeFloorEntered(run.Floor, run.MapFloor, run.EscapeStep);
+                if (saved == null && run.EscapeStep == 1) GameSession.Speak(Loc.T("The Dark Lord does not want to let you go."));
             }
-            GameEvents.RaiseFloorEntered(run.Floor, IsBossArena);
+            else GameEvents.RaiseFloorEntered(run.Floor, IsBossArena);
+            GameSession.FloorSnapshot = Snapshot;
+            SaveProgress();
+            if (fallHurt <= 0f) return;
+            CameraShake.Kick(0.4f);
+            DamageText.Show(Player.transform.position + Vector3.up * 1.7f, "–" + HudText.Num(Mathf.Round(fallHurt * 10f) / 10f), DamageText.Bad);
+            fallHurt = 0f;
+        }
+        /// <summary>Zranění z pádu, které se má ukázat na dalším patře (scéna se mezitím vymění).</summary>
+        private static float fallHurt;
+
+        // ---------------- rozehrané patro v uložené hře ----------------
+
+        /// <summary>Jak často se během patra ukládá samo (s); navíc při každém vstupu do jiné místnosti a při odložení hry na pozadí.</summary>
+        private const float SaveEvery = 15f;
+        /// <summary>Po načtení uprostřed patra má hráč chvilku, než ho může něco zranit (s).</summary>
+        private const float SafeAfterLoad = 1.5f;
+        private float nextSave;
+        /// <summary>Truhly v pořadí, v jakém vznikly, a jak je vrátit do otevřeného stavu.</summary>
+        private readonly List<(Interactable chest, System.Action<List<IItem>> open)> chestOrder = new List<(Interactable, System.Action<List<IItem>>)>();
+
+        private void SaveProgress()
+        {
+            nextSave = Time.unscaledTime + SaveEvery;
+            GameSession.AutoSave.Save(GameSession.State, SaveReason.Progress);
+        }
+
+        private void OnDestroy() { if (GameSession.FloorSnapshot == Snapshot) GameSession.FloorSnapshot = null; }
+
+        /// <summary>Telefon hru na pozadí klidně ukončí a už se nezeptá, proto se ukládá hned; po návratu čeká pauza.</summary>
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused || !Built || Player == null || Player.IsDead || !GameSession.State.IsOnRun) return;
+            SaveProgress();
+            if (!Pause.IsOpen) CloseWindows();
+            Pause.OpenNow();
+        }
+
+        /// <summary>Stav patra pro uloženou hru. Null, když hráč z tohohle patra právě odchází.</summary>
+        private FloorProgress Snapshot()
+        {
+            var run = GameSession.State.Run;
+            if (!Built || Player == null || run == null || run.Floor != builtFloor || run.EscapeStep != builtStep || config.FloorFor(run.MapFloor) != FloorCfg) return null;
+            var at = (Vector2)Player.transform.position;
+            var p = new FloorProgress { x = at.x, y = at.y, escapeRules = FloorProgress.EscapeRules, bossDefeated = run.BossDefeated, stolen = ItemCode.Encode(GameSession.StolenItem),
+                poison = (float)GameSession.Poison.Remaining, slow = (float)GameSession.Slow.Remaining, curse = GameSession.CurseLeft, lastStandUsed = Player.Abilities.LastStandUsed };
+            p.drops = Pickup.All.Select(d => new DropProgress { item = d.item != null ? d.item.Id : "", coins = d.coins, x = d.transform.position.x, y = d.transform.position.y }).ToArray();
+            if (IsBossArena)
+            {
+                // boss začne na svém místě, ale s životy, které mu zbyly; pomocníci a vajíčka zmizí. Rozpadlý kostěný rytíř má nulu a žije dál.
+                p.enemies = Enemies.Where(e => e != null && e.Definition.IsBoss && e.SpawnIndex == 0).Select(e => new EnemyProgress { index = 0, id = e.Definition.Id, hp = e.Hp, maxHp = e.MaxHp }).ToArray();
+                return p;
+            }
+            p.rooms = Layout.Rooms.Where(r => Map.Memory.IsVisited(r.Id)).Select(r => r.Id).ToArray();
+            p.enemies = Enemies.Where(e => e != null && e.Hp > 0).Select(e => new EnemyProgress
+            {
+                index = e.SpawnIndex, id = e.Definition.Id, room = e.RoomId, x = e.transform.position.x, y = e.transform.position.y, hp = e.Hp, maxHp = e.MaxHp, revived = e.Revived, alerted = e.IsAlerted, asleep = e.IsAsleep,
+            }).ToArray();
+            p.chests = chestOrder.Select(c => c.chest.openContents()).Select(items => new ChestProgress
+            {
+                opened = items != null, items = items == null ? new string[0] : items.Select(ItemCode.Encode).ToArray(),
+            }).ToArray();
+            return p;
+        }
+
+        /// <summary>Vrátí čerstvě postavené patro do stavu z uložené hry.</summary>
+        private void Restore(FloorProgress p)
+        {
+            foreach (var d in p.drops)
+            {
+                var item = config.catalog.Find(d.item);
+                if (item != null || d.coins > 0) MakePickup(new Vector2(d.x, d.y), item, d.coins);
+            }
+            Player.Abilities.LastStandUsed = p.lastStandUsed;
+            Protect(SafeAfterLoad);
+            var at = new Vector2(p.x, p.y);
+            if (IsBossArena)
+            {
+                if (!p.bossDefeated)
+                {
+                    foreach (var b in Enemies)
+                    {
+                        var was = System.Array.Find(p.enemies, x => x.id == b.Definition.Id);
+                        if (was != null) b.Restore(b.transform.position, was.hp, was.maxHp, false, false);
+                    }
+                    return;
+                }
+                OpenArenaExit();
+                if (Floor.CanStand(at)) Player.Place(at);
+                return;
+            }
+            if (Floor.CanStand(at)) Player.Place(WellBase != null ? WellBase.PushOut(at) : at);
+            foreach (var e in Enemies.ToList())
+            {
+                var was = System.Array.Find(p.enemies, x => x.index == e.SpawnIndex && x.id == e.Definition.Id);
+                if (was != null) { e.Restore(new Vector2(was.x, was.y), was.hp, was.maxHp, was.revived, was.alerted, was.asleep); continue; }
+                Enemies.Remove(e);
+                e.gameObject.SetActive(false); // hned, Destroy počká až na konec snímku
+                Destroy(e.gameObject);
+            }
+            var roam = RoomArea.ForFloor(Floor, Layout.Start.Id);
+            foreach (var extra in p.enemies)
+            {
+                if (extra.index >= 0 || !Floor.Rooms.TryGetValue(extra.room, out var room)) continue;
+                var def = FloorCfg.EnemyPool.SelectMany(d => new[] { d, d.SplitInto }).FirstOrDefault(d => d != null && d.Id == extra.id);
+                if (def == null) continue;
+                var pos = new Vector2(extra.x, extra.y);
+                var e = EnemyController.Create(config, def, GameSession.State.Run.Floor, extra.room, room.Area, pos, Player, GameSession.State.Run.CurrentFloorSeed + Enemies.Count);
+                e.Dungeon = this;
+                e.Roam = roam;
+                e.Restore(pos, extra.hp, extra.maxHp, extra.revived, extra.alerted);
+                if (Escaping) e.Hunt(config.escape.graceSeconds);
+                Enemies.Add(e);
+            }
+            for (int i = 0; i < p.chests.Length && i < chestOrder.Count; i++)
+                if (p.chests[i].opened) chestOrder[i].open(p.chests[i].items.Select(c => ItemCode.Decode(c, config.catalog.Find)).Where(x => x != null).ToList());
+        }
+
+        /// <summary>Chvilka, kdy hráče nic nezraní (načtení uprostřed patra, příchod na útěkové patro). Delší z nich platí.</summary>
+        private void Protect(float seconds)
+        {
+            Player.Invulnerable = true;
+            protectedUntil = Mathf.Max(protectedUntil, Time.time + seconds);
+        }
+
+        private void EndProtection()
+        {
+            if (protectedUntil <= 0f || leaving || Time.time < protectedUntil) return;
+            protectedUntil = 0f;
+            Player.Invulnerable = false;
         }
 
         private void SpawnEnemies(RunState run)
@@ -137,17 +288,27 @@ namespace TFC.Game
             var rng = new System.Random(run.CurrentFloorSeed + 1);
             var byId = new Dictionary<string, EnemyDefinition>();
             foreach (var d in FloorCfg.EnemyPool) byId[d.Id] = d;
-            var plan = EnemySpawnPlanner.Plan(Layout, FloorCfg.ToSpec(), rng);
+            // při útěku mají sílu patra, kde se hráč otočil, i ve sklepě
+            var spec = Escaping ? FloorCfg.ToEscapeSpec(run.Floor, config.escape.minEnemies, config.escape.maxEnemies) : FloorCfg.ToSpec();
+            var plan = EnemySpawnPlanner.Plan(Layout, spec, rng);
+            if (Escaping) plan = EnemySpawnPlanner.GuardTheWay(plan, Layout, spec.Pool);
             var placed = EnemyPlacement.Place(plan, Floor, new System.Random(run.CurrentFloorSeed + 3), id => byId[id].Behavior == EnemyBehavior.Mimic);
             var roam = RoomArea.ForFloor(Floor, Layout.Start.Id);
+            var sky = RoomArea.ForFloor(Floor, Layout.Start.Id, flying: true);
+            var dreams = new System.Random(run.CurrentFloorSeed + 17); // vlastní generátor, ať se rozložení patra nezmění
             int n = 0;
             foreach (var (entry, pos) in placed)
             {
                 var room = Floor.Rooms[entry.RoomId];
                 var def = byId[entry.EnemyId];
-                var e = EnemyController.Create(config, def, entry.Floor, room.Id, room.Area, pos, Player, run.CurrentFloorSeed + n++);
+                bool flies = def.Behavior == EnemyBehavior.Erratic;
+                var e = EnemyController.Create(config, def, entry.Floor, room.Id, flies ? room.Air : room.Area, pos, Player, run.CurrentFloorSeed + n++);
                 e.Dungeon = this;
-                e.Roam = roam;
+                e.Roam = flies ? sky : roam;
+                if (flies) foreach (var sort in e.GetComponentsInChildren<YSort>()) sort.above = 25;
+                e.SpawnIndex = n;
+                if (Escaping) e.Hunt(config.escape.graceSeconds);
+                else if (dreams.NextDouble() < config.sleepChance) e.FallAsleep();
                 Enemies.Add(e);
                 if (def.Behavior == EnemyBehavior.Mimic) chestSpotsTaken.Add(pos);
             }
@@ -163,6 +324,7 @@ namespace TFC.Game
             var room = Floor.Rooms[0];
             var e = EnemyController.Create(config, def, run.Floor, 0, room.Area, AnchorOrCenter(room, RoomAnchorKind.BossSpawn), Player, run.CurrentFloorSeed);
             e.Dungeon = this;
+            e.SpawnIndex = 0;
             Enemies.Add(e);
             if (e.Brain is BossBrain ai) ai.Setup(this);
             else Debug.LogError("[DungeonBootstrap] Boss " + def.Id + " nemá mozek BossBrain.");
@@ -193,6 +355,8 @@ namespace TFC.Game
             if (GameSession.Knows(AbilityId.Lockpick)) Chests.Add(LockedChest);
             var open = LockedChest.onUse;
             var openPrompt = LockedChest.prompt;
+            var (locked, reopen) = chestOrder[chestOrder.Count - 1];
+            chestOrder[chestOrder.Count - 1] = (locked, items => { Destroy(padlock); reopen(items); });
             LockedChest.prompt = () => !GameSession.Knows(AbilityId.Lockpick) ? Loc.T("Locked. The fence teaches lockpicking.") : openPrompt();
             LockedChest.onUse = () =>
             {
@@ -230,6 +394,12 @@ namespace TFC.Game
                 else it.enabledForUse = false;
             };
             it.openContents = () => contents;
+            chestOrder.Add((it, items =>
+            {
+                sr.sprite = config.art.chestOpen;
+                contents = items;
+                it.enabledForUse = items.Count > 0;
+            }));
             return it;
         }
 
@@ -311,8 +481,10 @@ namespace TFC.Game
         }
 
         /// <summary>Propadlo: hráč je hned o patro níž.</summary>
-        public void FallDown()
+        /// <param name="hurt">Kolik životů pád vzal; ukáže se až dole.</param>
+        public void FallDown(float hurt)
         {
+            fallHurt = hurt;
             Descend();
             GameSession.Say(Loc.T("The floor gave way! You fell a floor deeper."));
         }
@@ -320,9 +492,11 @@ namespace TFC.Game
         /// <summary>Vylosuje obsah jedné truhly téhle vrstvy a zapamatuje si, jaká výbava už v téhle výpravě padla.</summary>
         private LootResult RollChest()
         {
-            var loot = FloorCfg.Layer.ChestLoot.Create().Roll(GameSession.Rng, AlreadyHaveGear, GameSession.State.Skills.LootLuck.Plus(GameSession.Power(AbilityId.LuckyHand)));
+            var need = GameSession.ChestNeed();
+            var loot = FloorCfg.Layer.ChestLoot.Create().Roll(GameSession.Rng, AlreadyHaveGear, GameSession.State.Skills.LootLuck.Plus(GameSession.Power(AbilityId.LuckyHand)), need);
+            GameSession.ChestRolled(loot.Items);
             foreach (var item in loot.Items) GameSession.State.Run.MarkGearFound(item);
-            return loot;
+            return new LootResult(loot.Items, DifficultyRules.Amount(loot.Coins, GameSession.Difficulty.CoinGain));
         }
 
         /// <summary>Obsah truhly vysypaný na zem (mimik).</summary>
@@ -365,7 +539,7 @@ namespace TFC.Game
             var st = GameSession.State;
             if (!GameSession.Suits(candidate)) return true; // zbraň jiné třídy: do truhly nepatří
             if (st.Run != null && st.Run.WasGearFound(candidate)) return true;
-            if (st.WellItem != null && st.WellItem.Id == candidate.Id) return true;
+            foreach (var it in st.WellItems) if (it.Id == candidate.Id) return true;
             foreach (var it in st.Inventory.AllItems()) if (it.Id == candidate.Id) return true;
             return false;
         }
@@ -391,6 +565,20 @@ namespace TFC.Game
             glow.Strong = own > FloorCfg.Layer.SightRadius;
         }
 
+        /// <summary>Studna: spodek je pevný, vršek zprůhlední, když za ním někdo je.</summary>
+        public WellObject WellBase { get; private set; }
+
+        private void BuildWell(RoomInstance room)
+        {
+            var at = AnchorOrCenter(room, RoomAnchorKind.Well);
+            WellBase = WellObject.Create(config, at, this);
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                room.Area.Block(at + new Vector2(dx, 0f));
+                Floor.Solid.Add(BuiltFloor.CellOf(at + new Vector2(dx, 0f)));
+            }
+        }
+
         private void SpawnFeatures()
         {
             if (IsBossArena)
@@ -400,28 +588,59 @@ namespace TFC.Game
                 exit.enabledForUse = false;
                 return;
             }
+            if (Escaping)
+            {
+                MakeWayUp(Floor.Rooms[Layout.StairsDown.Id], guide: false, RoomAnchorKind.StairsDown);
+                return;
+            }
             MakeWayUp(Floor.Rooms[Layout.Start.Id], guide: false);
             MakeStairsDown(Floor.Rooms[Layout.StairsDown.Id], RoomAnchorKind.StairsDown, guide: false);
 
             if (Layout.WellRoom != null)
             {
-                var w = World.MakeSprite("DungeonWell", config.art.dungeonWell, AnchorOrCenter(Floor.Rooms[Layout.WellRoom.Id], RoomAnchorKind.Well), -30);
-                w.AddComponent<YSort>();
-                Well = w.AddComponent<Interactable>();
+                Well = WellBase.gameObject.AddComponent<Interactable>();
                 Well.radius = 2.0f;
-                Well.prompt = () => GameSession.State.WellUsedThisRun ? Loc.T("The well is spent") : Loc.T("F: Use the well");
+                Well.prompt = () => GameSession.State.WellSentThisRun >= GameSession.Village.WellSlots(GameSession.State) ? Loc.T("The well is spent") : Loc.T("F: Use the well");
                 Well.onUse = UseWell;
             }
         }
 
         /// <param name="guide">Šipka ukazuje cestu i z kraje obrazovky: boss umírá jinde, než jsou schody.</param>
-        private Interactable MakeWayUp(RoomInstance room, bool guide)
+        private Interactable MakeWayUp(RoomInstance room, bool guide, RoomAnchorKind anchor = RoomAnchorKind.WayUp)
         {
-            WayUp = MakeStairs("WayUp", AnchorOrCenter(room, RoomAnchorKind.WayUp));
-            WayUp.prompt = () => Loc.T("F: Climb up to the village");
-            WayUp.onUse = () => { GameSession.ReturnToVillage(); LeaveTo(MenuFlow.SceneAfterRun(GameSession.State)); };
+            WayUp = MakeStairs("WayUp", AnchorOrCenter(room, anchor));
+            WayUp.prompt = WayUpPrompt;
+            WayUp.onUse = ClimbUp;
             ExitMarker.Create(config, Cam, WayUp, up: true, guide: guide);
             return WayUp;
+        }
+
+        private static string WayUpPrompt()
+        {
+            var run = GameSession.State.Run;
+            if (run == null || run.EscapeStep >= run.EscapeLength) return Loc.T("F: Climb up to the village");
+            return run.IsEscaping ? Loc.T("F: Climb higher") : Loc.F("F: Flee upwards (floors to escape through: {0})", run.EscapeLength);
+        }
+
+        /// <summary>Schody nahoru: domů, nebo na další patro útěku (A2).</summary>
+        private void ClimbUp()
+        {
+            if (leaving) return;
+            if (RemindWell()) return;
+            if (GameSession.Climb()) { LeaveTo(SceneNames.Dungeon); return; }
+            GameSession.ReturnToVillage(onFoot: true);
+            LeaveTo(MenuFlow.SceneAfterRun(GameSession.State));
+        }
+
+        /// <summary>Před útěkem z patra s nevyužitou studnou se jednou zeptá, když má hráč co poslat.</summary>
+        private bool RemindWell()
+        {
+            var st = GameSession.State;
+            if (wellReminded || Well == null || st.Run == null || st.Run.IsEscaping || st.Run.EscapeLength == 0) return false;
+            if (!WellSend.HasSendableLoot(st, GameSession.Village.WellCapacity(st), GameSession.Village.WellSlots(st))) return false;
+            wellReminded = true;
+            GameSession.Say(Loc.T("The well can still take an item. Press again to climb."));
+            return true;
         }
 
         private Interactable MakeStairsDown(RoomInstance room, RoomAnchorKind anchor, bool guide)
@@ -434,24 +653,36 @@ namespace TFC.Game
         }
 
         /// <summary>Boss padl: v aréně se objeví schody a otevřou se. Vrací větu, kudy se jde dál. Volá ji BossBrain.</summary>
-        public string OnBossDefeated()
+        public string OnBossDefeated(string bossId = null)
+        {
+            var run = GameSession.State.Run;
+            // jen jednou: po načtení se poražený boss nestaví a tahle metoda se nevolá
+            bool healed = !run.BossDefeated && !Player.IsDead && GameSession.RingHeal();
+            GameSession.State.Log.BossBeaten(bossId);
+            run.DefeatBoss();
+            if (WayUp != null) GameSession.FinishStory();
+            OpenArenaExit();
+            SaveProgress();
+            string way = WayUp != null ? Loc.T("The way up is open.") : Loc.T("The way down is open.");
+            return healed ? way + " " + Loc.T("The ring grows warm. Your wounds close.") : way;
+        }
+
+        private void OpenArenaExit()
         {
             bool up = WayUp != null;
             GameSession.State.Run.DefeatBoss();
-            if (up) GameSession.FinishStory();
             var room = Floor.Rooms[0];
             foreach (var c in room.AnchorCells(RoomAnchorKind.WayUp))
                 room.Template.floor.SetTile(new Vector3Int(c.x, c.y, 0), Rooms.tiles[up ? TileIdx.StairsUp : TileIdx.StairsDown]);
             (up ? WayUp : StairsDown).enabledForUse = true;
-            return up ? Loc.T("The way up is open.") : Loc.T("The way down is open.");
         }
 
         /// <summary>E u studny: otevře menu s výběrem předmětu (jednou za výpravu, jeden předmět).</summary>
         private void UseWell()
         {
             var st = GameSession.State;
-            if (st.WellUsedThisRun) { GameSession.Say(Loc.T("The well works once per run.")); return; }
-            if (st.WellItem != null) { GameSession.Say(Loc.T("Something is already in the well.")); return; }
+            var can = WellSend.Check(st, GameSession.Village.WellSlots(st));
+            if (can != WellSendResult.Ok) { SayWell(can, null); return; }
             bool any = false;
             for (int i = 0; i < Inventory.BackpackSize && !any; i++) any = st.Inventory.Get(SlotRef.Backpack(i)) != null;
             for (int i = 0; i < Inventory.HotbarSize && !any; i++) any = st.Inventory.Get(SlotRef.Hotbar(i)) != null;
@@ -463,15 +694,21 @@ namespace TFC.Game
         {
             var item = GameSession.State.Inventory.Get(slot);
             var res = GameSession.SendToWell(slot);
+            SayWell(res, item);
+            return res;
+        }
+
+        private static void SayWell(WellSendResult res, IItem item)
+        {
+            int slots = GameSession.Village.WellSlots(GameSession.State);
             switch (res)
             {
                 case WellSendResult.Ok: GameSession.Say(Loc.F("Sent {0} up the well.", GameSession.Name(item))); break;
-                case WellSendResult.AlreadyUsedThisRun: GameSession.Say(Loc.T("The well works once per run.")); break;
+                case WellSendResult.AlreadyUsedThisRun: GameSession.Say(slots > 1 ? Loc.F("The well takes only {0} items per run.", slots) : Loc.T("The well works once per run.")); break;
                 case WellSendResult.TooHeavy: GameSession.Say(Loc.F("{0} is too heavy for the well.", GameSession.Name(item))); break;
                 case WellSendResult.WellOccupied: GameSession.Say(Loc.T("Something is already in the well.")); break;
                 default: GameSession.Say(Loc.T("Nothing to send.")); break;
             }
-            return res;
         }
 
         public void Descend()
@@ -491,6 +728,7 @@ namespace TFC.Game
         /// </summary>
         private void LeaveTo(string scene)
         {
+            leaving = true;
             Player.Invulnerable = true;
             SceneManager.LoadScene(scene);
         }
@@ -502,7 +740,7 @@ namespace TFC.Game
             var run = GameSession.State != null ? GameSession.State.Run : null;
             GameEvents.RaisePlayerDied(run != null ? run.Floor : 0, CurrentRoomId, Player.transform.position, Player.LastDamageSource);
             CloseWindows();
-            PlayerDeath.Apply();
+            PlayerDeath.Apply(Player.LastDamageSource);
             Hud.ShowDeath();
             StartCoroutine(PlayerDeath.ToVillage());
         }
@@ -524,16 +762,8 @@ namespace TFC.Game
         /// Aktuální místnost se mění jen uvnitř obdélníku místnosti; v chodbě platí poslední. Řídí, kteří nepřátelé jsou aktivní.
         /// V aréně je jedna místnost a všichni nepřátelé jsou vždy aktivní (i ti, které bossova logika přidá později).
         /// </summary>
-        private bool leftStart;
-        /// <summary>
-        /// Odložit výpravu jde jen na začátku patra, než hráč opustí startovní místnost: patro se po načtení postaví znovu,
-        /// takže později by šlo truhly vybírat pořád dokola.
-        /// </summary>
-        public bool CanSuspend => !IsBossArena && !leftStart && !Player.IsDead;
-
         private void UpdateCurrentRoom()
         {
-            if (!IsBossArena && !World.InsideRoom(Player.transform.position, Layout.Start.Pos)) leftStart = true;
             if (IsBossArena)
             {
                 foreach (var e in Enemies) if (e != null && !e.Active) e.Active = true;
@@ -545,16 +775,21 @@ namespace TFC.Game
             if (room == null || !World.InsideRoom(p, gp)) return;
             if (room.Id == CurrentRoomId) return;
             CurrentRoomId = room.Id;
+            nextSave = 0f; // nová místnost: uložit
             // kdo už hráče honí nebo je mimo domov (a duch), běží dál i po odchodu hráče jinam
             foreach (var e in Enemies) if (e != null) e.Active = e.RoomId == CurrentRoomId || (e.Active && (e.Brain.StaysActive || e.IsAlerted || !e.AtHome));
         }
+
+        /// <summary>Kde by kamera byla bez otřesu. Otřes se k ní jen přičítá, jinak by v pauze odjížděla.</summary>
+        private Vector3 cameraAt;
 
         /// <summary>Kamera plynule sleduje hráče (jako ve scéně Hra), nepřeskakuje po místnostech.</summary>
         private void FollowCamera()
         {
             var p = Player.transform.position;
             var target = new Vector3(p.x, p.y, -10);
-            Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, 1f - Mathf.Exp(-CameraSmooth * Time.deltaTime));
+            cameraAt = Vector3.Lerp(cameraAt, target, 1f - Mathf.Exp(-CameraSmooth * Time.deltaTime));
+            Cam.transform.position = cameraAt + CameraShake.Offset;
         }
 
         private void LateUpdate()
@@ -567,11 +802,14 @@ namespace TFC.Game
             if (!Built || Player == null) return;
             UpdateCurrentRoom();
             UpdateGlow();
+            EndProtection();
             if (Player.IsDead) return;
+            GameSession.State.Log.Tick(Time.deltaTime);
+            if (Time.unscaledTime >= nextSave && GameSession.State.IsOnRun) SaveProgress();
             GameSession.RetryReturn();
             // hlad a jed
             float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.Difficulty.Hunger * GameSession.State.Skills.HungerMultiplier
-                * (1f - GameSession.Power(AbilityId.Endurance)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));
+                * (1f - GameSession.Power(AbilityId.Endurance)) * (1f - GameSession.PrepPower(RunPrep.TrailFood)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));
             if (starve > 0) Player.HurtTrue(starve, "hunger");
             int regen = GameSession.Hunger.Regen(Time.deltaTime, GameSession.PlayerHp < GameSession.Stats.MaxHp);
             if (regen > 0) GameSession.Heal(regen);

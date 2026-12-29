@@ -15,7 +15,7 @@ namespace TFC.Game
         private TextMeshProUGUI coinsText, messageText;
         /// <summary>Po obchodu se seznam posune, takže druhá půlka dvojkliku by prodala nebo koupila jinou věc (s).</summary>
         private const float ClickPause = 0.3f;
-        private const float RowHeight = 47f;
+        private const float RowHeight = 47f, ListTop = 84f, ListHeight = 6 * RowHeight - 2f;
         private float nextClick;
 
         public bool IsOpen => panel != null && panel.activeSelf;
@@ -35,18 +35,18 @@ namespace TFC.Game
             canvas.transform.SetParent(transform, false);
             var f = cfg.font;
             var c = new Vector2(0.5f, 0.5f);
-            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(860, 420));
+            var rt = UiKit.Rect("Panel", canvas.transform, c, c, c, Vector2.zero, new Vector2(860, UiKit.WindowHeight(ListTop + ListHeight)));
             panel = rt.gameObject;
             panel.AddComponent<Image>().color = new Color(0.1f, 0.09f, 0.08f);
             UiKit.Image("Border", rt, new Vector2(0.5f, 1), new Vector2(0, -2), new Vector2(860, 4), new Color(0.76f, 0.35f, 0.12f), null, new Vector2(0.5f, 1));
-            UiKit.Text("Title", rt, f, "", 24, Color.white, new Vector2(0, 1), new Vector2(20, -16), new Vector2(400, 30)).Localize("Martin's Shop");
-            coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), new Vector2(1, 1), new Vector2(-20, -18), new Vector2(250, 24), TextAlignmentOptions.TopRight, new Vector2(1, 1));
+            UiKit.Text("Title", rt, f, "", 24, Color.white, new Vector2(0, 1), new Vector2(20, 0), new Vector2(400, UiKit.Header), TextAlignmentOptions.MidlineLeft).Localize("Martin's Shop");
+            coinsText = UiKit.Text("Coins", rt, f, "", 18, new Color(1f, 0.85f, 0.3f), new Vector2(1, 1), new Vector2(-20, 0), new Vector2(250, UiKit.Header), TextAlignmentOptions.MidlineRight, new Vector2(1, 1));
             UiKit.Text("BuyHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(20, -58), new Vector2(360, 20)).Localize("Buy (gear survives death)");
             UiKit.Text("SellHeader", rt, f, "", 16, new Color(0.8f, 0.8f, 0.8f), new Vector2(0, 1), new Vector2(490, -58), new Vector2(300, 20)).Localize("Sell cellar finds");
-            buyList = UiKit.ScrollList("BuyList", rt, new Vector2(20, -84), new Vector2(440, 6 * RowHeight), RowHeight);
-            sellList = UiKit.ScrollList("SellList", rt, new Vector2(490, -84), new Vector2(350, 6 * RowHeight), RowHeight);
-            messageText = UiKit.Text("Msg", rt, f, "", 14, new Color(1f, 0.9f, 0.4f), new Vector2(0, 0), new Vector2(20, 16), new Vector2(560, 20), TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
-            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, 20), new Vector2(160, 32), new Color(0.76f, 0.35f, 0.12f), Close);
+            buyList = UiKit.ScrollList("BuyList", rt, new Vector2(20, -ListTop), new Vector2(440, ListHeight), RowHeight);
+            sellList = UiKit.ScrollList("SellList", rt, new Vector2(490, -ListTop), new Vector2(350, ListHeight), RowHeight);
+            messageText = UiKit.FooterText(rt, f, 560);
+            UiKit.Button("Close", rt, f, Loc.Key("Close (Esc)"), 14, new Vector2(1, 0), new Vector2(-20, UiKit.Margin), new Vector2(160, UiKit.ButtonHeight), new Color(0.76f, 0.35f, 0.12f), Close);
             panel.SetActive(false);
         }
 
@@ -55,7 +55,8 @@ namespace TFC.Game
             if (GameSession.UiOpen) return;
             panel.SetActive(true);
             GameSession.UiOpen = true;
-            messageText.text = Loc.T("Welcome! Bread keeps you fed down there.");
+            bool thief = System.Linq.Enumerable.Any(GameSession.Stock, i => GameSession.StealChance(i) > 0);
+            messageText.text = thief ? Loc.F("Caught stealing: suspicion +{0} and no more stealing this visit.", Mathf.RoundToInt(GameSession.Village.Rules.SuspicionCaught)) : Loc.T("Welcome! Bread keeps you fed down there.");
             Refresh();
         }
 
@@ -82,7 +83,7 @@ namespace TFC.Game
 
         private void Update()
         {
-            if (IsOpen && Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (IsOpen && UiInput.Back) Close();
         }
 
         public TradeResult Buy(ItemDefinition item)
@@ -107,13 +108,14 @@ namespace TFC.Game
             return res;
         }
 
-        private static string Describe(TradeResult r)
+        public static string Describe(TradeResult r)
         {
             switch (r)
             {
                 case TradeResult.NotEnoughCoins: return Loc.T("Not enough coins.");
                 case TradeResult.InventoryFull: return Loc.T("Your backpack is full.");
                 case TradeResult.NotSellable: return Loc.T("Martin does not buy that.");
+                case TradeResult.AlreadyOwned: return Loc.T("Already owned");
                 default: return r.ToString();
             }
         }
@@ -128,14 +130,21 @@ namespace TFC.Game
             foreach (var item in GameSession.Stock)
             {
                 var it = item;
+                if (Shop.Owns(state, it))
+                {
+                    OwnedRow(buyList, ref y, GameSession.Icon(it), it.DisplayName, HudText.ItemEffect(it));
+                    continue;
+                }
                 float chance = GameSession.StealChance(it);
-                if (chance > 0) Button(buyList, y, 104, 76, Loc.F("Steal {0} %", Mathf.RoundToInt(chance * 100)), StealColor, () => Steal(it));
+                if (chance > 0) Button(buyList, y, 100 + UiKit.Gap, 76, Loc.F("Steal\nworks: {0} %", Mathf.RoundToInt(chance * 100)), Color.Lerp(StealRisky, StealSafe, chance),  () => Steal(it));
                 Row(buyList, ref y, GameSession.Icon(it), it.DisplayName, HudText.ItemEffect(it), Loc.F("Buy {0}", GameSession.Shop.PriceOf(state, it)), BuyColor, () => Buy(it));
             }
             var village = GameSession.Village;
             Row(buyList, ref y, config.art.material, Loc.T("Building material"), Loc.F("For repairs. You have {0}.", state.Village.Material), Loc.F("Buy {0}", village.Price(state, village.Rules.MaterialPrice)), BuyColor,
                 () => Extra(GameSession.BuyMaterial, Loc.T("The material is waiting at your house.")));
-            if (!state.Village.PlainClothes)
+            if (state.Village.PlainClothes)
+                OwnedRow(buyList, ref y, config.art.plainClothes, Loc.T("Plain clothes"), Loc.T("Hide your armor in the village"));
+            else
                 Row(buyList, ref y, config.art.plainClothes, Loc.T("Plain clothes"), Loc.T("Hide your armor in the village"), Loc.F("Buy {0}", village.Price(state, village.Rules.PlainClothesPrice)), BuyColor,
                     () => Extra(GameSession.BuyPlainClothes, Loc.T("Now you look like one of them.")));
             UiKit.FitRows(buyList, -y);
@@ -151,23 +160,30 @@ namespace TFC.Game
             if (y == 0) UiKit.Text("None", sellList, config.font, Loc.T("Nothing to sell. Bring gear or food from the cellar."), 12, Muted, new Vector2(0, 1), new Vector2(0, 0), new Vector2(340, 20));
         }
 
-        private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), StealColor = new Color(0.36f, 0.28f, 0.42f), Muted = new Color(0.6f, 0.6f, 0.6f);
+        private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), StealRisky = new Color(0.62f, 0.16f, 0.16f), StealSafe = new Color(0.36f, 0.28f, 0.62f), Muted = new Color(0.6f, 0.6f, 0.6f);
 
-        /// <summary>Řádek obchodu: ikona, jméno, pod ním co věc dělá, a vpravo tlačítko.</summary>
+        /// <summary>Zašedlý řádek věci, kterou hráč už má: zůstane na svém místě, ale nejde koupit ani ukrást.</summary>
+        private void OwnedRow(RectTransform list, ref float y, Sprite icon, string name, string effect) =>
+            Row(list, ref y, icon, name, effect, Loc.T("Already owned"), UiKit.Disabled, null);
+
+        /// <summary>Řádek obchodu: ikona, jméno, pod ním co věc dělá, a vpravo tlačítko. Bez akce je řádek zašedlý.</summary>
         private void Row(RectTransform list, ref float y, Sprite icon, string name, string effect, string action, Color color, System.Action onClick)
         {
+            bool owned = onClick == null;
             var tl = new Vector2(0, 1);
             // šedé pole jako v inventáři: výbava Stealth je černá a na tmavém panelu by nebyla vidět
             var slot = UiKit.Image("Slot", list, tl, new Vector2(0, y), new Vector2(45, 45), PixelUi.Paper);
-            PixelUi.SetIcon(PixelUi.IconIn(slot.rectTransform), icon);
-            UiKit.Text("Name", list, config.font, name, 14, Color.white, tl, new Vector2(54, y - 7), new Vector2(194, 18));
-            UiKit.Text("Effect", list, config.font, effect, 10, Muted, tl, new Vector2(54, y - 25), new Vector2(210, 14));
-            Button(list, y, 0, 100, action, color, onClick);
+            var picture = PixelUi.IconIn(slot.rectTransform);
+            PixelUi.SetIcon(picture, icon);
+            if (owned) { picture.color = UiKit.DisabledIcon; slot.color = UiKit.Disabled; }
+            UiKit.Text("Name", list, config.font, name, 14, owned ? Muted : Color.white, tl, new Vector2(54, y - 7), new Vector2(194, 18));
+            UiKit.Text("Effect", list, config.font, effect, 11, Muted, tl, new Vector2(54, y - 25), new Vector2(210, 14));
+            Button(list, y, 0, owned ? 120 : 100, action, color, onClick ?? (() => { }));
             y -= RowHeight;
         }
 
         private void Button(RectTransform list, float y, float fromRight, float width, string label, Color color, System.Action onClick) =>
-            UiKit.Button("Action", list, config.font, label, width < 100 ? 10 : 12, new Vector2(1, 1), new Vector2(-fromRight, y - 8), new Vector2(width, 28), color, () =>
+            UiKit.Button("Action", list, config.font, label, width < 100 ? 10 : 12, new Vector2(1, 1), new Vector2(-fromRight, y - (45f - UiKit.ButtonHeight) / 2f), new Vector2(width, UiKit.ButtonHeight), color, () =>
             {
                 if (Time.unscaledTime < nextClick) return;
                 nextClick = Time.unscaledTime + ClickPause;

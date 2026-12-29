@@ -17,6 +17,8 @@ namespace TFC.Game
 
         public bool IsSolid => form.IsSolid;
         public override bool IsWindingUp => form.IsWindingUp;
+        public override float WindupProgress => form != null ? form.WindupProgress : 0f;
+        public override bool Interrupt() => form.Cancel();
         public override bool PassesWalls => true;
         public override bool StaysActive => awake;
         public override bool OwnsColor => true;
@@ -42,9 +44,7 @@ namespace TFC.Game
             if (form.Tick(dt, Body.InReach) && Body.InReach) Body.HurtPlayer();
 
             Body.Renderer.flipX = Body.DirToPlayer.x > 0;
-            var c = Color.Lerp(Color.white, EnemyController.WindupColor, form.WindupProgress);
-            c.a = form.IsSolid ? 1f : EtherealAlpha;
-            Body.Renderer.color = c;
+            Body.Renderer.color = new Color(1f, 1f, 1f, form.IsSolid ? 1f : EtherealAlpha);
         }
 
         public override float FilterDamage(float damage, Vector2 from, bool magic) => form.DamageTaken(damage, magic);

@@ -25,6 +25,7 @@ MonoBehaviour:
   runes: {fileID: 11400000, guid: 00e72e7fb4093194ca011b25140bf3a2, type: 2}
   village: {fileID: 11400000, guid: 9da88a71131f09d45b9015cb4f90bedb, type: 2}
   difficulty: {fileID: 11400000, guid: 082a5240532911f4e9825ee17d42d322, type: 2}
+  tuningEnabled: 1
   traps: {fileID: 11400000, guid: 4cb61d14732fd1945ba7b88b027e1195, type: 2}
   throne: {fileID: 11400000, guid: 937d27fda70dbf544b296e9cc2d3b0e5, type: 2}
   story: {fileID: 11400000, guid: 2aadcb03e6357c54eb7708e71f9e9d7c, type: 2}
@@ -42,6 +43,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b6f143cb85e8e474296a3fab64740eff, type: 2}
   - {fileID: 11400000, guid: e3761a68dd059e04498ad5b1fd22a86e, type: 2}
   - {fileID: 11400000, guid: cbf35b8573ab96d41af3921443cf1efd, type: 2}
+  escape:
+    minRooms: 4
+    maxRooms: 5
+    stairsDistance: 3
+    minEnemies: 4
+    maxEnemies: 5
+    graceSeconds: 1.5
   rawMeat: {fileID: 11400000, guid: 9b2cbbeba44a41efa4bb3248bd302dc5, type: 2}
   cookedMeat: {fileID: 11400000, guid: 4a707f2d265e2e54eadc873cd9862347, type: 2}
   font: {fileID: 11400000, guid: 078bb0bd33462a74ba0fd45059f73e3e, type: 2}
@@ -51,6 +59,8 @@ MonoBehaviour:
   introMinSecondsPerPage: 0.3
   alertMemory: 2.5
   patrolSpeed: 1.2
+  sleepChance: 0.25
+  wakeDistance: 2.8
   patrolPauseMin: 0.6
   patrolPauseMax: 2.2
   art:
@@ -117,6 +127,10 @@ MonoBehaviour:
     telegraphMark: {fileID: 21300000, guid: c3969249c338ce54eafb931ea3391b3d, type: 3}
     tongue: {fileID: 21300000, guid: 048a793b6f6aca344a1832dcca75d245, type: 3}
     skeletonShield: {fileID: 21300000, guid: 1f21c3cb55ac05140bc12d87402f85fd, type: 3}
+    playerShield:
+    - {fileID: 21300000, guid: b2f8ab781b178da439dd6975f4f87066, type: 3}
+    - {fileID: 21300000, guid: fb881aeb69dd4b64a9b0479d94475f31, type: 3}
+    - {fileID: 21300000, guid: 6853dc4b3bd405a4eb549ca876256168, type: 3}
     arrow: {fileID: 21300000, guid: 5891d634bfb5975429ec204fb4b43bbe, type: 3}
     magicBolt: {fileID: 21300000, guid: 483559e92b15c3248b546c7cb2bb741f, type: 3}
     fireball: {fileID: 21300000, guid: c8588badc53ae2a4f9045a59d3719db4, type: 3}
@@ -205,6 +219,11 @@ MonoBehaviour:
     skillWalking: {fileID: 21300000, guid: e65c6ff345ff16848a3386a71a6133e6, type: 3}
     skillLooting: {fileID: 21300000, guid: 9e6d51d4d94588d47b1cf72bce2e7648, type: 3}
     mouseRight: {fileID: 21300000, guid: fca016927e41a824895133bac659ca5d, type: 3}
+    touchUse: {fileID: 21300000, guid: d945a2e2166f1054eae0ebf3380af170, type: 3}
+    touchPause: {fileID: 21300000, guid: b68702765a20a724686a33cc0b6c9548, type: 3}
+    touchAbilities: {fileID: 21300000, guid: 9f3a274f2ac285f42ba9117308c3be2a, type: 3}
+    touchMap: {fileID: 21300000, guid: de67f73a2c7534643b32b611e4d2baa2, type: 3}
+    touchClose: {fileID: 21300000, guid: d1f702bb249d85a41a5773a54f023f85, type: 3}
     specialists:
     - {fileID: 21300000, guid: cef0633ec4aed624eaf2f0f88ba7a393, type: 3}
     - {fileID: 21300000, guid: bb3f8b1775ba63d4cab24f3038cbcabd, type: 3}

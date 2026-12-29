@@ -20,6 +20,8 @@ namespace TFC.Tests.PlayMode
         [TearDown]
         public void TearDown() { Time.captureFramerate = 0; GameSession.NextRunSeed = 0; }
 
+        private const float ArrivingHp = 10f;
+
         private IEnumerator Enter(string character)
         {
             Time.captureFramerate = 30;
@@ -29,7 +31,7 @@ namespace TFC.Tests.PlayMode
             GameSession.NextRunSeed = 5;
             GameSession.StartRun();
             while (GameSession.State.Run.Floor < 13) { GameSession.State.Run.DefeatBoss(); Assert.IsTrue(GameSession.Descend()); }
-            GameSession.PlayerHp = 3f;
+            GameSession.PlayerHp = ArrivingHp;
             yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
             dg = Object.FindAnyObjectByType<DungeonBootstrap>();
             while (!dg.Built) yield return null;
@@ -47,7 +49,7 @@ namespace TFC.Tests.PlayMode
         public IEnumerator TheWholeFight_GoesThroughAllFivePhases([Values("knight", "mage")] string character)
         {
             yield return Enter(character);
-            Assert.AreEqual(GameSession.Stats.MaxHp, GameSession.PlayerHp, 1e-3f, "prsten má před posledním bojem zahojit rány");
+            Assert.AreEqual(ArrivingHp, GameSession.PlayerHp, 1e-3f, "prsten léčí hned po smrti učitele, příchod už neléčí");
             dg.Player.Invulnerable = true;
             yield return Until(() => lord.HasEngaged, 5f, "boj nezačal");
             var expected = new[] { EnemyBehavior.Boss, EnemyBehavior.BoneKnight, GameSession.Character.Teacher.Behavior };
@@ -71,9 +73,11 @@ namespace TFC.Tests.PlayMode
             yield return Until(() => lord.IsLastPhase, 2f, "aréna se nerozlomila");
             for (int k = 0; k < 30 * 22; k++) yield return null; // přesuny mostů i skoky
             Assert.IsTrue(ThroneIslands.Chasm().Any(c => ArenaGround.Current.At(ArenaGround.Current.CenterOf(c)) == GroundCell.Open));
+            GameSession.PlayerHp = 1f;
             body.TakeDamage(10000f, Vector2.zero);
             yield return null; yield return null;
             Assert.IsTrue(body == null);
+            Assert.AreEqual(1f + GameSession.Stats.MaxHp * GameSession.Difficulty.RingHeal, GameSession.PlayerHp, 0.05f, "prsten má po smrti bosse hned zahojit svou část");
             Assert.IsTrue(dg.WayUp.enabledForUse, "cesta domů se neotevřela");
             Assert.AreEqual(0, DangerZone.All.Count);
             Assert.AreEqual(0, RisenRock.All.Count);

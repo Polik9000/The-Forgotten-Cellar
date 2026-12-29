@@ -77,6 +77,8 @@ namespace TFC.Game
         [Header("Nápřah (bossové a nepřátelé krypt), pavučiny, vajíčka a malí pavouci")]
         [Tooltip("Nápřah útoku (s): nepřítel se zbarví a udeří nebo vystřelí až po něm, hráč může uhnout.")]
         [SerializeField] private float attackWindup;
+        [Tooltip("Krátký nápřah ke kousnutí u těch, kdo útočí dotykem (s).")]
+        [SerializeField] private float contactWindup = 0.3f;
         [SerializeField] private int maxWebZones;
         [SerializeField] private float webZoneRadius;
         [Tooltip("Pavouk, který se líhne z vajíčka bosse.")]
@@ -85,6 +87,34 @@ namespace TFC.Game
         [SerializeField] private Sprite eggCrackingSprite;
         [Tooltip("Posledních N sekund před vylíhnutím má vajíčko prasklý sprite.")]
         [SerializeField] private float eggCrackTime = 2f;
+
+        [Header("Matka pavouků: skok, vztek pod půlkou životů a přitažení")]
+        [Tooltip("Odpočinek mezi skoky (s) v klidu a rozzuřená. Dopad: Zone Radius a Zone Damage, omráčení po něm Stun Time.")]
+        [SerializeField] private float leapRest = 6.5f;
+        [SerializeField] private float leapRestRage = 3.5f;
+        [Tooltip("Přikrčení a let (s): po tuhle dobu je vidět kruh a dá se utéct.")]
+        [SerializeField] private float leapCrouch = 0.95f;
+        [SerializeField] private float leapAir = 0.45f;
+        [Tooltip("Na hráče dál než tohle (dlaždice) skočí, jinak vyskočí na místě.")]
+        [SerializeField] private float leapAtDistance = 3.6f;
+        [Tooltip("Rozzuřená: násobič rychlosti chůze a kladení vajíček.")]
+        [SerializeField] private float rageSpeed = 1.35f;
+        [SerializeField] private float rageEggs = 1.6f;
+        [Tooltip("Pavučinový provaz: pauza mezi hody (s), míření (s) a síla vůči obyčejné ráně.")]
+        [SerializeField] private float ropeRest = 11f;
+        [SerializeField] private float ropeDelay = 0.9f;
+        [SerializeField] private float ropeDamage = 0.5f;
+
+        public float LeapRest => leapRest;
+        public float LeapRestRage => leapRestRage;
+        public float LeapCrouch => leapCrouch;
+        public float LeapAir => leapAir;
+        public float LeapAtDistance => leapAtDistance;
+        public float RageSpeed => rageSpeed;
+        public float RageEggs => rageEggs;
+        public float RopeRest => ropeRest;
+        public float RopeDelay => ropeDelay;
+        public float RopeDamage => ropeDamage;
 
         [Header("Kostlivec voják: štít")]
         [SerializeField] private float shieldHp;
@@ -219,6 +249,7 @@ namespace TFC.Game
         public float EggHatchTime => eggHatchTime;
         public int MaxEggs => maxEggs;
         public float AttackWindup => attackWindup;
+        public float ContactWindup => contactWindup;
         public int MaxWebZones => maxWebZones;
         public float WebZoneRadius => webZoneRadius;
         public EnemyDefinition Spiderling => spiderling;

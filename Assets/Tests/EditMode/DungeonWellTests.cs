@@ -12,6 +12,15 @@ namespace TFC.Tests
             AssetDatabase.LoadAssetAtPath<FloorConfig>("Assets/Data/Floors/" + f + ".asset");
 
         [Test]
+        public void TakenFromTheWell_CountsTwoOfTheSameItemSeparately()
+        {
+            var bread = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/Data/Items/Bread.asset");
+            var before = new IItem[] { bread, bread };
+            Assert.AreEqual(2, WellSend.Taken(before, new IItem[0]).Count);
+            Assert.AreEqual(1, WellSend.Taken(before, new IItem[] { bread }).Count);
+        }
+
+        [Test]
         public void Generator_PlacesWellOnlyOnConfiguredFloors_ThousandSeeds()
         {
             foreach (var f in new[] { "Floor1", "Floor2", "Floor3", "FloorBoss" })
@@ -37,10 +46,10 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void DefaultConfig_WellOnFloor2Only()
+        public void DefaultConfig_WellOnFloors2And3()
         {
             var withWell = new[] { "Floor1", "Floor2", "Floor3", "FloorBoss" }.Where(f => Floor(f).HasWell).ToArray();
-            CollectionAssert.AreEqual(new[] { "Floor2" }, withWell);
+            CollectionAssert.AreEqual(new[] { "Floor2", "Floor3" }, withWell);
         }
 
         [Test]
@@ -63,7 +72,7 @@ namespace TFC.Tests
             s.Inventory.TryAdd(TestState.Item("PantsOfStealth"));
             Assert.AreEqual(WellSendResult.Ok, WellSend.TrySend(s, SlotRef.Backpack(0)));
             Assert.AreEqual(WellSendResult.AlreadyUsedThisRun, WellSend.TrySend(s, SlotRef.Backpack(1)));
-            Assert.AreEqual("cap_of_stealth", s.WellItem.Id);
+            Assert.AreEqual("cap_of_stealth", s.WellItems[0].Id);
             Assert.AreEqual("pants_of_stealth", s.Inventory.Get(SlotRef.Backpack(1)).Id, "druhý předmět zůstává u hráče");
         }
 
@@ -86,18 +95,18 @@ namespace TFC.Tests
             Assert.AreEqual(WellSendResult.NotOnRun, WellSend.TrySend(s, SlotRef.Backpack(0)));
             RunFlow.StartRun(s, 1);
             Assert.AreEqual(WellSendResult.EmptySlot, WellSend.TrySend(s, SlotRef.Backpack(5)));
-            Assert.IsFalse(s.WellUsedThisRun, "neúspěšné poslání nespotřebuje limit");
+            Assert.AreEqual(0, s.WellSentThisRun, "neúspěšné poslání nespotřebuje limit");
         }
 
         [Test]
         public void OccupiedWell_RejectsNewItem()
         {
             var s = TestState.New();
-            s.WellItem = FakeItem.Of("old");
+            s.WellItems.Add(FakeItem.Of("old"));
             RunFlow.StartRun(s, 1);
             s.Inventory.TryAdd(FakeItem.Of("new"));
             Assert.AreEqual(WellSendResult.WellOccupied, WellSend.TrySend(s, SlotRef.Backpack(0)));
-            Assert.AreEqual("old", s.WellItem.Id);
+            Assert.AreEqual("old", s.WellItems[0].Id);
         }
 
         [Test]
@@ -112,7 +121,7 @@ namespace TFC.Tests
             Assert.AreEqual(0, s.Inventory.Count, "rusk z kobky zmizel");
             Assert.AreEqual(TradeResult.Ok, VillageWell.TryCollect(s));
             Assert.AreEqual("legendary", s.Inventory.HeldWeapon.Id, "zbraň ze studny jde rovnou do ruky");
-            Assert.IsNull(s.WellItem);
+            Assert.IsEmpty(s.WellItems);
         }
 
         [Test]

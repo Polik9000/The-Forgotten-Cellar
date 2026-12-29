@@ -111,11 +111,11 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void Well_IsConfiguredOnFloor2Only()
+        public void Well_IsConfiguredOnTheSecondAndThirdCellarFloor()
         {
             Assert.IsFalse(Load("Floor1").HasWell);
             Assert.IsTrue(Load("Floor2").HasWell);
-            Assert.IsFalse(Load("Floor3").HasWell);
+            Assert.IsTrue(Load("Floor3").HasWell);
             Assert.IsFalse(Load("FloorBoss").HasWell);
         }
 

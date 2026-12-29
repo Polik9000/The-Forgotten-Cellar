@@ -14,7 +14,8 @@ namespace TFC.Core
         {
             if (state.IsOnRun) throw new InvalidOperationException("Výprava už běží.");
             state.Run = new RunState(seed, plan);
-            state.WellUsedThisRun = false;
+            state.WellSentThisRun = 0;
+            state.Log.Runs++;
             return state.Run;
         }
 
@@ -25,7 +26,8 @@ namespace TFC.Core
         {
             if (!state.IsOnRun) throw new InvalidOperationException("Hráč není na výpravě.");
             state.Run = null;
-            state.WellUsedThisRun = false;
+            state.Preps.Clear();
+            state.WellSentThisRun = 0;
             hunger?.Refill();
         }
 
@@ -38,7 +40,8 @@ namespace TFC.Core
         {
             var lost = state.Inventory.RemoveWhere(i => i.Origin == ItemOrigin.Dungeon);
             state.Run = null;
-            state.WellUsedThisRun = false;
+            state.Preps.Clear();
+            state.WellSentThisRun = 0;
             hunger?.Refill();
             return lost;
         }

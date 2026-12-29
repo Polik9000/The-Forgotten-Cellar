@@ -12,7 +12,9 @@ namespace TFC.Game
         public string[] gear = new string[0];
         public string[] hotbar = new string[0];
         public int selectedHotbar = 1;
+        /// <summary>Starší save se studnou na jednu věc; nový zapisuje <see cref="wellItems"/>.</summary>
         public string wellItem = "";
+        public string[] wellItems = new string[0];
         public int meleeLevel = 1;
         public double meleeXp;
         public int defenseLevel = 1;
@@ -32,6 +34,12 @@ namespace TFC.Game
         public string[] abilitySlots = new string[0];
         /// <summary>Jméno obtížnosti; starší save ji nemá, platí Medium.</summary>
         public string difficulty = "";
+        /// <summary>Platná čísla obtížnosti jako kód TFC1 (TuningCode); "" = podle předvolby.</summary>
+        public string tuning = "";
+        public int runs;
+        public double playSeconds;
+        public TFC.Core.BossRecord[] bossKills = new TFC.Core.BossRecord[0];
+        public TFC.Core.DeathRecord[] deaths = new TFC.Core.DeathRecord[0];
         /// <summary>Vesnice: stupně oprav (pořadí Repair), materiál, úložiště, podezření.</summary>
         public int[] repairs = new int[0];
         public int material;
@@ -42,6 +50,9 @@ namespace TFC.Game
         public bool caughtThisVisit;
         public int stolenThisVisit, soldThisVisit;
         public bool giftThisVisit;
+        /// <summary>Přípravy na výpravu (jména RunPrep) a runa na prodej (jméno RuneKind). Starší save je nemá.</summary>
+        public string[] preps = new string[0];
+        public string runeOffer = "";
         /// <summary>Příběh: nalezené deníky, vyslechnuté věty, nejhlubší patro, konec.</summary>
         public string[] diaries = new string[0];
         public string[] heard = new string[0];
@@ -51,15 +62,24 @@ namespace TFC.Game
         public bool introSeen;
         /// <summary>Id postavy. Starší save ho nemá (""), tehdy byl jen zloděj.</summary>
         public string character = "";
-        /// <summary>Hra se uložila během výpravy (po dalším spuštění se vyhodnotí jako smrt).</summary>
+        /// <summary>Hra se uložila během výpravy. Bez `suspended` (starší save) se po načtení počítá jako smrt.</summary>
         public bool inRun;
-        /// <summary>Výprava odložená na začátku patra: po načtení pokračuje, místo aby se počítala jako smrt.</summary>
+        /// <summary>Save nese stav výpravy, takže po načtení pokračuje.</summary>
         public bool suspended;
         public int runSeed;
         public int runFloor;
+        /// <summary>Krok útěku (0 = neutíká); runFloor je pak patro, kde se hráč otočil.</summary>
+        public int escapeStep;
         public float runHp;
         public float runHunger;
+        /// <summary>Mana; −1 = starší save, bude plná.</summary>
+        public float runMana = -1f;
+        /// <summary>Patro je rozehrané a jeho stav je ve `floor`; jinak se začne u schodů.</summary>
+        public bool midFloor;
+        public TFC.Core.FloorProgress floor = new TFC.Core.FloorProgress();
+        /// <summary>Starší save; nový zapisuje <see cref="wellSent"/>.</summary>
         public bool wellUsed;
+        public int wellSent;
         public string[] gearFound = new string[0];
     }
 }

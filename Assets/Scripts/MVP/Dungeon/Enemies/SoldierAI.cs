@@ -23,8 +23,9 @@ namespace TFC.Game
         public float Facing => guard.Facing;
         public bool IsSwinging => swing != null && swing.Phase == BossAttackPhase.Windup;
         public override bool IsWindingUp => IsSwinging;
+        public override float WindupProgress => swing != null ? swing.WindupProgress : 0f;
+        public override bool Interrupt() => swing.Cancel();
         public override bool Committed => IsSwinging;
-        public override bool OwnsColor => IsSwinging;
 
         private static float Angle(Vector2 v) => Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
         private float ToPlayer => Angle(Body.DirToPlayer);
@@ -50,7 +51,6 @@ namespace TFC.Game
                 if (!Body.InReach || !Body.CanFollow) Body.Approach(dt, def.Speed);
             }
             if (swing.Tick(dt, CanStrike) && CanStrike) Body.HurtPlayer();
-            if (IsSwinging) Body.Renderer.color = Color.Lerp(Color.white, EnemyController.WindupColor, swing.WindupProgress);
             shieldFlash -= dt;
             PlaceShield();
         }

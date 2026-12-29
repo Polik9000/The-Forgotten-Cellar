@@ -91,11 +91,18 @@ namespace TFC.Game
             dirty = true;
             panel.SetActive(true);
             GameSession.UiOpen = true;
+            if (!paused && !storage) { resumeScale = Time.timeScale; Time.timeScale = 0f; paused = true; }
             SlotDrops.ActiveChest = this;
         }
 
+        /// <summary>Otevřená truhla v kobce hru zastaví jako pauza; batoh ne.</summary>
+        private bool paused;
+        private float resumeScale = 1f;
+        private void Resume() { if (paused) Time.timeScale = resumeScale; paused = false; }
+
         public void Close()
         {
+            Resume();
             panel.SetActive(false);
             hovered = null;
             UiSlot.CancelDrag();
@@ -106,6 +113,7 @@ namespace TFC.Game
 
         private void OnDestroy()
         {
+            Resume();
             if (subscribedInv != null) subscribedInv.Changed -= MarkDirty;
             if (SlotDrops.ActiveChest == this) SlotDrops.ActiveChest = null;
         }
@@ -133,6 +141,7 @@ namespace TFC.Game
         {
             var item = hovered != null ? hovered.Item : null;
             title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item))
+                : UiInput.Touch ? (isStorage ? Loc.T("Storage: tap an item to move it, or drag it.") : Loc.T("Chest: tap an item to move it, or drag it."))
                 : isStorage ? Loc.T("Storage: click an item to move it, or drag it.  E / F / Esc: close")
                 : Loc.T("Chest: click an item to move it, or drag it.  E / F / Esc: close");
         }
@@ -196,7 +205,7 @@ namespace TFC.Game
         private void Update()
         {
             if (!IsOpen) return;
-            if (Time.frameCount != openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
+            if (Time.frameCount != openedFrame && (UiInput.Back || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Tab))) { Close(); return; }
             EnsureSubscribed();
             if (!dirty) return;
             dirty = false;

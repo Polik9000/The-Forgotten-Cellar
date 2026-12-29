@@ -1,4 +1,4 @@
-// Generátor placeholder pixel artu pro MVP (The Forgotten Cellar 2).
+// Generátor placeholder pixel artu pro MVP (The Forgotten Cellar).
 // Spuštění z kořene repa:  node tools/art/pixelart.js
 // Výstup: PNG do Assets/Textury/... (názvy a složky podle docs/art-brief.md), tools/art/manifest.json
 // a kontaktní listy v tools/art/preview/. Existující PNG, která generátor nevytvořil, se NIKDY nepřepisují.
@@ -711,9 +711,13 @@ function dirt(c, x, y, w, h) {
   for (let i = 0; i < h; i++) for (const e of [x, x + w - 1]) if (rnd() < 0.45) c.px(e, y + i, '#4B4A2C');
   return c;
 }
+/** Dlažba. Vzor je ukotvený k celému obrázku a barva kamene plyne z jeho místa, takže na sebe ulice navazují beze švu, ať se kreslí v jakémkoli pořadí. */
 function cobbles(c, x, y, w, h) {
-  c.rect(x, y, w, h, '#4A4438');
-  for (let r = 0; r * 6 < h; r++) for (let i = (r % 2) * -4; i < w; i += 8) { const a = Math.max(0, i), b = Math.min(w, i + 7); if (b > a) c.rect(x + a, y + r * 6, b - a, Math.min(5, h - r * 6), ['#6B6353', '#635B4C', '#726A59'][Math.floor(rnd() * 3)]); }
+  for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) {
+    const r = Math.floor(b / 6), shift = a + (r & 1) * 4, i = Math.floor(shift / 8);
+    const gap = b % 6 === 5 || shift % 8 === 7, k = Math.imul(i * 73856093 ^ r * 19349663, 2654435761) >>> 0;
+    c.px(a, b, gap ? '#4A4438' : ['#6B6353', '#635B4C', '#726A59'][(k >>> 16) % 3]);
+  }
   return c;
 }
 function tree(c, x, y) { c.ellipse(x, y + 1, 9, 4, '#27311E').rect(x - 1, y - 5, 3, 6, '#3A2A1A').ellipse(x, y - 12, 8, 8, '#1E2D1C').ellipse(x - 1, y - 13, 7, 7, '#2A3D25').ellipse(x - 3, y - 16, 3, 3, '#3A5230'); return c; }
@@ -743,7 +747,7 @@ add(VIL + 'VillageBackground.png', (() => {
   street(0, 40, 1.9, 4.8); street(0, 40, 9.4, 12.6); street(0, 40, 16.3, 19.4); street(16.9, 23.1, 0, 19.4); street(11.4, 28.6, 9.4, 19.4);
   // náměstí: světlejší kruhová dlažba kolem kašny
   for (let r = 46; r > 0; r -= 6) for (let a = 0; a < r * 1.3; a++) { const g = a / (r * 1.3) * Math.PI * 2; c.rect(300 + Math.cos(g) * r * 1.25, Y(13.7) + Math.sin(g) * r * 0.8, 4, 3, ['#7D7462', '#756C5B', '#857B68'][Math.floor(rnd() * 3)]); }
-  for (const y of [1.9, 9.4]) for (let x = 0; x < W; x += 9) if (Math.abs(x - 300) > 50 && (y < 5 || Math.abs(x - 300) > 130)) c.rect(x, Y(y), 8, 2, '#8A8170'); // obrubník
+  for (const y of [1.9, 9.4]) for (let x = 0; x < W; x += 9) if (Math.abs(x - 300) > 50) c.rect(x, Y(y), 8, 2, '#8A8170'); // obrubník
   for (let k = 0; k < 90; k++) { const x = Math.floor(rnd() * W), y = [Y(3), Y(11), Y(17.6)][k % 3] + Math.floor(rnd() * 30) - 15; c.px(x, y, '#56683A').px(x + 1, y, '#4B5C34'); }
   for (let x = 6; x < W; x += 15) tree(c, x, 22 + (x % 4) * 4);
   for (let x = 6; x < W; x += 16) if (Math.abs(x - 300) > 56) tree(c, x, H - 3 + (x % 3));
@@ -790,7 +794,7 @@ add(VIL + 'HomeHouse.png', house({ w: 75, wall: 50, roof: 27, gable: true, color
   c.line(x + 53, y + 13, x + 68, y + 20, '#8A6A42', 2).line(x + 53, y + 20, x + 68, y + 12, '#7A5C38', 2);
   c.rect(x + 26, y + 32, 14, 4, '#7F6C48').rect(x + 60, y + 34, 11, 4, '#4E4026').rect(x + 34, y - 14, 9, 8, '#1D1A22').rect(x + 38, y - 14, 1, 8, '#574829');
   for (const [a, b] of [[44, 44], [47, 40], [49, 45], [71, 42], [73, 38]]) c.rect(x + a, y + b, 1, 47 - b, '#56683A'); } }));
-add(VIL + 'House_Tracker.png', house({ w: 62, wall: 34, roof: 30, color: '#5A4630', line: '#463622', roofColor: '#2F3A26', roofLight: '#435238', door: 24, windows: [6, 44], extra: (c, x, y) => c.line(x + 28, y - 4, x + 24, y - 9, 'c').line(x + 32, y - 4, x + 36, y - 9, 'c') }));
+add(VIL + 'House_Tracker.png', house({ w: 62, wall: 34, roof: 30, color: '#5A4630', line: '#463622', roofColor: '#2F3A26', roofLight: '#435238', door: 24, windows: [6, 44], extra: (c, x, y) => c.line(x + 28, y - 11, x + 24, y - 16, 'c').line(x + 32, y - 11, x + 36, y - 16, 'c') }));
 add(VIL + 'House_Knight.png', beside(house({ w: 54, wall: 34, roof: 30, stone: true, color: '#7C7568', line: '#676055', roofColor: '#6E2430', roofLight: '#8A3440', door: 21, windows: [4, 38] }),
   (() => { const c = new Cv(18, 30); c.rect(8, 12, 2, 17, 'B').rect(1, 13, 16, 2, 'B').ellipse(9, 6, 3, 3, 'C').rect(5, 11, 8, 11, 'C').rect(5, 16, 8, 1, 'h'); return c.outline('k'); })(), 1));
 add(VIL + 'House_Archer.png', beside(house({ w: 54, wall: 34, roof: 30, color: '#7A5630', line: '#624423', roofColor: '#8A5A2B', roofLight: '#A8713A', door: 21, windows: [4, 38] }),
@@ -831,6 +835,14 @@ prop('Tree', 40, 50, c => { c.rect(17, 30, 6, 17, '#5A4228').rect(17, 30, 2, 17,
 prop('Flowers', 26, 13, c => { c.rect(1, 6, 24, 6, '#8A8170').rect(2, 7, 22, 4, '#5A4630'); ['#C86A5A', '#D9B84A', '#CFC8E0', '#C86A5A', '#D9B84A'].forEach((k, i) => c.rect(3 + i * 4, 4, 2, 4, '#56683A').rect(2 + i * 4, 2, 4, 3, k)); });
 prop('Smoke', 9, 9, c => c.ellipse(4, 4, 3, 3, '#B8B0A8')); add(VIL + 'Town_Smoke.png', (() => { const c = new Cv(9, 9); c.ellipse(4, 4, 4, 4, '#B8B0A8', 90).ellipse(4, 4, 2, 2, '#CFC8C0', 140); return c; })());
 prop('Bubble', 17, 12, c => { c.rect(1, 1, 14, 7, '#F2EAD0').rect(4, 8, 3, 2, '#F2EAD0'); for (const x of [4, 7, 10]) c.rect(x, 4, 2, 2, '#4A4438'); });
+
+// Tlačítka na displeji telefonu
+const touch = (n, draw) => add(UI + 'Touch_' + n + '.png', (() => { const c = new Cv(15, 15); draw(c); return c.outline('k'); })());
+touch('Use', c => c.rect(4, 6, 8, 7, 's').rect(4, 2, 2, 5, 's').rect(6, 1, 2, 6, 's').rect(8, 2, 2, 5, 's').rect(10, 3, 2, 4, 's').rect(2, 7, 2, 4, 's').rect(4, 11, 8, 2, 'S'));
+touch('Pause', c => c.rect(3, 2, 3, 11, '#FFFFFF').rect(9, 2, 3, 11, '#FFFFFF'));
+touch('Close', c => c.line(3, 3, 11, 11, '#FFFFFF', 2).line(11, 3, 3, 11, '#FFFFFF', 2));
+touch('Map', c => c.rect(1, 3, 13, 9, '#E8DDB0').rect(5, 3, 1, 9, '#C9B27A').rect(9, 3, 1, 9, '#C9B27A').line(3, 9, 7, 6, '#A03A20').line(7, 6, 11, 8, '#A03A20'));
+touch('Abilities', c => c.poly([[7, 0], [9, 5], [14, 5], [10, 9], [12, 14], [7, 11], [2, 14], [4, 9], [0, 5], [5, 5]], '#E8C23A'));
 
 // Obyvatelé, kteří jen tak chodí po městě.
 const skirt = (c, k, d) => { c.rect(5, 17, 13, 8, k).rect(5, 23, 13, 2, d); };
@@ -947,6 +959,15 @@ add(ENEMY + 'SkeletonShield.png', (() => { // štít shora, vypouklý doprava (0
   c.px(3, 7, '3').px(5, 7, '3');
   return c.outline('k');
 })());
+// Štít hráče při bloku, zepředu: celý, nalomený, skoro rozbitý.
+for (let crack = 0; crack < 3; crack++) add(MVP + 'PlayerShield' + crack + '.png', (() => {
+  const c = new Cv(13, 15);
+  c.poly([[1, 1], [12, 1], [12, 8], [10, 11], [6.5, 14], [3, 11], [1, 8]], 'n').rect(1, 1, 11, 1, 'W').rect(1, 1, 1, 7, 'W').rect(11, 1, 1, 7, 'u');
+  c.rect(4, 2, 1, 9, 'B').rect(8, 2, 1, 9, 'B').rect(2, 6, 9, 1, 'u').ellipse(6, 6, 1, 1, 'w').px(6, 6, 'y');
+  if (crack > 0) c.line(9, 1, 7, 4, 'k').line(7, 4, 9, 8, 'k').line(9, 8, 8, 10, 'k');
+  if (crack > 1) { c.line(2, 3, 4, 5, 'k').line(4, 5, 3, 9, 'k').line(5, 9, 7, 12, 'k'); c.clear(11, 1).clear(10, 1).clear(11, 2).clear(1, 8).clear(2, 9); }
+  return c.outline('k');
+})());
 add(ENEMY + 'Arrow.png', (() => { const c = new Cv(13, 5); c.rect(2, 2, 7, 1, 'h').rect(9, 1, 1, 3, 'W').rect(10, 2, 2, 1, 'W'); c.px(1, 1, 'c').px(1, 3, 'c').px(2, 1, 'c').px(2, 3, 'c'); return c.outline('k'); })());
 add(ENEMY + 'Bones.png', (() => {
   const c = new Cv(17, 11);
@@ -974,13 +995,16 @@ add(ENEMY + 'Ghost.png', (() => {
   return c.outline('#31474D');
 })());
 add(ENEMY + 'Gravedigger.png', (() => {
-  const c = new Cv(17, 26);
+  const c = new Cv(20, 26);
   c.ellipse(7, 7, 4, 4, 't').rect(3, 9, 9, 5, 't').rect(2, 13, 11, 9, 't').rect(3, 22, 9, 1, 'T'); // kápě a dlouhý kabát, shrbený
   c.rect(2, 14, 2, 8, 'T').rect(11, 12, 2, 10, 'T').rect(7, 14, 1, 8, 'T'); // záhyby
   c.rect(4, 6, 5, 4, 'k').px(5, 7, '9').px(7, 7, '9'); // tvář ve tmě, zelené oči
   c.rect(3, 17, 9, 1, 'B').px(6, 17, 'Y'); // opasek
   c.rect(4, 23, 3, 2, 'B').rect(8, 23, 3, 2, 'B'); // boty
-  c.rect(14, 6, 1, 17, 'b').rect(13, 1, 3, 5, 'u').px(14, 0, 'u').rect(13, 1, 1, 4, 'w').rect(12, 14, 3, 1, 's'); // lopata a ruka
+  // lopata v ruce, listem nahoru: široký list se špičkou a ohnutými rameny, dlouhá násada a příčka na konci
+  c.rect(15, 9, 1, 12, 'b').rect(13, 22, 5, 1, 'b').rect(15, 21, 1, 1, 'b');
+  c.rect(12, 3, 7, 5, 'u').rect(13, 2, 5, 1, 'u').rect(14, 1, 3, 1, 'u').px(15, 0, 'u').rect(12, 3, 1, 4, 'w').px(13, 2, 'w').px(14, 1, 'w').rect(15, 3, 1, 5, 'U').rect(12, 8, 7, 1, 'U');
+  c.rect(12, 14, 4, 1, 's'); // ruka
   return c.outline('k');
 })());
 // Mimik = Tobiasova otevřená truhla se zuby, jazykem a očima. Zavřený vypadá přesně jako jeho truhla (Truhla_Zavrena.png).

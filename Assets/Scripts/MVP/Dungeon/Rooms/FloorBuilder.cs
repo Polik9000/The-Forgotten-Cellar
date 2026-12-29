@@ -19,12 +19,15 @@ namespace TFC.Game
         public Rect Interior { get; }
         /// <summary>Kde se tu smí pohybovat nepřátelé (celá místnost bez překážek).</summary>
         public RoomArea Area { get; }
+        /// <summary>Totéž pro toho, kdo létá: studna mu nepřekáží.</summary>
+        public RoomArea Air { get; }
         public PolygonCollider2D PatrolArea => Template.patrolArea;
 
         public RoomInstance(int id, RoomNode node, RoomTemplate template, Vector2 origin)
         {
             Id = id; Node = node; Template = template; Origin = origin;
             Area = RoomArea.Of(template, origin);
+            Air = RoomArea.Of(template, origin);
             var pa = template.patrolArea;
             if (pa != null && pa.points.Length > 0)
             {
@@ -63,12 +66,21 @@ namespace TFC.Game
         public Dictionary<int, RoomInstance> Rooms { get; } = new Dictionary<int, RoomInstance>();
         /// <summary>Průchozí světové buňky: podlaha šablon bez překážek (vč. schodů a použitých dveří) + chodby.</summary>
         public HashSet<Vector2Int> Passable { get; } = new HashSet<Vector2Int>();
+        /// <summary>Dlaždice, na kterých stojí něco pevného (studna). V Passable zůstávají, aby se rozmístění pastí a nepřátel nezměnilo.</summary>
+        public HashSet<Vector2Int> Solid { get; } = new HashSet<Vector2Int>();
         public Transform Root { get; set; }
         public Tilemap Corridors { get; set; }
         public Tilemap Walls { get; set; }
 
         public static Vector2Int CellOf(Vector2 worldPos) => new Vector2Int(Mathf.FloorToInt(worldPos.x), Mathf.FloorToInt(worldPos.y));
         public bool IsPassable(Vector2 worldPos) => Passable.Contains(CellOf(worldPos));
+
+        /// <summary>Může tu stát hráč? Na rozdíl od <see cref="IsPassable"/> i na okrajové řadě dlaždic podél zdi.</summary>
+        public bool CanStand(Vector2 worldPos)
+        {
+            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (IsPassable(worldPos + new Vector2(dx, dy))) return true;
+            return false;
+        }
 
         /// <summary>Otisk postaveného patra (dlaždice podlahy a chodeb), pro porovnání v testech.</summary>
         public string Signature()
@@ -89,7 +101,7 @@ namespace TFC.Game
     {
         private static readonly Doors[] Dirs = { Doors.North, Doors.East, Doors.South, Doors.West };
 
-        public static BuiltFloor Build(FloorLayout layout, RoomSet set, Transform parent)
+        public static BuiltFloor Build(FloorLayout layout, RoomSet set, Transform parent, bool escape = false)
         {
             var built = NewFloor(parent);
             var footprint = new HashSet<Vector2Int>();
@@ -107,9 +119,9 @@ namespace TFC.Game
                 foreach (var dir in Dirs)
                     if (layout.Neighbor(room, dir) == null)
                         inst.floor.SetTile(Cell3(inst.DoorCell(dir)), set.tiles[RoomTiles.EdgeTile(dir)]);
-                // schody: cesta nahoru ve startu, schody dolů v cílové místnosti
-                if (room.IsStart) foreach (var c in ri.AnchorCells(RoomAnchorKind.WayUp)) inst.floor.SetTile(Cell3(c), set.tiles[TileIdx.StairsUp]);
-                if (room.HasStairsDown) foreach (var c in ri.AnchorCells(RoomAnchorKind.StairsDown)) inst.floor.SetTile(Cell3(c), set.tiles[TileIdx.StairsDown]);
+                // schody: cesta nahoru ve startu, schody dolů v cílové místnosti; při útěku je v cílové místnosti cesta nahoru a jinde nic
+                if (room.IsStart && !escape) foreach (var c in ri.AnchorCells(RoomAnchorKind.WayUp)) inst.floor.SetTile(Cell3(c), set.tiles[TileIdx.StairsUp]);
+                if (room.HasStairsDown) foreach (var c in ri.AnchorCells(RoomAnchorKind.StairsDown)) inst.floor.SetTile(Cell3(c), set.tiles[escape ? TileIdx.StairsUp : TileIdx.StairsDown]);
 
                 var o = new Vector2Int(Mathf.RoundToInt(origin.x), Mathf.RoundToInt(origin.y));
                 RegisterRoomCells(built, footprint, inst, o, layout, room);

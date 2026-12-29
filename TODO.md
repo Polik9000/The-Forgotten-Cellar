@@ -1,4 +1,4 @@
-# TODO: MVP The Forgotten Cellar 2
+# TODO: MVP The Forgotten Cellar
 
 Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabulka B2, čísla B3). Časový limit MVP je 6 týdnů.
 
@@ -26,7 +26,7 @@ Zdroj pravdy je [`docs/koncept-a-mvp.md`](docs/koncept-a-mvp.md), část B (tabu
 | Prodej vesnické výbavy | nejde, obchodník ho odmítne |
 | Prodej jídla z kobky | 1 mince (23. 12. 2026) |
 | XP pro Obranu | za zásahy, které hráč dostane |
-| Odchod ze hry během výpravy | počítá se jako smrt. Výjimka od 23. 12. 2026: „Uložit a odejít“ na začátku patra, pokračovat jde jen jednou |
+| Odchod ze hry během výpravy | od 24. 12. 2026 se uloží rozehrané patro (pozice, nepřátelé, truhly, věci na zemi, padlý boss) a Pokračovat vede přesně tam. Dřív se odchod počítal jako smrt |
 
 ## Rozpory současného kódu s B3
 
@@ -520,15 +520,67 @@ Větev `feature/plna-hra`. Fáze jdou po sobě. Každá končí zelenými testy,
 - [x] Komiksové intro, deníky, rozhovory se specialisty, konec. *(hotovo 23. 12. 2026)*
 
 ## 32. Zvuky a závěrečné vyvážení
-- [ ] Zvuky ze skriptu. Každá třída na Medium dohraje bez grindu, stát u bosse nestačí.
+- [x] Zvuky ze skriptu. Každá třída na Medium dohraje bez grindu, stát u bosse nestačí. *(24. 12. 2026, měřeno botem: `docs/balance-bot-2026-12-24.md`; obtížnost pro člověka vyzkouší uživatel)*
 
 ## 33. Opravdová vesnice `[A7]`
 - [x] Dvorek podle náčrtu (cesta, plot, pěšina, studna, barák), vnitřek baráku se vstupem do sklepa a vesnice s domy a cedulemi. *(hotovo 23. 12. 2026, `VillageWalkTests` celou cestu projde)*
 
+## 34. Těžší hra (issue #9) `[A2, A4, A5, A7, B3]`
+- [x] Tři obtížnosti po třech variantách, vlastní nastavení a kód k poslání; útěk nahoru místo návratu jedním krokem; studna na více patrech; zbraně u specialistů; útok i se štítem.
+- [x] Čísla podle měření botem: Lehká 6–8 výprav, Střední 12–15, Těžká 20 a víc. *(27. 12. 2026, `docs/balance-bot-2026-12-27.md`)*
+- [ ] Konečná čísla podle ručního hraní (kód z okna ladění).
+
+## 35. Opravy po hraní 0.3.0 `[A2, A5, A6, A7, A8, B3]`
+Zdroj: Tobiasovo hraní a rozhovor 27. 12. 2026. Rozehraná výprava ze starší verze musí jít dohrát (nová náhoda jen z vlastního generátoru).
+
+**Chyby**
+- [x] Rány nejdou přes zeď ani sloup (nepřátelé i hráč, výjimka duch); boss za sloupem nezůstane stát.
+- [x] Lučištník a pavouk se necukají doleva a doprava (nejdřív zopakovat testem).
+- [x] Zaměřovač je na počítači vidět vždycky, i s Těžkým úderem na tlačítku.
+- [x] Studna: spodek pevný, vršek zprůhlední, když za ním někdo je; netopýr se kreslí nahoře.
+- [x] Materiál se ukazuje jen u oprav.
+- [x] Runotepec: bez runy nejde vybrat věc, kromě té, ve které runa už je.
+
+**Souboje**
+- [x] Animace útoku u všech nepřátel i hráčů, červené nápřahy pryč; krátký nápřah i u krysy, netopýra, pavouka, ropuchy, slizu a hrobníka.
+- [x] Matka pavouků: skok s kruhem kolem dopadu, omráčení po dopadu, pod půlkou životů častěji, nikdy dva skoky za sebou, méně životů; nový útok od 7./5./3. výpravy.
+- [x] Blok: výdrž, rozbití a dobití, praskání je vidět; vylepšený (rytíř u učitele) se nerozbije. Štít je vidět před postavou.
+- [x] Těžký úder: minutí = zakymácení, zásah o něco silnější, zásah do nápřahu přeruší a omráčí.
+- [x] Q (druhá schopnost) pro všechny třídy, i na telefonu; Druhé kouzlo dostane nový účinek.
+- [x] Úskok zloděje se u zvednutí stropu vylepší.
+- [x] Rány zezadu: do nepřítele, který neví nebo spí, 2×, dýkou 3×; hráč do zad 1,25× (ne při automatickém míření).
+- [x] Spící nepřátelé, Tichý krok kolem nich projde.
+- [x] Pavučina zpomalí i útok, dýka z ní vyseká.
+- [x] Nepřátelé a pasti se zraní navzájem.
+- [x] Ropucha občas s pastí v dráze jazyka.
+- [x] Urna Kostěného rytíře je do prvního pádu zapečetěná; jeho rozběh projde i štítem.
+- [x] Propadlo obranu nepočítá, je vidět, kolik ubralo.
+- [x] Krvácení je červené a oddělené od jedu.
+- [x] Dobíjení úderu na slotu se zbraní.
+
+**Texty a okna**
+- [x] Chris a Jake v angličtině.
+- [x] Dovednosti: co přidává level, kde se zastaví a kdo strop zvedne.
+- [x] Schopnosti: přesná čísla a pasivní / aktivní, i u učitele.
+- [x] Léčení, Orientace, Regenerace, Protiútok, Úder štítem, Krvácení srozumitelně.
+- [x] Jak změnit schopnost na tlačítku; po naučení ji nabídnout.
+- [x] Krádež: „vyjde: 32 %“.
+- [x] Truhla zastaví hru.
+- [x] Hrobník: lopata jako lopata a je vidět, že oživuje.
+
+**Vesnice a vyvážení**
+- [x] Runotepec draze prodává nejslabší runy; specialisté prodávají něco ze svého (lepší šípy u lukostřelce).
+- [x] Truhly nedávají jídlo a lektvary, když jich má hráč dost.
+- [x] Útěk nahoru: schody dál, nepřátelé v cestě.
+- [x] Bot: nováček a zkušený (průměrný profil není); štít, střídání a Těžký úder; do logu životy bosse při smrti. Zkušenému trvá Střední průměrně 10,7 výpravy, pod cílem 12–15, rozhodne hraní.
+- [x] Uložená hra ze 0.3.0 jde načíst (test).
+- [x] Windows build a APK (vydání v0.4.1-alpha).
+- [x] Nakonec, když zbude čas: achievementy a easter eggy (14 úspěchů v pauze, jeden tajný).
+
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.
 - [ ] Zvuky a hudba.
-- [ ] Přepsat `README.md` na nový koncept.
+- [x] Přepsat `README.md` na nový koncept. *(24. 12. 2026)*
 
 ## Kontrola pokrytí B2
 

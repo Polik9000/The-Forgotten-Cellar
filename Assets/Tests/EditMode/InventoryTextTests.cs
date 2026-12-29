@@ -8,6 +8,10 @@ namespace TFC.Tests
     /// <summary>Texty panelů Compare a Stats v inventáři.</summary>
     public class InventoryTextTests
     {
+        /// <summary>Sílu kořisti nastavuje obtížnost a zůstává po jiných testech; tady se počítají čísla z assetů.</summary>
+        [SetUp]
+        public void FullLootPower() => LootScaling.Multiplier = 1f;
+
         [Test]
         public void ItemDetails_Weapon_ShowsDamageAndThatItSurvivesDeath() =>
             Assert.AreEqual("Weapon\nDamage 2\nHold it to hit\nKept if you die", HudText.ItemDetails(TestState.Item("Dagger")));
@@ -44,7 +48,7 @@ namespace TFC.Tests
             try
             {
                 var text = HudText.StatsColumn(new PlayerStats(20, s.Inventory, s.Skills), s.Skills);
-                Assert.AreEqual("Max HP 22\nDefense 0\nDamage 2.18\n\nMelee Lv 4\nXP 0.0/13.3\n\nDefense Lv 3\nXP 0.0/12.1"
+                Assert.AreEqual("Max HP 22\nDefense 0.2\nDamage 2.18\n\nMelee Lv 4\nXP 0.0/13.3\n\nDefense Lv 3\nXP 0.0/12.1"
                     + "\n\nWalking Lv 1\nXP 0.0/10.0\n\nLooting Lv 1\nXP 0.0/10.0\n\nRanged Lv 1\nXP 0.0/10.0\n\nMagic Lv 1\nXP 0.0/10.0", text);
             }
             finally { Thread.CurrentThread.CurrentCulture = before; }

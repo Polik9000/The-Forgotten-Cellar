@@ -22,6 +22,11 @@ namespace TFC.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static void Load()
         {
+            if (Application.isMobilePlatform)
+            {
+                Application.targetFrameRate = 60; // Android by jinak jel na 30
+                Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            }
             string saved = PlayerPrefs.GetString(LanguageKey, "");
             Loc.Set(saved == "cs" ? Language.Czech : saved == "en" ? Language.English
                 : DefaultLanguage(Application.systemLanguage, CultureInfo.CurrentCulture.Name));
@@ -53,6 +58,7 @@ namespace TFC.Game
         /// <summary>Celá obrazovka, nebo okno. V editoru to nedělá nic, tam velikost určuje okno Game.</summary>
         public static void SetFullscreen(bool fullscreen)
         {
+            if (Application.isMobilePlatform) return; // telefon má jen celou obrazovku
             int height = Display.main.systemHeight;
             if (fullscreen) { Screen.SetResolution(Display.main.systemWidth, height, FullScreenMode.FullScreenWindow); return; }
             height = height * 2 / 3; // okno na dvě třetiny výšky, 1280×720 na Full HD

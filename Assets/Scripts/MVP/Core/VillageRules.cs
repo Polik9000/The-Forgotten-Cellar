@@ -14,7 +14,9 @@ namespace TFC.Core
         public int Coins { get; }
         public int Material { get; }
         public float Effect { get; }
-        public RepairStep(int coins, int material, float effect) { Coins = coins; Material = material; Effect = effect; }
+        /// <summary>Jen u studny: kolik předmětů za výpravu vezme.</summary>
+        public int Items { get; }
+        public RepairStep(int coins, int material, float effect, int items = 1) { Coins = coins; Material = material; Effect = effect; Items = Math.Max(1, items); }
     }
 
     /// <summary>Čísla vesnice z assetu VillageConfig.</summary>
@@ -39,6 +41,27 @@ namespace TFC.Core
 
         // krádeže
         public float StealBase, StealPerLevel, StealPerCoin, StealRepeat, StealMax;
+
+        /// <summary>Kopie s cenami krát <paramref name="prices"/> a silou postele a dílny krát <paramref name="upgrades"/> (ladění).</summary>
+        public VillageRules Scaled(float prices, float upgrades)
+        {
+            var r = (VillageRules)MemberwiseClone();
+            r.MaterialPrice = DifficultyRules.Amount(MaterialPrice, prices);
+            r.DisenchantCommon = DifficultyRules.Amount(DisenchantCommon, prices);
+            r.DisenchantRare = DifficultyRules.Amount(DisenchantRare, prices);
+            r.PlainClothesPrice = DifficultyRules.Amount(PlainClothesPrice, prices);
+            r.BribePrice = DifficultyRules.Amount(BribePrice, prices);
+            r.GiftPrice = DifficultyRules.Amount(GiftPrice, prices);
+            r.Repairs = new RepairStep[Repairs.Length][];
+            for (int i = 0; i < Repairs.Length; i++)
+            {
+                // místa v truhle a nosnost studny se nemění, ať nezůstanou uvězněné věci
+                float power = i == (int)Repair.Bed || i == (int)Repair.Workshop ? upgrades : 1f;
+                r.Repairs[i] = Array.ConvertAll(Repairs[i], s => new RepairStep(DifficultyRules.Amount(s.Coins, prices), s.Material,
+                    i == (int)Repair.Bed ? (float)Math.Round(s.Effect * power, MidpointRounding.AwayFromZero) : s.Effect * power, s.Items)); // postel dává celé HP
+            }
+            return r;
+        }
     }
 
     /// <summary>Co hráč ve vesnici vybudoval a jak je nápadný. Ukládá se.</summary>
@@ -103,6 +126,14 @@ namespace TFC.Core
         }
 
         public float WellCapacity(GameState s) => Math.Max(Rules.WellBaseCapacity, Effect(s, Repair.Well));
+        /// <summary>Kolik předmětů za výpravu studna vezme (a kolik jich v ní smí čekat).</summary>
+        public int WellSlots(GameState s)
+        {
+            var steps = Rules.Repairs[(int)Repair.Well];
+            int level = Math.Min(s.Village.Level(Repair.Well), steps.Length);
+            return level == 0 ? 1 : steps[level - 1].Items;
+        }
+
         public int StorageSize(GameState s) => (int)Effect(s, Repair.Storage);
 
         public VillageResult TryRepair(GameState s, Repair r)
@@ -180,9 +211,9 @@ namespace TFC.Core
             float before = v.Suspicion;
             v.AddSuspicion(-Rules.EventRelief);
             if (before >= Rules.AttackFrom) { v.Ambushed = true; return VillageEvent.Attack; }
-            if (before >= Rules.WellTheftFrom && s.WellItem != null && v.Level(Repair.WellLock) == 0)
+            if (before >= Rules.WellTheftFrom && s.WellItems.Count > 0 && v.Level(Repair.WellLock) == 0)
             {
-                s.WellItem = null;
+                s.WellItems.Clear();
                 return VillageEvent.WellRobbed;
             }
             fine = (int)(s.Coins * Rules.SearchFine);
@@ -236,7 +267,8 @@ namespace TFC.Core
         /// <param name="bonus">Zloděj a schopnost Kapsář.</param>
         public float StealChance(GameState s, IItem item, float bonus)
         {
-            if (s.Village.CaughtThisVisit) return 0f;
+            // co už hráč má, to z pultu nevezme
+            if (s.Village.CaughtThisVisit || Shop.Owns(s, item)) return 0f;
             float chance = Rules.StealBase + bonus + s.Skills.Looting.Level * Rules.StealPerLevel - item.BuyPrice * Rules.StealPerCoin - s.Village.StolenThisVisit * Rules.StealRepeat;
             return Math.Max(0f, Math.Min(Rules.StealMax, chance));
         }

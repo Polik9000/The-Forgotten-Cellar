@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Player
   m_EditorClassIdentifier: 
   id: thief
-  displayName: "Kry\u0161tof"
+  displayName: Chris
   className: Thief
   description: Quick on his feet. Starts with a dagger and Dodge.
   maxHp: 20

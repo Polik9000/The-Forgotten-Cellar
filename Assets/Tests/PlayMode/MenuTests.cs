@@ -208,6 +208,8 @@ namespace TFC.Tests.PlayMode
             village.Shop.Open();
             yield return CheckList("SellList", scrolls: true);
             village.Shop.Close();
+            // bez runy, která se do brnění hodí, není u něj co vybírat
+            Assert.IsTrue(GameSession.State.Inventory.TryPlace(SlotRef.Hotbar(3), config.catalog.Find("rune_stone1")));
             village.RunePanel.Open();
             yield return CheckList("Items", scrolls: true);
             village.RunePanel.Close();
@@ -284,6 +286,83 @@ namespace TFC.Tests.PlayMode
             Assert.IsFalse(GameSession.UiBlocksInput);
         }
 
+        /// <summary>Studna se po sedmém nakouknutí ozve, úspěch se uloží vedle hry a je vidět v pauze.</summary>
+        [UnityTest]
+        public IEnumerator Achievement_IsEarned_Saved_AndShownInThePause()
+        {
+            string dir = System.IO.Path.Combine(Application.temporaryCachePath, "achievements-" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            GameSession.Saves = new SaveFile(System.IO.Path.Combine(dir, "save.json"));
+            try
+            {
+                GameSession.NewGame(config);
+                GameSession.State.WellItems.Clear();
+                yield return Load(SceneNames.Village);
+                var village = Object.FindAnyObjectByType<VillageBootstrap>();
+                for (int i = 0; i < 7; i++)
+                {
+                    Assert.IsFalse(Achievements.List.Has(AchievementId.WellListener));
+                    village.WellPoint.onUse();
+                    yield return null;
+                    if (GameSession.UiOpen) yield return Click("Close (Esc)");
+                }
+                Assert.IsTrue(Achievements.List.Has(AchievementId.WellListener));
+                StringAssert.Contains("WellListener", System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "achievements.txt")));
+                yield return null;
+                var toast = Object.FindAnyObjectByType<AchievementToast>();
+                Assert.IsNotNull(toast);
+                var cam = village.GetComponentInChildren<Camera>() ?? Camera.main;
+                var canvas = toast.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 1f;
+                yield return null;
+                Picture(cam, "toast.png");
+                Object.Destroy(toast.gameObject);
+
+                village.Pause.Open();
+                yield return Click("Achievements");
+                Assert.IsTrue(village.Pause.Trophies.IsOpen);
+                yield return null;
+                Picture(cam, "achievements.png");
+                Loc.Set(Language.Czech);
+                village.Pause.Trophies.Open();
+                yield return null;
+                Picture(cam, "achievements-cs.png");
+                Loc.Set(Language.English);
+                yield return null;
+                yield return Click("Back");
+                Assert.IsTrue(village.Pause.Window.IsOpen);
+                Picture(cam, "pause.png");
+                yield return Click("Continue");
+            }
+            finally
+            {
+                GameSession.Speak(""); // ať věta nevisí do dalšího testu
+                GameSession.Saves = null;
+                System.IO.Directory.Delete(dir, true);
+            }
+        }
+
+        /// <summary>S proměnnou TFC_OUT uloží, co kamera vidí.</summary>
+        private static void Picture(Camera cam, string name)
+        {
+            string dir = System.Environment.GetEnvironmentVariable("TFC_OUT");
+            if (string.IsNullOrEmpty(dir)) return;
+            var rt = new RenderTexture(1280, 720, 24);
+            var was = cam.targetTexture;
+            cam.targetTexture = rt;
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            RenderTexture.active = null;
+            cam.targetTexture = was;
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, name), tex.EncodeToPNG());
+            Object.Destroy(tex);
+            Object.Destroy(rt);
+        }
+
         [UnityTest]
         public IEnumerator Pause_DoesNotOpenOverAnotherWindow()
         {
@@ -301,44 +380,139 @@ namespace TFC.Tests.PlayMode
             Assert.IsTrue(village.Pause.IsOpen);
         }
 
-        /// <summary>Odchod do menu uprostřed výpravy znamená smrt podle pravidel, jedno kliknutí ho nesmí spustit.</summary>
+        /// <summary>Z kobky do menu a zpátky: mrtvý nepřítel zůstane mrtvý, truhla vybraná, věci na zemi a hráč na svém místě.</summary>
         [UnityTest]
-        public IEnumerator Pause_LeavingTheCellarNeedsASecondClick()
+        public IEnumerator Pause_SavesTheFloorInProgress_AndContinueReturnsToIt([Values(false, true)] bool byTheWall)
         {
-            GameSession.NewGame(config);
-            GameSession.StartRun();
-            yield return Load(SceneNames.Dungeon);
-            Object.FindAnyObjectByType<DungeonBootstrap>().Pause.Open();
-            yield return Click("Main menu");
-            Assert.AreEqual(SceneNames.Dungeon, SceneManager.GetActiveScene().name);
-            yield return new WaitForSecondsRealtime(0.6f);
-            yield return Click("Lose the loot?");
-            yield return null;
-            Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name);
-            Assert.AreEqual(1f, Time.timeScale);
+            string path = System.IO.Path.Combine(Application.temporaryCachePath, "tfc_floor_test.json");
+            GameSession.Saves = new SaveFile(path);
+            try
+            {
+                GameSession.NewGame(config);
+                GameSession.FinishIntro();
+                GameSession.NextRunSeed = 4;
+                GameSession.StartRun();
+                yield return Load(SceneNames.Dungeon);
+                var d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                d.Player.Invulnerable = true;
+                int enemies = d.Enemies.Count, chests = d.Chests.Count;
+                d.Enemies[0].Kill();
+                var hurt = d.Enemies[1];
+                hurt.TakeDamage(1f, Vector2.zero);
+                float hp = hurt.Hp;
+                Assert.IsTrue(hurt.IsAlerted);
+                hurt.transform.position = World.RoomCenter(d.Layout.Rooms.First(r => r.Id != hurt.RoomId && !r.IsStart).Pos);
+                d.Chests[0].onUse();
+                d.ChestPanel.Close();
+                int left = d.Chests[0].openContents().Count, coins = GameSession.State.Coins;
+                yield return null;
+                var room = d.Floor.Rooms.Values.First(r => r.Id != d.Layout.Start.Id);
+                // těsně u zdi je řada dlaždic, po které se chodí, i když ji hra nebere jako volnou podlahu
+                d.Player.Place(byTheWall ? new Vector2(room.Interior.xMax + 0.6f, room.Interior.yMin + 0.5f) : (Vector2)World.RoomCenter(room.Node.Pos));
+                yield return null;
+                yield return null;
+                Vector2 at = d.Player.transform.position;
+                d.Pause.Open();
+                yield return Click("Save and quit");
+                yield return null;
+                Assert.AreEqual(SceneNames.Menu, SceneManager.GetActiveScene().name);
+                Assert.AreEqual(1f, Time.timeScale);
+
+                Assert.IsTrue(GameSession.Continue(config));
+                yield return Load(SceneNames.Dungeon);
+                d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                Assert.AreEqual(enemies - 1, d.Enemies.Count, "zabitý nepřítel ožil");
+                Assert.AreEqual(hp, d.Enemies[0].Hp, 1e-3f, "zraněný nepřítel se uzdravil");
+                Assert.IsTrue(d.Enemies[0].Active, "nepřítel mimo svou místnost by po načtení jen stál");
+                Assert.AreEqual(chests, d.Chests.Count);
+                Assert.AreEqual(left, d.Chests[0].openContents().Count, "truhla se znovu naplnila");
+                Assert.IsNull(d.Chests[1].openContents(), "neotevřená truhla musí zůstat zavřená");
+                Assert.AreEqual(coins, GameSession.State.Coins);
+                Assert.Less(Vector2.Distance(at, d.Player.transform.position), 0.6f);
+                Assert.IsTrue(d.Map.Memory.IsVisited(room.Id));
+            }
+            finally
+            {
+                GameSession.Saves = null;
+                GameSession.NextRunSeed = 0;
+                foreach (var f in new[] { path, path + ".bak" }) if (System.IO.File.Exists(f)) System.IO.File.Delete(f);
+            }
         }
 
-        /// <summary>„Uložit a odejít“ jde jen ve startovní místnosti, než ji hráč opustí.</summary>
+        /// <summary>Hra odešla na pozadí uprostřed souboje s bossem: ten nesmí mít po návratu zase plné životy, hráč je taky nemá.</summary>
         [UnityTest]
-        public IEnumerator Pause_SavesTheRunOnlyAtTheFloorStart()
+        public IEnumerator UnfinishedBoss_KeepsHisWounds_AndPauseReplacesTheInventory([Values(4, 8)] int floor)
         {
-            GameSession.NewGame(config);
-            GameSession.StartRun();
-            yield return Load(SceneNames.Dungeon);
-            var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
-            dungeon.Pause.Open();
-            yield return null;
-            Assert.IsTrue(dungeon.Pause.Window.SuspendButton.interactable);
-            dungeon.Pause.Window.Close();
-            var start = dungeon.Player.transform.position;
-            var other = dungeon.Floor.Rooms.Values.First(r => r.Id != dungeon.Layout.Start.Id);
-            dungeon.Player.Invulnerable = true;
-            dungeon.Player.transform.position = other.Interior.center;
-            yield return null;
-            yield return null;
-            dungeon.Player.transform.position = start;
-            yield return null;
-            Assert.IsFalse(dungeon.CanSuspend, "patro už je rozehrané");
+            string path = System.IO.Path.Combine(Application.temporaryCachePath, "tfc_wounded_test.json");
+            GameSession.Saves = new SaveFile(path);
+            try
+            {
+                GameSession.NewGame(config);
+                GameSession.FinishIntro();
+                GameSession.StartRun();
+                while (GameSession.State.Run.Floor < floor) { GameSession.State.Run.DefeatBoss(); Assert.IsTrue(GameSession.Descend()); }
+                yield return Load(SceneNames.Dungeon);
+                var d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                d.Player.Invulnerable = true;
+                // kostěný rytíř (patro 8) se po poslední ráně jen rozpadne a zase vstane
+                d.Enemies[0].TakeDamage(d.Enemies[0].MaxHp * (floor == 8 ? 50f : 0.6f), Vector2.zero);
+                float hp = Mathf.Max(d.Enemies[0].Hp, 0.1f);
+                Assert.IsFalse(GameSession.State.Run.BossDefeated);
+                d.Hud.OpenInventory();
+                d.SendMessage("OnApplicationPause", true);
+                Assert.IsTrue(d.Pause.IsOpen, "po návratu by hra běžela za otevřeným batohem");
+                Time.timeScale = 1f;
+                Assert.IsTrue(GameSession.Continue(config));
+                yield return Load(SceneNames.Dungeon);
+                d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                Assert.AreEqual(hp, d.Enemies[0].Hp, 0.01f);
+                Assert.IsFalse(GameSession.State.Run.BossDefeated);
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                GameSession.Saves = null;
+                foreach (var f in new[] { path, path + ".bak" }) if (System.IO.File.Exists(f)) System.IO.File.Delete(f);
+            }
+        }
+
+        /// <summary>Tobiasův případ z telefonu: boss padl, hra spadla do pozadí. Po návratu zůstane mrtvý a cesta dolů otevřená.</summary>
+        [UnityTest]
+        public IEnumerator DefeatedBoss_StaysDefeatedAfterContinue()
+        {
+            string path = System.IO.Path.Combine(Application.temporaryCachePath, "tfc_boss_test.json");
+            GameSession.Saves = new SaveFile(path);
+            try
+            {
+                GameSession.NewGame(config);
+                GameSession.FinishIntro();
+                GameSession.StartRun();
+                while (!GameSession.State.Run.IsBossFloor) Assert.IsTrue(GameSession.Descend());
+                int floor = GameSession.State.Run.Floor;
+                yield return Load(SceneNames.Dungeon);
+                var d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                d.Player.Invulnerable = true;
+                d.Enemies[0].TakeDamage(100000f, Vector2.zero);
+                yield return null;
+                Assert.IsTrue(GameSession.State.Run.BossDefeated);
+                d.SendMessage("OnApplicationPause", true);
+                Assert.IsTrue(d.Pause.IsOpen, "po návratu do hry má čekat pauza");
+                Time.timeScale = 1f;
+
+                Assert.IsTrue(GameSession.Continue(config)); // jako po zabití hry systémem
+                yield return Load(SceneNames.Dungeon);
+                d = Object.FindAnyObjectByType<DungeonBootstrap>();
+                Assert.AreEqual(floor, GameSession.State.Run.Floor);
+                Assert.IsTrue(GameSession.State.Run.BossDefeated);
+                Assert.IsEmpty(d.Enemies);
+                Assert.IsTrue(d.StairsDown.enabledForUse);
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                GameSession.Saves = null;
+                foreach (var f in new[] { path, path + ".bak" }) if (System.IO.File.Exists(f)) System.IO.File.Delete(f);
+            }
         }
 
         /// <summary>
@@ -364,6 +538,10 @@ namespace TFC.Tests.PlayMode
             yield return null;
             AssertNoEnglish("obchod");
             village.Shop.Close();
+            village.Abilities.OpenTeacher(SpecialistId.Mage); // zloději je hůl cizí, takže je vidět i nápověda
+            yield return null;
+            AssertNoEnglish("zbraň u mága");
+            village.Abilities.Close();
             GameSession.State.Inventory.TryAdd(config.catalog.Find("elven_mail"));
             GameSession.State.Inventory.TryAdd(config.catalog.Find("rune_stone1"));
             village.RunePanel.Open();

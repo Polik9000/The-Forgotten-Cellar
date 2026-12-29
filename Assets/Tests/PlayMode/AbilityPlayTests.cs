@@ -24,6 +24,7 @@ namespace TFC.Tests.PlayMode
         public void TearDown()
         {
             Time.captureFramerate = 0;
+            GameSession.NoDamage = false;
             foreach (var go in spawned) if (go != null) Object.Destroy(go);
             spawned.Clear();
         }
@@ -127,6 +128,23 @@ namespace TFC.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator NoDamageBuild_NothingTakesHp()
+        {
+            Assert.IsFalse(GameSession.NoDamage, "normální hra musí ubírat životy");
+            Play("thief", 2.5f, 4.5f);
+            float hp = GameSession.PlayerHp;
+            GameSession.NoDamage = true;
+            Assert.IsFalse(player.Hurt(1000f, "test"));
+            player.HurtTrue(1000f, "hunger");
+            player.FallAndReturn(1000f, player.transform.position, 0f);
+            yield return Frames(40); // po pádu je hráč půl vteřiny chráněný
+            Assert.AreEqual(hp, GameSession.PlayerHp);
+            Assert.IsFalse(player.IsDead);
+            GameSession.NoDamage = false;
+            Assert.IsTrue(player.Hurt(5f, "test"));
+        }
+
+        [UnityTest]
         public IEnumerator Dodge_DoesNotGoThroughAWall()
         {
             Play("thief", 2.5f, 4.5f);
@@ -152,6 +170,30 @@ namespace TFC.Tests.PlayMode
             player.Hurt(5f, "test", Origin + new Vector2(4f, 4.5f));
             float back = hp - GameSession.PlayerHp;
             Assert.Less(front, back * 0.5f);
+        }
+
+        [UnityTest]
+        public IEnumerator Attack_WhileBlocking_HitsAndLowersTheShieldForAMoment()
+        {
+            Play("knight", 5f, 4.5f);
+            var enemy = Spawn(EnemyBehavior.Reviver, 6.2f, 4.5f);
+            GameSession.NoDamage = true; // nepřítel nemá do testu mluvit
+            input.HoldAbility = true;
+            input.Aim = enemy.transform.position;
+            yield return Frames(3);
+            Assert.IsTrue(player.Abilities.Blocking);
+            float hp = enemy.Hp;
+            input.Attack();
+            yield return Frames(3);
+            Assert.Less(enemy.Hp, hp, "s krytem nešlo udeřit");
+            Assert.IsFalse(player.Abilities.Blocking, "po úderu má být kryt dole");
+            Assert.IsFalse(player.Abilities.Blocks(enemy.transform.position));
+            yield return Frames(30);
+            Assert.IsTrue(player.Abilities.Blocking, "kryt se nezvedl sám");
+            // při drženém útoku musí být kryt aspoň třetinu času nahoře
+            int up = 0;
+            for (int i = 0; i < 90; i++) { input.Attack(); yield return null; if (player.Abilities.Blocking) up++; }
+            Assert.Greater(up, 30, "při drženém útoku se kryt nezvedá");
         }
 
         /// <summary>Každá schopnost na tlačítku jde použít bez chyby a začne se přebíjet.</summary>

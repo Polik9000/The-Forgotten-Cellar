@@ -1,4 +1,4 @@
-# The Forgotten Cellar 2: koncept a MVP
+# The Forgotten Cellar: koncept a MVP
 
 Verze z 18. 10. 2026. Část A je celá vize hry, část B je první hratelná verze (MVP), která má ověřit, jestli hra baví. Tento dokument nahrazuje všechny dřívější pracovní soubory.
 
@@ -16,8 +16,12 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 
 1. **Vesnice:** vyzvedneš věc ze studny, nakoupíš a naučíš se nové věci u specialistů.
 2. **Sestup:** vždy začínáš ve sklepě (1. patro). Patra jsou při každém sestupu jiná, protože pán zla přeskupuje podzemí (viz A9).
-3. **Cestou:** nepřátelé, pasti, truhly, hlad. Jednou za výpravu můžeš poslat předmět studnou nahoru.
-4. **Návrat:** na začátku každého patra je cesta nahoru, která tě bez dalšího hraní vrátí domů se vším, co neseš.
+3. **Cestou:** nepřátelé, pasti, truhly, hlad. Jednou za výpravu můžeš poslat předmět studnou nahoru, po druhé opravě studny dva. *(rozhodl Tobias 26. 12. 2026)*
+4. **Návrat a útěk:** na začátku každého patra jsou schody nahoru. *(rozhodl Tobias 26. 12. 2026)* Z prvního patra a po poražení posledního bosse vedou rovnou domů. Odjinud začíná **útěk**, protože pán zla tě nechce pustit: jedno krátké patro za každou navštívenou vrstvu, od té současné po sklep (ze sklepa 1, z krypt 2, z kaple 3), a pak vesnice.
+   - Útěkové patro má 4–5 místností s dlaždicemi, ovzduším a nepřáteli své vrstvy (4–5, bez mimika). Schody nahoru jsou nejmíň tři dveře daleko a v místnostech na cestě k nim někdo stojí. *(rozhodl Tobias 27. 12. 2026)* Nejsou v něm truhly, pasti, deníky, zamčená truhla, studna ani boss. Začínáš ve startovní místnosti, schody nahoru jsou v nejvzdálenější, dolů se nejde a zpátky taky ne.
+   - Nepřátelé mají sílu patra, na kterém ses otočil (životy, poškození, brnění, štít i XP), i ve sklepě. Vědí o tobě od začátku a loví tě; po příchodu je krátká chvilka milosti a do startovní místnosti nesmí.
+   - Hlad ubývá dál rychlostí dané vrstvy, prsten při útěku neléčí. Smrt je obyčejná smrt, teprve na konci jsi doma se vším, co neseš.
+   - Když útěk začínáš z patra s nevyužitou studnou a neseš věc z kobky, kterou by vzala, hra se jednou zeptá (stačí stisknout znovu).
 5. **Smrt:** prsten tě přenese nahoru, ale výbava z kobky zůstane dole.
 
 ## A3. Pravidla smrti
@@ -30,7 +34,9 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 | předmět poslaný studnou | |
 | levely skillů | |
 
-**Hlavní cesta, jak dostat silnou věc z kobky do bezpečí, je studna** (1 předmět za výpravu) nebo živý návrat. Odčarování existuje jen jako drahá služba ve vesnici.
+**Hlavní cesta, jak dostat silnou věc z kobky do bezpečí, je studna** (1 předmět za výpravu, po druhé opravě 2) nebo živý návrat, hlouběji než na prvním patře přes útěk (A2). *(rozhodl Tobias 26. 12. 2026)* Smrt při útěku se počítá jako každá jiná. Odčarování existuje jen jako drahá služba ve vesnici.
+
+**Vypnutí hry není smrt** (rozhodnuto 24. 12. 2026): rozehraná výprava se průběžně ukládá a Pokračovat vede na stejné místo v kobce.
 
 ## A4. Postavy
 
@@ -43,16 +49,19 @@ Pixel-art roguelite s vynášením lootu (Unity 2D, hra v angličtině a češti
 | (doplní se) | Rytíř | víc HP a obrany, pomalejší | blok nebo úder štítem |
 | (doplní se) | Lukostřelec | útok na dálku, rychlejší | průstřel nebo odskok |
 
-**Ovládání:** WSAD pohyb, levé tlačítko útok, čísla hotbar, pravé tlačítko schopnost třídy.
-**Obtížnosti:** Easy / Medium / Hard násobí staty nepřátel, rychlost hladu a citlivost vesnice.
+**Ovládání:** WSAD pohyb, levé tlačítko útok, čísla hotbar, pravé tlačítko schopnost třídy. Druhou aktivní schopnost má každá třída na Q. *(rozhodl Tobias 27. 12. 2026)*
+**Souboj** *(rozhodl Tobias 27. 12. 2026)***:** rány nejdou přes zeď (kromě ducha). Blok zepředu vydrží asi čtyři rány, pak praskne a tři vteřiny se spravuje; rytíři po druhém učení nepraskne. Těžký úder při minutí zakymácí hráčem, zásah do nápřahu útok přeruší. Rána do nepřítele, který o hráči neví nebo spí, bolí dvakrát, dýkou třikrát; rána do zad hráče 1,25krát. Část nepřátel spí.
+**Obtížnosti:** Easy / Medium / Hard násobí staty nepřátel, rychlost hladu a citlivost vesnice. *(rozhodl Tobias 26. 12. 2026)* Cíl jsou výpravy do dohrání: Lehká 6–8, Střední 12–15, Těžká 20 a víc. Každá má variantu Mírnější, Doporučená a Ostřejší a jde si nastavit i vlastní hodnoty. Kořist sama na pána zla stačit nemá, rozhodují vylepšení z vesnice.
 
 ## A5. Podzemí
 
 - **Patra** se skládají z ručně kreslených místností (dveře, spawn body pro nepřátele a truhly, oblast hlídkování). Schody dolů jsou v nejvzdálenější místnosti. Hlouběji jsou silnější nepřátelé, lepší loot a rychlejší hlad. 4 vrstvy po 2–4 patrech, celkem zhruba 10–15 pater.
-- **Pasti:** hroty, šipky ze zdi, propadla. Nebojuješ s nimi, ale můžou tě zabít.
+- **Pasti:** hroty, šipky ze zdi, propadla. Nebojuješ s nimi, ale můžou tě zabít. Propadlo vezme díl plných životů (12 %) a brnění proti němu nepomůže; hroty zraní i nepřítele, který tě honí. *(rozhodl Tobias 27. 12. 2026)*
+- **Truhly** nedají jídlo ani lektvary, když jich máš u sebe dost; komu jídlo dlouho nepadlo, tomu ho truhla dá určitě. *(rozhodl Tobias 27. 12. 2026)*
 - **Truhly:** výbava z kobky, jídlo, runy a malá šance na mince.
 - **Hlad:** ukazatel pomalu klesá, hlouběji rychleji, a na nule ztrácíš HP. Jídlo z vesnice je výživné, ale zabírá místo. Jídlo z truhel je méně výživné. Syrové maso z nepřátel má šanci na otravu, kterou odstraní kouzlo Vaření.
-- **Studna** vede až dolů. Za výpravu pošleš nahoru jeden předmět do určité váhy. Opravy studny zvyšují nosnost.
+- **Studna** vede až dolů. Za výpravu pošleš nahoru jeden předmět do určité váhy. *(rozhodl Tobias 26. 12. 2026)* Stojí na druhém a třetím patře každé vrstvy (2, 3, 6, 7, 10, 11). Neopravená uveze váhu 4, po první opravě 8 (všechno), po druhé zůstane na 8 a za výpravu vezme dvě věci.
+- **Útěk** (A2): po schodech nahoru hlouběji než na prvním patře se domů musí probojovat přes krátké patro každé navštívené vrstvy. *(rozhodl Tobias 26. 12. 2026)*
 
 ## A6. Vrstvy, nepřátelé a bossové
 
@@ -78,7 +87,7 @@ Pořadí nepřátel: krysa → netopýr → had → pes → pavouk → ropucha. 
 | Pavouk | plive pavučinu, která zpomalí | uhýbat, zabít zdálky |
 | Obří ropucha | jazykem tě přitáhne | držet se z dosahu nebo za překážkou |
 
-**Matka pavouků:** obří pavouk. Zapřádá místnost pavučinami a klade vajíčka, ze kterých se líhnou malí pavouci. Vajíčka jde rozbít dřív, než se vylíhnou.
+**Matka pavouků:** obří pavouk. Zapřádá místnost pavučinami a klade vajíčka, ze kterých se líhnou malí pavouci. Vajíčka jde rozbít dřív, než se vylíhnou. Skáče na místě nahoru a dolů: kruh na zemi ukáže, odkud utéct, a po dopadu je chvíli omráčená. Pod půlkou životů skáče častěji. Kdo byl v kobce víckrát, na toho hází i provaz z pavučiny. *(rozhodl Tobias 27. 12. 2026)*
 
 ### The Elven Crypts
 
@@ -93,7 +102,7 @@ Bílý kámen, kořeny a zarostlé sloupy, pod nimi hrobky. Kostlivci jsou padl�
 | Hrobník | oživuje padlé kostlivce | zabít jako prvního |
 | Mimik | vypadá jako truhla | Zlodějské oko ho prozradí |
 
-**Kostěný rytíř:** po „smrti“ se jednou složí zpátky, pokud nerozbiješ jeho urnu na kraji arény.
+**Kostěný rytíř:** po „smrti“ se jednou složí zpátky, pokud nerozbiješ jeho urnu na kraji arény. Do prvního pádu je urna zapečetěná, pak je na ni 6 s. *(rozhodl Tobias 27. 12. 2026)*
 
 ### The Shadow Chapel
 
@@ -137,9 +146,12 @@ Vyvolaní bossové jsou slabší verze originálů.
 - **Městečko:** náměstí s kašnou a trhem, domy těsně vedle sebe a obyvatelé, kteří jen tak chodí nebo si povídají (nejde s nimi mluvit).
 - **Domy ve vesnici:** každý člověk stojí před svým domem a nad ním je cedule s obrázkem a jménem, aby bylo zdálky poznat, kdo je kde.
 - **Studna:** vyzvedneš předmět poslaný z kobky. Opravy zvyšují nosnost a přidají zámek.
-- **Obchodník Martin:** nákup a prodej, jídlo, materiál na opravy.
+- **Obchodník Martin:** nákup a prodej: jídlo, lektvary, oblečení, lucerna a materiál na opravy. Zbraně neprodává. *(rozhodl Tobias 26. 12. 2026)*
 - **Specialisté:** stopař, překupník, rytíř, lukostřelec, mág, kněz. Učí stropy skillů a nové schopnosti.
-- **Runotepec:** vkládá runy. **Odčarovač:** za hodně mincí odčaruje výbavu z kobky.
+- **Zbraně u specialistů** *(rozhodl Tobias 26. 12. 2026)*: mág prodává hůl, lukostřelec luk a rytíř sekeru. Koupit si je může každá třída; komu zbraň patří, platí méně (B3); sekera patří rytíři i zlodějovi, oba bojují zblízka. S cizí zbraní se útočí podle ní a roste skill, který k ní patří, od úrovně 1. Truhly dál dávají jen zbraně vlastní třídy.
+- **Už máš** *(rozhodl Tobias 26. 12. 2026)*: co stačí mít jednou (oblečení, lucerna, zbraň), zůstane v obchodě na svém místě zašedlé a nejde koupit ani ukrást, dokud to hráč má u sebe, na sobě, v úložišti doma nebo ve studni. Po ztrátě to jde koupit znovu. Lepší kus do stejného místa nákup neblokuje. Jídlo, lektvary a materiál jdou koupit vždycky.
+- **Lidé ve vesnici** prodávají kromě učení i přípravu na jednu výpravu: rytíř nabroušenou čepel, lukostřelec ostré šípy, mág nabitý krystal, stopař jídlo na cestu, kněz požehnání. Překupník má dýku. *(rozhodl Tobias 27. 12. 2026)*
+- **Runotepec:** vkládá runy a po každé výpravě draze prodá jednu náhodnou nejslabší. *(rozhodl Tobias 27. 12. 2026)* **Odčarovač:** za hodně mincí odčaruje výbavu z kobky.
 - **Podezření:** ukazatel, jak moc jsi vesnici nápadný.
   - Roste, když prodáš hodně věcí naráz, chodíš v brnění, máš moc peněz nebo tě chytí při krádeži.
   - Klesá samo mezi výpravami, úplatky, darem chrámu nebo obyčejným oblečením.
@@ -150,7 +162,7 @@ Vyvolaní bossové jsou slabší verze originálů.
 
 ### Měna
 Jediná měna jsou **mince**. Zůstávají i po smrti. Dole jsou vzácné, hlavní příjem je prodej vynesené výbavy.
-**Za mince se platí:** stropy a schopnosti u specialistů, výbava, jídlo, runy, odčarování a opravy.
+**Za mince se platí:** stropy a schopnosti u specialistů, zbraně (u specialistů) a výbava, jídlo, runy, odčarování a opravy.
 
 ### Skilly
 - **Level skillu roste používáním.** Každý level dá malý pasivní bonus a je trvalý. Level postavy nahrazují levely skillů.
@@ -230,7 +242,7 @@ Vyvolávání jednotek (oživené sošky) a elitní nepřátelé s náhodnými v
 | Pes | 12 | 4 | rozběh | 5 |
 | Pavouk | 10 | 3 | pavučina zpomalí | 5 |
 | Ropucha | 15 | 3 | jazykem přitáhne | 6 |
-| Matka pavouků | 150 | 6 | pavučiny, vajíčka s pavoučky | 50 |
+| Matka pavouků *(26. 12. 2026, dřív 150 a 6)* | 230 | 6,5 | pavučiny, vajíčka s pavoučky | 50 |
 
 Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 
@@ -247,6 +259,8 @@ Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 | Chléb | 3 mince |
 | Lektvar léčení | 10 mincí |
 | Vesnická výbava (kus) | 15–40 mincí |
+| Zbraň od specialisty, vlastní třída *(rozhodl Tobias 26. 12. 2026)* | 40 mincí |
+| Zbraň od specialisty, cizí třída *(rozhodl Tobias 26. 12. 2026)* | 60 mincí |
 | Prodej běžné výbavy z kobky | 5 mincí |
 | Prodej vzácné výbavy z kobky | 20 mincí |
 | Prodej jídla z kobky | 1 mince |

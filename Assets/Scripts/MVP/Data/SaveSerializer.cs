@@ -23,7 +23,7 @@ namespace TFC.Game
                 gear = new string[Inventory.GearSize],
                 hotbar = new string[Inventory.HotbarSize],
                 selectedHotbar = s.Inventory.SelectedHotbar,
-                wellItem = Id(s.WellItem),
+                wellItems = s.WellItems.Select(Id).ToArray(),
                 meleeLevel = s.Skills.Melee.Level,
                 meleeXp = s.Skills.Melee.XpIntoLevel,
                 defenseLevel = s.Skills.Defense.Level,
@@ -40,6 +40,11 @@ namespace TFC.Game
                 abilities = s.Abilities.Known.Select(a => a.ToString()).ToArray(),
                 abilitySlots = new[] { s.Abilities.Slot(0)?.ToString() ?? "", s.Abilities.Slot(1)?.ToString() ?? "" },
                 difficulty = s.Difficulty.ToString(),
+                tuning = s.Values != null ? TuningCode.Format(s.Tuning) : "",
+                runs = s.Log.Runs,
+                playSeconds = s.Log.PlaySeconds,
+                bossKills = s.Log.Bosses.ToArray(),
+                deaths = s.Log.Deaths.ToArray(),
                 repairs = Array.ConvertAll((Repair[])Enum.GetValues(typeof(Repair)), r => s.Village.Level(r)),
                 material = s.Village.Material,
                 storage = s.Village.Storage.Select(Id).ToArray(),
@@ -50,6 +55,8 @@ namespace TFC.Game
                 stolenThisVisit = s.Village.StolenThisVisit,
                 soldThisVisit = s.Village.SoldThisVisit,
                 giftThisVisit = s.Village.GiftThisVisit,
+                preps = s.Preps.All.Select(p => p.ToString()).ToArray(),
+                runeOffer = s.RuneOffer?.ToString() ?? "",
                 diaries = s.Story.Diaries.ToArray(),
                 heard = s.Story.Heard.ToArray(),
                 deepestFloor = s.Story.DeepestFloor,
@@ -66,7 +73,11 @@ namespace TFC.Game
                 d.runFloor = s.Run.Floor;
                 d.runHp = s.Suspended.Hp;
                 d.runHunger = s.Suspended.Hunger;
-                d.wellUsed = s.WellUsedThisRun;
+                d.runMana = s.Suspended.Mana;
+                d.midFloor = s.Suspended.Progress != null;
+                if (d.midFloor) d.floor = s.Suspended.Progress;
+                d.escapeStep = s.Run.EscapeStep;
+                d.wellSent = s.WellSentThisRun;
                 d.gearFound = new List<string>(s.Run.GearFound).ToArray();
             }
             for (int i = 0; i < d.backpack.Length; i++) d.backpack[i] = Id(s.Inventory.Get(SlotRef.Backpack(i)));
@@ -81,7 +92,7 @@ namespace TFC.Game
 
         /// <summary>
         /// Načte stav z JSON. Při chybě (null, prázdný, poškozený JSON, špatná verze) vrátí nový stav.
-        /// Pokud byla hra uložená během výpravy, vyhodnotí se jako smrt (<see cref="RunFlow.ApplyDeath"/>).
+        /// Rozehraná výprava pokračuje; když v saveu její stav není, vyhodnotí se jako smrt (<see cref="RunFlow.ApplyDeath"/>).
         /// Neznámé id předmětů se přeskočí.
         /// </summary>
         public static GameState FromJson(string json, ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave) =>
@@ -108,7 +119,8 @@ namespace TFC.Game
                 s.Story.Finished = d.finished;
                 s.Story.EndingPending = d.endingPending;
                 s.CharacterId = string.IsNullOrEmpty(d.character) ? null : d.character;
-                s.WellItem = Item(d.wellItem, catalog);
+                var inWell = d.wellItems != null && d.wellItems.Length > 0 ? d.wellItems : new[] { d.wellItem };
+                s.WellItems.AddRange(inWell.Select(code => Item(code, catalog)).Where(i => i != null));
                 Fill(s.Inventory, SlotArea.Backpack, d.backpack, catalog);
                 Fill(s.Inventory, SlotArea.Gear, d.gear, catalog);
                 Fill(s.Inventory, SlotArea.Hotbar, d.hotbar, catalog);
@@ -127,6 +139,11 @@ namespace TFC.Game
                     SlotAbility(d, 0, skills), SlotAbility(d, 1, skills));
 
                 if (Enum.TryParse(d.difficulty, out Difficulty level)) s.Difficulty = level;
+                if (TuningCode.TryParse(d.tuning, out var tuning)) s.SetTuning(tuning);
+                s.Log.Runs = d.runs;
+                s.Log.PlaySeconds = d.playSeconds;
+                if (d.bossKills != null) s.Log.Bosses.AddRange(d.bossKills);
+                if (d.deaths != null) s.Log.Deaths.AddRange(d.deaths);
                 foreach (Repair r in Enum.GetValues(typeof(Repair))) if (d.repairs != null && (int)r < d.repairs.Length) s.Village.SetLevel(r, d.repairs[(int)r]);
                 s.Village.Material = Math.Max(0, d.material);
                 s.Village.Storage.AddRange((d.storage ?? new string[0]).Select(id => Item(id, catalog)).Where(i => i != null));
@@ -137,14 +154,18 @@ namespace TFC.Game
                 s.Village.StolenThisVisit = d.stolenThisVisit;
                 s.Village.SoldThisVisit = d.soldThisVisit;
                 s.Village.GiftThisVisit = d.giftThisVisit;
+                foreach (var name in d.preps ?? new string[0]) if (Enum.TryParse(name, out RunPrep prep)) s.Preps.Add(prep);
+                if (Enum.TryParse(d.runeOffer, out RuneKind offer)) s.RuneOffer = offer;
 
                 if (d.inRun && d.suspended && plan != null && d.runFloor >= 1 && d.runFloor <= plan.LastFloor && d.runHp > 0)
                 {
-                    s.Run = RunState.Resume(d.runSeed, plan, d.runFloor, d.gearFound);
-                    s.WellUsedThisRun = d.wellUsed;
-                    s.Suspended = new SuspendedRun(d.runHp, d.runHunger);
+                    s.Run = RunState.Resume(d.runSeed, plan, d.runFloor, d.gearFound, d.escapeStep);
+                    s.WellSentThisRun = Math.Max(d.wellSent, d.wellUsed ? 1 : 0);
+                    // stav rozehraného patra patří k danému kroku; když krok neplatí, patro začne znovu
+                    var progress = d.midFloor && s.Run.EscapeStep == Math.Max(0, d.escapeStep) ? d.floor : null;
+                    s.Suspended = new SuspendedRun(d.runFloor, d.runHp, d.runHunger, d.runMana, progress, s.Run.EscapeStep);
                 }
-                else if (d.inRun) lost = RunFlow.ApplyDeath(s); // odchod ze hry během výpravy = smrt
+                else if (d.inRun) lost = RunFlow.ApplyDeath(s); // save ze starší verze: stav výpravy v něm není
                 loadedFromSave = true;
                 return s;
             }
@@ -180,7 +201,13 @@ namespace TFC.Game
         public string Path { get; }
         public SaveFile(string path) { Path = path; }
 
-        public static SaveFile AtDefaultPath() => new SaveFile(System.IO.Path.Combine(Application.persistentDataPath, "save.json"));
+        // build bez poškození má vlastní soubor, aby nepřepsal rozehranou normální hru
+#if TFC_NO_DAMAGE
+        private const string FileName = "save-no-damage.json";
+#else
+        private const string FileName = "save.json";
+#endif
+        public static SaveFile AtDefaultPath() => new SaveFile(System.IO.Path.Combine(Application.persistentDataPath, FileName));
 
         public string BackupPath => Path + ".bak";
         public bool Exists => File.Exists(Path) || File.Exists(BackupPath);
@@ -204,8 +231,7 @@ namespace TFC.Game
         public GameState Load(ItemCatalog catalog, SkillConfig skills, out bool loadedFromSave, out List<IItem> lost, DungeonPlan plan = null)
         {
             var state = SaveSerializer.FromJson(Read(Path), catalog, skills, out loadedFromSave, out lost, plan);
-            // záloha je starší: odložená výprava z ní by se dala rozehrát podruhé
-            return loadedFromSave ? state : SaveSerializer.FromJson(Read(BackupPath), catalog, skills, out loadedFromSave, out lost);
+            return loadedFromSave ? state : SaveSerializer.FromJson(Read(BackupPath), catalog, skills, out loadedFromSave, out lost, plan);
         }
 
         private const int ReadAttempts = 5, RetryMs = 60;

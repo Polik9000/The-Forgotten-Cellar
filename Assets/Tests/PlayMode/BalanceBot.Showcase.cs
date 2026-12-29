@@ -41,6 +41,7 @@ namespace TFC.Tests.PlayMode
         /// <summary>Před snímkem: doléčení (ukázka) a automatické screenshoty boje.</summary>
         private void ShowcaseBeforeFrame()
         {
+            PromoBeforeFrame();
             var p = P;
             if (!autoShots || p == null || p.IsDead || GameSession.State == null) return;
             if (GameSession.PlayerHp < GameSession.Stats.MaxHp * 0.4f)
@@ -68,7 +69,7 @@ namespace TFC.Tests.PlayMode
             if (bossEngagedFrame < 0) return;
             float s = (frame - bossEngagedFrame) * Dt;
             if (s > 5f) ShowcaseShotOnce("09-boss-fight");
-            if (s > 12f && ai.OwnsColor) ShowcaseShotOnce("10-boss-windup");
+            if (s > 12f && ai.IsWindingUp) ShowcaseShotOnce("10-boss-windup");
         }
 
         private void ShowcaseCaptureFrame()
@@ -349,7 +350,7 @@ namespace TFC.Tests.PlayMode
                         ShowcaseShotOnce("11b-crypts");
                         yield return Idle(1.5f);
                         left = false;
-                        yield return UseExit(dg.WayUp, ok => left = ok);
+                        yield return ClimbHome(ok => left = ok);
                         Assert.IsTrue(left, "Z krypt se nejde vrátit do vesnice");
                         break;
                     }
@@ -411,6 +412,77 @@ namespace TFC.Tests.PlayMode
                 Give(SlotRef.Backpack(i++), Item(id));
         }
 
+        /// <summary>Snímky oken a míst přidaných v „těžší hře“ (new-*.png do $TFC_OUT): varianty, vlastní nastavení, obchod, zbraně u specialistů, útěk.</summary>
+        [UnityTest, Explicit("Screenshoty nových oken, spouštět jen ručně a s grafikou"), Timeout(300000)]
+        public IEnumerator RecordNewWindows()
+        {
+            string outDir = Environment.GetEnvironmentVariable("TFC_OUT");
+            if (string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Application.temporaryCachePath, "showcase");
+            Directory.CreateDirectory(outDir);
+            autoShots = false; pendingShot = null;
+            bool phone = Environment.GetEnvironmentVariable("TFC_TOUCH") == "1";
+            UiInput.Setup(phone);
+            showcase = new ShowcaseCapture(null, outDir, phone ? 1650 : ShowcaseW, ShowcaseH, Fps);
+            try
+            {
+                yield return SceneManager.LoadSceneAsync(SceneNames.Menu);
+                yield return null;
+                Loc.Set(RecordingLanguage);
+                var menu = FindIn<MainMenuController>();
+                menu.Characters.Open();
+                yield return Shot("new-01-characters");
+                menu.Characters.Hide();
+                var tuning = Object.FindObjectsByType<TuningWindow>(FindObjectsInactive.Include, FindObjectsSortMode.None)[0];
+                tuning.Open();
+                yield return Shot("new-02-tuning");
+
+                foreach (var who in new[] { "knight", "mage" })
+                {
+                    GameSession.NewGame(config, config.CharacterFor(who));
+                    GameSession.State.IntroSeen = true;
+                    GameSession.State.Coins = 163;
+                    yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+                    VillageBootstrap village = null;
+                    yield return WaitVillage(v => village = v);
+                    yield return Idle(1f);
+                    foreach (var id in new[] { SpecialistId.Knight, SpecialistId.Archer, SpecialistId.Mage })
+                    {
+                        village.Abilities.OpenTeacher(id);
+                        yield return Shot("new-03-" + who + "-at-" + id);
+                        village.Abilities.Close();
+                        yield return null;
+                    }
+                    village.Shop.Open();
+                    village.Shop.Buy(Item("lantern"));
+                    yield return Shot("new-04-shop-" + who);
+                    village.Shop.Close();
+                    yield return null;
+                }
+
+                GameSession.StartRun();
+                DescendTo(6); // sám označí bosse na patře 4 za poraženého, jinak by dolů nešlo
+                yield return LoadDungeon();
+                dg.Player.Invulnerable = true;
+                dg.Player.transform.position = dg.WayUp.transform.position + new Vector3(0, -1.2f, 0);
+                yield return Shot("new-05-way-up", 1.2f);
+                Assert.IsTrue(GameSession.Climb());
+                yield return LoadDungeon();
+                yield return Shot("new-06-escape-start", 1f);
+                dg.Player.Invulnerable = true;
+                yield return Shot("new-07-escape-hunted", 5f);
+                dg.Player.transform.position = dg.WayUp.transform.position + new Vector3(0, -1.2f, 0);
+                yield return Shot("new-08-escape-stairs", 1.2f);
+            }
+            finally
+            {
+                RestoreLanguage();
+                UiInput.Setup();
+                showcase.Dispose();
+                showcase = null;
+                autoShots = true;
+            }
+        }
+
         /// <summary>
         /// Snímky všech oken a místností pro kontrolu vzhledu (jen PNG do $TFC_OUT, soubory ui-*.png). Stavy se nastavují přímo,
         /// nic se tu neměří. Spouštět ručně a s grafikou.
@@ -422,7 +494,9 @@ namespace TFC.Tests.PlayMode
             if (string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Application.temporaryCachePath, "showcase");
             Directory.CreateDirectory(outDir);
             autoShots = false; pendingShot = null;
-            showcase = new ShowcaseCapture(null, outDir, ShowcaseW, ShowcaseH, Fps);
+            bool phone = Environment.GetEnvironmentVariable("TFC_TOUCH") == "1"; // dotykové ovládání a displej telefonu 20,6 : 9
+            UiInput.Setup(phone);
+            showcase = new ShowcaseCapture(null, outDir, phone ? 1650 : ShowcaseW, ShowcaseH, Fps);
             try
             {
                 // ---------- Menu ----------
@@ -718,6 +792,7 @@ namespace TFC.Tests.PlayMode
             finally
             {
                 RestoreLanguage();
+                UiInput.Setup();
                 showcase.Dispose();
                 showcase = null;
                 autoShots = true;
@@ -744,7 +819,10 @@ namespace TFC.Tests.PlayMode
 
         public int Frames { get; private set; }
 
-        public ShowcaseCapture(string mp4Path, string shotDir, int width, int height, int fps)
+        /// <summary>Zvuk hry po snímcích (jen s withSound), stejně dlouhý jako obraz.</summary>
+        private readonly bool sound;
+
+        public ShowcaseCapture(string mp4Path, string shotDir, int width, int height, int fps, bool withSound = false)
         {
             this.shotDir = shotDir;
             rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
@@ -752,6 +830,16 @@ namespace TFC.Tests.PlayMode
             int.TryParse(Environment.GetEnvironmentVariable("TFC_FRAMES_EVERY"), out frameEvery);
             if (mp4Path == null) { frameEvery = 0; return; }
             if (frameEvery > 0) Directory.CreateDirectory(Path.Combine(shotDir, "frames"));
+            if (withSound)
+            {
+                sound = true;
+                var h264 = new H264EncoderAttributes { gopSize = (uint)fps, numConsecutiveBFrames = 0, profile = UnityEditor.VideoEncodingProfile.H264High };
+                encoder = new MediaEncoder(mp4Path,
+                    new VideoTrackEncoderAttributes(h264) { frameRate = new MediaRational(fps), width = (uint)width, height = (uint)height, includeAlpha = false, targetBitRate = 14000000 },
+                    new AudioTrackAttributes { sampleRate = new MediaRational(AudioSettings.outputSampleRate), channelCount = 2, language = "en" });
+                AudioRenderer.Start();
+                return;
+            }
             encoder = new MediaEncoder(mp4Path, new VideoTrackAttributes
             {
                 frameRate = new MediaRational(fps),
@@ -786,14 +874,35 @@ namespace TFC.Tests.PlayMode
             tex.Apply(false);
             RenderTexture.active = prev;
             encoder?.AddFrame(tex);
+            if (sound) Sound(true);
             if (frameEvery > 0 && Frames % frameEvery == 0)
                 File.WriteAllBytes(Path.Combine(shotDir, "frames", "f" + Frames.ToString("D5") + ".png"), tex.EncodeToPNG());
-            if (shotName != null) File.WriteAllBytes(Path.Combine(shotDir, shotName + ".png"), tex.EncodeToPNG());
+            if (shotName != null) File.WriteAllBytes(Path.Combine(shotDir, shotName + ".png"), Opaque());
             Frames++;
+        }
+
+        /// <summary>PNG bez průhlednosti, obchody ji v obrázcích nechtějí.</summary>
+        private byte[] Opaque()
+        {
+            var flat = new Texture2D(tex.width, tex.height, TextureFormat.RGB24, false);
+            flat.SetPixels32(tex.GetPixels32());
+            var png = flat.EncodeToPNG();
+            Object.DestroyImmediate(flat);
+            return png;
+        }
+
+        /// <summary>Vyzvedne zvuk jednoho snímku. Mimo záběr se zahodí, jinak by se proti obrazu posouval.</summary>
+        public void Sound(bool keep)
+        {
+            if (!sound) return;
+            int count = AudioRenderer.GetSampleCountForCaptureFrame() * 2;
+            using var samples = new Unity.Collections.NativeArray<float>(count, Unity.Collections.Allocator.Temp);
+            if (AudioRenderer.Render(samples) && keep) encoder.AddSamples(samples);
         }
 
         public void Dispose()
         {
+            if (sound) AudioRenderer.Stop();
             encoder?.Dispose();
             if (lastCam != null && lastCam.targetTexture == rt) lastCam.targetTexture = null;
             Object.DestroyImmediate(rt);

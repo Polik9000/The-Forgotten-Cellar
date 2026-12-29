@@ -18,10 +18,36 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 369c848b328245abb24bf20596d87405, type: 2}
   - {fileID: 11400000, guid: 2d58bd86b64f4a6ab3046bcaf5f420a6, type: 2}
   - {fileID: 11400000, guid: fb50b116ab21403c97374a29cecba65c, type: 2}
-  - {fileID: 11400000, guid: 3d264daa4b754fdf9345fba147a8c0b1, type: 2}
-  - {fileID: 11400000, guid: ea85e75f2063527428087b6e39e7d5c9, type: 2}
-  - {fileID: 11400000, guid: 273c2d3fd6aeb574582572c936b2f375, type: 2}
   - {fileID: 11400000, guid: 35b7688bf5390de4d9d5f1b283f9fa3d, type: 2}
   sellCommon: 5
   sellRare: 20
   sellFood: 1
+  specialistWeapons:
+  - {fileID: 0}
+  - {fileID: 11400000, guid: 87580e933fb647fa8a8af7650586f242, type: 2}
+  - {fileID: 11400000, guid: 3d264daa4b754fdf9345fba147a8c0b1, type: 2}
+  - {fileID: 11400000, guid: ea85e75f2063527428087b6e39e7d5c9, type: 2}
+  - {fileID: 11400000, guid: 273c2d3fd6aeb574582572c936b2f375, type: 2}
+  - {fileID: 0}
+  foreignWeaponPrice: 60
+  preps:
+  - prep: 0
+    seller: 2
+    price: 15
+    power: 0.15
+  - prep: 1
+    seller: 3
+    price: 15
+    power: 0.15
+  - prep: 2
+    seller: 4
+    price: 15
+    power: 0.15
+  - prep: 3
+    seller: 0
+    price: 10
+    power: 0.2
+  - prep: 4
+    seller: 5
+    price: 12
+    power: 4

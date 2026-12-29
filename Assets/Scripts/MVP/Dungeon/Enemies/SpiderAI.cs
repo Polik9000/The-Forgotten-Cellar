@@ -7,6 +7,7 @@ namespace TFC.Game
     public class SpiderAI : EnemyBrain
     {
         private KiteBehavior kite;
+        private bool spitting;
 
         protected override void OnInit()
         {
@@ -20,13 +21,20 @@ namespace TFC.Game
             if (dist > def.ChaseRange) return;
             // schovaného hráče obchází, dokud na něj neuvidí; do překážky nestřílí
             bool hidden = LineOfSight.Blocked(transform.position, Body.Player.transform.position);
-            switch (hidden ? KiteMove.Approach : kite.Decide(dist))
+            if (!Body.IsBiting) switch (kite.Decide(dist, hidden, Body.LosesSightBackwards, dt))
             {
                 case KiteMove.Approach: Body.Approach(dt, def.Speed); break;
                 case KiteMove.Retreat: Body.Move(-Body.DirToPlayer * def.Speed * dt); break;
             }
+            // před plivnutím se napne; zásah ani čas výstřelu to nemění
+            bool ready = !Body.IsBiting && kite.AboutToShoot(def.ContactWindup, hidden ? float.MaxValue : Body.Dist);
+            if (ready && !spitting) Body.View.WindUp(Body.DirToPlayer, def.ContactWindup);
+            else if (!ready && spitting) Body.View.Cancel();
+            spitting = ready;
             if (kite.Tick(dt, hidden ? float.MaxValue : Body.Dist))
             {
+                spitting = false;
+                Body.View.Strike(Body.DirToPlayer);
                 var g = World.MakeSprite("Web", Body.Config.art.webProjectile, transform.position, 1600);
                 var w = g.AddComponent<WebProjectile>();
                 w.velocity = Body.DirToPlayer * def.ShotSpeed; w.player = Body.Player; w.bounds = Body.Bounds;

@@ -49,6 +49,8 @@ namespace TFC.Game
             AudioManager.Ensure(config, MusicMood.Menu);
             GameCursor.Show(config);
             var windows = UiKit.MakeCanvas("MenuWindows", null, 10);
+            var corner = new Vector2(1, 0);
+            UiKit.Text("MusicCredit", windows.transform, config.font, "", 12, PixelUi.Bone, corner, new Vector2(-14, 12), new Vector2(400, 18), TextAlignmentOptions.BottomRight).Localize(Loc.Key("Music: Martin Lednický"));
             Tutorial = TutorialWindow.Create(config, windows.transform);
             Settings = SettingsWindow.Create(config, windows.transform);
             Characters = CharacterWindow.Create(config, windows.transform, StartNewGame);
@@ -85,12 +87,18 @@ namespace TFC.Game
 
         private void Update()
         {
+            // na Androidu se tlačítkem Zpět z menu odchází
+            if (UiInput.Touch && UiInput.Back && !Tutorial.IsOpen && !Settings.IsOpen && !Characters.IsOpen && !Characters.TuningOpen && Time.frameCount > lastWindowFrame + 1) Application.Quit();
+            if (Tutorial.IsOpen || Settings.IsOpen || Characters.IsOpen || Characters.TuningOpen) lastWindowFrame = Time.frameCount;
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil)
             {
                 confirmUntil = -1f;
                 if (newGameText != null) newGameText.Localize("New Game");
             }
         }
+
+        /// <summary>Kdy bylo naposledy otevřené okno: Zpět, který ho zavřel, nesmí zároveň ukončit hru.</summary>
+        private int lastWindowFrame = -10;
 
         public void NewGame()
         {
@@ -107,9 +115,9 @@ namespace TFC.Game
         }
 
         /// <summary>Postava je vybraná: teprve teď začne nová hra (a přepíše se uložená), pak intro (A9).</summary>
-        private void StartNewGame(PlayerDefinition character, Difficulty difficulty)
+        private void StartNewGame(PlayerDefinition character, TuningChoice tuning)
         {
-            GameSession.NewGame(config, character, difficulty);
+            GameSession.NewGame(config, character, tuning);
             SceneManager.LoadScene(MenuFlow.SceneAfterNewGame);
         }
 

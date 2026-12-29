@@ -40,6 +40,14 @@ namespace TFC.Core
                     blocked[y * width + x] = isObstacle(x, y);
         }
 
+        /// <summary>Něco tu stojí (studna): od teď se to obchází.</summary>
+        public void Block(int x, int y)
+        {
+            if (!Inside(x, y)) return;
+            blocked[y * Width + x] = true;
+            stepsGoal = -1;
+        }
+
         private bool Inside(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
         private bool IsObstacle(int x, int y) => Inside(x, y) && blocked[y * Width + x];
         public bool IsFree(int x, int y) => Inside(x, y) && !blocked[y * Width + x];

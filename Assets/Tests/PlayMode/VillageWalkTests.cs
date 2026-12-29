@@ -36,6 +36,14 @@ namespace TFC.Tests.PlayMode
             v.Player.Input = input;
         }
 
+        [UnityTest]
+        public IEnumerator Web_FromTheCellar_DoesNotSlowThePlayerInTheVillage()
+        {
+            GameSession.Slow.Apply(); // pavučina chytí hráče ještě po návratu, než se vesnice načte
+            yield return LoadVillage();
+            Assert.IsFalse(GameSession.Slow.IsActive, "ve vesnici zpomalení nikdo neodpočítává");
+        }
+
         private Vector2 Here => v.Player.transform.position;
 
         /// <summary>Jde po bodech, dokud není u posledního nebo dokud ho přechod nepřenese jinam.</summary>
