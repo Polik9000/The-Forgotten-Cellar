@@ -16,6 +16,7 @@ MonoBehaviour:
   layer: {fileID: 11400000, guid: 5bda2030419837c459b2bd07fbace6c9, type: 2}
   isBossFloor: 0
   enemyPool:
+  - {fileID: 11400000, guid: 2590b22251a84220b94545f41ed95b71, type: 2}
   - {fileID: 11400000, guid: 864cda75463aa9048a83c87f0894c996, type: 2}
   - {fileID: 11400000, guid: fb53e5c330332b04f80e5f0f9bc5fef8, type: 2}
   - {fileID: 11400000, guid: c77d4c62ccf48e743b7a79101b166721, type: 2}

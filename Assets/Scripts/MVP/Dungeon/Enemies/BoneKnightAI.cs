@@ -136,7 +136,8 @@ namespace TFC.Game
                     mark.Hide();
                     if (Body.Move(dirLock * def.ChargeSpeed * dt)) charger.NotifyWallHit();
                     // koho tělo mine, toho nezraní; kryt takový náraz nezastaví
-                    if (Body.Dist < Body.Radius + ChargeHit && Body.HasClearLine && charger.RegisterPlayerHit()) Body.HurtPlayer(unstoppable: true);
+                    if (Body.Dist < Body.Radius + ChargeHit && Body.HasClearLine && charger.RegisterPlayerHit())
+                        Body.HurtPlayer(unstoppable: true, attack: "charge");
                     return true;
                 case ChargerPhase.Stunned:
                     mark.Hide();

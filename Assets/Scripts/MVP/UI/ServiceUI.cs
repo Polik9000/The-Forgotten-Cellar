@@ -194,6 +194,29 @@ namespace TFC.Game
         private IEnumerable<Row> WorkshopRows()
         {
             yield return RepairRow(Repair.Workshop, Loc.T("Repair the workshop"), Loc.F("Your weapons do {0} % more damage.", Mathf.RoundToInt(NextEffect(Repair.Workshop) * 100)));
+            foreach (var recipe in config.village.recipes)
+            {
+                if (recipe.material == null || recipe.product == null) continue;
+                bool hasBase = recipe.upgradeFrom == null;
+                int materials = 0;
+                foreach (var item in State.Inventory.AllItems())
+                {
+                    if (item.Id == recipe.material.Id) materials++;
+                    if (recipe.upgradeFrom != null && item.Id == recipe.upgradeFrom.Id) hasBase = true;
+                }
+                if (!hasBase) continue;
+                string effect = recipe.product == config.village.bomb
+                    ? Loc.F("Blast: {0} damage after {1} s. Step away.", HudText.Num(config.village.bombDamage), HudText.Num(config.village.bombFuse))
+                    : HudText.ItemEffect(recipe.product);
+                yield return new Row
+                {
+                    Icon = recipe.product.Icon, Name = recipe.product.DisplayName,
+                    Info = Loc.F("{0} · {1} {2}/{3}", effect, recipe.material.DisplayName, materials, recipe.amount),
+                    Button = Loc.F("Craft for {0}", GameSession.CraftPrice(recipe)),
+                    Ready = materials >= recipe.amount && State.Coins >= GameSession.CraftPrice(recipe),
+                    OnClick = () => Do(() => GameSession.Craft(recipe), Loc.F("Made {0}.", recipe.product.DisplayName)),
+                };
+            }
         }
 
         public void OpenWell() => Open(Loc.T("The village well"), Loc.T("Heavy things need a stronger rope."), WellRows);

@@ -23,6 +23,10 @@ namespace TFC.Game
         public float pitDelay = 0.45f;
         [Tooltip("Jaký díl plných životů vezme pád; brnění nepomůže.")]
         [Range(0f, 1f)] public float pitShare = 0.12f;
+        [Header("Zvonek a padající kameny")]
+        public Sprite bellSprite, rockPlateSprite, chestKeySprite;
+        [Min(0.1f)] public float bellAttention = 10f, bellCooldown = 12f, rockWarning = 0.8f, rockDelayBetween = 0.24f;
+        [Min(0.1f)] public float rockCooldown = 8f, rockRadius = 0.75f, rockDamage = 3f;
         [Header("Rozmístění")]
         [Tooltip("Nejmenší vzdálenost mezi pastmi, od truhel, schodů a dveří (dlaždice).")]
         public float spacing = 3f;

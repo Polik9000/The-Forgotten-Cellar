@@ -77,6 +77,25 @@ namespace TFC.Game
         }
         private static SaveFile saves;
         private static bool savesSet;
+        private static SaveFile savedBeforePractice;
+        public static bool PracticePreview { get; private set; }
+
+        public static void BeginPracticePreview(GameConfig config)
+        {
+            if (PracticePreview) return;
+            savedBeforePractice = Saves;
+            Saves = null;
+            PracticePreview = true;
+            NewGame(config, config.characters[0], config.difficulty.Preset(Core.Difficulty.Medium), offerPractice: true);
+        }
+
+        public static void RestoreSaveAfterPractice()
+        {
+            if (!PracticePreview) return;
+            PracticePreview = false;
+            Saves = savedBeforePractice;
+            savedBeforePractice = null;
+        }
 
         /// <summary>Akce, po kterých se ukládá (TODO 13). Zapisuje do <see cref="Saves"/>.</summary>
         public static AutoSave AutoSave { get; } = new AutoSave(WriteSave);
@@ -127,11 +146,12 @@ namespace TFC.Game
         public static void NewGame(GameConfig config, PlayerDefinition character = null, Difficulty difficulty = Core.Difficulty.Medium) =>
             NewGame(config, character, config.difficulty.Preset(difficulty));
 
-        public static void NewGame(GameConfig config, PlayerDefinition character, TuningChoice tuning)
+        public static void NewGame(GameConfig config, PlayerDefinition character, TuningChoice tuning, bool offerPractice = false)
         {
             if (character == null) character = config.characters[0];
             var state = GameSetup.NewGame(config.skills.CreateSkillSet(), config.startingCoins, character.StartingItems.ToArray<IItem>());
             state.CharacterId = character.Id;
+            state.PracticePending = offerPractice;
             state.SetTuning(tuning);
             foreach (var a in character.StartingAbilities) state.Abilities.Learn(a);
             SetState(config, state);
@@ -197,7 +217,8 @@ namespace TFC.Game
             if (unfinished != null)
             {
                 StolenItem = ItemCode.Decode(unfinished.stolen, Config.catalog.Find);
-                returning = StolenItem != null;
+                StolenBy = unfinished.stolenBy;
+                returning = StolenItem != null && (StolenBy == 0 || unfinished.returningStolen);
                 Poison.Restore(unfinished.poison);
                 Slow.Restore(unfinished.slow);
                 curse = unfinished.curse;
@@ -242,6 +263,8 @@ namespace TFC.Game
             curse = 0f;
             unfinished = null;
             StolenItem = null;
+            StolenBy = 0;
+            returning = false;
             Character = config.CharacterFor(State.CharacterId);
             Stats = new PlayerStats(Character.MaxHp, State.Inventory, State.Skills, Character.BaseDefense, RuneRules);
             Stats.WeaponCare = 1f + Village.Effect(State, Repair.Workshop);
@@ -325,6 +348,7 @@ namespace TFC.Game
 
         public static void StartRun()
         {
+            if (State.Quest.Active && State.Quest.run <= State.Log.Runs) State.Quest.Clear();
             ArrivesHome = true;
             int seed = NextRunSeed != 0 ? NextRunSeed : Rng.Next(1, int.MaxValue);
             AutoSave.StartRun(State, seed, Config.Plan());
@@ -347,6 +371,8 @@ namespace TFC.Game
             bool wasOnRun = State.IsOnRun;
             bool barely = wasOnRun && PlayerHp > 0f && PlayerHp < Stats.MaxHp * 0.1f;
             Speak(""); // poslední věta z kobky nesmí viset doma
+            if (State.Quest.Active && (!onFoot || !QuestReady(State.Quest.id))) State.Quest.Clear();
+            if (onFoot) DeliverTrophies();
             AutoSave.ReturnToVillage(State, Hunger, Arrive);
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
@@ -361,6 +387,8 @@ namespace TFC.Game
         public static void ClearStatuses()
         {
             StolenItem = null;
+            StolenBy = 0;
+            returning = false;
             curse = 0f;
             Poison = Config.status.CreatePoison();
             Slow = Config.status.CreateWebSlow();
@@ -369,10 +397,12 @@ namespace TFC.Game
         /// <summary>Smrt podle A3 (věci z kobky zmizí) a uložení. Přenos do vesnice dělá volající.</summary>
         /// <summary>Věc, kterou hráči sebral šéf cechu. Vrátí se zásahem, smrtí zloděje i hráče.</summary>
         public static IItem StolenItem { get; private set; }
+        public static int StolenBy { get; private set; }
+        public static bool ReturningStolen => returning;
         private static bool returning;
 
         /// <summary>Sebere náhodnou věc z batohu nebo hotbaru, zbraň v ruce ne. Null = není co.</summary>
-        public static IItem Steal(System.Random rng)
+        public static IItem Steal(System.Random rng, int carrier = 0)
         {
             if (StolenItem != null) return null;
             var inv = State.Inventory;
@@ -386,6 +416,7 @@ namespace TFC.Game
             if (slots.Count == 0) return null;
             returning = false;
             StolenItem = inv.Remove(slots[rng.Next(slots.Count)]);
+            StolenBy = carrier;
             if (PlaytestLogger.Installed) PlaytestLogger.Detail("dungeon_theft", "item=" + ItemCode.Encode(StolenItem));
             return StolenItem;
         }
@@ -404,10 +435,13 @@ namespace TFC.Game
             if (!returning || StolenItem == null || !State.Inventory.TryTake(StolenItem)) return;
             Say(Loc.F("You got back: {0}", Name(StolenItem)));
             StolenItem = null;
+            StolenBy = 0;
+            returning = false;
         }
 
         public static System.Collections.Generic.List<IItem> Die(string cause = null)
         {
+            State.Quest.Clear();
             if (State.IsOnRun) State.Log.Died(State.Run.Floor, cause);
             ReturnStolen(); // dřív, než se rozhodne, co po smrti zůstane
             var lost = AutoSave.Die(State, Hunger, () => { Village.OnDeath(State); RestockRune(); });
@@ -422,6 +456,7 @@ namespace TFC.Game
         public static bool Descend()
         {
             if (!AutoSave.Descend(State)) return false;
+            if (StolenBy > 0 && !returning) { StolenItem = null; StolenBy = 0; }
             Speak("");
             State.Story.Reach(State.Run.Floor);
             return true;
@@ -434,6 +469,7 @@ namespace TFC.Game
         public static bool Climb()
         {
             if (!AutoSave.Climb(State)) return false;
+            if (StolenBy > 0 && !returning) { StolenItem = null; StolenBy = 0; }
             Speak("");
             GameEvents.RaiseClimbed();
             return true;
@@ -543,6 +579,101 @@ namespace TFC.Game
         public static RuneResult BuyRune() => AutoSave.Runes(State, () => Runesmith.Buy(State, RunePrice));
 
         public static VillageResult BuyMaterial() => AutoSave.Village(State, () => Village.TryBuyMaterial(State));
+        public static int CraftPrice(VillageConfig.Recipe recipe) => Village.Price(State, DifficultyRules.Amount(recipe.price, Difficulty.Prices));
+        public static VillageResult Craft(VillageConfig.Recipe recipe) => AutoSave.Village(State,
+            () => VillageCrafting.TryCraft(State, recipe.material, recipe.amount, recipe.product, recipe.upgradeFrom, CraftPrice(recipe)));
+
+        public static ItemDefinition TrophyToDrop(string bossId)
+        {
+            foreach (var trophy in Config.village.trophies)
+                if (trophy.boss != null && trophy.boss.Id == bossId && trophy.trophy != null && !State.DeliveredTrophies.Contains(trophy.trophy.Id))
+                    return trophy.trophy;
+            return null;
+        }
+
+        private static void DeliverTrophies()
+        {
+            foreach (var offer in Config.village.trophies)
+            {
+                if (offer.trophy == null || State.DeliveredTrophies.Contains(offer.trophy.Id)) continue;
+                foreach (var slot in Inventory.AllSlots)
+                {
+                    if (State.Inventory.Get(slot)?.Id != offer.trophy.Id) continue;
+                    State.Inventory.Remove(slot);
+                    State.DeliveredTrophies.Add(offer.trophy.Id);
+                    break;
+                }
+            }
+        }
+
+        public static bool CraftTrophy(VillageConfig.TrophyOffer offer)
+        {
+            if (State.IsOnRun || offer.trophy == null || !State.DeliveredTrophies.Contains(offer.trophy.Id) ||
+                !State.CraftedTrophies.Add(offer.trophy.Id)) return false;
+            AutoSave.Save(State, SaveReason.VillageChanged);
+            return true;
+        }
+
+        public static bool HasTrophyReward(string id) => State != null && State.CraftedTrophies.Contains(id);
+
+        public static string[] PathsAt(SpecialistId specialist)
+        {
+            if (State == null || !State.Log.Bosses.Exists(record => record.boss == "bone_knight")) return Array.Empty<string>();
+            return (Character.Id, specialist) switch
+            {
+                ("knight", SpecialistId.Knight) => new[] { "Guardian", "Berserker" },
+                ("thief", SpecialistId.Fence) => new[] { "Shadow", "Runner" },
+                ("mage", SpecialistId.Mage) => new[] { "Firebinder", "Frostweaver" },
+                ("archer", SpecialistId.Archer) => new[] { "Sniper", "Trapper" },
+                _ => Array.Empty<string>(),
+            };
+        }
+
+        public static bool ChooseClassPath(SpecialistId specialist, string path)
+        {
+            if (State.IsOnRun || !string.IsNullOrEmpty(State.ClassPath) || !PathsAt(specialist).Contains(path)) return false;
+            State.ClassPath = path;
+            AutoSave.Save(State, SaveReason.VillageChanged);
+            return true;
+        }
+
+        public static bool HasPath(string path) => State != null && State.ClassPath == path;
+
+        public static VillageConfig.QuestOffer? QuestFor(SpecialistId giver)
+        {
+            foreach (var offer in Config.village.quests)
+                if (offer.giver == giver && offer.target != null && State.Story.DeepestFloor >= offer.minFloor)
+                    return offer;
+            return null;
+        }
+
+        private static bool QuestReady(string id)
+        {
+            foreach (var offer in Config.village.quests)
+                if (offer.id == id) return State.Quest.progress >= offer.count;
+            return false;
+        }
+
+        public static bool ActOnQuest(VillageConfig.QuestOffer offer, bool claim)
+        {
+            bool done = claim
+                ? State.Quest.Claim(State, offer.id, offer.count, offer.reward, offer.coins)
+                : State.Quest.Accept(State, offer.id);
+            if (done) AutoSave.Save(State, SaveReason.VillageChanged);
+            return done;
+        }
+
+        public static void QuestKill(EnemyDefinition enemy)
+        {
+            if (!State.IsOnRun || !State.Quest.Active || State.Quest.run != State.Log.Runs) return;
+            foreach (var offer in Config.village.quests)
+            {
+                if (offer.id != State.Quest.id || offer.target != enemy || State.Quest.progress >= offer.count) continue;
+                State.Quest.progress++;
+                if (State.Quest.progress == offer.count) Say(Loc.T("The task is done. Come home alive to claim your reward."));
+                return;
+            }
+        }
         public static VillageResult BuyPlainClothes() => AutoSave.Village(State, () => Village.TryBuyPlainClothes(State));
         public static VillageResult Disenchant(SlotRef slot)
         {
@@ -581,6 +712,15 @@ namespace TFC.Game
             int level = State.Skills[skill].Level;
             Say(HudText.LevelUp(skill, level));
             GameEvents.RaiseSkillLevelUp(skill.ToString().ToLowerInvariant(), level);
+            if (State.Skills[skill].IsAtLimit)
+                SayOnce("hint_skill_limit", Loc.T("This skill has reached its limit. A specialist in the village can raise it."));
+        }
+
+        public static void SayOnce(string key, string text)
+        {
+            if (State.Story.HasHeard(key)) return;
+            State.Story.Hear(key);
+            Say(text);
         }
 
         /// <summary>Hráč zabil nepřítele: XP do skillu, kterým útočil (XP × 1,2^(patro − 1)), při novém levelu hláška.</summary>
@@ -729,7 +869,7 @@ namespace TFC.Game
         /// </summary>
         public static void LeaveToMenu()
         {
-            AutoSave.Save(State, SaveReason.Quit);
+            if (!PracticePreview) AutoSave.Save(State, SaveReason.Quit);
             UiOpen = false;
         }
 

@@ -42,14 +42,16 @@ namespace TFC.Game
         public FloorSpec ToEscapeSpec(int turnedFloor, int min, int max, bool legacy = false)
         {
             var pool = new List<SpawnOption>();
-            foreach (var e in EscapePool()) pool.Add(e.ToSpawnOption(legacy));
+            foreach (var e in EscapePool())
+                if (e.Behavior != EnemyBehavior.Pickpocket) pool.Add(e.ToSpawnOption(legacy));
             return new FloorSpec(turnedFloor, false, pool, min, max, hungerMultiplier, false, 0);
         }
 
         public FloorSpec ToSpec(bool legacy = false)
         {
             var pool = new List<SpawnOption>();
-            foreach (var e in enemyPool) pool.Add(e.ToSpawnOption(legacy));
+            foreach (var e in enemyPool)
+                if (!legacy || e.Behavior != EnemyBehavior.Pickpocket) pool.Add(e.ToSpawnOption(legacy));
             return new FloorSpec(floor, isBossFloor, pool, minEnemies, maxEnemies, hungerMultiplier, hasWell, chestCount);
         }
     }

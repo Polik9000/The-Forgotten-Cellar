@@ -18,6 +18,7 @@ namespace TFC.Game
         private SpriteRenderer shield;
         private float shieldFlash;
         private float loweredUntil;
+        private float remember = 0.6f;
         private bool ShieldAside => IsSwinging || Time.time < loweredUntil;
 
         public bool HasShield => guard.HasShield;
@@ -50,6 +51,11 @@ namespace TFC.Game
 
         public override void Tick(float dt)
         {
+            if (Body.IsTomas && remember > 0f)
+            {
+                remember -= dt;
+                return;
+            }
             var def = Body.Definition;
             if (Body.CanFollow && Body.Dist > def.ChaseRange) return;
             if (!IsSwinging)

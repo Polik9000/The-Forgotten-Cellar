@@ -22,6 +22,9 @@ namespace TFC.Game
         private bool lastStandUsed;
         private readonly BlockLower lowered = new BlockLower();
         private ShieldStamina stamina;
+        private float linkedUntil, shieldRaisedAt;
+        private bool heldShieldLastFrame;
+        public bool HitLinked => clock < linkedUntil;
         /// <summary>Kolik štít ještě vydrží (0–1). Kdo blok ovládá jako mistr, tomu se nerozbije.</summary>
         public float ShieldShare => Has(AbilityId.Block) && !GameSession.Mastered(AbilityId.Block) ? stamina.Share : 1f;
         public bool ShieldBroken => stamina.Broken && !GameSession.Mastered(AbilityId.Block);
@@ -31,6 +34,7 @@ namespace TFC.Game
         /// <summary>Štít zastavil ránu.</summary>
         public void ShieldTakes(float blows)
         {
+            if (GameSession.Character.Id == "knight") linkedUntil = clock + 1.5f;
             bool broke = !GameSession.Mastered(AbilityId.Block) && stamina.Take(blows);
             GameEvents.RaiseShieldStruck(broke);
             if (!broke) return;
@@ -60,14 +64,15 @@ namespace TFC.Game
         public bool WantsBlock { get; private set; }
         /// <summary>Nejkratší pauza mezi údery zpoza štítu: stejně dlouho je kryt dole jako nahoře. Jinak by se při drženém útoku vůbec nezvedl.</summary>
         public float ShieldedAttackPause => WantsBlock ? 2f * Def(AbilityId.Block).Duration : 0f;
-        public float SpeedMultiplier => Blocking ? Def(AbilityId.Block).Range : heavyIn > 0 ? 0.4f : Sprinting ? 1f + Def(AbilityId.Sprint).Power : 1f;
+        public float SpeedMultiplier => Blocking ? Def(AbilityId.Block).Range : heavyIn > 0 ? 0.4f : Sprinting ? 1f + Def(AbilityId.Sprint).Power
+            : GameSession.HasPath("Runner") && HitLinked ? 1.2f : 1f;
 
         private SpriteRenderer crosshair;
 
         public void Init(PlayerController p, GameConfig cfg)
         {
             player = p; config = cfg;
-            stamina = cfg.skills.CreateShield();
+            stamina = cfg.skills.CreateShield(GameSession.HasTrophyReward("knight_bone") ? cfg.village.trophyShieldBlows : 0f);
             crosshair = World.MakeSprite("Crosshair", cfg.art.crosshair, p.transform.position, 6000).GetComponent<SpriteRenderer>();
             crosshair.enabled = false;
         }
@@ -121,6 +126,8 @@ namespace TFC.Game
             Blocking = Sprinting = WantsBlock = false;
             Use(book.Slot(0), cmd.ability, cmd.abilityHeld);
             Use(book.Slot(1), cmd.spell, cmd.spellHeld);
+            if (Blocking && !heldShieldLastFrame) shieldRaisedAt = clock;
+            heldShieldLastFrame = Blocking;
             bool broken = ShieldBroken;
             stamina.Tick(dt, WantsBlock);
             if (broken && !ShieldBroken) PlaytestLogger.Detail("shield", "state=repaired");
@@ -140,6 +147,9 @@ namespace TFC.Game
             if (!pressed || busy > 0 || heavyIn > 0 || CooldownLeft(a.Id) > 0) return;
             if (GameSession.Mana.Value < GameSession.ManaCost(a)) { GameSession.Say(Loc.T("Not enough mana.")); return; }
             if (!Cast(a)) return;
+            string role = GameSession.Character.Id;
+            if ((role == "thief" && a.Id == AbilityId.Dodge) || (role == "archer" && a.Id == AbilityId.Backstep)
+                || (role == "mage" && a.Id == AbilityId.Fireball)) linkedUntil = clock + 1.5f;
             readyAt[a.Id] = clock + CooldownOf(a);
             if (a.Skill == SkillId.Magic) player.Swing(PlayerController.SwingKind.Cast);
             if (a.ManaCost > 0) GameSession.SpendMana(GameSession.ManaCost(a));
@@ -172,7 +182,8 @@ namespace TFC.Game
                     return true;
                 case AbilityId.LayTrap:
                     traps.RemoveAll(t => t == null);
-                    if (traps.Count >= Mathf.RoundToInt(a.Range)) { Destroy(traps[0].gameObject); traps.RemoveAt(0); }
+                    if (traps.Count >= Mathf.RoundToInt(a.Range) + (GameSession.HasPath("Trapper") ? 1 : 0))
+                    { Destroy(traps[0].gameObject); traps.RemoveAt(0); }
                     traps.Add(MakeTrap(config.art.snare, GameSession.Stats.HitDamage * a.Power, a.Duration, 0.8f, SkillId.Ranged, default));
                     return true;
                 case AbilityId.IceTrap:
@@ -181,7 +192,7 @@ namespace TFC.Game
                 case AbilityId.Fireball:
                     var ball = Launch(config.art.fireball, SpellSpeed, a.Range, GameSession.Stats.SpellPower * a.Power * Charge(), SkillId.Magic, player.AimDir);
                     ball.blast = 1.4f;
-                    ball.runes = ball.runes.And(burn: a.Duration * GameSession.Stats.SpellPower);
+                    ball.runes = ball.runes.And(burn: a.Duration * GameSession.Stats.SpellPower * (GameSession.HasPath("Firebinder") ? 1.3f : 1f));
                     return true;
                 case AbilityId.ChainLightning: return Lightning(a);
                 case AbilityId.Heal:
@@ -209,10 +220,14 @@ namespace TFC.Game
             if (GameSession.Stats.WeaponKind == WeaponKind.Staff)
             {
                 var held = GameSession.State.Inventory.HeldWeapon;
-                Launch(config.art.magicBolt, SpellSpeed, held.Range, dmg * CritRoll(), SkillId.Magic, player.AimDir);
+                bool linked = HitLinked && GameSession.Character.Id == "mage";
+                var bolt = Launch(config.art.magicBolt, SpellSpeed, held.Range, dmg * CritRoll() * (linked ? 1.25f : 1f), SkillId.Magic, player.AimDir);
+                if (GameSession.HasPath("Frostweaver")) bolt.runes = bolt.runes.And(slow: 0.25f);
+                if (linked) linkedUntil = clock;
                 return;
             }
             if (Has(AbilityId.Aiming) && stillFor >= Def(AbilityId.Aiming).Duration) dmg *= 1f + Power(AbilityId.Aiming);
+            if (GameSession.HasPath("Sniper") && stillFor >= 0.75f) dmg *= 1.15f;
             Shoot(player.AimDir, dmg, false);
             if (Has(AbilityId.DoubleShot) && GameSession.Rng.NextDouble() < Power(AbilityId.DoubleShot))
                 Shoot(Quaternion.Euler(0, 0, 7f) * player.AimDir, dmg, false);
@@ -225,6 +240,13 @@ namespace TFC.Game
             shot.pierce = pierce;
             if (Has(AbilityId.PoisonArrows) && GameSession.Rng.NextDouble() < Power(AbilityId.PoisonArrows))
                 shot.runes = shot.runes.And(poison: Def(AbilityId.PoisonArrows).Range * GameSession.Stats.HitDamage);
+            if (GameSession.HasTrophyReward("mother_fang") && GameSession.Rng.NextDouble() < config.village.trophyPoisonChance)
+                shot.runes = shot.runes.And(poison: config.village.trophyPoisonPerSecond);
+            if (HitLinked && GameSession.Character.Id == "archer")
+            {
+                shot.runes = shot.runes.And(slow: 0.25f);
+                linkedUntil = clock;
+            }
         }
 
         private PlayerProjectile Launch(Sprite sprite, float speed, float range, float damage, SkillId by, Vector2 dir)
@@ -282,7 +304,11 @@ namespace TFC.Game
                 Vector2 to = h.Position - transform.position;
                 if (!h.CanBeHit || to.magnitude > a.Range + h.ExtraReach || Vector2.Dot(to.normalized, player.AimDir) < 0.3f || !h.InTheOpen(transform.position)) continue;
                 h.TakeDamage(GameSession.Stats.HitDamage * a.Power, transform.position, SkillId.Melee);
-                if (h is EnemyController e) e.Stun(a.Duration);
+                if (h is EnemyController e)
+                {
+                    if (!e.Definition.IsBoss && e.Hp > 0f) e.Move(to.normalized * 1.5f);
+                    e.Stun(a.Duration);
+                }
             }
             var fx = World.MakeSprite("Bash", config.art.slash, transform.position + (Vector3)(player.AimDir * 0.9f) + Vector3.up * 0.5f, 2000);
             fx.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(player.AimDir.y, player.AimDir.x) * Mathf.Rad2Deg - 90f);
@@ -301,6 +327,9 @@ namespace TFC.Game
         public float MeleeBonus()
         {
             float bonus = CritRoll();
+            if (GameSession.HasPath("Berserker") && GameSession.PlayerHp < GameSession.Stats.MaxHp * 0.5f) bonus *= 1.2f;
+            if (HitLinked && (GameSession.Character.Id == "knight" || GameSession.Character.Id == "thief"))
+                bonus *= GameSession.HasPath("Shadow") ? 1.4f : 1.2f;
             if (counterFor > 0) { bonus *= 1f + Power(AbilityId.Counterattack); counterFor = 0; }
             return bonus;
         }
@@ -312,6 +341,17 @@ namespace TFC.Game
 
         /// <summary>Zastaví kryt ránu z tohohle místa? Kryje půlkruh ve směru, kam hráč míří.</summary>
         public bool Blocks(Vector2 from) => Blocking && Vector2.Dot((from - Pos).normalized, player.AimDir) > 0f;
+
+        public void ResolveMelee()
+        {
+            if (GameSession.Character.Id == "knight" || GameSession.Character.Id == "thief" && !GameSession.HasPath("Runner"))
+                linkedUntil = clock;
+        }
+
+        public void Parry(EnemyController enemy)
+        {
+            if (enemy != null && GameSession.HasPath("Guardian") && clock - shieldRaisedAt <= 0.22f) enemy.Stun(0.65f);
+        }
 
         /// <summary>Magický štít pohltí, co unese, a vrátí zbytek.</summary>
         public float Absorb(float damage)

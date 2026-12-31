@@ -71,7 +71,10 @@ namespace TFC.Game
             var def = boss.Spiderling;
             if (def != null && arena != null && arena.Player != null)
             {
-                var e = EnemyController.Create(arena.Config, def, floor, 0, arena.Floor.Rooms[0].Area, transform.position, arena.Player, seed);
+                var room = arena.Floor.Rooms[0].Area;
+                var at = EnemyController.FreeSpawnNear(room, transform.position, def.BodyRadius);
+                if (!at.HasValue) return;
+                var e = EnemyController.Create(arena.Config, def, floor, 0, room, at.Value, arena.Player, seed);
                 e.Active = true;
                 arena.Enemies.Add(e);
                 onHatched?.Invoke(e);

@@ -103,6 +103,11 @@ namespace TFC.Game
             openedFrame = Time.frameCount;
             panel.SetActive(true);
             GameSession.UiOpen = true;
+            if (GameSession.State.IsOnRun)
+            {
+                resumeScale = Time.timeScale;
+                Time.timeScale = 0f;
+            }
             messageText.text = message;
             Refresh();
         }
@@ -112,6 +117,17 @@ namespace TFC.Game
             if (!IsOpen) return;
             panel.SetActive(false);
             GameSession.UiOpen = false;
+            Resume();
+        }
+
+        private float? resumeScale;
+        private void OnDestroy() => Resume();
+
+        private void Resume()
+        {
+            if (!resumeScale.HasValue) return;
+            Time.timeScale = resumeScale.Value;
+            resumeScale = null;
         }
 
         private void Update()
@@ -158,6 +174,8 @@ namespace TFC.Game
             var prep = teacher.HasValue ? config.shop.PrepOf(teacher.Value) : null;
             if (weapon != null) y = WeaponSection(weapon);
             if (prep != null) y = PrepSection(prep, y);
+            if (teacher.HasValue && GameSession.QuestFor(teacher.Value) is VillageConfig.QuestOffer quest) y = QuestSection(quest, y);
+            if (teacher.HasValue) y = Advancement(teacher.Value, y);
             if (weapon != null || prep != null)
             {
                 UiKit.Text("AbilitiesHeader", list, config.font, Loc.T("Abilities"), 12, PixelUi.Bone, new Vector2(0, 1), new Vector2(0, y), new Vector2(300, 16));
@@ -280,6 +298,64 @@ namespace TFC.Game
                 default: return config.art.skillMelee;
             }
         }
+
+        private float QuestSection(VillageConfig.QuestOffer offer, float y)
+        {
+            var state = GameSession.State;
+            bool current = state.Quest.id == offer.id;
+            bool claim = current && state.Quest.run == state.Log.Runs && state.Quest.progress >= offer.count;
+            if (state.Quest.Active && !current) return y;
+            Texts(y, offer.target.Sprite, Loc.T("Village task"),
+                Loc.F("Defeat {0} × {1} in one run.", offer.count, offer.target.DisplayName),
+                Loc.F("Reward: {0} coins and {1}", offer.coins, AbilityText.PrepName(offer.reward)), 520f);
+            if (!current || claim)
+                Button(y, 8, 170, claim ? Loc.T("Claim reward") : Loc.T("Accept task"), Accent, () =>
+                {
+                    if (GameSession.ActOnQuest(offer, claim))
+                        messageText.text = claim ? Loc.T("Reward collected.") : Loc.T("The task starts on your next run.");
+                    Refresh();
+                });
+            else Button(y, 8, 170, Loc.F("Progress {0}/{1}", state.Quest.progress, offer.count), UiKit.Disabled, () => { });
+            return y - 64f;
+        }
+
+        private float Advancement(SpecialistId teacherId, float y)
+        {
+            var state = GameSession.State;
+            foreach (var offer in config.village.trophies)
+            {
+                if (offer.artisan != teacherId || offer.trophy == null || !state.DeliveredTrophies.Contains(offer.trophy.Id)) continue;
+                bool made = state.CraftedTrophies.Contains(offer.trophy.Id);
+                string effect = teacherId == SpecialistId.Archer
+                    ? Loc.F("Arrows have a {0}% chance to poison for {1} HP/s.", Mathf.RoundToInt(config.village.trophyPoisonChance * 100), HudText.Num(config.village.trophyPoisonPerSecond))
+                    : Loc.F("Your shield withstands {0} more blows.", HudText.Num(config.village.trophyShieldBlows));
+                Texts(y, offer.trophy.Icon, offer.trophy.DisplayName, effect, Loc.T("Permanent upgrade"), 510f);
+                if (!made) Button(y, 8, 170, Loc.T("Make upgrade"), Accent, () => { if (GameSession.CraftTrophy(offer)) Refresh(); });
+                y -= 57f;
+            }
+            foreach (var path in GameSession.PathsAt(teacherId))
+            {
+                bool chosen = state.ClassPath == path;
+                Texts(y, config.art.specialists[(int)teacherId], Loc.T(path), DescribePath(path),
+                    chosen ? Loc.T("Chosen path") : Loc.T("One permanent class path"), 510f);
+                if (string.IsNullOrEmpty(state.ClassPath))
+                    Button(y, 8, 170, Loc.T("Choose path"), Accent, () => { if (GameSession.ChooseClassPath(teacherId, path)) Refresh(); });
+                y -= 57f;
+            }
+            return y;
+        }
+
+        private static string DescribePath(string path) => path switch
+        {
+            "Guardian" => Loc.T("A block raised just in time stuns the attacker."),
+            "Berserker" => Loc.T("Deal 20% more melee damage below half health."),
+            "Shadow" => Loc.T("The first blade strike after a dodge is stronger."),
+            "Runner" => Loc.T("Move faster briefly after dodging."),
+            "Firebinder" => Loc.T("Fireballs cause stronger burns."),
+            "Frostweaver" => Loc.T("Your staff bolts slow enemies."),
+            "Sniper" => Loc.T("Deal 15% more damage with a bow after standing still."),
+            _ => Loc.T("You can keep one extra snare on the ground."),
+        };
 
         public VillageResult BuyPrep(ShopConfig.PrepOffer offer)
         {

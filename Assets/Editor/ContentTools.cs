@@ -346,7 +346,7 @@ namespace TFC.EditorTools
         {
             var first = new[] { Enemy("SkeletonSoldier"), Enemy("SkeletonArcher"), Enemy("Slime") };
             var second = first.Concat(new[] { Enemy("Ghost"), Enemy("Gravedigger") }).ToArray();
-            var third = second.Concat(new[] { Enemy("Mimic") }).ToArray();
+            var third = new[] { Enemy("Pickpocket") }.Concat(second).Concat(new[] { Enemy("Mimic") }).ToArray();
             // hlad by s +20 % za patro (B3) byl na patře 7 třikrát rychlejší než na prvním a jídla by se nedalo unést dost, proto dál roste pomaleji
             Floor(5, first, 1.8f, false);
             Floor(6, second, 1.9f, true);
@@ -369,7 +369,7 @@ namespace TFC.EditorTools
             var early = new[] { Enemy("Shadow"), Enemy("Cultist"), Enemy("Imp") };
             var middle = early.Concat(new[] { Enemy("StoneGolem") }).ToArray();
             Floor(9, early, 2.15f, false);
-            Floor(10, middle, 2.2f, true);
+            Floor(10, new[] { Enemy("Pickpocket") }.Concat(middle).ToArray(), 2.2f, true);
             Floor(11, middle.Concat(new[] { Enemy("Worm") }).ToArray(), 2.25f, true);
             AssetKit.Ensure<FloorConfig>(Floors + "FloorTeacher.asset", ("floor", 12), ("isBossFloor", true),
                 ("enemyPool", new[] { Enemy("Guildmaster"), Enemy("Commander"), Enemy("Archmage"), Enemy("Huntmaster") }),

@@ -27,3 +27,6 @@ MonoBehaviour:
   visibility: 0.8
   lockedChestChance: 0.5
   lockedChestRolls: 2
+  bellSprite: {fileID: 21300000, guid: a950ca4431bc495eae015beda256668d, type: 3}
+  rockPlateSprite: {fileID: 21300000, guid: 7e6aae3aa19444c089ad30618b5048e8, type: 3}
+  chestKeySprite: {fileID: 21300000, guid: fac19869b7354c078a625469e53fd11e, type: 3}

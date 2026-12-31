@@ -18,6 +18,7 @@ namespace TFC.Game
         private SpriteRenderer sr;
         private Style style;
         private SpriteRenderer weapon;
+        private SpriteRenderer armLeft, armRight;
         private Vector2 dir = Vector2.left, last;
         private float timed, timedLeft, strike = 1f, walk;
         private bool wound;
@@ -47,6 +48,11 @@ namespace TFC.Game
             var tool = e.Definition.Behavior == EnemyBehavior.Shielded ? e.Config.art.skeletonSword
                 : e.Definition.Behavior == EnemyBehavior.Reviver ? e.Config.art.gravediggerShovel : null;
             if (tool != null) v.weapon = World.MakeSprite("Weapon", tool, e.transform.position, sr.sortingOrder + 1, go.transform, false).GetComponent<SpriteRenderer>();
+            if (v.style == Style.Slam && e.Config.art.golemArm != null)
+            {
+                v.armLeft = World.MakeSprite("LeftFist", e.Config.art.golemArm, e.transform.position, sr.sortingOrder + 1, go.transform, false).GetComponent<SpriteRenderer>();
+                v.armRight = World.MakeSprite("RightFist", e.Config.art.golemArm, e.transform.position, sr.sortingOrder + 1, go.transform, false).GetComponent<SpriteRenderer>();
+            }
             v.last = e.transform.position;
             return v;
         }
@@ -132,10 +138,13 @@ namespace TFC.Game
             switch (style)
             {
                 case Style.Slam:
-                    // zvedne se na špičky a dupne
-                    offset.y = 0.35f * back;
-                    scale = new Vector2(1f - 0.1f * back + 0.18f * hit, 1f + 0.14f * back - 0.2f * hit);
-                    turn = side * 8f * back;
+                    offset.y = -0.07f * hit;
+                    scale = new Vector2(1f + 0.08f * hit, 1f - 0.1f * hit);
+                    if (armLeft != null)
+                    {
+                        PoseFist(armLeft, -1f, back, hit);
+                        PoseFist(armRight, 1f, back, hit);
+                    }
                     break;
                 case Style.Shoot:
                     offset = dir * (-0.14f * back - 0.12f * hit);
@@ -164,6 +173,17 @@ namespace TFC.Game
             art.localRotation = Quaternion.Euler(0, 0, Tilt + turn);
             art.localScale = new Vector3(scale.x, scale.y, 1f);
             if (weapon != null) PoseWeapon(size, back, hit);
+        }
+
+        private void PoseFist(SpriteRenderer fist, float side, float windup, float slam)
+        {
+            float raised = Mathf.Max(0, windup - slam);
+            fist.transform.localPosition = new Vector3(side * (0.081f + raised * 0.018f) + dir.x * slam * 0.036f,
+                0.106f + raised * 0.13f - slam * 0.047f, 0);
+            fist.transform.localRotation = Quaternion.Euler(0, 0, side * (11f + 169f * raised));
+            fist.flipX = side > 0f;
+            fist.color = sr.color;
+            fist.sortingOrder = sr.sortingOrder + 1;
         }
 
         private void PoseWeapon(float size, float windup, float hit)

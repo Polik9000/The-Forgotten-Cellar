@@ -27,6 +27,7 @@ namespace TFC.Game
         /// <summary>Potvrzení platí až po chvilce (s): odeslání nejde vzít zpátky, dvojklik ho nesmí spustit.</summary>
         private const float ConfirmDelay = 0.4f;
         private int openedFrame;
+        private float? resumeScale;
 
         public bool IsOpen => panel != null && panel.activeSelf;
         public SlotRef? SelectedSlot => selected;
@@ -81,6 +82,11 @@ namespace TFC.Game
             openedFrame = Time.frameCount;
             panel.SetActive(true);
             GameSession.UiOpen = true;
+            if (GameSession.State.IsOnRun)
+            {
+                resumeScale = Time.timeScale;
+                Time.timeScale = 0f;
+            }
         }
 
         public void Close()
@@ -88,6 +94,16 @@ namespace TFC.Game
             panel.SetActive(false);
             selected = null;
             GameSession.UiOpen = false;
+            Resume();
+        }
+
+        private void OnDestroy() => Resume();
+
+        private void Resume()
+        {
+            if (!resumeScale.HasValue) return;
+            Time.timeScale = resumeScale.Value;
+            resumeScale = null;
         }
 
         /// <summary>První klik vybere předmět, druhý klik na tentýž ho pošle studnou.</summary>

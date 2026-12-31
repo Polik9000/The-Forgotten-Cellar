@@ -36,6 +36,7 @@ namespace TFC.Game
         public static bool Back => Input.GetKeyDown(KeyCode.Escape) || Time.frameCount == backFrame;
         public static bool Abilities => Input.GetKeyDown(KeyCode.K) || Time.frameCount == abilitiesFrame;
         public static bool Map => Input.GetKeyDown(KeyCode.M) || Time.frameCount == mapFrame;
+        public static bool MapHeld => Input.GetKey(KeyCode.M);
 
         /// <summary>Vstup hráče podle zařízení.</summary>
         public static IPlayerInput ForPlayer() => Touch ? new TouchInput() : (IPlayerInput)new KeyboardInput();
@@ -209,7 +210,7 @@ namespace TFC.Game
             if (player.IsDead) foreach (var toggle in toggles) toggle.Reset();
             if (!playing) return;
 
-            bool map = MiniMap.Current != null;
+            bool map = MiniMap.Current != null || (YardPractice.Current != null && YardPractice.Current.Active);
             if (top[3].gameObject.activeSelf != map) top[3].gameObject.SetActive(map);
             foreach (var button in top) button.anchoredPosition = new Vector2(button.anchoredPosition.x, map ? UnderMap : UnderTexts);
             var home = new Vector2(110, 110);
@@ -226,8 +227,13 @@ namespace TFC.Game
                 bool on = toggles[i].Update(id, false);
                 abilityRims[i].color = on ? OnRim : Rim;
                 abilityFills[i].color = on ? OnInside : Inside;
-                abilities[i].gameObject.SetActive(id.HasValue);
-                if (!id.HasValue) continue;
+                bool practice = i == 1 && YardPractice.Current != null && YardPractice.Current.PracticesSecondSlot;
+                abilities[i].gameObject.SetActive(id.HasValue || practice);
+                if (!id.HasValue)
+                {
+                    if (practice) Show(abilityIcons[i], config.art.touchAbilities);
+                    continue;
+                }
                 var a = config.skills.Ability(id.Value);
                 Show(abilityIcons[i], a.Icon);
                 bool ready = player.Abilities.CooldownLeft(a.Id) <= 0f && GameSession.ManaCost(a) <= GameSession.Mana.Value;

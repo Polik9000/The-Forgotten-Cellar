@@ -41,6 +41,7 @@ namespace TFC.Game
         private void Start()
         {
             // starý DeadPanel a pauza nechávaly zastavený čas; menu musí běžet
+            GameSession.RestoreSaveAfterPractice();
             Time.timeScale = 1f;
             PlaytestLogger.Install(config);
             // stará smyčka uložená ve scéně by hrála přes novou hudbu; AudioManager do scény nepatří, takže ho to nezastaví
@@ -52,6 +53,11 @@ namespace TFC.Game
             var corner = new Vector2(1, 0);
             UiKit.Text("MusicCredit", windows.transform, config.font, "", 12, PixelUi.Bone, corner, new Vector2(-14, 12), new Vector2(400, 18), TextAlignmentOptions.BottomRight).Localize(Loc.Key("Music: Martin Lednický"));
             Tutorial = TutorialWindow.Create(config, windows.transform);
+            Tutorial.AddPracticeButton(() =>
+            {
+                GameSession.BeginPracticePreview(config);
+                SceneManager.LoadScene(SceneNames.Village);
+            });
             Settings = SettingsWindow.Create(config, windows.transform);
             Characters = CharacterWindow.Create(config, windows.transform, StartNewGame);
             if (tutorialButton != null) TakeOver(tutorialButton, Loc.Key("Tutorial"), Tutorial.Open);
@@ -117,7 +123,7 @@ namespace TFC.Game
         /// <summary>Postava je vybraná: teprve teď začne nová hra (a přepíše se uložená), pak intro (A9).</summary>
         private void StartNewGame(PlayerDefinition character, TuningChoice tuning)
         {
-            GameSession.NewGame(config, character, tuning);
+            GameSession.NewGame(config, character, tuning, offerPractice: true);
             SceneManager.LoadScene(MenuFlow.SceneAfterNewGame);
         }
 

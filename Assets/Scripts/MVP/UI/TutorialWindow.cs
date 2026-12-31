@@ -15,6 +15,9 @@ namespace TFC.Game
         private GameConfig config;
         private RectTransform frame;
 
+        public void AddPracticeButton(System.Action practice) =>
+            PixelUi.Button(frame, config.font, Width - 91, 158, 85, 14, Loc.Key("Train in the yard"), TextSize, practice);
+
         public static TutorialWindow Create(GameConfig cfg, Transform canvas)
         {
             var w = Create<TutorialWindow>("Tutorial", canvas);
@@ -67,7 +70,7 @@ namespace TFC.Game
             Keys(93, 11, "F");
             Say(93, Loc.Key("Chest, well, stairs, Martin"));
             Keys(108, 11, "E", "K", "M");
-            Say(108, Loc.Key("Inventory, abilities, map"));
+            Say(108, Loc.Key("Inventory, abilities, hold M for map"));
             Picture(art.mouseRight, KeyX, 122, 11, 13);
             Key(KeyX + 14, 123, 11, "Q");
             Say(123, Loc.Key("Abilities. Change them in K"));

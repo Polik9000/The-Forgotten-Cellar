@@ -49,6 +49,10 @@ namespace TFC.Game
                 deaths = s.Log.Deaths.ToArray(),
                 repairs = Array.ConvertAll((Repair[])Enum.GetValues(typeof(Repair)), r => s.Village.Level(r)),
                 material = s.Village.Material,
+                quest = s.Quest,
+                deliveredTrophies = s.DeliveredTrophies.ToArray(),
+                craftedTrophies = s.CraftedTrophies.ToArray(),
+                classPath = s.ClassPath,
                 storage = s.Village.Storage.Select(Id).ToArray(),
                 suspicion = s.Village.Suspicion,
                 plainClothes = s.Village.PlainClothes,
@@ -65,6 +69,7 @@ namespace TFC.Game
                 finished = s.Story.Finished,
                 endingPending = s.Story.EndingPending,
                 introSeen = s.IntroSeen,
+                practicePending = s.PracticePending,
                 character = s.CharacterId ?? "",
                 inRun = s.IsOnRun,
             };
@@ -115,6 +120,7 @@ namespace TFC.Game
                 var s = NewGame(skills);
                 s.Coins = Math.Max(0, d.coins);
                 s.IntroSeen = d.introSeen;
+                s.PracticePending = d.practicePending;
                 foreach (var id in d.diaries ?? new string[0]) s.Story.Find(id);
                 foreach (var line in d.heard ?? new string[0]) s.Story.Hear(line);
                 s.Story.Reach(d.deepestFloor);
@@ -153,6 +159,10 @@ namespace TFC.Game
                 else s.Log.RestoreLegacyMotherMeetings("mother_of_spiders", 4);
                 foreach (Repair r in Enum.GetValues(typeof(Repair))) if (d.repairs != null && (int)r < d.repairs.Length) s.Village.SetLevel(r, d.repairs[(int)r]);
                 s.Village.Material = Math.Max(0, d.material);
+                s.Quest.Restore(d.quest);
+                if (d.deliveredTrophies != null) s.DeliveredTrophies.UnionWith(d.deliveredTrophies);
+                if (d.craftedTrophies != null) s.CraftedTrophies.UnionWith(d.craftedTrophies);
+                s.ClassPath = d.classPath;
                 s.Village.Storage.AddRange((d.storage ?? new string[0]).Select(id => Item(id, catalog)).Where(i => i != null));
                 s.Village.AddSuspicion(d.suspicion);
                 s.Village.PlainClothes = d.plainClothes;

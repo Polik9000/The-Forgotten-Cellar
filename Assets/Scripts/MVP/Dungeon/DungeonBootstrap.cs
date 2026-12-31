@@ -92,6 +92,8 @@ namespace TFC.Game
             // útěkové patro ze starší verze mělo jiné rozložení: začne se znovu od schodů (životy, hlad a věci zůstanou)
             if (saved != null && Escaping && saved.escapeRules != FloorProgress.EscapeRules) saved = null;
             layoutRules = saved?.layoutRules ?? FloorProgress.LayoutRules;
+            foundChestKey = saved?.foundChestKey ?? false;
+            Mood = LayoutMood(run);
             Vector2 startPos;
             if (IsBossArena)
             {
@@ -105,7 +107,7 @@ namespace TFC.Game
                 Layout = Escaping
                     ? FloorGenerator.Generate(run.CurrentFloorSeed, config.escape.minRooms, config.escape.maxRooms, Rooms.templates.Length, extraLinkChance: 0, minStairsDistance: config.escape.stairsDistance)
                     : FloorGenerator.Generate(run.CurrentFloorSeed, templateCount: Rooms.templates.Length,
-                        hasWell: FloorCfg.HasWell, extraLinkChance: layoutRules == 0 ? 0.2 : 0.65);
+                        hasWell: FloorCfg.HasWell, extraLinkChance: layoutRules == 0 ? 0.2 : 0.65, startWithLoop: layoutRules > 0);
                 Floor = FloorBuilder.Build(Layout, Rooms, null, Escaping);
                 if (Layout.WellRoom != null) BuildWell(Floor.Rooms[Layout.WellRoom.Id]);
                 // střed místnosti leží na středním kříži, který je v každé šabloně volný
@@ -129,6 +131,7 @@ namespace TFC.Game
             else if (saved == null || !saved.bossDefeated) SpawnBoss(run); // rozehraný souboj začne u schodů, boss má životy, které mu zbyly
             SpawnFeatures();
             if (saved != null) Restore(saved);
+            MarkTomas();
             SpawnLights(run);
 
             var hudGo = new GameObject("HUD");
@@ -153,9 +156,15 @@ namespace TFC.Game
             {
                 Protect(config.escape.graceSeconds);
                 GameEvents.RaiseEscapeFloorEntered(run.Floor, run.MapFloor, run.EscapeStep);
-                if (saved == null && run.EscapeStep == 1) GameSession.Speak(Loc.T("The Dark Lord does not want to let you go."));
+                if (saved == null && !GameSession.State.Story.Finished)
+                {
+                    if (run.MapFloor >= 9) GameSession.Speak(Loc.T("Dark lord: Every step you climb belongs to me."));
+                    else if (run.MapFloor >= 5) GameSession.Speak(Loc.T("Dark lord: The dead remember your footsteps."));
+                    else GameSession.Speak(Loc.T("Dark lord: Go, then. I know where you will come back."));
+                }
             }
             else GameEvents.RaiseFloorEntered(run.Floor, IsBossArena);
+            if (saved == null) AnnounceMood();
             GameSession.FloorSnapshot = Snapshot;
             SaveProgress();
             if (fallHurt <= 0f) return;
@@ -166,6 +175,36 @@ namespace TFC.Game
         /// <summary>Zranění z pádu, které se má ukázat na dalším patře (scéna se mezitím vymění).</summary>
         private static float fallHurt;
         private int layoutRules;
+        private bool foundChestKey;
+        private EnemyController keyBearer;
+        public enum FloorMood { Ordinary, Sleeping, Trapped, DarkTorches }
+        public FloorMood Mood { get; private set; }
+
+        private FloorMood LayoutMood(RunState run)
+        {
+            if (layoutRules == 0 || run.IsBossFloor || run.IsEscaping || run.Floor < 2) return FloorMood.Ordinary;
+            int mood = new System.Random(run.CurrentFloorSeed ^ 0x104172b).Next(8);
+            if (mood == 0) return FloorMood.Sleeping;
+            if (mood == 1) return FloorMood.Trapped;
+            if (mood == 2 && FloorCfg.Layer.Dark) return FloorMood.DarkTorches;
+            return FloorMood.Ordinary;
+        }
+
+        private void AnnounceMood()
+        {
+            if (Mood == FloorMood.Sleeping) GameSession.Say(Loc.T("The floor is quiet. Something is asleep nearby."));
+            if (Mood == FloorMood.Trapped) GameSession.Say(Loc.T("Watch your step. This floor is rigged."));
+            if (Mood == FloorMood.DarkTorches) GameSession.Say(Loc.T("Most of the torches have burned out."));
+        }
+
+        private void MarkTomas()
+        {
+            var state = GameSession.State;
+            if (Escaping || state.Run.Floor < 5 || state.Run.Floor > 7 || !state.Story.Has("soldier") || state.Story.HasHeard("tomas_rested")) return;
+            if (Enemies.Any(e => e != null && e.IsTomas)) return;
+            var named = Enemies.FirstOrDefault(e => e != null && e.Hp > 0 && e.SpawnIndex > 0 && e.Definition.Behavior == EnemyBehavior.Shielded);
+            if (named != null) named.IsTomas = true;
+        }
 
         // ---------------- rozehrané patro v uložené hře ----------------
 
@@ -201,7 +240,8 @@ namespace TFC.Game
             if (!Built || Player == null || run == null || run.Floor != builtFloor || run.EscapeStep != builtStep || config.FloorFor(run.MapFloor) != FloorCfg) return null;
             var at = (Vector2)Player.transform.position;
             var p = new FloorProgress { x = at.x, y = at.y, escapeRules = FloorProgress.EscapeRules, layoutRules = layoutRules, bossDefeated = run.BossDefeated, stolen = ItemCode.Encode(GameSession.StolenItem),
-                poison = (float)GameSession.Poison.Remaining, slow = (float)GameSession.Slow.Remaining, curse = GameSession.CurseLeft, lastStandUsed = Player.Abilities.LastStandUsed };
+                poison = (float)GameSession.Poison.Remaining, slow = (float)GameSession.Slow.Remaining, curse = GameSession.CurseLeft, lastStandUsed = Player.Abilities.LastStandUsed,
+                foundChestKey = foundChestKey, stolenBy = GameSession.StolenBy, returningStolen = GameSession.ReturningStolen };
             p.drops = Pickup.All.Select(d => new DropProgress { item = d.item != null ? d.item.Id : "", coins = d.coins, x = d.transform.position.x, y = d.transform.position.y }).ToArray();
             if (IsBossArena)
             {
@@ -318,7 +358,7 @@ namespace TFC.Game
                 e.SpawnIndex = n;
                 e.PackId = entry.PackId;
                 if (Escaping) e.Hunt(config.escape.graceSeconds);
-                else if (dreams.NextDouble() < config.sleepChance) e.FallAsleep();
+                else if (dreams.NextDouble() < (Mood == FloorMood.Sleeping ? Mathf.Max(0.7f, config.sleepChance) : config.sleepChance)) e.FallAsleep();
                 Enemies.Add(e);
                 if (def.Behavior == EnemyBehavior.Mimic) chestSpotsTaken.Add(pos);
             }
@@ -349,7 +389,8 @@ namespace TFC.Game
             foreach (var r in Layout.Rooms)
                 if (!r.IsStart) spots.AddRange(Floor.Rooms[r.Id].AnchorPositions(RoomAnchorKind.ChestSpawn));
             spots.RemoveAll(chestSpotsTaken.Contains); // tam stojí mimik
-            for (int i = 0; i < FloorCfg.ChestCount && spots.Count > 0; i++)
+            int chestCount = FloorCfg.ChestCount + (Mood == FloorMood.Trapped ? 1 : 0);
+            for (int i = 0; i < chestCount && spots.Count > 0; i++)
             {
                 int pick = rng.Next(spots.Count);
                 var pos = spots[pick];
@@ -362,18 +403,41 @@ namespace TFC.Game
             padlock.transform.SetParent(LockedChest.transform, true);
             padlock.transform.localScale *= 0.6f;
             padlock.AddComponent<YSort>();
-            if (GameSession.Knows(AbilityId.Lockpick)) Chests.Add(LockedChest);
+            if (GameSession.Knows(AbilityId.Lockpick) || foundChestKey) Chests.Add(LockedChest);
+            if (layoutRules > 0 && !foundChestKey)
+            {
+                var location = LockedChest.transform.position;
+                keyBearer = Enemies.Where(e => e != null && e.Definition.Behavior != EnemyBehavior.Mimic)
+                    .OrderBy(e => (e.transform.position - location).sqrMagnitude).ThenBy(e => e.SpawnIndex).FirstOrDefault();
+                if (keyBearer != null)
+                {
+                    keyBearer.MaxHealthBonus(1.15f);
+                    keyBearer.Died += RecoverChestKey;
+                    var mark = World.MakeSprite("ChestKey", config.traps.chestKeySprite, keyBearer.transform.position + Vector3.up * 1.7f,
+                        1610, keyBearer.transform, false);
+                    World.Glow(mark.GetComponent<SpriteRenderer>());
+                }
+            }
             var open = LockedChest.onUse;
             var openPrompt = LockedChest.prompt;
             var (locked, reopen) = chestOrder[chestOrder.Count - 1];
             chestOrder[chestOrder.Count - 1] = (locked, items => { Destroy(padlock); reopen(items); });
-            LockedChest.prompt = () => !GameSession.Knows(AbilityId.Lockpick) ? Loc.T("Locked. The fence teaches lockpicking.") : openPrompt();
+            bool CanOpen() => foundChestKey || GameSession.Knows(AbilityId.Lockpick);
+            LockedChest.prompt = () => CanOpen() ? openPrompt()
+                : keyBearer != null ? Loc.T("Locked. A nearby enemy carries the key.") : Loc.T("Locked. The fence teaches lockpicking.");
             LockedChest.onUse = () =>
             {
-                if (!GameSession.Knows(AbilityId.Lockpick)) return;
+                if (!CanOpen()) return;
                 if (padlock != null) Destroy(padlock);
                 open();
             };
+        }
+
+        private void RecoverChestKey(EnemyController bearer)
+        {
+            foundChestKey = true;
+            if (!Chests.Contains(LockedChest)) Chests.Add(LockedChest);
+            GameSession.Say(Loc.T("You found the chest key."));
         }
 
         /// <param name="rolls">Kolikrát se losuje obsah (zamčená truhla víckrát).</param>
@@ -422,8 +486,14 @@ namespace TFC.Game
             // propadlo do arény by přeskočilo přípravu na bosse
             bool bossBelow = config.FloorFor(run.Floor + 1)?.IsBossFloor ?? true;
             var kinds = FloorCfg.TrapKinds.Where(k => k != TrapKind.Pit || !bossBelow).ToList();
+            if (layoutRules > 0 && run.Floor >= 2 && (Mood == FloorMood.Trapped || rng.NextDouble() < 0.4))
+            {
+                if (FloorCfg.Layer.Id == "cellar") kinds.Insert(0, TrapKind.Bell);
+                else kinds.Insert(0, TrapKind.FallingRocks);
+            }
             var free = OpenSpots(t.clearance);
-            foreach (var spot in TrapPlanner.Plan(free, kinds, FloorCfg.TrapCount, t.spacing, rng))
+            int trapCount = FloorCfg.TrapCount + (Mood == FloorMood.Trapped ? 1 : 0);
+            foreach (var spot in TrapPlanner.Plan(free, kinds, trapCount, t.spacing, rng))
             {
                 if (spot.Kind != TrapKind.Darts) { Traps.Add(Trap.Create(this, t, spot, rng)); continue; }
                 // otvor ve zdi na konci řádku nebo sloupce, který tímhle místem vede
@@ -460,6 +530,7 @@ namespace TFC.Game
             DiaryPoint.onUse = () =>
             {
                 GameSession.FindDiary(diary.id);
+                if (diary.id == "soldier") MarkTomas();
                 GameSession.Say(Loc.T("Diary found. Someone in the village may know more."));
                 Destroy(DiaryPoint.gameObject);
                 Reader.OpenDiary(diary);
@@ -563,7 +634,8 @@ namespace TFC.Game
             var rng = new System.Random(run.CurrentFloorSeed + 11);
             foreach (var room in Floor.Rooms.Values)
                 foreach (var at in room.AnchorPositions(RoomAnchorKind.Torch))
-                    Torch.Create(config, at, layer.TorchRadius, IsBossArena || room.Node.IsStart || rng.NextDouble() < layer.TorchesBurning);
+                    Torch.Create(config, at, layer.TorchRadius, IsBossArena || room.Node.IsStart
+                        || rng.NextDouble() < layer.TorchesBurning * (Mood == FloorMood.DarkTorches ? 0.3f : 1f));
             if (Lights.Dark) glow = LightSource.Create(Player.transform, layer.SightRadius, new Color(0.95f, 0.92f, 1f), false);
         }
 
@@ -661,11 +733,13 @@ namespace TFC.Game
         }
 
         /// <summary>Boss padl: v aréně se objeví schody a otevřou se. Vrací větu, kudy se jde dál. Volá ji BossBrain.</summary>
-        public string OnBossDefeated(string bossId = null)
+        public string OnBossDefeated(string bossId = null, Vector2? bossAt = null)
         {
             var run = GameSession.State.Run;
             // jen jednou: po načtení se poražený boss nestaví a tahle metoda se nevolá
             bool healed = !run.BossDefeated && !Player.IsDead && GameSession.RingHeal();
+            var trophy = !run.BossDefeated ? GameSession.TrophyToDrop(bossId) : null;
+            if (trophy != null) MakePickup(bossAt ?? (Vector2)Player.transform.position, trophy, 0);
             GameSession.State.Log.BossBeaten(bossId);
             run.DefeatBoss();
             if (WayUp != null) GameSession.FinishStory();
@@ -754,8 +828,7 @@ namespace TFC.Game
         }
 
         /// <summary>
-        /// Zavře truhlu, studnu i inventář. Hlad a jed tikají i s otevřeným oknem, takže hráč může umřít u truhly;
-        /// kdyby zůstala otevřená, šlo by z ní brát věci až po uplatnění pravidel smrti.
+        /// Zavře okna kobky při pauze aplikace nebo při smrti hráče.
         /// </summary>
         private void CloseWindows()
         {
@@ -819,6 +892,8 @@ namespace TFC.Game
             // hlad a jed
             float starve = GameSession.Hunger.Tick(Time.deltaTime, FloorCfg.HungerMultiplier * GameSession.Difficulty.Hunger * GameSession.State.Skills.HungerMultiplier
                 * (1f - GameSession.Power(AbilityId.Endurance)) * (1f - GameSession.PrepPower(RunPrep.TrailFood)) * (Player.Abilities.Sprinting ? config.skills.Ability(AbilityId.Sprint).Range : 1f));
+            if (GameSession.Hunger.Value <= GameSession.Hunger.Max * 0.25f)
+                GameSession.SayOnce("hint_low_food", Loc.T("Hunger is low. Hold food in a quick slot and use it to eat."));
             if (starve > 0) Player.HurtTrue(starve, "hunger");
             int regen = GameSession.Hunger.Regen(Time.deltaTime, GameSession.PlayerHp < GameSession.Stats.MaxHp);
             if (regen > 0) GameSession.Heal(regen);

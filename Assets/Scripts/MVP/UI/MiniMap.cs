@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace TFC.Game
 {
     /// <summary>
-    /// Mapa patra: malá vpravo nahoře, klávesa M ji zvětší doprostřed obrazovky (hra při tom běží dál). Ukazuje navštívené místnosti
+    /// Mapa patra: malá vpravo nahoře. Zvětší se při držení M nebo dotykovým přepínačem. Ukazuje navštívené místnosti
     /// a ty za jejich dveřmi. Barvy: žlutá = tady jsi, zelená tečka = cesta nahoru, oranžová = schody dolů, modrá = studna.
     /// </summary>
     public class MiniMap : MonoBehaviour
@@ -57,7 +57,11 @@ namespace TFC.Game
         {
             bool visible = !GameSession.UiOpen && !dungeon.Player.IsDead;
             if (root.gameObject.activeSelf != visible) root.gameObject.SetActive(visible);
-            if (visible && UiInput.Map) Toggle();
+            if (UiInput.Touch)
+            {
+                if (visible && UiInput.Map) Toggle();
+            }
+            else if (Expanded != (visible && UiInput.MapHeld)) Toggle();
             if (!dirty && dungeon.CurrentRoomId == shownRoom) return;
             shownRoom = dungeon.CurrentRoomId;
             memory.Visit(shownRoom);
@@ -171,7 +175,7 @@ namespace TFC.Game
 
             void DrawChest(Interactable chest)
             {
-                if (chest == null || !chest.enabledForUse) return;
+                if (chest == null) return;
                 bool open = chest.openContents?.Invoke() != null;
                 if (visited || !open) Mark("Chest", chest.transform.position, open ? Color.gray : ChestColor);
             }

@@ -10,6 +10,42 @@ namespace TFC.Game
     public class VillageConfig : ScriptableObject
     {
         [Serializable]
+        public struct Recipe
+        {
+            public ItemDefinition upgradeFrom, material, product;
+            [Min(1)] public int amount;
+            [Min(0)] public int price;
+        }
+
+        [Header("Výroba ve vesnické dílně")]
+        public Recipe[] recipes = new Recipe[0];
+        [Serializable]
+        public struct QuestOffer
+        {
+            public string id;
+            public SpecialistId giver;
+            public EnemyDefinition target;
+            [Min(1)] public int minFloor, count;
+            [Min(0)] public int coins;
+            public RunPrep reward;
+        }
+        public QuestOffer[] quests = new QuestOffer[0];
+        [Serializable]
+        public struct TrophyOffer
+        {
+            public EnemyDefinition boss;
+            public ItemDefinition trophy;
+            public SpecialistId artisan;
+        }
+        public TrophyOffer[] trophies = new TrophyOffer[0];
+        [Min(0f)] public float trophyShieldBlows = 2f;
+        [Range(0f, 1f)] public float trophyPoisonChance = 0.18f;
+        [Min(0f)] public float trophyPoisonPerSecond = 1.5f;
+        [Header("Bomba vyrobená v dílně")]
+        public ItemDefinition bomb;
+        [Min(0.1f)] public float bombRange = 5f, bombFuse = 1.1f, bombRadius = 1.65f, bombDamage = 12f;
+
+        [Serializable]
         public struct Step
         {
             public int coins, material;

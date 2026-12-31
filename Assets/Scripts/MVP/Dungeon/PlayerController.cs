@@ -171,6 +171,7 @@ namespace TFC.Game
 
         /// <summary>Kdo hráči naposledy ubral HP (Id nepřítele, "hunger", "poison"); příčina smrti pro playtest log.</summary>
         public string LastDamageSource { get; private set; } = "unknown";
+        public event System.Action<PlayerCommands> CommandsRead;
 
         /// <summary>Zásah od nepřítele. Vrací true, když hráč poškození skutečně utržil (ne při nesmrtelnosti po zásahu).</summary>
         /// <param name="from">Odkud rána přišla: kryt zastaví jen rány zepředu.</param>
@@ -180,7 +181,11 @@ namespace TFC.Game
             if (IsDead || Invulnerable || GameSession.NoDamage || invuln > 0 || evade > 0) return false;
             bool blocked = from.HasValue && Abilities.Blocks(from.Value);
             // síla rány vůči tomu, co ten nepřítel dává běžně; střela bez pána je lehčí
-            if (blocked) Abilities.ShieldTakes(by != null ? Mathf.Clamp(raw / Mathf.Max(0.1f, by.Damage), 0.5f, 2f) : 0.5f);
+            if (blocked)
+            {
+                Abilities.ShieldTakes(by != null ? Mathf.Clamp(raw / Mathf.Max(0.1f, by.Damage), 0.5f, 2f) : 0.5f);
+                Abilities.Parry(by);
+            }
             float back = !blocked && from.HasValue && by != null ? BackHit(from.Value) : 1f;
             raw *= back;
             float dmg = Mathf.Max(blocked ? 0f : 1f, raw * (blocked ? 1f - GameSession.Power(AbilityId.Block) : 1f) - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
@@ -258,6 +263,7 @@ namespace TFC.Game
             if (stun.IsActive) cmd = new PlayerCommands { toggleInventory = cmd.toggleInventory, hotbar = cmd.hotbar, hotbarStep = cmd.hotbarStep };
 
             NearestInteractable = Interactable.Nearest(transform.position);
+            CommandsRead?.Invoke(cmd);
 
             Vector2 mv = Vector2.ClampMagnitude(cmd.move, 1f);
             MoveDir = mv.sqrMagnitude > 0.01f ? mv.normalized : Vector2.zero;
@@ -304,6 +310,16 @@ namespace TFC.Game
         private void UseHeld()
         {
             var held = GameSession.State.Inventory.SelectedHotbarItem;
+            if (held != null && ThrownBomb.IsBomb(held, Config.village))
+            {
+                if (!GameSession.State.IsOnRun) { GameSession.Say(Loc.T("Take bombs down into the dungeon.")); return; }
+                if (attackCd > 0f || Abilities.HandsBusy) return;
+                var target = ThrownBomb.Landing(transform.position, AimDir, AimPoint, Config.village.bombRange);
+                if (!ThrownBomb.Throw(Config, this, target)) return;
+                GameSession.State.Inventory.Remove(SlotRef.Hotbar(GameSession.State.Inventory.SelectedHotbar - 1));
+                attackCd = 0.5f;
+                return;
+            }
             if (held != null && (held.Type == ItemType.Food || held.Type == ItemType.Consumable))
             {
                 if (held.HealAmount > 0 && IsCursed) { GameSession.Say(Loc.T("The curse keeps you from healing.")); return; }
@@ -437,7 +453,11 @@ namespace TFC.Game
                 else if (share > 1f) DamageText.Show(e.Position + Vector3.up * 1.4f, "×" + share.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture), DamageText.Good);
                 hurtSomebody |= e.TakeDamage(dmg * share, transform.position, SkillId.Melee, runes);
             }
-            if (hurtSomebody) GameSession.HealByHit();
+            if (hurtSomebody)
+            {
+                Abilities.ResolveMelee();
+                GameSession.HealByHit();
+            }
             for (int i = allAround ? 1 : 4; i <= 4; i++)
             {
                 var around = (Vector2)(Quaternion.Euler(0, 0, 90f * i) * Facing);

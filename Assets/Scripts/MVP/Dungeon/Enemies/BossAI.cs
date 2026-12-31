@@ -106,7 +106,7 @@ namespace TFC.Game
                         leapFrom = leapTo = transform.position;
                         Vector2 at = Body.Player.transform.position;
                         if (Body.Dist > def.LeapAtDistance && Body.CanStandAt(at)) leapTo = at;
-                        DangerZone.Circle(Body, leapTo, def.ZoneRadius, leap.WarnTime, Body.Damage * def.ZoneDamage);
+                        DangerZone.Circle(Body, leapTo, def.ZoneRadius, leap.WarnTime, Body.Damage * def.ZoneDamage, attack: "leap");
                     }
                     view.Squash = leap.Progress;
                     return true;

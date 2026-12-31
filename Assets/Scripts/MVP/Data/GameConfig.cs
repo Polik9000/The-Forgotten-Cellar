@@ -58,6 +58,7 @@ namespace TFC.Game
         public Sprite skeletonShield;
         public Sprite skeletonSword;
         public Sprite gravediggerShovel;
+        public Sprite golemArm;
         /// <summary>Štít hráče při bloku: celý, nalomený, skoro rozbitý.</summary>
         public Sprite[] playerShield;
         public Sprite arrow;

@@ -50,6 +50,16 @@ namespace TFC.Game
         /// <summary>Co teď člověk řekne; <paramref name="key"/> je označení věty pro „tohle už hráč slyšel“.</summary>
         public string Says(TalkerId who, StoryState s, out string key)
         {
+            if (who == TalkerId.Archer && s.Has("vera_3") && !s.HasHeard("vera_words_returned"))
+            {
+                key = "vera_words_returned";
+                return Loc.T("That is Vera's hand. Thank you for bringing her last words home. I thought I would never read them.");
+            }
+            if (who == TalkerId.Knight && s.HasHeard("tomas_rested") && !s.HasHeard("tomas_remembered"))
+            {
+                key = "tomas_remembered";
+                return Loc.T("Tomas can rest now. I will tell the lads what you did for him.");
+            }
             key = null;
             var talk = talks.FirstOrDefault(t => t.who == who);
             if (talk == null) return null;

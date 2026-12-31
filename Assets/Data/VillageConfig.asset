@@ -81,3 +81,73 @@ MonoBehaviour:
   stealPerCoin: 0.01
   stealRepeat: 0.25
   stealMax: 0.9
+  recipes:
+  - upgradeFrom: {fileID: 11400000, guid: 369c848b328245abb24bf20596d87405, type: 2}
+    material: {fileID: 11400000, guid: 75f353c5d5134aa492dd9bd01548d733, type: 2}
+    product: {fileID: 11400000, guid: fa35198bc120434e96eb8180046e0666, type: 2}
+    amount: 1
+    price: 4
+  - upgradeFrom: {fileID: 11400000, guid: fa35198bc120434e96eb8180046e0666, type: 2}
+    material: {fileID: 11400000, guid: 2c5beb57721e4427bdc66cf500ab50dc, type: 2}
+    product: {fileID: 11400000, guid: c9ff584362f44608a4bf67f178409d8f, type: 2}
+    amount: 2
+    price: 8
+  - upgradeFrom: {fileID: 11400000, guid: 2d58bd86b64f4a6ab3046bcaf5f420a6, type: 2}
+    material: {fileID: 11400000, guid: 75f353c5d5134aa492dd9bd01548d733, type: 2}
+    product: {fileID: 11400000, guid: 866f5549585c477eadcc613efa622d86, type: 2}
+    amount: 1
+    price: 4
+  - upgradeFrom: {fileID: 11400000, guid: 866f5549585c477eadcc613efa622d86, type: 2}
+    material: {fileID: 11400000, guid: 2c5beb57721e4427bdc66cf500ab50dc, type: 2}
+    product: {fileID: 11400000, guid: 8b824098cbbf4d959f270689419991fd, type: 2}
+    amount: 2
+    price: 8
+  - upgradeFrom: {fileID: 11400000, guid: fb50b116ab21403c97374a29cecba65c, type: 2}
+    material: {fileID: 11400000, guid: 75f353c5d5134aa492dd9bd01548d733, type: 2}
+    product: {fileID: 11400000, guid: d8bb041a2c164dca9f6e2960e9e3db01, type: 2}
+    amount: 1
+    price: 4
+  - upgradeFrom: {fileID: 11400000, guid: d8bb041a2c164dca9f6e2960e9e3db01, type: 2}
+    material: {fileID: 11400000, guid: 2c5beb57721e4427bdc66cf500ab50dc, type: 2}
+    product: {fileID: 11400000, guid: b94f34e978514489a18a3a697deb30fa, type: 2}
+    amount: 2
+    price: 8
+  - upgradeFrom: {fileID: 0}
+    material: {fileID: 11400000, guid: 1181166e3906404e8c638e0269282c40, type: 2}
+    product: {fileID: 11400000, guid: 15bb3ea3e24f4c7c92972b7a7f20774d, type: 2}
+    amount: 1
+    price: 5
+  bomb: {fileID: 11400000, guid: 15bb3ea3e24f4c7c92972b7a7f20774d, type: 2}
+  bombRange: 5
+  bombFuse: 1.1
+  bombRadius: 1.65
+  bombDamage: 12
+  quests:
+  - id: archer_bats
+    giver: 3
+    target: {fileID: 11400000, guid: 72f1e6590f074382b6bb9d48873ac19d, type: 2}
+    minFloor: 1
+    count: 3
+    coins: 5
+    reward: 1
+  - id: knight_dogs
+    giver: 2
+    target: {fileID: 11400000, guid: c0c5bff91b7540c9b1480a054aa8a89a, type: 2}
+    minFloor: 2
+    count: 2
+    coins: 7
+    reward: 0
+  - id: priest_ghosts
+    giver: 5
+    target: {fileID: 11400000, guid: e7f31598ca113e24c842ad1db0fd433c, type: 2}
+    minFloor: 5
+    count: 2
+    coins: 10
+    reward: 4
+  trophies:
+  - boss: {fileID: 11400000, guid: ce981ac2181243f58fcf2fd0fbb268e3, type: 2}
+    trophy: {fileID: 11400000, guid: d5fec96d9aa9474cacde9681feaee14e, type: 2}
+    artisan: 3
+  - boss: {fileID: 11400000, guid: 553335770082ab14fa7006c6382ef98e, type: 2}
+    trophy: {fileID: 11400000, guid: 0ea88264cf7044db938e3791ff2fdc85, type: 2}
+    artisan: 2

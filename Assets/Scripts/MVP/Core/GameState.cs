@@ -34,9 +34,14 @@ namespace TFC.Core
         }
         /// <summary>Opravy, úložiště a podezření ve vesnici.</summary>
         public VillageState Village { get; } = new VillageState();
+        public VillageQuest Quest { get; } = new VillageQuest();
+        public HashSet<string> DeliveredTrophies { get; } = new HashSet<string>();
+        public HashSet<string> CraftedTrophies { get; } = new HashSet<string>();
+        public string ClassPath { get; set; }
         /// <summary>Nalezené deníky, vyslechnuté věty a konec příběhu.</summary>
         public StoryState Story { get; } = new StoryState();
         public bool IntroSeen { get; set; }
+        public bool PracticePending { get; set; }
         /// <summary>Za koho se hraje (PlayerDefinition.Id). Null = save z doby, kdy byl jen zloděj.</summary>
         public string CharacterId { get; set; }
         /// <summary>Aktuální výprava (null = hráč je ve vesnici).</summary>

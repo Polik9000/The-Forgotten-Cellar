@@ -208,7 +208,11 @@ namespace TFC.Game
             var inv = GameSession.State.Inventory;
             float left = inv.HeldWeapon != null ? player.CooldownShare : 0f;
             for (int i = 0; i < hotbarCooldown.Length; i++)
+            {
                 hotbarCooldown[i].localScale = new Vector3(1f, inv.SelectedHotbar == i + 1 ? left : 0f, 1f);
+                hotbarIcons[i].color = inv.SelectedHotbar == i + 1 && player.Abilities.HitLinked
+                    ? new Color(1f, 0.86f, 0.45f) : Color.white;
+            }
         }
 
         private readonly AbilitySlotUi[] abilitySlots = new AbilitySlotUi[AbilityBook.SlotCount];

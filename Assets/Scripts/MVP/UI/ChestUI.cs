@@ -24,6 +24,7 @@ namespace TFC.Game
         private readonly Image[] packIcons = new Image[Inventory.BackpackSize];
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
         private List<IItem> contents = new List<IItem>();
+        private List<IItem> storageBefore;
         /// <summary>Kolik polí je otevřených, a jestli jde o úložiště doma (dá se tam uložit cokoli a nezmizí).</summary>
         private int capacity = Capacity;
         private bool isStorage;
@@ -84,6 +85,7 @@ namespace TFC.Game
             contents = items;
             capacity = size;
             isStorage = storage;
+            storageBefore = storage && PlaytestLogger.Installed ? new List<IItem>(items) : null;
             for (int i = 0; i < Capacity; i++) lockedCells[i].SetActive(i >= size);
             UpdateTitle();
             openedFrame = Time.frameCount;
@@ -108,7 +110,18 @@ namespace TFC.Game
             UiSlot.CancelDrag();
             if (SlotDrops.ActiveChest == this) SlotDrops.ActiveChest = null;
             GameSession.UiOpen = false;
-            if (isStorage) GameSession.StorageChanged();
+            if (isStorage)
+            {
+                if (storageBefore != null)
+                {
+                    foreach (var item in WellSend.Taken(storageBefore, contents))
+                        PlaytestLogger.Detail("storage_take", "item=" + ItemCode.Encode(item));
+                    foreach (var item in WellSend.Taken(contents, storageBefore))
+                        PlaytestLogger.Detail("storage_put", "item=" + ItemCode.Encode(item));
+                    storageBefore = null;
+                }
+                GameSession.StorageChanged();
+            }
         }
 
         private void OnDestroy()

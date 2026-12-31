@@ -61,7 +61,7 @@ namespace TFC.Game
         [SerializeField] private float backstabDagger = 3f;
         [SerializeField] private float hurtFromBehind = 1.25f;
 
-        public ShieldStamina CreateShield() => new ShieldStamina(shieldBlows, shieldRepair);
+        public ShieldStamina CreateShield(float extraBlows = 0f) => new ShieldStamina(shieldBlows + extraBlows, shieldRepair);
         public float ShieldBlows => shieldBlows;
         public float ShieldRepair => shieldRepair;
         public float HeavyMissStun => heavyMissStun;

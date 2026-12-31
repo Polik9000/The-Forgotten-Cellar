@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace TFC.Core
 {
     /// <summary>Pasti (A5): hroty jezdí ze země ven a zpátky, šipky střílí ze zdi, propadlo shodí hráče o patro níž.</summary>
-    public enum TrapKind { Spikes, Darts, Pit }
+    public enum TrapKind { Spikes, Darts, Pit, Bell, FallingRocks }
 
     public enum SpikePhase { Down, Warning, Up }
 

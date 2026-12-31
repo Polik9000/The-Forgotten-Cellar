@@ -35,12 +35,14 @@ namespace TFC.Game
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
         public int PackId { get; set; } = -1;
+        public bool IsTomas { get; set; }
         public float Hp { get; private set; }
         /// <summary>Spočítá se jednou při vzniku: změna ladění za hry stojícím nepřátelům životy nemění, ani po uložení a načtení.</summary>
         public float MaxHp { get; private set; }
         private float? ownDamage;
         /// <summary>Jiná síla, než má v assetu (boss vyvolaný pánem zla). Životy se doplní do plných.</summary>
         public void SetStrength(float maxHp, float damage) { ownDamage = damage; MaxHp = maxHp * GameSession.Difficulty.Hp(Definition.IsBoss); Hp = MaxHp; }
+        public void MaxHealthBonus(float multiplier) { MaxHp *= multiplier; Hp *= multiplier; }
         /// <summary>Síla jeho rány podle hloubky a obtížnosti.</summary>
         public float Damage => (ownDamage ?? Definition.DmgOnFloor(Floor)) * GameSession.Difficulty.Damage(Definition.IsBoss);
         /// <summary>Oživil ho hrobník: podruhé už za něj XP ani maso nejsou, jinak by šlo donekonečna sbírat.</summary>
@@ -173,6 +175,7 @@ namespace TFC.Game
         /// <summary>Přivede do stejné místnosti dalšího nepřítele (menší sliz, oživený kostlivec), který hráče hned napadne.</summary>
         public EnemyController Spawn(EnemyDefinition def, Vector2 pos)
         {
+            pos = FreeSpawnNear(Roam ?? area, pos, def.BodyRadius) ?? pos;
             var e = Create(config, def, Floor, RoomId, area, pos, player, rng.Next());
             e.Active = true;
             e.Hunts = Hunts;
@@ -183,6 +186,28 @@ namespace TFC.Game
             e.home = home; // i ten, kdo vznikl v chodbě, patří do místnosti
             if (Dungeon != null) Dungeon.Enemies.Add(e);
             return e;
+        }
+
+        public static Vector2? FreeSpawnNear(RoomArea space, Vector2 desired, float radius)
+        {
+            bool Available(Vector2 at)
+            {
+                if (!space.IsFree(at)) return false;
+                foreach (var other in All)
+                    if (other != null && !other.dead && other.Definition != null &&
+                        Vector2.Distance(at, other.transform.position) < radius + other.Radius) return false;
+                return true;
+            }
+
+            if (Available(desired)) return desired;
+            for (float distance = 0.5f; distance <= 3f; distance += 0.5f)
+                for (int i = 0; i < 12; i++)
+                {
+                    float angle = i * Mathf.PI / 6f;
+                    Vector2 at = desired + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+                    if (Available(at)) return at;
+                }
+            return null;
         }
 
         /// <summary>Oživí padlého z jeho kostí s částí životů.</summary>
@@ -224,13 +249,18 @@ namespace TFC.Game
             ? sr.sprite.bounds.max.y * transform.lossyScale.y - 0.3f : 0f;
 
         public bool TakeDamage(float dmg, Vector2 from, SkillId by = SkillId.Melee, RuneEffects runes = default)
+            => TakeHit(dmg, from, by, runes, false);
+
+        internal bool TakeBombDamage(float damage, Vector2 from) => TakeHit(damage, from, SkillId.Ranged, default, true);
+
+        private bool TakeHit(float dmg, Vector2 from, SkillId by, RuneEffects runes, bool bomb)
         {
             // střela, která doletí po smrti hráče: výprava už skončila a není komu co připsat
             if (!CanBeHit || (player != null && player.IsDead)) return false;
             GameEvents.RaiseEnemyHit(Definition.Id);
             if (IsAsleep) Achievements.Grant(AchievementId.SweetDreams); // i střelou a kouzlem
             lastHitBy = by;
-            if (brain != null) dmg = brain.FilterDamage(dmg, from, by == SkillId.Magic);
+            if (brain != null && !(bomb && brain is SoldierAI)) dmg = brain.FilterDamage(dmg, from, by == SkillId.Magic);
             if (dmg <= 0) return false; // rána skončila na štítu
             if (GameSession.RuneRules != null) afflictions.Apply(runes, GameSession.RuneRules); // dřív než smrt: hořící sliz se nerozdělí
             flash = 0.12f;
@@ -239,6 +269,9 @@ namespace TFC.Game
             Active = true;
             var away = ((Vector2)transform.position - from).normalized;
             Move(away * 0.5f);
+            if (Definition.IsBoss && PlaytestLogger.Installed)
+                PlaytestLogger.Detail("boss_hit", "boss=" + Definition.Id + " skill=" + by + " damage=" + PlaytestJournal.Num(Mathf.Min(Hp, dmg))
+                    + " hp_after=" + PlaytestJournal.Num(Mathf.Max(0f, Hp - dmg)));
             Lose(dmg);
             return true;
         }
@@ -281,6 +314,31 @@ namespace TFC.Game
             && (CanBeHit || (canHitUnalerted && brain is SnakeAI))
             && (canHitUnalerted || IsAlerted || Hunts);
 
+        public bool CanFall => CanBeHit && !Definition.IsBoss && !ThroughWalls && Definition.Behavior != EnemyBehavior.Erratic;
+
+        public void FallIntoPit()
+        {
+            if (!CanFall) return;
+            fellIntoPit = true;
+            Hp = 0f;
+            Die();
+            Achievements.Grant(AchievementId.NotMyFault);
+        }
+
+        private bool fellIntoPit;
+        private float answerBellUntil;
+        private Vector2 bellAt;
+
+        public void HearBell(Vector2 at, float seconds)
+        {
+            if (dead || Definition.IsBoss || Roam == null) return;
+            IsAsleep = false;
+            Active = true;
+            bellAt = at;
+            answerBellUntil = Time.time + seconds;
+            if (brain is SnakeAI snake) snake.OnHunt();
+        }
+
         private void Lose(float hp)
         {
             Hp -= hp;
@@ -292,11 +350,20 @@ namespace TFC.Game
         {
             if (dead) return;
             dead = true;
+            if (IsTomas)
+            {
+                GameSession.State.Story.Hear("tomas_rested");
+                GameSession.Speak(Loc.T("Tomas: Tell them I remembered my name."));
+            }
             GameEvents.RaiseEnemyKilled(Definition.Id, Floor);
             if (Definition.Behavior == EnemyBehavior.Mimic) Achievements.Grant(AchievementId.NotAChest);
-            if (!Revived) GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor), lastHitBy);
+            if (!Revived)
+            {
+                GameSession.AwardKill(Definition.Xp * (fellIntoPit ? 0.5f : 1f), Definition.KillXpFloor(Floor), lastHitBy);
+                GameSession.QuestKill(Definition);
+            }
             if (brain != null) brain.OnDeath();
-            if (Definition.LeavesBones)
+            if (!fellIntoPit && Definition.LeavesBones)
             {
                 BonePile.Create(this);
                 if (!Revived && (Definition.Behavior == EnemyBehavior.Shielded || Definition.Behavior == EnemyBehavior.Archer))
@@ -304,10 +371,17 @@ namespace TFC.Game
             }
             // syrové maso (TODO 8): šance je v assetu nepřítele, hod stejnou funkcí jako otrava (FoodRules.Roll)
             float meat = Mathf.Min(1f, Definition.MeatDropChance * (1f + GameSession.Power(AbilityId.Butcher)));
-            if (meat > 0 && config.rawMeat != null && FoodRules.Roll(meat, rng))
+            if (!fellIntoPit && meat > 0 && config.rawMeat != null && FoodRules.Roll(meat, rng))
             {
                 var g = World.MakeSprite("RawMeat", config.rawMeat.Icon, transform.position, 5);
                 var p = g.AddComponent<Pickup>(); p.item = config.rawMeat; p.player = player;
+            }
+            if (!fellIntoPit && !Revived && Definition.CraftingDrop != null && FoodRules.Roll(Definition.CraftingDropChance, rng))
+            {
+                var item = Definition.CraftingDrop;
+                var drop = World.MakeSprite("CraftingDrop", item.Icon, transform.position + Vector3.right * 0.3f, 6).AddComponent<Pickup>();
+                drop.item = item;
+                drop.player = player;
             }
             Died?.Invoke(this);
             Destroy(gameObject);
@@ -366,37 +440,64 @@ namespace TFC.Game
         {
             if (delta.sqrMagnitude < 1e-8f) return false;
             Vector2 start = transform.position;
+            bool yields = (brain == null || !brain.Committed) && !IsBiting;
+            Vector2 intended = delta.normalized;
+            float step = delta.magnitude;
+            if (yields && Time.time < giveWayUntil && Vector2.Dot(intended, giveWay) < -0.5f)
+                delta = giveWay * step;
+            else
+            {
+                lastIntent = intended;
+                lastIntentAt = Time.time;
+            }
             // vždy mřížka patra, když je: mřížka místnosti by toho, kdo je v chodbě, vrátila skokem dovnitř
             bool hit = false;
             Vector2 next = ThroughWalls ? start + delta : (Roam ?? area).Move(start, delta, ProbeRadius, edge, out hit);
-            if (!CrowdAllows(start, next))
+            var blocker = CrowdBlocker(start, next);
+            if (blocker != null)
             {
                 // První v chodbě pokračuje, další přibrzdí na kontaktu a počkají, až se uvolní místo.
                 Vector2 direction = delta.normalized;
                 Vector2 side = new Vector2(direction.y, -direction.x);
-                float step = delta.magnitude;
-                bool yields = (brain == null || !brain.Committed) && !IsBiting;
                 if (yields && TryCrowdStep(start, (direction * 0.2f + side) * step, out var around)) next = around;
                 else if (yields && TryCrowdStep(start, (direction * 0.2f - side) * step, out around)) next = around;
+                else if (yields && ShouldYield(blocker, direction) && TryCrowdStep(start, -direction * step, out around))
+                {
+                    giveWay = -direction;
+                    giveWayUntil = Time.time + 0.3f;
+                    next = around;
+                }
                 else
                 {
                     float low = 0f, high = 1f;
                     for (int i = 0; i < 6; i++)
                     {
                         float scale = (low + high) * 0.5f;
-                        if (CrowdAllows(start, Vector2.Lerp(start, next, scale))) low = scale; else high = scale;
+                        if (CrowdBlocker(start, Vector2.Lerp(start, next, scale)) == null) low = scale; else high = scale;
                     }
-                    next = Vector2.Lerp(start, next, low);
+                    Vector2 clipped = (next - start) * low;
+                    next = ThroughWalls ? start + clipped : (Roam ?? area).Move(start, clipped, ProbeRadius, edge, out _);
                 }
             }
             transform.position = next;
             return hit;
         }
 
+        private Vector2 lastIntent, giveWay;
+        private float lastIntentAt, giveWayUntil;
+
+        private bool ShouldYield(EnemyController blocker, Vector2 direction)
+        {
+            if (Time.time - blocker.lastIntentAt > 0.12f || Vector2.Dot(direction, blocker.lastIntent) > -0.5f) return false;
+            float distanceDifference = Dist - blocker.Dist;
+            if (Mathf.Abs(distanceDifference) > 0.1f) return distanceDifference > 0f;
+            return GetInstanceID() > blocker.GetInstanceID();
+        }
+
         private bool TryCrowdStep(Vector2 start, Vector2 step, out Vector2 next)
         {
             next = ThroughWalls ? start + step : (Roam ?? area).Move(start, step, ProbeRadius, edge, out _);
-            return (next - start).sqrMagnitude > step.sqrMagnitude * 0.25f && CrowdAllows(start, next);
+            return (next - start).sqrMagnitude > step.sqrMagnitude * 0.25f && CrowdBlocker(start, next) == null;
         }
 
         private bool Airborne => !IsAsleep && (Definition.Behavior == EnemyBehavior.Erratic || (View != null && View.Lift > 0.1f));
@@ -405,11 +506,11 @@ namespace TFC.Game
             other != null && other != this && other.Definition != null && !other.dead
             && (IsAsleep || other.IsAsleep || Airborne == other.Airborne) && (ThroughWalls == other.ThroughWalls);
 
-        private bool CrowdAllows(Vector2 from, Vector2 to)
+        private EnemyController CrowdBlocker(Vector2 from, Vector2 to)
         {
             Vector2 path = to - from;
             float length = path.sqrMagnitude;
-            if (length <= 1e-8f) return true;
+            if (length <= 1e-8f) return null;
             foreach (var other in All)
             {
                 if (!SharesSpace(other)) continue;
@@ -417,9 +518,9 @@ namespace TFC.Game
                 float gap = Radius + other.Radius;
                 float along = Mathf.Clamp01(Vector2.Dot(offset, path) / length);
                 float minimum = Mathf.Min(offset.sqrMagnitude, gap * gap);
-                if ((offset - path * along).sqrMagnitude < minimum - 1e-5f) return false;
+                if ((offset - path * along).sqrMagnitude < minimum - 1e-5f) return other;
             }
-            return true;
+            return null;
         }
 
         /// <summary>Vytlačí živé nepřátele z překryvu po načtení staré výpravy nebo po přesunu kouzlem.</summary>
@@ -468,6 +569,11 @@ namespace TFC.Game
                 return;
             }
             bool sees = UpdateAwareness(dt);
+            if (Time.time < answerBellUntil && !sees && !brain.Committed && !IsBiting)
+            {
+                if (Vector2.Distance(transform.position, bellAt) > 0.7f) WalkTo(bellAt, dt, Definition.Speed);
+                return;
+            }
             bool committed = brain.Committed || IsBiting, idle = !awareness.IsAlerted && !committed && brain.Patrols;
             if (!brain.OwnsColor) sr.color = afflictions.IsBurning ? BurningColor : afflictions.IsBleeding ? BleedingColor : afflictions.IsPoisoned ? PoisonedColor : afflictions.IsChilled ? ChilledColor : Color.white;
             // spí: ani mozek, který jinak jedná pořád (čertík, hrobník u kostí), nic nedělá
@@ -573,7 +679,8 @@ namespace TFC.Game
 
         /// <summary>Rána hráči plnou silou. Kryt ji může zastavit, trny ji nepříteli vrátí.</summary>
         /// <param name="unstoppable">Rozběh a skok bosse: štít ho nezastaví.</param>
-        public bool HurtPlayer(bool unstoppable = false) => player.Hurt(Damage, Definition.Id, unstoppable ? (Vector2?)null : transform.position, this);
+        public bool HurtPlayer(bool unstoppable = false, string attack = "contact") =>
+            player.Hurt(Damage, Definition.Id, unstoppable ? (Vector2?)null : transform.position, this, attack: attack);
 
         private float tickDt, biteLeft;
         private float interruptReadyAt;

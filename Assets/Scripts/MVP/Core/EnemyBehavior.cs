@@ -26,6 +26,7 @@ namespace TFC.Core
         Commander,  // učitel rytíře
         Huntmaster, // učitel lukostřelce
         Guildmaster,// učitel zloděje
-        DarkLord    // pán zla, poslední boss
+        DarkLord,   // pán zla, poslední boss
+        Pickpocket  // kapsář z krypty
     }
 }

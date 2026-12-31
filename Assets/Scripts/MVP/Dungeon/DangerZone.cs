@@ -33,8 +33,12 @@ namespace TFC.Game
 
         /// <param name="delay">Za jak dlouho rána dopadne (s).</param>
         /// <param name="blast">Zavolá se při dopadu, true = trefila hráče.</param>
-        public static DangerZone Circle(EnemyController owner, Vector2 at, float radius, float delay, float damage, Action<bool> blast = null) =>
-            Make(owner, at, Vector2.right, 0f, radius, delay, damage, blast);
+        public static DangerZone Circle(EnemyController owner, Vector2 at, float radius, float delay, float damage, Action<bool> blast = null, string attack = null)
+        {
+            var zone = Make(owner, at, Vector2.right, 0f, radius, delay, damage, blast);
+            zone.attack = attack;
+            return zone;
+        }
 
         public static void ScatterBones(EnemyController owner)
         {

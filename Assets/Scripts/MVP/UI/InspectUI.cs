@@ -110,9 +110,14 @@ namespace TFC.Game
             {
                 if (trap == null || !Near(at, trap.Position) || LineOfSight.Blocked(from, trap.Position)) continue;
                 if (!GameSession.Knows(AbilityId.TrapDetector) && dungeon.Config.traps.visibility < 0.2f) continue;
-                label.text = trap is DartTrap ? Loc.T("Dart trap. Cross the firing line quickly.")
-                    : trap is PitTrap ? Loc.T("Trapdoor. Move off the cracks before they open.")
-                    : Loc.T("Spike trap. Wait for the spikes to go down.");
+                label.text = trap switch
+                {
+                    DartTrap => Loc.T("Dart trap. Cross the firing line quickly."),
+                    PitTrap => Loc.T("Trapdoor. Move off the cracks before they open."),
+                    BellTrap => Loc.T("Alarm bell. Step over the string with a dodge to avoid ringing it."),
+                    RockfallTrap => Loc.T("Loose ceiling. Leave the marked circles before the stones fall."),
+                    _ => Loc.T("Spike trap. Wait for the spikes to go down."),
+                };
                 return;
             }
             label.text = dungeon.Floor.IsPassable(at) ? Loc.T("Dungeon floor.") : Loc.T("Stonework. It can block your path and shots.");
@@ -145,9 +150,11 @@ namespace TFC.Game
                 case EnemyBehavior.Puller: hint = Loc.T("Its tongue pulls you in. Take cover behind a wall."); break;
                 case EnemyBehavior.Curser: hint = Loc.T("The curse prevents healing. Hit the caster while it winds up."); break;
                 case EnemyBehavior.Reviver: hint = Loc.T("It digs up fallen skeletons. Hit it to stop the digging."); break;
+                case EnemyBehavior.Pickpocket: hint = Loc.T("It steals from your pack after a hit. Defeat it to get your item back."); break;
                 default: hint = Loc.T("Watch its windup and move out of reach."); break;
             }
-            return enemy.Definition.DisplayName + "\n" + Loc.F("HP {0}/{1}", Mathf.CeilToInt(enemy.Hp), Mathf.CeilToInt(enemy.MaxHp)) + " · " + hint;
+            string name = enemy.IsTomas ? Loc.T("Tomas") : enemy.Definition.DisplayName;
+            return name + "\n" + Loc.F("HP {0}/{1}", Mathf.CeilToInt(enemy.Hp), Mathf.CeilToInt(enemy.MaxHp)) + " · " + hint;
         }
     }
 }

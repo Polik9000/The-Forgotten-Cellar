@@ -64,6 +64,16 @@ namespace TFC.Game
             if (UiInput.Back) Open();
         }
 
+        public void AttachPractice(System.Action begin)
+        {
+            Tutorial.AddPracticeButton(() =>
+            {
+                Tutorial.Hide();
+                Resume();
+                begin();
+            });
+        }
+
         public void Open()
         {
             if (!GameSession.UiBlocksInput) OpenNow();

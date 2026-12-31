@@ -38,6 +38,8 @@ namespace TFC.Core
         public bool bossDefeated;
         /// <summary>Věc, kterou má zrovna u sebe zloděj (ItemCode).</summary>
         public string stolen = "";
+        public int stolenBy;
+        public bool returningStolen;
         /// <summary>Kolik sekund ještě zbývá jedu, zpomalení a kletbě: vypnutí hry z nich nesmí vyléčit.</summary>
         public float poison, slow, curse;
         public bool lastStandUsed;
@@ -48,6 +50,7 @@ namespace TFC.Core
         public int layoutRules;
         public const int LayoutRules = 1;
         public OssuaryProgress ossuary;
+        public bool foundChestKey;
     }
 
     [Serializable]

@@ -119,6 +119,7 @@ namespace TFC.Game
 
         private void BeginSummon(SummonDefinition what)
         {
+            if (PlaytestLogger.Installed) PlaytestLogger.Detail("boss_phase", "boss=dark_lord move=summon next=" + (fight.Summoned + 1));
             CancelSkull();
             EndMove();
             ClearArena();
@@ -223,6 +224,7 @@ namespace TFC.Game
 
         private void BreakArena()
         {
+            PlaytestLogger.Detail("boss_phase", "boss=dark_lord move=break_arena");
             CancelSkull();
             broken = true;
             EndMove();

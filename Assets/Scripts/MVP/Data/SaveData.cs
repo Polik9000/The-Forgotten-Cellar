@@ -45,6 +45,9 @@ namespace TFC.Game
         /// <summary>Vesnice: stupně oprav (pořadí Repair), materiál, úložiště, podezření.</summary>
         public int[] repairs = new int[0];
         public int material;
+        public TFC.Core.VillageQuest quest;
+        public string[] deliveredTrophies = new string[0], craftedTrophies = new string[0];
+        public string classPath = "";
         public string[] storage = new string[0];
         public float suspicion;
         public bool plainClothes;
@@ -62,6 +65,7 @@ namespace TFC.Game
         public bool finished;
         public bool endingPending;
         public bool introSeen;
+        public bool practicePending;
         /// <summary>Id postavy. Starší save ho nemá (""), tehdy byl jen zloděj.</summary>
         public string character = "";
         /// <summary>Hra se uložila během výpravy. Bez `suspended` (starší save) se po načtení počítá jako smrt.</summary>

@@ -35,6 +35,7 @@ namespace TFC.Game
         public Interactable GuardTalk { get; private set; }
         public HudController Hud { get; private set; }
         public PauseMenu Pause { get; private set; }
+        public YardPractice Practice { get; private set; }
         public Interactable MartinTalk { get; private set; }
         public Interactable RunesmithTalk { get; private set; }
         public Interactable WellPoint { get; private set; }
@@ -111,6 +112,9 @@ namespace TFC.Game
             if (GameSession.ArrivesHome) Enter(VillageArea.House, AtCellar);
             else Enter(VillageArea.Yard, RoadStart);
             Built = true;
+            Practice = YardPractice.Create(this, cam);
+            Pause.AttachPractice(Practice.Begin);
+            if (GameSession.State.PracticePending) Practice.Begin();
         }
 
         private static Vector2 At(VillageArea area, Vector2 local) => Areas[(int)area].position + local;
@@ -452,6 +456,9 @@ namespace TFC.Game
 
         public void Descend()
         {
+            bool preview = GameSession.PracticePreview;
+            Practice?.Finish();
+            if (preview) return;
             GameSession.StartRun();
             SceneManager.LoadScene(SceneNames.Dungeon);
         }

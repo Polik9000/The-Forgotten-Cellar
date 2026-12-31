@@ -1136,9 +1136,14 @@ add(ENEMY + 'StoneGolem.png', (() => {
   const c = new Cv(27, 29);
   c.rect(7, 9, 14, 11, '#7C7884').rect(8, 9, 12, 2, '#9A95A3').rect(17, 11, 4, 9, '#5D5966'); // trup
   c.rect(9, 2, 9, 7, '#7C7884').rect(9, 2, 9, 1, '#9A95A3').rect(15, 3, 3, 6, '#5D5966').rect(10, 5, 2, 1, '#FF9A3C').rect(14, 5, 2, 1, '#FF9A3C'); // hlava
-  c.rect(1, 9, 5, 12, '#7C7884').rect(1, 9, 5, 1, '#9A95A3').rect(1, 19, 6, 5, '#5D5966').rect(21, 9, 5, 12, '#5D5966').rect(20, 19, 6, 5, '#4A4752'); // paže
   c.rect(8, 20, 5, 7, '#5D5966').rect(15, 20, 5, 7, '#4A4752');
   c.line(10, 12, 13, 15, '#FF9A3C').line(13, 15, 11, 18, '#C25A1E').line(18, 13, 16, 16, '#3A3742'); // žhnoucí prasklina
+  return c.outline('k');
+})());
+add(ENEMY + 'GolemArm.png', (() => {
+  const c = new Cv(9, 19);
+  c.poly([[2, 1], [6, 1], [7, 3], [6, 10], [4, 12], [1, 9]], '#7C7884').line(2, 2, 5, 2, '#9A95A3');
+  c.poly([[2, 11], [7, 10], [8, 14], [6, 17], [2, 17], [1, 13]], '#5D5966').line(2, 12, 6, 12, '#9A95A3');
   return c.outline('k');
 })());
 add(ENEMY + 'Worm.png', (() => {
@@ -1353,6 +1358,56 @@ add(DNG + 'CryptDecor.png', (() => {
 })());
 
 // ---------- Výstup ----------
+const materials = [
+  ['RatFur', '#90715C', 'rag'], ['BatWing', '#8A638A', 'rag'], ['SnakeFang', '#EBDCB2', 'fang'],
+  ['DogHide', '#AD693B', 'rag'], ['SpiderSilk', '#D6D9E5', 'rag'], ['ToadBile', '#95BE50', 'drop'],
+  ['GuardBone', '#DCCBA2', 'fang'], ['BoneArrowhead', '#9DB2BC', 'stone'], ['SlimeGel', '#67B67A', 'drop'],
+  ['GhostAsh', '#9AAFC6', 'stone'], ['GraveIron', '#736E83', 'stone'], ['MimicTooth', '#F6DB8F', 'fang'],
+  ['ShadowCloth', '#705A91', 'rag'], ['WaxSeal', '#C45666', 'drop'], ['Brimstone', '#EBA44B', 'stone'],
+  ['StoneCore', '#91ADCA', 'stone'], ['WormChitin', '#B77590', 'fang'],
+];
+for (const [name, color, shape] of materials) {
+  const c = new Cv(15, 15);
+  if (shape === 'rag') c.poly([[2, 5], [6, 2], [12, 3], [10, 7], [12, 11], [7, 10], [4, 12]], color).line(4, 5, 9, 4, '#D3B597');
+  else if (shape === 'fang') c.poly([[3, 3], [11, 3], [10, 6], [7, 9], [4, 12], [5, 7]], color).line(4, 4, 8, 4, '#FFFFFF');
+  else if (shape === 'drop') c.poly([[7, 2], [10, 6], [12, 9], [10, 12], [4, 12], [2, 9], [4, 6]], color).px(5, 8, '#EEEECC');
+  else c.poly([[2, 7], [6, 3], [11, 4], [13, 9], [10, 12], [4, 11]], color).line(4, 7, 7, 4, '#C7AD9E');
+  add(ITEMS + name + '.png', c.outline('k'));
+}
+add(ITEMS + 'WorkshopBomb.png', (() => {
+  const c = new Cv(15, 15);
+  c.ellipse(6.5, 8, 4.5, 4.5, '#434557').ellipse(5, 7, 1.5, 1.5, '#83859F');
+  c.line(8, 4, 10, 2, '#BF9761').px(11, 2, '#F1B348').px(12, 1, '#FFD988');
+  return c.outline('k');
+})());
+add(DNG + 'TrapBell.png', (() => {
+  const c = new Cv(15, 15);
+  c.line(0, 9, 14, 9, '#97764D').poly([[5, 6], [6, 3], [9, 3], [10, 6], [11, 8], [4, 8]], '#D8AB53')
+    .px(7, 9, '#FFD586').px(7, 10, '#B27A39').line(7, 3, 7, 1, '#967048');
+  return c.outline('k');
+})());
+add(DNG + 'RockfallPlate.png', (() => {
+  const c = new Cv(15, 15);
+  c.poly([[2, 4], [12, 4], [13, 11], [1, 11]], '#837F84').line(3, 10, 6, 6, '#514954')
+    .line(6, 6, 9, 9, '#514954').line(9, 9, 11, 6, '#514954').px(3, 4, '#AD9E92');
+  return c.outline('k');
+})());
+add(DNG + 'ChestKey.png', (() => {
+  const c = new Cv(13, 15);
+  c.ring(4, 5, 3, 3, 1.5, '#EBC367').line(6, 7, 10, 11, '#D39F47', 2)
+    .px(10, 9, '#F1CF78').px(12, 10, '#D39F47');
+  return c.outline('k');
+})());
+add(ENEMY + 'Pickpocket.png', (() => {
+  const c = new Cv(19, 26);
+  c.poly([[4, 8], [5, 3], [8, 1], [13, 3], [15, 8], [13, 11], [5, 11]], '#68445A')
+    .rect(5, 7, 7, 4, '#322838').px(8, 8, '#DBCFA7').px(10, 8, '#DBCFA7');
+  c.poly([[6, 11], [13, 11], [15, 19], [6, 20], [3, 18]], '#454254')
+    .rect(6, 16, 8, 2, '#735141').px(7, 16, '#C99852').rect(6, 20, 2, 4, '#382E3C').rect(11, 20, 2, 4, '#382E3C');
+  c.poly([[13, 14], [16, 13], [18, 18], [17, 22], [13, 22], [12, 18]], '#987149').line(13, 16, 16, 15, '#D2AD74');
+  return c.outline('k');
+})());
+
 function main() {
   let prev = []; try { prev = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')); } catch (e) { /* první běh */ }
   const written = [], skipped = [];

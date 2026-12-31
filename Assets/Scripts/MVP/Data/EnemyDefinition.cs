@@ -218,6 +218,10 @@ namespace TFC.Game
         public bool IsTeacher => behavior == EnemyBehavior.Archmage || behavior == EnemyBehavior.Commander || behavior == EnemyBehavior.Huntmaster || behavior == EnemyBehavior.Guildmaster;
         public int MaxPerFloor => maxPerFloor;
         public IReadOnlyList<EnemyDefinition> Companions => companions;
+        [SerializeField] private ItemDefinition craftingDrop;
+        [SerializeField, Range(0f, 1f)] private float craftingDropChance;
+        public ItemDefinition CraftingDrop => craftingDrop;
+        public float CraftingDropChance => craftingDropChance;
         public bool LeavesBones => leavesBones;
 
         public float FlightMin => flightMin;

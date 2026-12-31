@@ -105,3 +105,5 @@ MonoBehaviour:
   helper: {fileID: 0}
   maxHelpers: 0
   props: 0
+  craftingDrop: {fileID: 11400000, guid: c61d2f43f92d4521b6c8f49881be745f, type: 2}
+  craftingDropChance: 0.25

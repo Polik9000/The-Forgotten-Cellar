@@ -3,6 +3,61 @@ using UnityEngine;
 
 namespace TFC.Game
 {
+    /// <summary>Bomba z dílny. Dopad i dosah výbuchu jsou vidět během doutnání pojistky.</summary>
+    public sealed class ThrownBomb : MonoBehaviour
+    {
+        private PlayerController player;
+        private float timeLeft, fuse, radius, damage;
+        private SpriteRenderer flash;
+        private Vector2 from, landing;
+        private Rect? cage;
+
+        public static bool IsBomb(IItem item, VillageConfig config) => config.bomb != null && item.Id == config.bomb.Id;
+
+        public static Vector2 Landing(Vector2 from, Vector2 aim, Vector2? cursor, float range)
+        {
+            Vector2 offset = cursor.HasValue ? Vector2.ClampMagnitude(cursor.Value - from, range) : aim * range;
+            var hit = Physics2D.Linecast(from, from + offset, LineOfSight.WallsMask);
+            return hit.collider == null ? from + offset : hit.point - offset.normalized * 0.15f;
+        }
+
+        public static bool Throw(GameConfig config, PlayerController player, Vector2 at)
+        {
+            var configBomb = config.village;
+            Vector2 from = player.transform.position;
+            Rect? cage = player.ShotCage?.Invoke();
+            if (cage.HasValue && !cage.Value.Contains(at)) return false;
+            if (!GameSession.State.IsOnRun || Vector2.Distance(from, at) < 0.25f) return false;
+            var bomb = World.MakeSprite("LitBomb", configBomb.bomb.Icon, from, 1520).AddComponent<ThrownBomb>();
+            bomb.player = player;
+            bomb.from = from;
+            bomb.landing = at;
+            bomb.fuse = bomb.timeLeft = configBomb.bombFuse;
+            bomb.radius = configBomb.bombRadius;
+            bomb.damage = configBomb.bombDamage;
+            bomb.cage = cage;
+            bomb.flash = World.MakeSprite("BombRadius", config.art.zone, at, -34, bomb.transform, false).GetComponent<SpriteRenderer>();
+            bomb.flash.transform.localScale = Vector3.one * (2f * bomb.radius / bomb.flash.sprite.bounds.size.x / bomb.transform.lossyScale.x);
+            World.Glow(bomb.flash);
+            return true;
+        }
+
+        private void Update()
+        {
+            timeLeft -= Time.deltaTime;
+            float flight = Mathf.Clamp01((fuse - timeLeft) * 4f);
+            transform.position = Vector2.Lerp(from, landing, flight) + Vector2.up * (Mathf.Sin(flight * Mathf.PI) * 0.6f);
+            flash.transform.position = landing;
+            flash.color = new Color(1f, 0.52f, 0.16f, Mathf.Lerp(0.35f, 0.9f, 1f - timeLeft / fuse));
+            if (timeLeft > 0f) return;
+            PlayerProjectile.Explode(landing, radius, damage, SkillId.Ranged, default, cage, bomb: true);
+            if (player != null && Vector2.Distance(landing, player.transform.position) <= radius && !LineOfSight.Blocked(landing, player.transform.position))
+                player.Hurt(damage, "bomb", trainsDefense: false, attack: "explosion");
+            CameraShake.Kick(0.3f);
+            Destroy(gameObject);
+        }
+    }
+
     /// <summary>Střela nepřítele: letí rovně a skončí o hráče, zeď, překážku nebo okraj místnosti. Dá se jí uhnout i se za něco schovat.</summary>
     public abstract class Projectile : MonoBehaviour
     {
@@ -155,10 +210,15 @@ namespace TFC.Game
             return Vector2.Distance(at, p);
         }
 
-        public static void Explode(Vector2 at, float radius, float damage, SkillId by, RuneEffects runes)
+        public static void Explode(Vector2 at, float radius, float damage, SkillId by, RuneEffects runes, Rect? cage = null, bool bomb = false)
         {
             foreach (var h in Hittables.Copy())
-                if (h.CanBeHit && DistanceTo(h, at) <= radius + h.ExtraReach && !LineOfSight.Blocked(at, h.Position)) h.TakeDamage(damage, at, by, runes);
+            {
+                if (!h.CanBeHit || (cage.HasValue && !cage.Value.Contains(h.Position))
+                    || DistanceTo(h, at) > radius + h.ExtraReach || LineOfSight.Blocked(at, h.Position)) continue;
+                if (bomb && h is EnemyController enemy) enemy.TakeBombDamage(damage, at);
+                else h.TakeDamage(damage, at, by, runes);
+            }
         }
     }
 
