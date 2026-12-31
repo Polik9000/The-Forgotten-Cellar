@@ -225,7 +225,7 @@ namespace TFC.Tests
             {
                 ("Floor5", CryptsFirst),
                 ("Floor6", CryptsFirst.Concat(new[] { "ghost", "gravedigger" }).ToArray()),
-                ("Floor7", CryptsFirst.Concat(new[] { "ghost", "gravedigger", "mimic" }).ToArray()),
+                ("Floor7", CryptsFirst.Concat(new[] { "ghost", "gravedigger", "mimic", "pickpocket" }).ToArray()),
             };
             foreach (var (file, ids) in expected)
             {

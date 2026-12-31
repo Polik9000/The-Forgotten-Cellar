@@ -102,3 +102,5 @@ MonoBehaviour:
   helper: {fileID: 11400000, guid: d0f2c02263e58fb4a97cd82d9920bc2b, type: 2}
   maxHelpers: 2
   props: 0
+  craftingDrop: {fileID: 0}
+  craftingDropChance: 0

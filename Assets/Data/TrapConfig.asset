@@ -30,3 +30,10 @@ MonoBehaviour:
   bellSprite: {fileID: 21300000, guid: a950ca4431bc495eae015beda256668d, type: 3}
   rockPlateSprite: {fileID: 21300000, guid: 7e6aae3aa19444c089ad30618b5048e8, type: 3}
   chestKeySprite: {fileID: 21300000, guid: fac19869b7354c078a625469e53fd11e, type: 3}
+  bellAttention: 10
+  bellCooldown: 12
+  rockWarning: 0.8
+  rockDelayBetween: 0.24
+  rockCooldown: 8
+  rockRadius: 0.75
+  rockDamage: 3

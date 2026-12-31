@@ -164,7 +164,7 @@ namespace TFC.Game
         {
             string effect = HudText.ItemEffect(item);
             return item.IsEquipment() && item.Origin == ItemOrigin.Village
-                ? effect + " · " + Loc.T("Kept if you die") : effect;
+                ? effect + " - " + Loc.T("Kept if you die") : effect;
         }
 
         private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), StealRisky = new Color(0.62f, 0.16f, 0.16f), StealSafe = new Color(0.36f, 0.28f, 0.62f), Muted = new Color(0.6f, 0.6f, 0.6f);

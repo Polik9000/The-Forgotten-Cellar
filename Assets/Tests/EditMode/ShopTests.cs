@@ -13,7 +13,7 @@ namespace TFC.Tests
             new FakeItem { Id = id, Type = ItemType.Gear, GearSlot = slot, Rarity = r, Origin = ItemOrigin.Dungeon };
 
         [Test]
-        public void Stock_HasBreadPotionAndThreeVillageGearPiecesPricedFifteenToForty_AndNoWeapons()
+        public void Stock_HasBreadPotionAndThreeAffordableVillageGearPieces_AndNoWeapons()
         {
             var stock = TestState.ShopCfg().Stock;
             Assert.AreEqual(3, stock.First(i => i.Id == "bread").BuyPrice);
@@ -23,7 +23,7 @@ namespace TFC.Tests
             Assert.AreEqual(3, gear.Count);
             foreach (var g in gear)
             {
-                Assert.That(g.BuyPrice, Is.InRange(15, 40), g.Id);
+                Assert.That(g.BuyPrice, Is.InRange(6, 10), g.Id);
                 Assert.AreEqual(ItemOrigin.Village, g.Origin, g.Id);
             }
         }
@@ -318,14 +318,16 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void Well_Collect_MovesItemToInventory()
+        public void Well_Collect_MovesGearToInventoryAndMakesItPermanent()
         {
             var state = TestState.New();
-            var sword = DungeonGear("loot", Rarity.Rare);
-            state.WellItems.Add(sword);
+            var gear = DungeonGear("loot", Rarity.Rare);
+            state.WellItems.Add(gear);
             Assert.AreEqual(TradeResult.Ok, VillageWell.TryCollect(state));
             Assert.IsEmpty(state.WellItems);
-            Assert.AreSame(sword, state.Inventory.Get(SlotRef.Backpack(0)));
+            var collected = state.Inventory.Get(SlotRef.Backpack(0));
+            Assert.AreEqual(gear.Id, collected.Id);
+            Assert.AreEqual(ItemOrigin.Village, collected.Origin);
         }
 
         [Test]

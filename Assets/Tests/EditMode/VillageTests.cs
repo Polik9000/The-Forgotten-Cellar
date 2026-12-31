@@ -85,7 +85,10 @@ namespace TFC.Tests
             Assert.IsNotNull(state.Inventory.Get(SlotRef.Backpack(0)));
             state.Village.SetLevel(Repair.Well, 2);
             Assert.AreEqual(WellSendResult.Ok, WellSend.TrySend(state, SlotRef.Backpack(0), village.WellCapacity(state)));
-            Assert.LessOrEqual(Config.catalog.Items.Max(i => i.Weight), village.WellCapacity(state), "opravená studna uveze všechno");
+            var trophyIds = Config.village.trophies.Select(offer => offer.trophy.Id).ToArray();
+            var items = Config.catalog.Items;
+            Assert.LessOrEqual(items.Where(i => !trophyIds.Contains(i.Id)).Max(i => i.Weight), village.WellCapacity(state));
+            Assert.IsTrue(items.Where(i => trophyIds.Contains(i.Id)).All(i => i.Weight > village.WellCapacity(state)));
         }
 
         [Test]

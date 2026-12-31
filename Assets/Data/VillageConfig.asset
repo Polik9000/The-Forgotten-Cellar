@@ -119,6 +119,9 @@ MonoBehaviour:
     price: 5
   bomb: {fileID: 11400000, guid: 15bb3ea3e24f4c7c92972b7a7f20774d, type: 2}
   bombRange: 5
+  trophyShieldBlows: 2
+  trophyPoisonChance: 0.18
+  trophyPoisonPerSecond: 1.5
   bombFuse: 1.1
   bombRadius: 1.65
   bombDamage: 12

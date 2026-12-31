@@ -110,7 +110,7 @@ namespace TFC.Tests.EditMode
             {
                 var texts = shop.GetComponentsInChildren<TMPro.TMP_Text>(true).Select(t => t.text).ToArray();
                 Assert.IsTrue(texts.Any(t => t.EndsWith("(worn)")), string.Join(" | ", texts));
-                CollectionAssert.Contains(texts, "Defense 1.5 (Head)", "u zboží má být vidět, co dělá");
+                CollectionAssert.Contains(texts, "Defense 1.5 (Head) - Kept if you die");
                 foreach (var b in shop.GetComponentsInChildren<UnityEngine.UI.Button>(true))
                     Assert.AreEqual(UnityEngine.UI.Navigation.Mode.None, b.navigation.mode, b.name);
             }
