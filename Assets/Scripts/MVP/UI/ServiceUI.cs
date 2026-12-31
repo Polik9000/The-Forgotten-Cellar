@@ -211,7 +211,7 @@ namespace TFC.Game
                 yield return new Row
                 {
                     Icon = recipe.product.Icon, Name = recipe.product.DisplayName,
-                    Info = Loc.F("{0} · {1} {2}/{3}", effect, recipe.material.DisplayName, materials, recipe.amount),
+                    Info = Loc.F("{0} - {1} {2}/{3}", effect, recipe.material.DisplayName, materials, recipe.amount),
                     Button = Loc.F("Craft for {0}", GameSession.CraftPrice(recipe)),
                     Ready = materials >= recipe.amount && State.Coins >= GameSession.CraftPrice(recipe),
                     OnClick = () => Do(() => GameSession.Craft(recipe), Loc.F("Made {0}.", recipe.product.DisplayName)),

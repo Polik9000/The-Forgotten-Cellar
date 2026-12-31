@@ -81,12 +81,12 @@ namespace TFC.Core
             float value = rules.Strength(rune);
             switch (rune.Kind)
             {
-                case RuneKind.Fire: return Loc.F("Weapon · burn {0} HP/s for {1} s", Num(value), Num(rules.FireSeconds));
-                case RuneKind.Poison: return Loc.F("Weapon · poison {0} HP/s for {1} s", Num(value), Num(rules.PoisonSeconds));
-                case RuneKind.Ice: return Loc.F("Weapon · slow {0}% for {1} s", Num(value * 100), Num(rules.IceSeconds));
-                case RuneKind.Blood: return Loc.F("Weapon · heal {0} HP per hit", Num(value));
-                case RuneKind.Stone: return Loc.F("Armor · +{0} defense", Num(value));
-                default: return Loc.F("Armor · +{0}% movement speed", Num(value * 100));
+                case RuneKind.Fire: return Loc.F("Weapon - burn {0} HP/s for {1} s", Num(value), Num(rules.FireSeconds));
+                case RuneKind.Poison: return Loc.F("Weapon - poison {0} HP/s for {1} s", Num(value), Num(rules.PoisonSeconds));
+                case RuneKind.Ice: return Loc.F("Weapon - slow {0}% for {1} s", Num(value * 100), Num(rules.IceSeconds));
+                case RuneKind.Blood: return Loc.F("Weapon - heal {0} HP per hit", Num(value));
+                case RuneKind.Stone: return Loc.F("Armor - +{0} defense", Num(value));
+                default: return Loc.F("Armor - +{0}% movement speed", Num(value * 100));
             }
         }
 

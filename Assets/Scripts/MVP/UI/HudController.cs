@@ -479,7 +479,7 @@ namespace TFC.Game
             hpFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(hp / st.MaxHp), 16);
             hpText.text = Loc.F("HP {0}/{1}", Mathf.CeilToInt(hp), Mathf.CeilToInt(st.MaxHp));
             hpFillImg.color = GameSession.IsCursed ? new Color(0.57f, 0.25f, 0.83f) : new Color(0.8f, 0.12f, 0.15f);
-            if (GameSession.IsCursed) hpText.text += "  ·  " + Mathf.CeilToInt(GameSession.CurseLeft) + " s";
+            if (GameSession.IsCursed) hpText.text += "  -  " + Mathf.CeilToInt(GameSession.CurseLeft) + " s";
             if (!player.IsDead) UpdateHunger(GameSession.Hunger);
             var mana = GameSession.Mana;
             manaFill.sizeDelta = new Vector2(200f * HudText.Fill(mana.Value, mana.Max), 10);

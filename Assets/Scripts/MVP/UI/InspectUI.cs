@@ -154,7 +154,7 @@ namespace TFC.Game
                 default: hint = Loc.T("Watch its windup and move out of reach."); break;
             }
             string name = enemy.IsTomas ? Loc.T("Tomas") : enemy.Definition.DisplayName;
-            return name + "\n" + Loc.F("HP {0}/{1}", Mathf.CeilToInt(enemy.Hp), Mathf.CeilToInt(enemy.MaxHp)) + " · " + hint;
+            return name + "\n" + Loc.F("HP {0}/{1}", Mathf.CeilToInt(enemy.Hp), Mathf.CeilToInt(enemy.MaxHp)) + " - " + hint;
         }
     }
 }
