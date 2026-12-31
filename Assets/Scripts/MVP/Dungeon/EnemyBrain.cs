@@ -54,6 +54,7 @@ namespace TFC.Game
 
         /// <summary>True, když nepřítel hráče pronásleduje dál, i když hráč odejde z jeho místnosti (duch).</summary>
         public virtual bool StaysActive => false;
+        public virtual bool HandlesLostSight => false;
 
         /// <summary>Kolik ze zásahu projde na tělo (štít, nehmotnost). <paramref name="from"/> je místo, odkud rána přišla.</summary>
         public virtual float FilterDamage(float damage, Vector2 from, bool magic) => damage;

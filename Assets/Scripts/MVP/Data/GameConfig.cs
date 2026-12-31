@@ -56,6 +56,8 @@ namespace TFC.Game
         public Sprite tongue;
         /// <summary>The Elven Crypts: štít kostlivce (shora, hrana doprava), šíp (hrot doprava), kosti po kostlivci, urna bosse.</summary>
         public Sprite skeletonShield;
+        public Sprite skeletonSword;
+        public Sprite gravediggerShovel;
         /// <summary>Štít hráče při bloku: celý, nalomený, skoro rozbitý.</summary>
         public Sprite[] playerShield;
         public Sprite arrow;

@@ -76,6 +76,47 @@ namespace TFC.Tests.PlayMode
                 }
             Assert.IsEmpty(bad, "otáčí se moc často:\n" + string.Join("\n", bad));
         }
+
+        [UnityTest]
+        public IEnumerator Shooter_CanHoldItsGroundAboveFourPillars([Values(EnemyBehavior.Archer, EnemyBehavior.Ranged)] EnemyBehavior behavior)
+        {
+            bool Pillars(int x, int y) => y == 4 && (x == 2 || x == 4 || x == 6 || x == 8);
+            foreach (int x in new[] { 2, 4, 6, 8 })
+            {
+                var pillar = new GameObject("Pillar") { layer = LayerMask.NameToLayer("walls") };
+                pillar.transform.position = Origin + new Vector2(x + 0.5f, 4.5f);
+                pillar.AddComponent<BoxCollider2D>();
+                spawned.Add(pillar);
+            }
+            Physics2D.SyncTransforms();
+            var def = cfg.floors.SelectMany(f => f.EnemyPool).First(d => d.Behavior == behavior);
+            for (float playerX = 4.75f; playerX <= 6.25f; playerX += 0.5f)
+                for (float enemyX = 4.75f; enemyX <= 6.25f; enemyX += 0.5f)
+                {
+                    var player = PlayerController.Create(cfg, Origin + new Vector2(playerX, 1f), new ScriptedInput());
+                    player.Invulnerable = true;
+                    var enemy = EnemyController.Create(cfg, def, 5, 0,
+                        new RoomArea(Origin, new RoomGrid(11, 9, Pillars)), Origin + new Vector2(enemyX, 5.2f), player, 1);
+                    enemy.Active = true;
+                    spawned.Add(player.gameObject);
+                    spawned.Add(enemy.gameObject);
+                    Vector2 last = enemy.transform.position, previous = Vector2.zero;
+                    int turns = 0;
+                    for (int i = 0; i < Seconds * 60; i++)
+                    {
+                        yield return null;
+                        Vector2 next = enemy.transform.position, step = next - last;
+                        last = next;
+                        if (step.sqrMagnitude < 1e-6f) continue;
+                        if (Vector2.Dot(step.normalized, previous) < -0.3f) turns++;
+                        previous = step.normalized;
+                    }
+                    Object.Destroy(enemy.gameObject);
+                    Object.Destroy(player.gameObject);
+                    yield return null;
+                    Assert.LessOrEqual(turns, Seconds * MaxTurnsPerSecond, $"hráč x={playerX}, střelec x={enemyX}");
+                }
+        }
     }
 }
 #endif

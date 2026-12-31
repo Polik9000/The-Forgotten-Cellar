@@ -23,10 +23,12 @@ namespace TFC.Core
         public int Height { get; }
 
         private readonly bool[] blocked;
+        private readonly List<(float X, float Y, float HalfLine, float Radius)> capsules = new List<(float, float, float, float)>();
         /// <summary>Počet kroků od cílové buňky (−1 = nedosažitelné). Společné pro všechny nepřátele, kteří jdou za stejným cílem.</summary>
         private readonly int[] steps;
         private readonly Queue<int> queue = new Queue<int>();
         private int stepsGoal = -1;
+        private float stepsClearance;
 
         public RoomGrid(int width, int height, Func<int, int, bool> isObstacle = null)
         {
@@ -50,7 +52,24 @@ namespace TFC.Core
 
         private bool Inside(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
         private bool IsObstacle(int x, int y) => Inside(x, y) && blocked[y * Width + x];
-        public bool IsFree(int x, int y) => Inside(x, y) && !blocked[y * Width + x];
+        public bool IsTileFree(int x, int y) => Inside(x, y) && !blocked[y * Width + x];
+        public bool IsFree(int x, int y) => IsTileFree(x, y) && IsOutsideCapsules(x + 0.5f, y + 0.5f);
+
+        public void AddCapsule(float x, float y, float width, float height)
+        {
+            capsules.Add((x, y, Math.Max(0, width - height) * 0.5f, height * 0.5f));
+            stepsGoal = -1;
+        }
+
+        public bool IsOutsideCapsules(float x, float y, float clearance = 0f)
+        {
+            foreach (var c in capsules)
+                if (Length(Math.Max(0f, Math.Abs(x - c.X) - c.HalfLine), y - c.Y) < c.Radius + clearance) return false;
+            return true;
+        }
+
+        private bool CanRouteThrough(int x, int y) =>
+            IsTileFree(x, y) && IsOutsideCapsules(x + 0.5f, y + 0.5f, stepsClearance);
 
         // ---------------- posun ----------------
 
@@ -101,6 +120,15 @@ namespace TFC.Core
                         y += ey / d * (radius - d);
                         pushed |= radius - d > HitTolerance;
                     }
+            foreach (var c in capsules)
+            {
+                float closeX = Math.Max(c.X - c.HalfLine, Math.Min(c.X + c.HalfLine, x));
+                float dx = x - closeX, dy = y - c.Y, distance = Length(dx, dy), gap = c.Radius + radius;
+                if (distance >= gap) continue;
+                if (distance < 1e-6f) y = c.Y - gap;
+                else { x = closeX + dx * gap / distance; y = c.Y + dy * gap / distance; }
+                pushed |= gap - distance > HitTolerance;
+            }
             return pushed;
         }
 
@@ -132,7 +160,9 @@ namespace TFC.Core
             if (!ClearLine(x, y, goalX, goalY, clear))
             {
                 int cell = CellAt(x, y), goal = CellAt(goalX, goalY);
-                Flood(goal);
+                Flood(goal, clear);
+                if (capsules.Count > 0 && !CanRouteThrough(cell % Width, cell / Width))
+                    cell = NearbyRoutingCell(cell, x, y, radius);
                 // když není vidět ani na sousední buňku, nejdřív na střed té vlastní
                 goalX = cell % Width + 0.5f; goalY = cell / Width + 0.5f;
                 for (int c = NextOnPath(cell); c >= 0; c = NextOnPath(c))
@@ -148,9 +178,34 @@ namespace TFC.Core
             dx /= length; dy /= length;
         }
 
+        private int NearbyRoutingCell(int cell, float x, float y, float radius)
+        {
+            int best = cell, cx = cell % Width, cy = cell / Width;
+            float closest = float.PositiveInfinity;
+            for (int gy = cy - 1; gy <= cy + 1; gy++)
+                for (int gx = cx - 1; gx <= cx + 1; gx++)
+                {
+                    if (!CanRouteThrough(gx, gy) || steps[gy * Width + gx] < 0) continue;
+                    float px = gx + 0.5f, py = gy + 0.5f;
+                    float distance = Length(px - x, py - y);
+                    if (distance >= closest || !ClearLine(x, y, px, py, radius - HitTolerance)) continue;
+                    best = gy * Width + gx;
+                    closest = distance;
+                }
+            return best;
+        }
+
         /// <summary>Projde kruh rovně z bodu do bodu, aniž by se dotkl překážky?</summary>
         public bool ClearLine(float ax, float ay, float bx, float by, float radius)
         {
+            foreach (var c in capsules)
+            {
+                float gap = c.Radius + radius;
+                float left = c.X - c.HalfLine, right = c.X + c.HalfLine;
+                if (CrossesBox(ax, ay, bx, by, left, c.Y - gap, right, c.Y + gap) ||
+                    DistanceToSegment(left, c.Y, ax, ay, bx, by) < gap ||
+                    DistanceToSegment(right, c.Y, ax, ay, bx, by) < gap) return false;
+            }
             int x0 = Floor(Math.Min(ax, bx) - radius), x1 = Floor(Math.Max(ax, bx) + radius);
             int y0 = Floor(Math.Min(ay, by) - radius), y1 = Floor(Math.Max(ay, by) + radius);
             for (int gy = y0; gy <= y1; gy++)
@@ -190,10 +245,11 @@ namespace TFC.Core
         }
 
         /// <summary>Kolik kroků je ze všech buněk k cíli (do šířky po čtyřech směrech). Počítá se znovu, jen když se cíl změní.</summary>
-        private void Flood(int goal)
+        private void Flood(int goal, float clearance)
         {
-            if (goal == stepsGoal) return;
+            if (goal == stepsGoal && (capsules.Count == 0 || clearance == stepsClearance)) return;
             stepsGoal = goal;
+            stepsClearance = clearance;
             for (int i = 0; i < steps.Length; i++) steps[i] = -1;
             steps[goal] = 0;
             queue.Clear();
@@ -208,7 +264,7 @@ namespace TFC.Core
 
         private void Visit(int x, int y, int distance)
         {
-            if (!IsFree(x, y) || steps[y * Width + x] >= 0) return;
+            if (!CanRouteThrough(x, y) || steps[y * Width + x] >= 0) return;
             steps[y * Width + x] = distance;
             queue.Enqueue(y * Width + x);
         }
@@ -221,7 +277,7 @@ namespace TFC.Core
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
-                    if (!IsFree(x + dx, y + dy) || !IsFree(x + dx, y) || !IsFree(x, y + dy)) continue;
+                    if (!CanRouteThrough(x + dx, y + dy) || !CanRouteThrough(x + dx, y) || !CanRouteThrough(x, y + dy)) continue;
                     int s = steps[(y + dy) * Width + x + dx];
                     if (s < 0 || s >= bestSteps) continue;
                     bestSteps = s; best = (y + dy) * Width + x + dx;

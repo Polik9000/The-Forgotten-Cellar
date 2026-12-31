@@ -44,6 +44,8 @@ namespace TFC.Game
                 runs = s.Log.Runs,
                 playSeconds = s.Log.PlaySeconds,
                 bossKills = s.Log.Bosses.ToArray(),
+                tracksBossMeetings = true,
+                bossMeetings = s.Log.BossMeetings.ToArray(),
                 deaths = s.Log.Deaths.ToArray(),
                 repairs = Array.ConvertAll((Repair[])Enum.GetValues(typeof(Repair)), r => s.Village.Level(r)),
                 material = s.Village.Material,
@@ -144,6 +146,11 @@ namespace TFC.Game
                 s.Log.PlaySeconds = d.playSeconds;
                 if (d.bossKills != null) s.Log.Bosses.AddRange(d.bossKills);
                 if (d.deaths != null) s.Log.Deaths.AddRange(d.deaths);
+                if (d.tracksBossMeetings)
+                {
+                    if (d.bossMeetings != null) s.Log.BossMeetings.AddRange(d.bossMeetings);
+                }
+                else s.Log.RestoreLegacyMotherMeetings("mother_of_spiders", 4);
                 foreach (Repair r in Enum.GetValues(typeof(Repair))) if (d.repairs != null && (int)r < d.repairs.Length) s.Village.SetLevel(r, d.repairs[(int)r]);
                 s.Village.Material = Math.Max(0, d.material);
                 s.Village.Storage.AddRange((d.storage ?? new string[0]).Select(id => Item(id, catalog)).Where(i => i != null));

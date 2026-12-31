@@ -158,7 +158,7 @@ namespace TFC.Game
                 var s = slot;
                 bool chosen = selected.HasValue && selected.Value.Equals(s);
                 string name = s.Area == SlotArea.Gear ? Loc.F("{0} (worn)", GameSession.Name(item)) : GameSession.Name(item);
-                Row(itemList, y, 360, GameSession.Icon(item), name, "");
+                Row(itemList, y, 360, GameSession.Icon(item), name, "", useful ? Color.white : Muted);
                 Sockets(itemList, y, item);
                 if (useful) Button(itemList, y, 0, 90, chosen ? Loc.T("Chosen") : Loc.T("Choose"), chosen ? Accent : Calm, () => Select(s));
                 y -= RowHeight;
@@ -173,7 +173,7 @@ namespace TFC.Game
                 {
                     int index = i;
                     var rune = target.Runes[i];
-                    Row(runeList, y, 430, config.catalog.Find(rune).Icon, HudText.RuneName(rune), GameSession.Name(target));
+                    Row(runeList, y, 430, config.catalog.Find(rune).Icon, HudText.RuneName(rune), HudText.RuneDescription(rune, GameSession.RuneRules));
                     Button(runeList, y, 95 + UiKit.Gap, 110, Loc.F("Take out {0}", GameSession.Runesmith.ExtractPrice(rune)), Calm, () => Remove(index, true));
                     Button(runeList, y, 0, 95, confirmDestroy == index ? Loc.T("Really?") : Loc.T("Destroy"), Danger, () =>
                     {
@@ -188,7 +188,7 @@ namespace TFC.Game
             {
                 var offer = new Rune(kind, 1);
                 int price = GameSession.RunePrice;
-                Row(runeList, y, 430, config.catalog.Find(offer).Icon, HudText.RuneName(offer), Loc.T("For sale. A new one after each run."));
+                Row(runeList, y, 430, config.catalog.Find(offer).Icon, HudText.RuneName(offer), HudText.RuneDescription(offer, GameSession.RuneRules));
                 Button(runeList, y, 0, 95, Loc.F("Buy {0}", price), GameSession.State.Coins >= price ? Accent : Calm, () => Buy());
                 y -= RowHeight;
             }
@@ -196,7 +196,7 @@ namespace TFC.Game
             foreach (var (rune, slots) in OwnedRunes())
             {
                 var first = slots[0];
-                Row(runeList, y, 430, config.catalog.Find(rune).Icon, HudText.RuneName(rune) + (slots.Count > 1 ? " x" + slots.Count : ""), Loc.T(HudText.RuneHint(rune.Kind)));
+                Row(runeList, y, 430, config.catalog.Find(rune).Icon, HudText.RuneName(rune) + (slots.Count > 1 ? " x" + slots.Count : ""), HudText.RuneDescription(rune, GameSession.RuneRules));
                 if (target != null && rune.Fits(target)) Button(runeList, y, 0, 95, Loc.F("Insert {0}", GameSession.Runesmith.InsertPrice(rune)), Accent, () => Insert(first));
                 if (slots.Count >= 3 && rune.Tier < Rune.MaxTier) Button(runeList, y, 95 + UiKit.Gap, 95, Loc.T("Merge 3"), Calm, () => Merge(rune));
                 y -= RowHeight;
@@ -231,12 +231,12 @@ namespace TFC.Game
             }
         }
 
-        private void Row(RectTransform list, float y, float width, Sprite icon, string name, string info)
+        private void Row(RectTransform list, float y, float width, Sprite icon, string name, string info, Color? nameColor = null)
         {
             var tl = new Vector2(0, 1);
             var slot = UiKit.Image("Slot", list, tl, new Vector2(0, y), new Vector2(45, 45), PixelUi.Paper);
             PixelUi.SetIcon(PixelUi.IconIn(slot.rectTransform), icon);
-            UiKit.Text("Name", list, config.font, name, 13, Color.white, tl, new Vector2(54, y - 7), new Vector2(width - 150, 18));
+            UiKit.Text("Name", list, config.font, name, 13, nameColor ?? Color.white, tl, new Vector2(54, y - 7), new Vector2(width - 150, 18));
             UiKit.Text("Info", list, config.font, info, 11, Muted, tl, new Vector2(54, y - 26), new Vector2(width - 150, 14));
         }
 

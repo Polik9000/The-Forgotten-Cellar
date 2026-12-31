@@ -22,6 +22,8 @@ namespace TFC.Game
         private Action<bool> onBlast;
         private SpriteRenderer edge, fill;
         private string source;
+        private bool detached;
+        private string attack;
 
         public Vector2 Center => transform.position;
         /// <summary>Pruh (výpad přes arénu) místo kruhu.</summary>
@@ -33,6 +35,13 @@ namespace TFC.Game
         /// <param name="blast">Zavolá se při dopadu, true = trefila hráče.</param>
         public static DangerZone Circle(EnemyController owner, Vector2 at, float radius, float delay, float damage, Action<bool> blast = null) =>
             Make(owner, at, Vector2.right, 0f, radius, delay, damage, blast);
+
+        public static void ScatterBones(EnemyController owner)
+        {
+            var zone = Circle(owner, owner.transform.position, 1.35f, 0.65f, owner.Damage * 0.6f);
+            zone.detached = true;
+            zone.attack = "bone_burst";
+        }
 
         /// <summary>Pruh od bodu daným směrem.</summary>
         public static DangerZone Line(EnemyController owner, Vector2 from, Vector2 dir, float length, float halfWidth, float delay, float damage, Action<bool> blast = null) =>
@@ -74,12 +83,13 @@ namespace TFC.Game
         private void Update()
         {
             // kdo ránu chystal, už není: nic nedopadne
-            if (left > 0 && owner == null) { Destroy(gameObject); return; }
+            if (left > 0 && owner == null && !detached) { Destroy(gameObject); return; }
             bool armed = left > 0;
             left -= Time.deltaTime;
             if (armed && left <= 0)
             {
-                bool hit = player != null && !player.IsDead && Contains(player.transform.position) && player.Hurt(damage, source, IsLine ? Center : (Vector2?)null);
+                bool hit = player != null && !player.IsDead && Contains(player.transform.position)
+                    && player.Hurt(damage, source, IsLine ? Center : (Vector2?)null, attack: attack ?? (IsLine ? "line" : "area"));
                 onBlast?.Invoke(hit);
                 HurtOthers();
             }
@@ -90,7 +100,7 @@ namespace TFC.Game
         /// <summary>Komu z nepřátel spadne rána na hlavu, toho zraní taky. Bossové si vlastní pomocníky hlídají, jen Matka skáče po všem.</summary>
         private void HurtOthers()
         {
-            if (owner == null || (owner.Definition.IsBoss && !(owner.Brain is BossAI))) return;
+            if (!detached && (owner == null || (owner.Definition.IsBoss && !(owner.Brain is BossAI)))) return;
             foreach (var other in EnemyController.AllCopy())
                 if (other != owner && Contains(other.transform.position)) other.HurtByOther(damage);
         }

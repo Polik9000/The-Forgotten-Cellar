@@ -28,6 +28,7 @@ namespace TFC.Game
         private UrnObject urn;
         private Vector2 dirLock;
         private Vector3 fullScale;
+        private float heldClose, retreatLeft;
 
         public ChargerPhase ChargePhase => charger.Phase;
         public BoneRevivalPhase Phase => revival.Phase;
@@ -74,6 +75,7 @@ namespace TFC.Game
                 return;
             }
             if (Charge(dt)) return;
+            if (BackAwayFromShield(dt)) return;
 
             var def = Body.Definition;
             if (!IsWindingUp && (Body.Dist > Body.Radius + StandOff || !Body.HasClearLine)) Body.Approach(dt, def.Speed);
@@ -81,6 +83,29 @@ namespace TFC.Game
             {
                 if (Body.InReach) Body.HurtPlayer();
             }
+        }
+
+        private bool BackAwayFromShield(float dt)
+        {
+            if (IsWindingUp) return false;
+            var def = Body.Definition;
+            if (retreatLeft <= 0f)
+            {
+                if (!Body.Player.Abilities.Blocking || !Body.InReach) { heldClose = 0f; return false; }
+                heldClose += dt;
+                if (heldClose < (HasRisen ? 1.5f : 2.5f)) return false;
+                heldClose = 0f;
+                retreatLeft = 1.1f;
+            }
+            retreatLeft -= dt;
+            Vector2 away = -Body.DirToPlayer;
+            if (!Body.CanStandAt((Vector2)transform.position + away * 0.7f))
+            {
+                var side = new Vector2(away.y, -away.x);
+                away = Body.CanStandAt((Vector2)transform.position + side * 0.7f) ? side : -side;
+            }
+            Body.Move(away * def.Speed * 1.8f * dt);
+            return true;
         }
 
         /// <summary>Rozběh. Vrací true, když právě probíhá (nebo je po něm rytíř omráčený) a nic jiného nedělá.</summary>
@@ -91,7 +116,12 @@ namespace TFC.Game
             bool wants = !IsWindingUp && Body.Dist >= def.ChargeDistance;
             var before = charger.Phase;
             charger.Update(dt, wants ? Body.Dist : float.MaxValue);
-            if (before != ChargerPhase.Telegraph && charger.Phase == ChargerPhase.Telegraph) Body.View.WindUp(Body.DirToPlayer, def.TelegraphTime);
+            if (before != ChargerPhase.Telegraph && charger.Phase == ChargerPhase.Telegraph)
+            {
+                retreatLeft = 0f;
+                heldClose = 0f;
+                Body.View.WindUp(Body.DirToPlayer, def.TelegraphTime);
+            }
             var sr = Body.Renderer;
             switch (charger.Phase)
             {

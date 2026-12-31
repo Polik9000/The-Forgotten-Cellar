@@ -23,6 +23,7 @@ namespace TFC.Game
         private PlayerController player;
         private Vector2 origin;
         private System.Func<Vector2, bool> standable;
+        public System.Action<Vector2> OnFall { get; set; }
 
         /// <param name="origin">Levý dolní roh hrací plochy arény.</param>
         /// <param name="standable">Kde se dá stát, když podlaha drží (sloupy ne).</param>
@@ -65,8 +66,10 @@ namespace TFC.Game
         {
             ground.Tick(Time.deltaTime);
             Draw();
-            if (player == null || player.IsDead || player.IsDashing || At(player.transform.position) != GroundCell.Open) return;
-            player.FallAndReturn(config.throne.fallDamage, NearestSafe(player.transform.position), config.throne.fallDaze);
+            if (Time.deltaTime <= 0f || player == null || player.IsDead || player.IsDashing || At(player.transform.position) != GroundCell.Open) return;
+            Vector2 safe = NearestSafe(player.transform.position);
+            if (OnFall != null) OnFall(safe);
+            else player.FallAndReturn(config.throne.fallDamage, safe, config.throne.fallDaze);
         }
 
         private Vector2 NearestSafe(Vector2 p)

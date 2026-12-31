@@ -97,13 +97,13 @@ namespace TFC.Tests
             Assert.IsFalse(slow.IsActive);
         }
 
-        [TestCase(Difficulty.Easy, 7)]
-        [TestCase(Difficulty.Medium, 5)]
-        [TestCase(Difficulty.Hard, 3)]
-        public void MotherLearnsTheRope_OnlyAfterAFewRuns(Difficulty d, int run)
+        [TestCase(Difficulty.Easy, 5)]
+        [TestCase(Difficulty.Medium, 3)]
+        [TestCase(Difficulty.Hard, 2)]
+        public void MotherLearnsTheRope_OnlyAfterAFewMeetings(Difficulty d, int meetings)
         {
-            Assert.IsFalse(Game.difficulty.MotherHasRope(d, run - 1));
-            Assert.IsTrue(Game.difficulty.MotherHasRope(d, run));
+            Assert.IsFalse(Game.difficulty.MotherHasRope(d, meetings - 1));
+            Assert.IsTrue(Game.difficulty.MotherHasRope(d, meetings));
         }
 
         [Test]

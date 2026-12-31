@@ -123,9 +123,9 @@ namespace TFC.Game
         }
 
         /// <summary>Vějíř střel k hráči.</summary>
-        protected void Fan(Sprite sprite, int count, float step, float damage)
+        protected void Fan(Sprite sprite, int count, float step, float damage, Vector2? lockedAim = null)
         {
-            Vector2 from = Pos + Vector2.up * 0.4f, aim = (PlayerPos - from).normalized;
+            Vector2 from = Pos + Vector2.up * 0.4f, aim = lockedAim ?? (PlayerPos - from).normalized;
             for (int i = 0; i < count; i++)
             {
                 Vector2 dir = Quaternion.Euler(0, 0, (i - (count - 1) / 2f) * step) * aim;

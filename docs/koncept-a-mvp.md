@@ -242,7 +242,7 @@ Vyvolávání jednotek (oživené sošky) a elitní nepřátelé s náhodnými v
 | Pes | 12 | 4 | rozběh | 5 |
 | Pavouk | 10 | 3 | pavučina zpomalí | 5 |
 | Ropucha | 15 | 3 | jazykem přitáhne | 6 |
-| Matka pavouků *(26. 12. 2026, dřív 150 a 6)* | 230 | 6,5 | pavučiny, vajíčka s pavoučky | 50 |
+| Matka pavouků | 210 | 6,5 | pavučiny, vajíčka s pavoučky, skok, provaz po několika setkáních | 50 |
 
 Hlouběji mají nepřátelé +20 % HP a poškození za každé patro.
 

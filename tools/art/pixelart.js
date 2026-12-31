@@ -942,7 +942,12 @@ add(ENEMY + 'SkeletonSoldier.png', (() => {
   c.rect(4, 2, 7, 2, '2').rect(5, 1, 5, 1, '2').rect(6, 0, 3, 1, '3').px(3, 4, '2').px(11, 4, '2').px(3, 3, '2').px(11, 3, '2'); // elfí přilba
   c.rect(5, 11, 5, 1, 'e').rect(5, 13, 5, 1, 'e').rect(6, 15, 3, 1, 'E'); // zbytky pláště pod žebry
   c.rect(2, 11, 1, 5, '4').rect(12, 11, 1, 3, '4').px(12, 14, '5');
-  c.rect(13, 5, 1, 9, 'W').px(13, 4, 'w').rect(12, 14, 3, 1, '3').px(13, 15, 'b'); // meč
+  return c.outline('k');
+})());
+add(ENEMY + 'SkeletonSword.png', (() => {
+  const c = new Cv(7, 17);
+  c.px(3, 1, 'w').rect(2, 2, 3, 10, 'W').rect(2, 3, 1, 8, 'w').rect(4, 3, 1, 8, 'u');
+  c.rect(1, 12, 5, 1, '3').rect(3, 13, 1, 3, 'b').px(3, 15, '3');
   return c.outline('k');
 })());
 add(ENEMY + 'SkeletonArcher.png', (() => {
@@ -1001,10 +1006,14 @@ add(ENEMY + 'Gravedigger.png', (() => {
   c.rect(4, 6, 5, 4, 'k').px(5, 7, '9').px(7, 7, '9'); // tvář ve tmě, zelené oči
   c.rect(3, 17, 9, 1, 'B').px(6, 17, 'Y'); // opasek
   c.rect(4, 23, 3, 2, 'B').rect(8, 23, 3, 2, 'B'); // boty
-  // lopata v ruce, listem nahoru: široký list se špičkou a ohnutými rameny, dlouhá násada a příčka na konci
-  c.rect(15, 9, 1, 12, 'b').rect(13, 22, 5, 1, 'b').rect(15, 21, 1, 1, 'b');
-  c.rect(12, 3, 7, 5, 'u').rect(13, 2, 5, 1, 'u').rect(14, 1, 3, 1, 'u').px(15, 0, 'u').rect(12, 3, 1, 4, 'w').px(13, 2, 'w').px(14, 1, 'w').rect(15, 3, 1, 5, 'U').rect(12, 8, 7, 1, 'U');
   c.rect(12, 14, 4, 1, 's'); // ruka
+  return c.outline('k');
+})());
+add(ENEMY + 'GravediggerShovel.png', (() => {
+  const c = new Cv(9, 24);
+  c.rect(4, 8, 1, 14, 'b').rect(2, 22, 5, 1, 'b');
+  c.rect(1, 3, 7, 5, 'u').rect(2, 2, 5, 1, 'u').rect(3, 1, 3, 1, 'u')
+    .rect(1, 3, 1, 4, 'w').px(2, 2, 'w').rect(4, 3, 1, 5, 'U').rect(1, 8, 7, 1, 'U');
   return c.outline('k');
 })());
 // Mimik = Tobiasova otevřená truhla se zuby, jazykem a očima. Zavřený vypadá přesně jako jeho truhla (Truhla_Zavrena.png).

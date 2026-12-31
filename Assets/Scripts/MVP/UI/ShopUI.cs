@@ -132,12 +132,12 @@ namespace TFC.Game
                 var it = item;
                 if (Shop.Owns(state, it))
                 {
-                    OwnedRow(buyList, ref y, GameSession.Icon(it), it.DisplayName, HudText.ItemEffect(it));
+                    OwnedRow(buyList, ref y, GameSession.Icon(it), it.DisplayName, SaleEffect(it));
                     continue;
                 }
                 float chance = GameSession.StealChance(it);
                 if (chance > 0) Button(buyList, y, 100 + UiKit.Gap, 76, Loc.F("Steal\nworks: {0} %", Mathf.RoundToInt(chance * 100)), Color.Lerp(StealRisky, StealSafe, chance),  () => Steal(it));
-                Row(buyList, ref y, GameSession.Icon(it), it.DisplayName, HudText.ItemEffect(it), Loc.F("Buy {0}", GameSession.Shop.PriceOf(state, it)), BuyColor, () => Buy(it));
+                Row(buyList, ref y, GameSession.Icon(it), it.DisplayName, SaleEffect(it), Loc.F("Buy {0}", GameSession.Shop.PriceOf(state, it)), BuyColor, () => Buy(it));
             }
             var village = GameSession.Village;
             Row(buyList, ref y, config.art.material, Loc.T("Building material"), Loc.F("For repairs. You have {0}.", state.Village.Material), Loc.F("Buy {0}", village.Price(state, village.Rules.MaterialPrice)), BuyColor,
@@ -158,6 +158,13 @@ namespace TFC.Game
             }
             UiKit.FitRows(sellList, -y);
             if (y == 0) UiKit.Text("None", sellList, config.font, Loc.T("Nothing to sell. Bring gear or food from the cellar."), 12, Muted, new Vector2(0, 1), new Vector2(0, 0), new Vector2(340, 20));
+        }
+
+        private static string SaleEffect(IItem item)
+        {
+            string effect = HudText.ItemEffect(item);
+            return item.IsEquipment() && item.Origin == ItemOrigin.Village
+                ? effect + " · " + Loc.T("Kept if you die") : effect;
         }
 
         private static readonly Color BuyColor = new Color(0.76f, 0.35f, 0.12f), SellColor = new Color(0.3f, 0.5f, 0.25f), StealRisky = new Color(0.62f, 0.16f, 0.16f), StealSafe = new Color(0.36f, 0.28f, 0.62f), Muted = new Color(0.6f, 0.6f, 0.6f);

@@ -36,7 +36,7 @@ namespace TFC.Game
 
         private void Update()
         {
-            if (!dungeon.Built || Player == null || Player.IsDead) return;
+            if (Time.deltaTime <= 0f || !dungeon.Built || Player == null || Player.IsDead) return;
             Tick(Time.deltaTime);
             if (Time.time < warnUntil) sr.color = Color.Lerp(Color.white, new Color(1f, 0.2f, 0.15f), 0.5f + 0.5f * Mathf.Sin(Time.time * 20f));
         }
@@ -70,7 +70,7 @@ namespace TFC.Game
                 if (e.Brain != null && !e.Brain.PassesWalls && e.Definition.Behavior != EnemyBehavior.Erratic && Vector2.Distance(e.transform.position, transform.position) < StepRadius && pierced.Add(e))
                     e.HurtByOther(EnemyScaling.Scale(numbers.spikesDamage, GameSession.State.Run.Floor));
             if (struck || !PlayerOn) return;
-            struck = Player.Hurt(Damage(numbers.spikesDamage), "spikes");
+            struck = Player.Hurt(Damage(numbers.spikesDamage), "spikes", trainsDefense: false, attack: "spikes");
         }
     }
 
@@ -132,6 +132,7 @@ namespace TFC.Game
             dart.bounds = room;
             dart.damage = Damage(numbers.dartDamage);
             dart.source = "darts";
+            dart.trapDamage = EnemyScaling.Scale(numbers.dartDamage, GameSession.State.Run.Floor);
         }
     }
 }

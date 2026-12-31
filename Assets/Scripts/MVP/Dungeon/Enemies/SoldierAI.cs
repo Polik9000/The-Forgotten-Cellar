@@ -17,6 +17,8 @@ namespace TFC.Game
         private BossAttack swing;
         private SpriteRenderer shield;
         private float shieldFlash;
+        private float loweredUntil;
+        private bool ShieldAside => IsSwinging || Time.time < loweredUntil;
 
         public bool HasShield => guard.HasShield;
         /// <summary>Kam se dívá a kam míří štít (stupně, 0 = doprava).</summary>
@@ -24,7 +26,12 @@ namespace TFC.Game
         public bool IsSwinging => swing != null && swing.Phase == BossAttackPhase.Windup;
         public override bool IsWindingUp => IsSwinging;
         public override float WindupProgress => swing != null ? swing.WindupProgress : 0f;
-        public override bool Interrupt() => swing.Cancel();
+        public override bool Interrupt()
+        {
+            if (!swing.Cancel()) return false;
+            loweredUntil = Time.time + 0.25f;
+            return true;
+        }
         public override bool Committed => IsSwinging;
 
         private static float Angle(Vector2 v) => Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
@@ -67,7 +74,8 @@ namespace TFC.Game
             float rad = guard.Facing * Mathf.Deg2Rad;
             var dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
             Body.Renderer.flipX = dir.x > 0;
-            shield.transform.position = transform.position + (Vector3)(dir * ShieldDistance);
+            Vector2 offset = ShieldAside ? new Vector2(dir.y, -dir.x) * ShieldDistance : dir * ShieldDistance;
+            shield.transform.position = transform.position + (Vector3)offset + Vector3.up * 0.35f;
             shield.transform.rotation = Quaternion.Euler(0, 0, guard.Facing);
             shield.sortingOrder = Body.Renderer.sortingOrder + (dir.y > 0.3f ? -1 : 1);
             shield.color = shieldFlash > 0 ? BlockColor : Color.white;
@@ -75,7 +83,13 @@ namespace TFC.Game
 
         public override float FilterDamage(float damage, Vector2 from, bool magic)
         {
-            float through = guard.Absorb(damage, Angle(from - (Vector2)transform.position));
+            float angle = Angle(from - (Vector2)transform.position);
+            if (ShieldAside && guard.IsInFront(angle))
+            {
+                if (Interrupt()) Body.View.Cancel();
+                return damage;
+            }
+            float through = guard.Absorb(damage, angle);
             if (through > 0) return through;
             shieldFlash = ShieldFlash;
             if (guard.HasShield) return 0f;

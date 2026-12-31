@@ -85,6 +85,16 @@ namespace TFC.Tests
         }
 
         [Test]
+        public void RoundedWell_BlocksItsCenter_ButLeavesItsSideWalkable()
+        {
+            var g = new RoomGrid(11, 9);
+            g.AddCapsule(5.5f, 4.5f, 1.9f, 1.08f);
+            Assert.IsFalse(g.ClearLine(5.5f, 2f, 5.5f, 7f, R));
+            Assert.IsTrue(g.ClearLine(6.8f, 2f, 6.8f, 7f, R));
+            Assert.Less(Walk(g, 5.5f, 2.5f, 5.5f, 6.5f, 6f), 0.5f);
+        }
+
+        [Test]
         public void Move_FromInsideAnObstacle_GetsOut()
         {
             var g = Map("...", ".X.", "...");

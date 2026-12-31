@@ -262,7 +262,7 @@ namespace TFC.Tests.PlayMode
                 EnemyController boss = null;
                 foreach (var e in dg.Enemies) if (e != null && e.Brain is BossAI) boss = e;
                 Assert.IsNotNull(boss, "V aréně není Matka pavouků");
-                Assert.AreEqual(230f, boss.Hp, 0.001f, "Boss nemá 230 HP z B3");
+                Assert.AreEqual(210f, boss.Hp, 0.001f, "Matka nemá výchozích 210 HP");
 
                 // ---------- Smrt bosse otevře cestu dolů ----------
                 boss.TakeDamage(10000f, Vector2.zero);

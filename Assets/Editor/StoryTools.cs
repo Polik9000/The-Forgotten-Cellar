@@ -22,7 +22,7 @@ namespace TFC.EditorTools
                 Diary("jonas_2", 2, "Jonas, a torn page", "The passage I came through is a wall now. I marked it with chalk. The chalk is still there. The passage is not."),
                 Diary("vera_1", 3, "Vera, the archer's sister", "The rats were worse than the wolves at home. Something old keeps waking them. Near the surface it only bends animals. Deeper down it must do more."),
                 Diary("vera_2", 5, "Vera, second page", "Everyone here had a map. I found four of them in the elven halls. Four teachers, four pupils, and all the maps drawn by the same hand."),
-                Diary("elves", 6, "Elven inscription", "We dug the well from the stone of our own temple. What is drawn up through it reaches the light, and his curse lets go. Do not carry it down again."),
+                Diary("elves", 6, "Elven inscription", "We dug the well from the stone of our own temple. Equipment drawn up through it is yours for good."),
                 Diary("soldier", 7, "Tomas, a soldier", "I fell today. I remember it clearly. Then I stood up and my hands were bone. He tells us where to stand. I still know my name. Write it down: Tomas."),
                 Diary("order", 9, "Orders of the chapel", "Teach them little. Enough to pass the cellar, never enough to come back. Send one every autumn. The village asks no questions as long as nobody returns."),
                 Diary("letter", 10, "An unsent letter", "He promised that those who serve him will not be raised. We have sent him eleven pupils. The twelfth is quick. We should have taught even less."),

@@ -215,6 +215,7 @@ namespace TFC.Game
             int food = 0, potions = 0;
             foreach (var it in State.Inventory.AllItems())
             {
+                if (it.Origin != ItemOrigin.Dungeon) continue;
                 if (it.Type == ItemType.Food) food += it.Nutrition;
                 if (it.HealAmount > 0) potions++;
             }
@@ -384,7 +385,9 @@ namespace TFC.Game
             }
             if (slots.Count == 0) return null;
             returning = false;
-            return StolenItem = inv.Remove(slots[rng.Next(slots.Count)]);
+            StolenItem = inv.Remove(slots[rng.Next(slots.Count)]);
+            if (PlaytestLogger.Installed) PlaytestLogger.Detail("dungeon_theft", "item=" + ItemCode.Encode(StolenItem));
+            return StolenItem;
         }
 
         /// <summary>Vrátí ukradenou věc. Když pro ni není místo, zkouší to dál, dokud se neuvolní.</summary>
@@ -408,6 +411,8 @@ namespace TFC.Game
             if (State.IsOnRun) State.Log.Died(State.Run.Floor, cause);
             ReturnStolen(); // dřív, než se rozhodne, co po smrti zůstane
             var lost = AutoSave.Die(State, Hunger, () => { Village.OnDeath(State); RestockRune(); });
+            if (PlaytestLogger.Installed)
+                foreach (var item in lost) PlaytestLogger.Detail("death_lost", "item=" + ItemCode.Encode(item));
             PlayerHp = Stats.MaxHp;
             ClearStatuses();
             return lost;
@@ -461,8 +466,27 @@ namespace TFC.Game
             AutoSave.Save(State, SaveReason.StoryChanged);
         }
 
-        public static TradeResult Buy(IItem item) => AutoSave.Buy(Shop, State, item);
-        public static TradeResult Sell(SlotRef slot) => AutoSave.Sell(Shop, State, slot);
+        public static TradeResult Buy(IItem item)
+        {
+            int coins = State.Coins;
+            var result = AutoSave.Buy(Shop, State, item);
+            if (result == TradeResult.Ok) LogTrade("village_buy", item, coins);
+            return result;
+        }
+
+        public static TradeResult Sell(SlotRef slot)
+        {
+            var item = State.Inventory.Get(slot);
+            int coins = State.Coins;
+            var result = AutoSave.Sell(Shop, State, slot);
+            if (result == TradeResult.Ok) LogTrade("village_sell", item, coins);
+            return result;
+        }
+
+        private static void LogTrade(string action, IItem item, int coinsBefore)
+        {
+            if (PlaytestLogger.Installed) PlaytestLogger.Detail(action, "item=" + ItemCode.Encode(item) + " coins_delta=" + (State.Coins - coinsBefore));
+        }
 
         public static RuneResult InsertRune(SlotRef item, SlotRef rune)
         {
@@ -520,7 +544,14 @@ namespace TFC.Game
 
         public static VillageResult BuyMaterial() => AutoSave.Village(State, () => Village.TryBuyMaterial(State));
         public static VillageResult BuyPlainClothes() => AutoSave.Village(State, () => Village.TryBuyPlainClothes(State));
-        public static VillageResult Disenchant(SlotRef slot) => AutoSave.Village(State, () => Village.TryDisenchant(State, slot));
+        public static VillageResult Disenchant(SlotRef slot)
+        {
+            var item = State.Inventory.Get(slot);
+            int coins = State.Coins;
+            var result = AutoSave.Village(State, () => Village.TryDisenchant(State, slot));
+            if (result == VillageResult.Ok) LogTrade("village_disenchant", item, coins);
+            return result;
+        }
         public static VillageResult Bribe() => AutoSave.Village(State, () => Village.TryBribe(State));
         public static VillageResult Gift() => AutoSave.Village(State, () => Village.TryGift(State));
 
@@ -530,6 +561,7 @@ namespace TFC.Game
         {
             var res = AutoSave.Village(State, () => Village.TrySteal(State, item, StealBonus, Rng));
             if (res == VillageResult.Ok) Achievements.Grant(AchievementId.StickyFingers);
+            if (PlaytestLogger.Installed) PlaytestLogger.Detail("village_theft", "item=" + ItemCode.Encode(item) + " result=" + res);
             return res;
         }
         /// <summary>Hráč si doma něco uložil nebo vzal.</summary>
@@ -634,12 +666,32 @@ namespace TFC.Game
         /// Hráč dostal zásah: XP do Obrany. Nový level zvedne Max HP (+1 za level) a o stejně se zvedne i aktuální HP,
         /// aby to v pruhu nevypadalo jako zranění. Smrtelný zásah se tím nezachrání.
         /// </summary>
-        public static void AwardHit()
+        public static float AwardHit(string source = null, EnemyController by = null)
         {
+            var defense = State.Skills.Defense;
+            if (defense.IsMaxLevel || defense.IsAtLimit) return 0f;
+            var attacker = by != null ? by.Definition : null;
+            if (attacker == null && source != null)
+                foreach (var floor in Config.floors)
+                {
+                    if (floor == null) continue;
+                    foreach (var enemy in floor.EnemyPool)
+                        if (enemy != null && enemy.Id == source) { attacker = enemy; break; }
+                    if (attacker != null) break;
+                }
+            float weight = 1f;
+            if (attacker != null && !attacker.IsBoss)
+            {
+                int depth = by != null ? by.Floor : State.Run?.Floor ?? 1;
+                float threat = Mathf.Max(0, depth - 1) * 2f + Mathf.Sqrt(attacker.Xp);
+                weight = SkillSet.DefenseTrainingWeight(defense.Level, threat, Config.skills.defenseTrainingGrace, Config.skills.defenseTrainingFade);
+            }
+            float xp = State.Skills.Rules.DefenseXpPerHit * weight;
             float maxBefore = Stats.MaxHp;
-            if (State.Skills.OnPlayerHit() <= 0) return;
+            if (State.Skills.OnPlayerHit(weight) <= 0) return xp;
             if (PlayerHp > 0) PlayerHp += Stats.MaxHp - maxBefore;
             AnnounceLevel(SkillId.Defense);
+            return xp;
         }
 
         /// <summary>Zásah zbraní s runou Krve hráče vyléčí.</summary>

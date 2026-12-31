@@ -23,9 +23,10 @@ namespace TFC.Core
         }
 
         /// <summary>O kolik za hranici dojde, než se zastaví, a jak dlouho musí hráče vidět, aby už neobcházel (s).</summary>
-        private const float Settle = 0.7f, SeeTime = 0.3f;
+        private const float Settle = 0.7f, SeeTime = 0.3f, LossGrace = 0.12f;
         private KiteMove move = KiteMove.Hold;
-        private float seen;
+        private float seen, hiddenFor;
+        private bool foundSight;
 
         /// <summary>
         /// Kam jít. Co začne, to dokončí s rezervou: kdyby se rozhodoval každý snímek znovu, na hranici odstupu nebo u rohu by cukal
@@ -35,11 +36,23 @@ namespace TFC.Core
         /// <param name="cornered">Dalším couváním by hráče ztratil z očí: radši zůstane stát.</param>
         public KiteMove Decide(float distanceToPlayer, bool hidden = false, bool cornered = false, float dt = 0f)
         {
-            seen = hidden ? 0f : seen + dt;
-            if (hidden) return move = KiteMove.Approach;
+            if (hidden)
+            {
+                hiddenFor += dt;
+                seen = 0f;
+                if (foundSight && dt > 0f && hiddenFor < LossGrace) return KiteMove.Hold;
+                return move = KiteMove.Approach;
+            }
+            foundSight = true;
+            hiddenFor = 0f;
+            seen += dt;
             float settle = Math.Min(Settle, (MaxRange - MinRange) * 0.4f);
             if (move == KiteMove.Retreat && distanceToPlayer >= MinRange + settle) move = KiteMove.Hold;
-            else if (move == KiteMove.Approach && distanceToPlayer <= MaxRange - settle && (seen >= SeeTime || distanceToPlayer < MinRange)) move = KiteMove.Hold;
+            else if (move == KiteMove.Approach && distanceToPlayer <= MaxRange - settle)
+            {
+                if (seen >= SeeTime || dt <= 0f) move = KiteMove.Hold;
+                else return KiteMove.Hold;
+            }
             if (distanceToPlayer > MaxRange) move = KiteMove.Approach;
             else if (move == KiteMove.Hold && distanceToPlayer < MinRange) move = KiteMove.Retreat;
             return move == KiteMove.Retreat && cornered ? KiteMove.Hold : move;

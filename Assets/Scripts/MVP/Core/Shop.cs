@@ -119,7 +119,8 @@ namespace TFC.Core
             for (int i = 0; i < state.WellItems.Count; i++)
             {
                 var item = state.WellItems[i];
-                if (!state.Inventory.TryTake(item)) continue;
+                var delivered = Village.CanDisenchant(item) ? RunedItem.Cleanse(item) : item;
+                if (!state.Inventory.TryTake(delivered)) continue;
                 state.WellItems.RemoveAt(i--);
                 taken?.Add(item);
                 result = TradeResult.Ok;

@@ -14,9 +14,27 @@ namespace TFC.Core
         public double PlaySeconds { get; set; }
         /// <summary>Který běh poprvé porazil kterého bosse.</summary>
         public List<BossRecord> Bosses { get; } = new List<BossRecord>();
+        public List<BossRecord> BossMeetings { get; } = new List<BossRecord>();
         public List<DeathRecord> Deaths { get; } = new List<DeathRecord>();
 
         public void Tick(float dt) { if (dt > 0) PlaySeconds += dt; }
+
+        public bool MeetBoss(string boss)
+        {
+            if (BossMeetings.Exists(b => b.boss == boss && b.run == Runs)) return false;
+            BossMeetings.Add(new BossRecord { boss = boss, run = Runs });
+            return true;
+        }
+
+        public int MeetingsWith(string boss) => BossMeetings.FindAll(b => b.boss == boss).Count;
+
+        public void RestoreLegacyMotherMeetings(string boss, int floor)
+        {
+            var runs = new HashSet<int>();
+            foreach (var b in Bosses) if (b.boss == boss) runs.Add(b.run);
+            foreach (var d in Deaths) if (d.floor == floor) runs.Add(d.run);
+            foreach (int run in runs) BossMeetings.Add(new BossRecord { boss = boss, run = run });
+        }
 
         public void BossBeaten(string boss)
         {

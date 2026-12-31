@@ -36,5 +36,13 @@ namespace TFC.Core
             cooldownLeft = Cooldown;
             return true;
         }
+
+        public bool Interrupt()
+        {
+            if (!IsChanneling) return false;
+            IsChanneling = false;
+            cooldownLeft = Cooldown * 0.5f;
+            return true;
+        }
     }
 }

@@ -39,17 +39,17 @@ namespace TFC.Game
         public List<EnemyDefinition> EscapePool() => enemyPool.FindAll(e => e.Behavior != EnemyBehavior.Mimic);
 
         /// <summary>Útěkové patro: nepřátelé mají sílu patra, kde se hráč otočil, a nejsou tu truhly ani studna.</summary>
-        public FloorSpec ToEscapeSpec(int turnedFloor, int min, int max)
+        public FloorSpec ToEscapeSpec(int turnedFloor, int min, int max, bool legacy = false)
         {
             var pool = new List<SpawnOption>();
-            foreach (var e in EscapePool()) pool.Add(e.ToSpawnOption());
+            foreach (var e in EscapePool()) pool.Add(e.ToSpawnOption(legacy));
             return new FloorSpec(turnedFloor, false, pool, min, max, hungerMultiplier, false, 0);
         }
 
-        public FloorSpec ToSpec()
+        public FloorSpec ToSpec(bool legacy = false)
         {
             var pool = new List<SpawnOption>();
-            foreach (var e in enemyPool) pool.Add(e.ToSpawnOption());
+            foreach (var e in enemyPool) pool.Add(e.ToSpawnOption(legacy));
             return new FloorSpec(floor, isBossFloor, pool, minEnemies, maxEnemies, hungerMultiplier, hasWell, chestCount);
         }
     }

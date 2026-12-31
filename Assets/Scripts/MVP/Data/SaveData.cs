@@ -39,6 +39,8 @@ namespace TFC.Game
         public int runs;
         public double playSeconds;
         public TFC.Core.BossRecord[] bossKills = new TFC.Core.BossRecord[0];
+        public bool tracksBossMeetings;
+        public TFC.Core.BossRecord[] bossMeetings = new TFC.Core.BossRecord[0];
         public TFC.Core.DeathRecord[] deaths = new TFC.Core.DeathRecord[0];
         /// <summary>Vesnice: stupně oprav (pořadí Repair), materiál, úložiště, podezření.</summary>
         public int[] repairs = new int[0];

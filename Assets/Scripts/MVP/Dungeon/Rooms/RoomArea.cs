@@ -10,6 +10,7 @@ namespace TFC.Game
     public class RoomArea
     {
         private readonly RoomGrid grid;
+        private readonly System.Collections.Generic.List<Rect> capsules = new System.Collections.Generic.List<Rect>();
 
         /// <summary>Celá místnost ve světových souřadnicích. Hráč uvnitř může stát kdekoli, i těsně u zdi.</summary>
         public Rect Rect { get; }
@@ -29,7 +30,15 @@ namespace TFC.Game
         public bool Contains(Vector2 p) => Rect.Contains(p);
 
         /// <summary>Je dlaždice pod bodem volná (bez překážky a uvnitř mřížky)?</summary>
-        public bool IsFree(Vector2 p) => grid.IsFree(Mathf.FloorToInt(p.x - Rect.xMin), Mathf.FloorToInt(p.y - Rect.yMin));
+        public bool IsFree(Vector2 p) => IsTileFree(p) && grid.IsOutsideCapsules(p.x - Rect.xMin, p.y - Rect.yMin);
+
+        private bool IsTileFree(Vector2 p) => grid.IsTileFree(Mathf.FloorToInt(p.x - Rect.xMin), Mathf.FloorToInt(p.y - Rect.yMin));
+
+        public void AddCapsule(Rect shape)
+        {
+            capsules.Add(shape);
+            grid.AddCapsule(shape.center.x - Rect.xMin, shape.center.y - Rect.yMin, shape.width, shape.height);
+        }
 
         /// <summary>
         /// Celé patro pro pronásledování: místnosti (i s okraji, bez překážek) a chodby. Místnost <paramref name="closedRoomId"/>
@@ -50,10 +59,14 @@ namespace TFC.Game
                 var cell = new Vector2Int(min.x + x, min.y + y);
                 var middle = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 foreach (var r in floor.Rooms.Values)
-                    if (r.Area.Contains(middle)) return r.Id == closedRoomId || !(flying ? r.Air : r.Area).IsFree(middle);
+                    if (r.Area.Contains(middle)) return r.Id == closedRoomId || !(flying ? r.Air : r.Area).IsTileFree(middle);
                 return !floor.Passable.Contains(cell); // mimo místnosti jen chodby
             }
-            return new RoomArea(min, new RoomGrid(max.x - min.x, max.y - min.y, Blocked));
+            var area = new RoomArea(min, new RoomGrid(max.x - min.x, max.y - min.y, Blocked));
+            foreach (var r in floor.Rooms.Values)
+                foreach (var capsule in (flying ? r.Air : r.Area).capsules)
+                    area.AddCapsule(capsule);
+            return area;
         }
 
         /// <summary>Posun s klouzáním po překážkách a okraji; <paramref name="edge"/> je nejmenší vzdálenost středu od okraje místnosti.</summary>

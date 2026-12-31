@@ -6,7 +6,7 @@ namespace TFC.Game
     /// <summary>Střela nepřítele: letí rovně a skončí o hráče, zeď, překážku nebo okraj místnosti. Dá se jí uhnout i se za něco schovat.</summary>
     public abstract class Projectile : MonoBehaviour
     {
-        private const float HitDistance = 0.55f;
+        protected const float HitDistance = 0.55f;
 
         public Vector2 velocity;
         public PlayerController player;
@@ -21,17 +21,36 @@ namespace TFC.Game
         /// <summary>Posune střelu o jeden krok. Vrací false, když skončila (zásah, zeď, okraj místnosti, čas).</summary>
         public bool Step(float dt)
         {
+            if (dt <= 0f) return true;
             Vector2 from = transform.position;
             Vector2 p = from + velocity * dt;
-            transform.position = p;
             life -= dt;
-            if (life <= 0 || !bounds.Contains(p) || LineOfSight.Blocked(from, p)) return false;
+            if (life <= 0) return false;
+            if (TryHitAlongPath(from, p)) return false;
+            if (!bounds.Contains(p) || LineOfSight.Blocked(from, p)) return false;
+            transform.position = p;
             if (player == null || Vector2.Distance(p, player.transform.position) >= HitDistance) return true;
             OnHit();
             return false;
         }
 
         protected abstract void OnHit();
+        protected virtual bool TryHitAlongPath(Vector2 from, Vector2 to) => false;
+
+        protected static float HitAt(Vector2 from, Vector2 to, Vector2 target, float radius)
+        {
+            Vector2 path = to - from;
+            float length = path.magnitude;
+            Vector2 offset = target - from;
+            if (offset.sqrMagnitude <= radius * radius) return 0f;
+            if (length <= 0f) return float.PositiveInfinity;
+            Vector2 direction = path / length;
+            float along = Vector2.Dot(offset, direction);
+            float acrossSquared = Mathf.Max(0f, offset.sqrMagnitude - along * along);
+            if (along < 0f || acrossSquared > radius * radius) return float.PositiveInfinity;
+            float hit = along - Mathf.Sqrt(radius * radius - acrossSquared);
+            return hit <= length ? hit / length : float.PositiveInfinity;
+        }
     }
 
     /// <summary>Pavučina pavouka: zpomalí hráče.</summary>
@@ -49,8 +68,40 @@ namespace TFC.Game
     {
         public float damage;
         public string source;
+        public float trapDamage;
 
-        protected override void OnHit() => player.Hurt(damage, source, (Vector2)transform.position - velocity);
+        protected override void OnHit() =>
+            player.Hurt(damage, source, (Vector2)transform.position - velocity, trainsDefense: trapDamage <= 0f,
+                attack: trapDamage > 0f ? "dart" : "projectile");
+
+        protected override bool TryHitAlongPath(Vector2 from, Vector2 to)
+        {
+            if (trapDamage <= 0f) return false;
+            float first = player != null && !player.IsDead
+                ? VisibleHitAt(from, to, player.transform.position, HitDistance)
+                : float.PositiveInfinity;
+            EnemyController hit = null;
+            foreach (var enemy in EnemyController.AllCopy())
+            {
+                if (!enemy.CanTakeHazardDamage(true)) continue;
+                float contact = VisibleHitAt(from, to, enemy.transform.position, Mathf.Max(HitDistance, enemy.Radius));
+                if (contact >= first) continue;
+                first = contact;
+                hit = enemy;
+            }
+            if (float.IsPositiveInfinity(first)) return false;
+            transform.position = Vector2.Lerp(from, to, first);
+            if (hit != null) hit.HurtByOther(trapDamage, canHitUnalerted: true);
+            else OnHit();
+            return true;
+        }
+
+        private float VisibleHitAt(Vector2 from, Vector2 to, Vector2 target, float radius)
+        {
+            float contact = HitAt(from, to, target, radius);
+            if (float.IsPositiveInfinity(contact)) return contact;
+            return bounds.Contains(target) && !LineOfSight.Blocked(from, target) ? contact : float.PositiveInfinity;
+        }
     }
 
     /// <summary>Střela hráče (šíp, kouzelný výboj, ohnivá koule): zraní první nepřátele v cestě, zastaví ji zeď.</summary>

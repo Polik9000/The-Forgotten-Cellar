@@ -30,6 +30,8 @@ namespace TFC.Game
 
         private static bool headerWritten;
         private static bool warned;
+        private static readonly Queue<(float time, string state)> recent = new Queue<(float, string)>();
+        private static float traceAt;
 
         public static string LogPath => PathOverride ?? Path.Combine(Application.persistentDataPath, FileName);
 
@@ -69,6 +71,7 @@ namespace TFC.Game
             Journal = new PlaytestJournal();
             headerWritten = false;
             warned = false;
+            ClearTrace();
         }
 
         private static float Now => Time.realtimeSinceStartup;
@@ -164,8 +167,44 @@ namespace TFC.Game
             return cfg != null && cfg.Layer != null ? cfg.Layer.Id : null;
         }
 
-        private static void OnRunStarted(int seed) => Append(Journal.RunStart(Now, seed, Character));
-        private static void OnRunResumed(int floor) => Append(Journal.RunResume(Now, floor));
+        private static void OnRunStarted(int seed) { ClearTrace(); Append(Journal.RunStart(Now, seed, Character)); }
+        private static void OnRunResumed(int floor) { ClearTrace(); Append(Journal.RunResume(Now, floor)); }
+
+        private static void ClearTrace() { recent.Clear(); traceAt = 0f; }
+
+        public static void PlayerHit(string source, string attack, float damage, bool blocked, bool behind, float xp)
+        {
+            if (Installed) Append(Journal.Hit(Now, source, attack, damage, Mathf.Max(0, GameSession.PlayerHp), blocked, behind, xp));
+        }
+
+        public static void Detail(string action, string details)
+        {
+            if (Installed) Append(Journal.Detail(Now, action, details));
+        }
+
+        public static void Trace(PlayerController player, bool dying = false)
+        {
+            if (!Installed || !GameSession.State.IsOnRun || (!dying && (Time.deltaTime <= 0f || Now < traceAt))) return;
+            float now = Now;
+            traceAt = now + 0.5f;
+            Vector2 at = player.transform.position;
+            float nearest = float.PositiveInfinity;
+            foreach (var e in EnemyController.All)
+                if (e != null && e.CanBeHit) nearest = Mathf.Min(nearest, Vector2.Distance(e.transform.position, at));
+            string distance = float.IsPositiveInfinity(nearest) ? "none" : PlaytestJournal.Num(nearest);
+            bool backing = Vector2.Dot(player.MoveDir, player.AimDir) < -0.5f;
+            string state = "xy=" + PlaytestJournal.Num(at.x) + "," + PlaytestJournal.Num(at.y)
+                + " shield=" + (player.Abilities.Blocking ? "up" : "down")
+                + " attack=" + (player.SinceAttack < 0.3f ? "true" : "false")
+                + " backing=" + (backing ? "true" : "false") + " enemy_distance=" + distance;
+            recent.Enqueue((now, state));
+            while (recent.Count > 0 && now - recent.Peek().time > 10f) recent.Dequeue();
+            if (!dying) return;
+            var lines = new List<string>();
+            foreach (var point in recent) lines.AddRange(Journal.Detail(point.time, "death_trace", point.state));
+            Append(lines);
+            ClearTrace();
+        }
         private static void OnFloorEntered(int floor, bool boss) => Append(Journal.FloorEnter(Now, floor, boss, LayerOf(floor)));
         private static void OnEscapeFloor(int floor, int mapFloor, int step) => Append(Journal.EscapeEnter(Now, floor, step, LayerOf(mapFloor)));
         private static void OnDescended(int from) => Append(Journal.Descend(Now));

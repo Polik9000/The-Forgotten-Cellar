@@ -21,6 +21,8 @@ MonoBehaviour:
   defenseHpPerLevel: 1
   defensePerLevel: 0.1
   defenseXpPerHit: 1
+  defenseTrainingGrace: 3
+  defenseTrainingFade: 6
   walkingSpeedPerLevel: 0.01
   walkingHungerPerLevel: 0.02
   walkingXpPerTile: 0.04
@@ -38,6 +40,8 @@ MonoBehaviour:
   shieldRepair: 3
   heavyMissStun: 0.5
   heavyInterruptStun: 1.4
+  enemyInterruptRecovery: 2.5
+  bossInterruptRecovery: 8
   masterDodgeCooldown: 0.65
   backstab: 2
   backstabDagger: 3

@@ -142,7 +142,13 @@ namespace TFC.Game
             ropeIn -= dt;
             // hned před skokem ne: hráč by neměl kdy utéct
             if (ropeIn > 0f || IsWindingUp || Summoned || leap.RestLeft < def.RopeDelay + 0.8f || !Body.HasClearLine) return false;
-            if (!Body.Config.difficulty.MotherHasRope(GameSession.State.Difficulty, GameSession.State.Log.Runs)) return false;
+            var state = GameSession.State;
+            if (!Body.Config.difficulty.MotherHasRope(state.Difficulty, state.Log.MeetingsWith(def.Id))) return false;
+            if (!state.Story.HasHeard("mother_rope"))
+            {
+                state.Story.Hear("mother_rope");
+                GameSession.Say(Loc.T("The Mother remembers you. Watch for her web rope!"));
+            }
             ropeIn = def.RopeRest;
             Vector2 from = transform.position, dir = Body.DirToPlayer;
             float length = Mathf.Max(Body.Dist + 2f, 5f);

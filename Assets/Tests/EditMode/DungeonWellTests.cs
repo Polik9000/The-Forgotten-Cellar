@@ -122,6 +122,10 @@ namespace TFC.Tests
             Assert.AreEqual(TradeResult.Ok, VillageWell.TryCollect(s));
             Assert.AreEqual("legendary", s.Inventory.HeldWeapon.Id, "zbraň ze studny jde rovnou do ruky");
             Assert.IsEmpty(s.WellItems);
+            Assert.AreEqual(ItemOrigin.Village, s.Inventory.HeldWeapon.Origin);
+            RunFlow.StartRun(s, 2);
+            RunFlow.ApplyDeath(s);
+            Assert.AreEqual("legendary", s.Inventory.HeldWeapon.Id, "odčarovaná zbraň přežije další smrt");
         }
 
         [Test]

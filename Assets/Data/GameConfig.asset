@@ -127,6 +127,8 @@ MonoBehaviour:
     telegraphMark: {fileID: 21300000, guid: c3969249c338ce54eafb931ea3391b3d, type: 3}
     tongue: {fileID: 21300000, guid: 048a793b6f6aca344a1832dcca75d245, type: 3}
     skeletonShield: {fileID: 21300000, guid: 1f21c3cb55ac05140bc12d87402f85fd, type: 3}
+    skeletonSword: {fileID: 21300000, guid: 179f9e412db04bc4bd363057a9219ef0, type: 3}
+    gravediggerShovel: {fileID: 21300000, guid: ed79bb83228d43779797e123b07394eb, type: 3}
     playerShield:
     - {fileID: 21300000, guid: b2f8ab781b178da439dd6975f4f87066, type: 3}
     - {fileID: 21300000, guid: fb881aeb69dd4b64a9b0479d94475f31, type: 3}

@@ -18,7 +18,7 @@ MonoBehaviour:
   type: 1
   gearSlot: 2
   rarity: 0
-  buyPrice: 25
+  buyPrice: 10
   origin: 0
   nutrition: 0
   healAmount: 0

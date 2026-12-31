@@ -138,7 +138,13 @@ namespace TFC.Core
         public int OnManaSpent(float mana) => Magic.AddXp(mana * Rules.Magic.XpPerMana);
 
         /// <summary>Zásah, který hráč dostal: XP do Obrany. Vrací počet nových levelů.</summary>
-        public int OnPlayerHit() => Defense.AddXp(Rules.DefenseXpPerHit);
+        public int OnPlayerHit(float weight = 1f) => Defense.AddXp(Rules.DefenseXpPerHit * Math.Max(0f, Math.Min(weight, 1f)));
+
+        public static float DefenseTrainingWeight(int level, float threat, float grace, float fade)
+        {
+            float excess = Math.Max(0f, level - threat - grace);
+            return Math.Max(0f, 1f - excess / Math.Max(1f, fade));
+        }
 
         /// <summary>Hráč ušel kus cesty (dlaždice): XP do Chůze. Vrací počet nových levelů.</summary>
         public int OnWalked(float tiles) => Walking.AddXp(tiles * Rules.Walking.XpPerTile);

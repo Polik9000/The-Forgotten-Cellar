@@ -15,9 +15,10 @@ namespace TFC.Game
         private const int OffsetTries = 16;
 
         /// <param name="standsAsChest">Kdo (Id) nestojí na kotvě nepřátel, ale na místě truhly (mimik). Null = nikdo.</param>
-        public static List<(SpawnEntry entry, Vector2 pos)> Place(IReadOnlyList<SpawnEntry> plan, BuiltFloor floor, System.Random rng, System.Predicate<string> standsAsChest = null)
+        public static List<(SpawnEntry entry, Vector2 pos)> Place(IReadOnlyList<SpawnEntry> plan, BuiltFloor floor, System.Random rng,
+            System.Predicate<string> standsAsChest = null, System.Func<string, float> radius = null)
         {
-            var result = new List<(SpawnEntry, Vector2)>();
+            var result = new List<(SpawnEntry entry, Vector2 pos)>();
             var packAnchor = new Dictionary<int, Vector2>();
             var roomNext = new Dictionary<int, int>();
             var taken = new HashSet<Vector2>();
@@ -25,9 +26,22 @@ namespace TFC.Game
             foreach (var entry in plan)
             {
                 var room = floor.Rooms[entry.RoomId];
+                bool Fits(Vector2 point)
+                {
+                    if (!room.Interior.Contains(point) || !floor.IsPassable(point)) return false;
+                    foreach (var other in result)
+                    {
+                        if (other.entry.RoomId != entry.RoomId) continue;
+                        float gap = radius(entry.EnemyId) + radius(other.entry.EnemyId);
+                        if ((other.pos - point).sqrMagnitude < gap * gap) return false;
+                    }
+                    return true;
+                }
                 if (standsAsChest != null && standsAsChest(entry.EnemyId))
                 {
-                    var spots = room.AnchorPositions(RoomAnchorKind.ChestSpawn).FindAll(p => !taken.Contains(p));
+                    var spots = room.AnchorPositions(RoomAnchorKind.ChestSpawn)
+                        .FindAll(p => !taken.Contains(p) && (radius == null || Fits(p)));
+                    if (spots.Count == 0 && radius != null) continue;
                     var spot = spots.Count > 0 ? spots[rng.Next(spots.Count)] : room.Interior.center;
                     taken.Add(spot);
                     result.Add((entry, spot));
@@ -45,6 +59,26 @@ namespace TFC.Game
                         roomNext[room.Id] = next + 1;
                     }
                     packAnchor[entry.PackId] = anchor;
+                }
+
+                if (radius != null)
+                {
+                    Vector2? best = Fits(anchor) ? anchor : (Vector2?)null;
+                    if (!best.HasValue)
+                    {
+                        float nearest = float.PositiveInfinity;
+                        for (float y = room.Interior.yMin + 0.5f; y < room.Interior.yMax; y += 0.5f)
+                            for (float x = room.Interior.xMin + 0.5f; x < room.Interior.xMax; x += 0.5f)
+                            {
+                                var candidate = new Vector2(x, y);
+                                float distance = (candidate - anchor).sqrMagnitude;
+                                if (distance >= nearest || !Fits(candidate)) continue;
+                                nearest = distance;
+                                best = candidate;
+                            }
+                    }
+                    if (best.HasValue) result.Add((entry, best.Value));
+                    continue;
                 }
 
                 var pos = anchor;

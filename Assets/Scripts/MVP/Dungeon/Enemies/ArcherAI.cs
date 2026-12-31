@@ -20,6 +20,7 @@ namespace TFC.Game
 
         public bool IsAiming => shot != null && shot.Phase == BossAttackPhase.Windup;
         public override bool Committed => IsAiming;
+        public override bool HandlesLostSight => true;
         public override float WindupProgress => shot != null ? shot.WindupProgress : 0f;
         /// <summary>Míří zdálky, zblízka se mu bránit nemusí.</summary>
         public override bool IsWindingUp => false;

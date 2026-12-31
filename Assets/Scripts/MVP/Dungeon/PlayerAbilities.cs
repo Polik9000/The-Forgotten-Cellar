@@ -34,6 +34,7 @@ namespace TFC.Game
             bool broke = !GameSession.Mastered(AbilityId.Block) && stamina.Take(blows);
             GameEvents.RaiseShieldStruck(broke);
             if (!broke) return;
+            PlaytestLogger.Detail("shield", "state=broken");
             Blocking = false;
             GameSession.Say(UiInput.Touch ? Loc.T("Your shield broke! It will mend in a moment.") : Loc.T("Your shield broke! Let go of it for a while."));
         }
@@ -111,14 +112,18 @@ namespace TFC.Game
             if (heavyIn > 0 && (heavyIn -= dt) <= 0)
             {
                 player.Swing(PlayerController.SwingKind.Heavy);
-                if (!player.Strike(Power(AbilityId.HeavyStrike), false, Def(AbilityId.HeavyStrike).Range, config.skills.HeavyInterruptStun)) player.Stagger(config.skills.HeavyMissStun);
+                bool hit = player.Strike(Power(AbilityId.HeavyStrike), false, Def(AbilityId.HeavyStrike).Range, config.skills.HeavyInterruptStun);
+                PlaytestLogger.Detail("heavy_strike", hit ? "result=hit" : "result=miss");
+                if (!hit) player.Stagger(config.skills.HeavyMissStun);
             }
 
             var book = GameSession.State.Abilities;
             Blocking = Sprinting = WantsBlock = false;
             Use(book.Slot(0), cmd.ability, cmd.abilityHeld);
             Use(book.Slot(1), cmd.spell, cmd.spellHeld);
+            bool broken = ShieldBroken;
             stamina.Tick(dt, WantsBlock);
+            if (broken && !ShieldBroken) PlaytestLogger.Detail("shield", "state=repaired");
         }
 
         private void Use(AbilityId? id, bool pressed, bool held)

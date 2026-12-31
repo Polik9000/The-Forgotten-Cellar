@@ -175,20 +175,22 @@ namespace TFC.Game
         /// <summary>Zásah od nepřítele. Vrací true, když hráč poškození skutečně utržil (ne při nesmrtelnosti po zásahu).</summary>
         /// <param name="from">Odkud rána přišla: kryt zastaví jen rány zepředu.</param>
         /// <param name="by">Kdo udeřil zblízka (trny mu část vrátí).</param>
-        public bool Hurt(float raw, string source = "unknown", Vector2? from = null, EnemyController by = null)
+        public bool Hurt(float raw, string source = "unknown", Vector2? from = null, EnemyController by = null, bool trainsDefense = true, string attack = "contact")
         {
             if (IsDead || Invulnerable || GameSession.NoDamage || invuln > 0 || evade > 0) return false;
             bool blocked = from.HasValue && Abilities.Blocks(from.Value);
             // síla rány vůči tomu, co ten nepřítel dává běžně; střela bez pána je lehčí
             if (blocked) Abilities.ShieldTakes(by != null ? Mathf.Clamp(raw / Mathf.Max(0.1f, by.Damage), 0.5f, 2f) : 0.5f);
-            else if (from.HasValue && by != null) raw *= BackHit(from.Value);
+            float back = !blocked && from.HasValue && by != null ? BackHit(from.Value) : 1f;
+            raw *= back;
             float dmg = Mathf.Max(blocked ? 0f : 1f, raw * (blocked ? 1f - GameSession.Power(AbilityId.Block) : 1f) - GameSession.Stats.Defense); // placeholder vzorec: docs číslo pro obranu nedefinují
             dmg = Abilities.Absorb(dmg);
             Abilities.OnStruck(by);
             if (dmg <= 0)
             {
                 // rána skončila na štítu: cvičí obranu stejně jako zásah, ale nic neubere
-                GameSession.AwardHit();
+                float xp = trainsDefense ? GameSession.AwardHit(source, by) : 0f;
+                PlaytestLogger.PlayerHit(source, attack, 0f, blocked, back > 1f, xp);
                 invuln = HurtInvulnerability * 0.5f;
                 return false;
             }
@@ -196,7 +198,8 @@ namespace TFC.Game
             GameSession.PlayerHp -= dmg;
             LastDamageSource = source;
             GameEvents.RaisePlayerHurt(dmg, source);
-            GameSession.AwardHit();
+            float trained = trainsDefense ? GameSession.AwardHit(source, by) : 0f;
+            PlaytestLogger.PlayerHit(source, attack, dmg, blocked, back > 1f, trained);
             invuln = HurtInvulnerability;
             flash = 0.2f;
             if (GameSession.PlayerHp <= 0) Die();
@@ -214,6 +217,7 @@ namespace TFC.Game
         /// <summary>Smrt: hráč padne na zem a zešedne, o zbytek (pravidla, návrat do vesnice) se stará DungeonBootstrap.</summary>
         private void Die()
         {
+            PlaytestLogger.Trace(this, dying: true);
             GameSession.PlayerHp = 0;
             IsDead = true;
             rb.linearVelocity = Vector2.zero;
@@ -229,6 +233,7 @@ namespace TFC.Game
             GameSession.PlayerHp -= dmg;
             LastDamageSource = source;
             GameEvents.RaisePlayerHurt(dmg, source);
+            PlaytestLogger.PlayerHit(source, source, dmg, false, false, 0f);
             flash = 0.15f;
             if (GameSession.PlayerHp <= 0) Die();
         }
@@ -258,7 +263,8 @@ namespace TFC.Game
             MoveDir = mv.sqrMagnitude > 0.01f ? mv.normalized : Vector2.zero;
             TakeAim(cmd);
             Abilities.Tick(Time.deltaTime, cmd);
-            if (mv.sqrMagnitude > 0.01f && SinceAttack >= SwingTime) Facing = mv.normalized;
+            if (Abilities.Blocking) Facing = AimDir;
+            else if (mv.sqrMagnitude > 0.01f && SinceAttack >= SwingTime) Facing = mv.normalized;
             float speed = character.MoveSpeed * GameSession.State.Skills.SpeedMultiplier * (1f + GameSession.Stats.Runes.Speed) * Mathf.Lerp(GameSession.Slow.SpeedMultiplier, 1f, GameSession.Power(AbilityId.LightFoot)) * Abilities.SpeedMultiplier;
             // skutečně ujitá dráha: kdo jde proti zdi nebo ho táhne ropucha, nic se nenaučí
             Vector2 here = transform.position;
@@ -288,6 +294,7 @@ namespace TFC.Game
             if (cmd.toggleInventory) InventoryToggled?.Invoke();
             if (cmd.interact && NearestInteractable != null) NearestInteractable.onUse?.Invoke();
             if (cmd.attack) UseHeld();
+            PlaytestLogger.Trace(this);
         }
 
         /// <summary>

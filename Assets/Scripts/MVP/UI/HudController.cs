@@ -2,6 +2,7 @@ using System;
 using TFC.Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace TFC.Game
@@ -19,8 +20,10 @@ namespace TFC.Game
         private const float SpeechTime = 5f;
         private TextMeshProUGUI speechText, hpText, hungerText, manaText, coinsText, locationText, promptText, messageText, deathText;
         private readonly SkillRowUi[] skillRows = new SkillRowUi[SkillSet.All.Length];
-        private Image hungerFillImg;
+        private Image hungerFillImg, hpFillImg;
         private Image poisonIcon, slowIcon, curseIcon;
+        private TextMeshProUGUI statusHint;
+        private Image inspectedStatus;
         private readonly Image[] hotbarIcons = new Image[Inventory.HotbarSize];
         private readonly GameObject[] hotbarSelected = new GameObject[Inventory.HotbarSize];
         private GameObject invPanel;
@@ -38,6 +41,7 @@ namespace TFC.Game
         private ItemCard pointed, equipped;
         private static Sprite hotbarCrop;
         private bool invOpen;
+        private float? inventoryResumeScale;
         private Inventory subscribedInv;
         private bool dirty = true;
         private UiSlot hoveredSlot;
@@ -61,7 +65,7 @@ namespace TFC.Game
             statusRoot = status.gameObject;
             placeBack = UiKit.Image("PlaceBack", status, tr, new Vector2(-6, -4), Vector2.zero, new Color(0, 0, 0, 0.85f));
             UiKit.Image("HpBg", status, tl, new Vector2(10, -10), new Vector2(204, 20), Color.black);
-            var hpFillImg = UiKit.Image("HpFill", status, tl, new Vector2(12, -12), new Vector2(200, 16), new Color(0.8f, 0.12f, 0.15f));
+            hpFillImg = UiKit.Image("HpFill", status, tl, new Vector2(12, -12), new Vector2(200, 16), new Color(0.8f, 0.12f, 0.15f));
             hpFill = hpFillImg.rectTransform;
             hpText = UiKit.Text("HpText", status, f, "", 14, Color.white, tl, new Vector2(16, -13), new Vector2(190, 16));
 
@@ -75,6 +79,10 @@ namespace TFC.Game
             poisonIcon = UiKit.Image("Poison", status, tl, new Vector2(240, -8), new Vector2(18, 18), Color.white, art.statusPoison);
             slowIcon = UiKit.Image("Slow", status, tl, new Vector2(262, -8), new Vector2(18, 18), Color.white, art.statusSlow);
             curseIcon = UiKit.Image("Curse", status, tl, new Vector2(284, -8), new Vector2(18, 18), Color.white, art.curse);
+            statusHint = UiKit.Text("StatusHint", status, f, "", 13, Color.white, tl, new Vector2(240, -30), new Vector2(230, 34));
+            BindStatusHint(poisonIcon);
+            BindStatusHint(slowIcon);
+            BindStatusHint(curseIcon);
             // panel skillů (TODO 12): level a XP do dalšího levelu, pod hladem; s otevřeným oknem se schová, aby nelezl zpod něj
             var skills = UiKit.Rect("Skills", canvas.transform, tl, tl, tl, Vector2.zero, Vector2.zero);
             skillRoot = skills.gameObject;
@@ -343,7 +351,7 @@ namespace TFC.Game
                 equipped.Show(null, UiInput.Touch ? Loc.T("Tap: equip or move\nDrag: put anywhere") : Loc.T("Click: equip or move\nDrag: put anywhere\nE / Esc: close"));
                 return;
             }
-            pointed.Show(item, HudText.ItemDetails(item));
+            pointed.Show(item, HudText.ItemDetails(item, GameSession.RuneRules));
             // výbavu porovnat s nasazenou, zbraň s tou v ruce; sama se sebou nic
             var inv = GameSession.State.Inventory;
             bool weapon = item.Type == ItemType.Weapon;
@@ -352,7 +360,7 @@ namespace TFC.Game
             var at = weapon ? SlotRef.Hotbar(inv.SelectedHotbar - 1) : SlotRef.Gear(item.GearSlot);
             if (hoveredSlot.Inv.HasValue && hoveredSlot.Inv.Value.Equals(at)) { equipped.Show(null, ""); return; }
             if (mine == null) equipped.Show(null, weapon ? Loc.T("No weapon in your hand.") : Loc.T("Nothing equipped in this slot."));
-            else equipped.Show(mine, (weapon ? Loc.T("In your hand") : Loc.T("Equipped now")) + "\n" + HudText.ItemDetails(mine));
+            else equipped.Show(mine, (weapon ? Loc.T("In your hand") : Loc.T("Equipped now")) + "\n" + HudText.ItemDetails(mine, GameSession.RuneRules));
         }
 
         public void ToggleInventory()
@@ -364,7 +372,13 @@ namespace TFC.Game
 
         public void OpenInventory()
         {
+            if (invOpen) return;
             invOpen = true;
+            if (GameSession.State.IsOnRun)
+            {
+                inventoryResumeScale = Time.timeScale;
+                Time.timeScale = 0f;
+            }
             invPanel.SetActive(true);
             GameSession.UiOpen = true;
             dirty = true;
@@ -375,6 +389,7 @@ namespace TFC.Game
         {
             if (!invOpen) return;
             invOpen = false;
+            ResumeFromInventory();
             invPanel.SetActive(false);
             hoveredSlot = null;
             UiSlot.CancelDrag();
@@ -383,7 +398,46 @@ namespace TFC.Game
 
         private void OnDestroy()
         {
+            ResumeFromInventory();
             if (subscribedInv != null) subscribedInv.Changed -= MarkDirty;
+        }
+
+        private void ResumeFromInventory()
+        {
+            if (!inventoryResumeScale.HasValue) return;
+            Time.timeScale = inventoryResumeScale.Value;
+            inventoryResumeScale = null;
+        }
+
+        private void BindStatusHint(Image icon)
+        {
+            icon.raycastTarget = true;
+            var trigger = icon.gameObject.AddComponent<EventTrigger>();
+            void Bind(EventTriggerType type, Action action)
+            {
+                var entry = new EventTrigger.Entry { eventID = type };
+                entry.callback.AddListener(_ => action());
+                trigger.triggers.Add(entry);
+            }
+            Bind(EventTriggerType.PointerEnter, () => { if (!UiInput.Touch) inspectedStatus = icon; });
+            Bind(EventTriggerType.PointerExit, () => { if (!UiInput.Touch && inspectedStatus == icon) inspectedStatus = null; });
+            Bind(EventTriggerType.PointerClick, () => { if (UiInput.Touch) inspectedStatus = inspectedStatus == icon ? null : icon; });
+        }
+
+        private void UpdateStatusHint()
+        {
+            if (inspectedStatus == null || !inspectedStatus.enabled)
+            {
+                inspectedStatus = null;
+                statusHint.text = "";
+                return;
+            }
+            if (inspectedStatus == poisonIcon)
+                statusHint.text = Loc.F("Poison drains health. {0} s", Math.Ceiling(GameSession.Poison.Remaining));
+            else if (inspectedStatus == slowIcon)
+                statusHint.text = Loc.F("Webs slow movement and attacks. {0} s", Math.Ceiling(GameSession.Slow.Remaining));
+            else
+                statusHint.text = Loc.F("The curse prevents healing. {0} s", Mathf.CeilToInt(GameSession.CurseLeft));
         }
 
         private void MarkDirty() { dirty = true; }
@@ -420,6 +474,8 @@ namespace TFC.Game
             float hp = player.IsDead ? 0 : Mathf.Max(0, GameSession.PlayerHp);
             hpFill.sizeDelta = new Vector2(200f * Mathf.Clamp01(hp / st.MaxHp), 16);
             hpText.text = Loc.F("HP {0}/{1}", Mathf.CeilToInt(hp), Mathf.CeilToInt(st.MaxHp));
+            hpFillImg.color = GameSession.IsCursed ? new Color(0.57f, 0.25f, 0.83f) : new Color(0.8f, 0.12f, 0.15f);
+            if (GameSession.IsCursed) hpText.text += "  ·  " + Mathf.CeilToInt(GameSession.CurseLeft) + " s";
             if (!player.IsDead) UpdateHunger(GameSession.Hunger);
             var mana = GameSession.Mana;
             manaFill.sizeDelta = new Vector2(200f * HudText.Fill(mana.Value, mana.Max), 10);
@@ -430,6 +486,7 @@ namespace TFC.Game
             poisonIcon.enabled = GameSession.Poison.IsActive;
             slowIcon.enabled = GameSession.Slow.IsActive;
             curseIcon.enabled = GameSession.IsCursed;
+            UpdateStatusHint();
             var sk = GameSession.State.Skills;
             foreach (var id in SkillSet.All) UpdateRow(skillRows[(int)id], id, sk[id]);
             coinsText.text = Loc.F("Coins {0}", GameSession.State.Coins);

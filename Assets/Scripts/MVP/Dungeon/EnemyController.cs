@@ -19,7 +19,7 @@ namespace TFC.Game
         /// <summary>Poloměr, kterým nepřítel naráží do překážek. I u bosse: obří pavouk přes kamenné bloky přesahuje.</summary>
         private const float ProbeRadius = 0.3f;
         /// <summary>Jak blízko u sebe smí dva nepřátelé stát a jak rychle si uhýbají (dlaždice, dlaždice/s).</summary>
-        private const float PersonalSpace = 0.7f, ShuffleSpeed = 2f;
+        private const float ShuffleSpeed = 2f;
         /// <summary>Rezerva k dosahu útoku: hráč je široký.</summary>
         private const float ReachPadding = 0.35f;
         private static readonly Color HitColor = new Color(1f, 0.6f, 0.6f);
@@ -34,6 +34,7 @@ namespace TFC.Game
         public float ExtraReach => Mathf.Max(0f, Radius - NormalRadius);
         public int Floor { get; private set; }
         public int RoomId { get; private set; }
+        public int PackId { get; set; } = -1;
         public float Hp { get; private set; }
         /// <summary>Spočítá se jednou při vzniku: změna ladění za hry stojícím nepřátelům životy nemění, ani po uložení a načtení.</summary>
         public float MaxHp { get; private set; }
@@ -203,6 +204,11 @@ namespace TFC.Game
         /// <summary>Nastaví životy na část plných.</summary>
         public void Heal(float fraction) => Hp = MaxHp * fraction;
 
+        public void RecoverHp(float amount)
+        {
+            if (!dead && Hp > 0f) Hp = Mathf.Min(MaxHp, Hp + amount);
+        }
+
         private void OnEnable() { All.Add(this); Hittables.Register(this); }
         private void OnDisable() { All.Remove(this); Hittables.Unregister(this); }
 
@@ -254,13 +260,26 @@ namespace TFC.Game
         /// Rána, kterou mu dala past nebo jiný nepřítel, když se honil za hráčem. Bosse ani toho, kdo o hráči neví, se to netýká;
         /// zabitý se počítá hráči.
         /// </summary>
-        public void HurtByOther(float dmg)
+        public bool HurtByOther(float dmg, bool canHitUnalerted = false)
         {
-            if (!CanBeHit || Definition.IsBoss || !(IsAlerted || Hunts) || dmg <= 0f) return;
+            if (!CanTakeHazardDamage(canHitUnalerted) || dmg <= 0f) return false;
+            if (canHitUnalerted && brain is SnakeAI snake && !snake.CanBeHit) snake.OnHunt();
+            if (canHitUnalerted && IsAsleep)
+            {
+                IsAsleep = false;
+                Active = true;
+                awareness.Alert();
+            }
             flash = 0.12f;
             Lose(dmg);
             if (dead) Achievements.Grant(AchievementId.NotMyFault);
+            return true;
         }
+
+        public bool CanTakeHazardDamage(bool canHitUnalerted) =>
+            !dead && Definition != null && !Definition.IsBoss
+            && (CanBeHit || (canHitUnalerted && brain is SnakeAI))
+            && (canHitUnalerted || IsAlerted || Hunts);
 
         private void Lose(float hp)
         {
@@ -277,7 +296,12 @@ namespace TFC.Game
             if (Definition.Behavior == EnemyBehavior.Mimic) Achievements.Grant(AchievementId.NotAChest);
             if (!Revived) GameSession.AwardKill(Definition.Xp, Definition.KillXpFloor(Floor), lastHitBy);
             if (brain != null) brain.OnDeath();
-            if (Definition.LeavesBones) BonePile.Create(this);
+            if (Definition.LeavesBones)
+            {
+                BonePile.Create(this);
+                if (!Revived && (Definition.Behavior == EnemyBehavior.Shielded || Definition.Behavior == EnemyBehavior.Archer))
+                    DangerZone.ScatterBones(this);
+            }
             // syrové maso (TODO 8): šance je v assetu nepřítele, hod stejnou funkcí jako otrava (FoodRules.Roll)
             float meat = Mathf.Min(1f, Definition.MeatDropChance * (1f + GameSession.Power(AbilityId.Butcher)));
             if (meat > 0 && config.rawMeat != null && FoodRules.Roll(meat, rng))
@@ -340,23 +364,76 @@ namespace TFC.Game
         /// </summary>
         public bool Move(Vector2 delta)
         {
-            if (brain != null && brain.PassesWalls) { transform.position += (Vector3)delta; return false; }
+            if (delta.sqrMagnitude < 1e-8f) return false;
+            Vector2 start = transform.position;
             // vždy mřížka patra, když je: mřížka místnosti by toho, kdo je v chodbě, vrátila skokem dovnitř
-            transform.position = (Roam ?? area).Move(transform.position, delta, ProbeRadius, edge, out bool hit);
+            bool hit = false;
+            Vector2 next = ThroughWalls ? start + delta : (Roam ?? area).Move(start, delta, ProbeRadius, edge, out hit);
+            if (!CrowdAllows(start, next))
+            {
+                // První v chodbě pokračuje, další přibrzdí na kontaktu a počkají, až se uvolní místo.
+                Vector2 direction = delta.normalized;
+                Vector2 side = new Vector2(direction.y, -direction.x);
+                float step = delta.magnitude;
+                bool yields = (brain == null || !brain.Committed) && !IsBiting;
+                if (yields && TryCrowdStep(start, (direction * 0.2f + side) * step, out var around)) next = around;
+                else if (yields && TryCrowdStep(start, (direction * 0.2f - side) * step, out around)) next = around;
+                else
+                {
+                    float low = 0f, high = 1f;
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float scale = (low + high) * 0.5f;
+                        if (CrowdAllows(start, Vector2.Lerp(start, next, scale))) low = scale; else high = scale;
+                    }
+                    next = Vector2.Lerp(start, next, low);
+                }
+            }
+            transform.position = next;
             return hit;
         }
 
-        /// <summary>Smečka se nestaví do jednoho bodu: kdo stojí moc blízko jinému, kousek uhne.</summary>
+        private bool TryCrowdStep(Vector2 start, Vector2 step, out Vector2 next)
+        {
+            next = ThroughWalls ? start + step : (Roam ?? area).Move(start, step, ProbeRadius, edge, out _);
+            return (next - start).sqrMagnitude > step.sqrMagnitude * 0.25f && CrowdAllows(start, next);
+        }
+
+        private bool Airborne => !IsAsleep && (Definition.Behavior == EnemyBehavior.Erratic || (View != null && View.Lift > 0.1f));
+
+        private bool SharesSpace(EnemyController other) =>
+            other != null && other != this && other.Definition != null && !other.dead
+            && (IsAsleep || other.IsAsleep || Airborne == other.Airborne) && (ThroughWalls == other.ThroughWalls);
+
+        private bool CrowdAllows(Vector2 from, Vector2 to)
+        {
+            Vector2 path = to - from;
+            float length = path.sqrMagnitude;
+            if (length <= 1e-8f) return true;
+            foreach (var other in All)
+            {
+                if (!SharesSpace(other)) continue;
+                Vector2 offset = (Vector2)other.transform.position - from;
+                float gap = Radius + other.Radius;
+                float along = Mathf.Clamp01(Vector2.Dot(offset, path) / length);
+                float minimum = Mathf.Min(offset.sqrMagnitude, gap * gap);
+                if ((offset - path * along).sqrMagnitude < minimum - 1e-5f) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Vytlačí živé nepřátele z překryvu po načtení staré výpravy nebo po přesunu kouzlem.</summary>
         private void KeepApart(float dt)
         {
             foreach (var other in All)
             {
-                if (other == this || !other.Active || !other.CanBeHit) continue;
+                if (!SharesSpace(other)) continue;
                 Vector2 away = transform.position - other.transform.position;
                 float gap = away.magnitude;
-                if (gap >= PersonalSpace) continue;
+                float space = Radius + other.Radius;
+                if (gap >= space) continue;
                 if (gap < 1e-3f) away = Quaternion.Euler(0, 0, rng.Next(360)) * Vector3.right;
-                Move(away.normalized * Mathf.Min(PersonalSpace - gap, ShuffleSpeed * dt));
+                Move(away.normalized * Mathf.Min(space - gap, ShuffleSpeed * dt));
             }
         }
 
@@ -364,6 +441,7 @@ namespace TFC.Game
         {
             if (Definition == null || player == null || player.IsDead) return;
             float dt = Time.deltaTime;
+            if (dt <= 0f) return;
             if (Hunts && (huntIn -= dt) <= 0f)
             {
                 Active = true;
@@ -403,7 +481,7 @@ namespace TFC.Game
                 if (AtHome) PatrolStep(dt);
                 else ReturnHome(dt);
             }
-            else if (!sees && !InReach && !committed && brain.Patrols)
+            else if (!sees && !InReach && !committed && brain.Patrols && !brain.HandlesLostSight)
             {
                 // ví o něm, ale nevidí ho nebo je daleko: jde za ním (mozky by v tu chvíli jen stály)
                 var dir = PathDir;
@@ -498,6 +576,7 @@ namespace TFC.Game
         public bool HurtPlayer(bool unstoppable = false) => player.Hurt(Damage, Definition.Id, unstoppable ? (Vector2?)null : transform.position, this);
 
         private float tickDt, biteLeft;
+        private float interruptReadyAt;
         /// <summary>Napřahuje se ke kousnutí nebo ráně zblízka.</summary>
         public bool IsBiting => biteLeft > 0f;
         /// <summary>Napřahuje se k jakékoli ráně: je čas uhnout, krýt se, nebo ho těžkým úderem zarazit.</summary>
@@ -528,10 +607,16 @@ namespace TFC.Game
         /// <summary>Těžký úder do nápřahu: rána nepřijde a nepřítel se zapotácí. Vrací true, když bylo co přerušit.</summary>
         public bool Interrupt(float stunSeconds)
         {
+            if (Time.time < interruptReadyAt)
+            {
+                if (IsWindingUp) DamageText.Show(transform.position + Vector3.up * Height, Loc.T("Resists interruption"), DamageText.Bad);
+                return false;
+            }
             bool stopped = IsBiting;
             if (stopped) { biteLeft = 0f; atkCd = Definition.AttackSpeed; }
             stopped |= brain != null && brain.Interrupt();
             if (!stopped) return false;
+            interruptReadyAt = Time.time + (Definition.IsBoss ? Config.skills.bossInterruptRecovery : Config.skills.enemyInterruptRecovery);
             Stun(stunSeconds);
             View.Cancel();
             return true;

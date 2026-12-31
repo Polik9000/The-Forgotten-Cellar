@@ -577,6 +577,17 @@ Zdroj: Tobiasovo hraní a rozhovor 27. 12. 2026. Rozehraná výprava ze starší
 - [x] Windows build a APK (vydání v0.4.1-alpha).
 - [x] Nakonec, když zbude čas: achievementy a easter eggy (14 úspěchů v pauze, jeden tajný).
 
+## 36. Připomínky z hraní 0.4.1
+
+Čísla odkazují na [původní poznámky z hraní](docs/prace/poznamky/feedback-from-playing-0-4-1.md). Ověření v editoru a vyvážení botem čekají na aktivní licenci Unity.
+
+- [x] **1, 18, 20, 22, 39, 43, 44** — zaokrouhlení postele už bylo hotové, průzkum je v poznámkách. Schválený vzhled praskliny, pravidlo ztráty zbraně, hlad u bossů a míchání tříd platí dál.
+- [ ] **6, 7, 8, 12, 21, 36, 38, 45, 46** — implementováno. Šipka zastaví na prvním cíli, pasti necvičí Obranu a slabé rány dávají méně XP. Matka má 210 HP, provaz od 5./3./2. setkání podle obtížnosti. Poškození propadla je celé číslo. Vesnické zásoby jsou navíc. Opakované přerušení má prodlevu. Výbava vytažená ze studny je odčarovaná.
+- [ ] **4, 10, 11, 15, 35, 40** — nové rozestupy, rovnoměrnější plán, víc spojnic mezi sousedními místnostmi, úprava obcházení sloupů a doprovod podpor. Při načtení 0.4.1 platí stará pravidla stavby rozehraného patra. Ověřit seed z poznámek, souběh více nepřátel v chodbě a nově vytvořené nepřátele. Delší spojnice přes prázdná políčka a ústup v protisměru zbývají.
+- [ ] **3, 5, 16, 17, 19, 23, 31, 32, 33, 41, 42, 47** — štít sleduje ruku a postava se při krytí otočí ve směru bloku. Samostatný meč kostlivce a lopata hrobníka. Kostěný rytíř umí ustoupit a rozběhnout se proti dlouhému krytí. Netopýr se hojí a odlétá, poslední krysa hledá pomoc, kostlivci rozhazují kosti. Kletba má viditelné spojení, barevné HP a čas. Studna má průhledný vršek a zaoblený kamenný spodek. Pán zla má čitelnější nápřah a pod trůnem kostnici s návratem. Zbývají animace ostatních nepřátel, obyčejný zloděj a kontrola kolizí ostatních rekvizit.
+- [ ] **9, 13, 25, 37, 49, 50** — rozšířený log zásahů, štítu a posledních deseti sekund. Batoh zastaví kobku. Efekty mají popis a dobu trvání, Orientace podrobnou mapu. Kožená výbava je levnější a v obchodě má označenou trvalost. Runy uvádějí účinek s čísly. Zbývá kontrola dotyků, logování domácího úložiště, další prodejní nabídky a vylepšování kožené výbavy.
+- [ ] **2, 14, 24, 26, 27, 28, 29, 30, 34, 48** — změny navazujících systémů a otevřené volby. Nápady na první tutoriál, lupu, výrobu a trofeje jsou rozepsané v poznámkách. Rozhodnout držení M, pohled zepředu a zezadu, opakování nedoručené trofeje a pevnost nepřátel vůči hráči.
+
 ## Mimo kritickou cestu
 - [ ] Finální sprity nepřátel, bosse, vesnice a místností.
 - [ ] Zvuky a hudba.

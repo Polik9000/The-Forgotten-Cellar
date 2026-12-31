@@ -36,8 +36,8 @@ MonoBehaviour:
   - id: elves
     floor: 6
     title: Elven inscription
-    text: We dug the well from the stone of our own temple. What is drawn up through
-      it reaches the light, and his curse lets go. Do not carry it down again.
+    text: We dug the well from the stone of our own temple. Equipment drawn up through
+      it is yours for good.
   - id: soldier
     floor: 7
     title: Tomas, a soldier

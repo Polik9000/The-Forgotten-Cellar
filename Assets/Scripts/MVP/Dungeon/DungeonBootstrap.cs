@@ -31,6 +31,7 @@ namespace TFC.Game
         public MiniMap Map { get; private set; }
         public ChestUI ChestPanel { get; private set; }
         public WellUI WellPanel { get; private set; }
+        public InspectUI Inspector { get; private set; }
         public AbilitiesUI Abilities { get; private set; }
         public PauseMenu Pause { get; private set; }
         public IPlayerInput InputSource { get; set; }
@@ -90,6 +91,7 @@ namespace TFC.Game
             var saved = GameSession.TakeUnfinishedFloor();
             // útěkové patro ze starší verze mělo jiné rozložení: začne se znovu od schodů (životy, hlad a věci zůstanou)
             if (saved != null && Escaping && saved.escapeRules != FloorProgress.EscapeRules) saved = null;
+            layoutRules = saved?.layoutRules ?? FloorProgress.LayoutRules;
             Vector2 startPos;
             if (IsBossArena)
             {
@@ -102,7 +104,8 @@ namespace TFC.Game
             {
                 Layout = Escaping
                     ? FloorGenerator.Generate(run.CurrentFloorSeed, config.escape.minRooms, config.escape.maxRooms, Rooms.templates.Length, extraLinkChance: 0, minStairsDistance: config.escape.stairsDistance)
-                    : FloorGenerator.Generate(run.CurrentFloorSeed, templateCount: Rooms.templates.Length, hasWell: FloorCfg.HasWell);
+                    : FloorGenerator.Generate(run.CurrentFloorSeed, templateCount: Rooms.templates.Length,
+                        hasWell: FloorCfg.HasWell, extraLinkChance: layoutRules == 0 ? 0.2 : 0.65);
                 Floor = FloorBuilder.Build(Layout, Rooms, null, Escaping);
                 if (Layout.WellRoom != null) BuildWell(Floor.Rooms[Layout.WellRoom.Id]);
                 // střed místnosti leží na středním kříži, který je v každé šabloně volný
@@ -136,6 +139,7 @@ namespace TFC.Game
             if (!IsBossArena) Map = MiniMap.Create(Hud.Canvas.transform, this);
             ChestPanel = ChestUI.Create(config, Cam);
             WellPanel = WellUI.Create(config, Cam, SendToWell);
+            Inspector = InspectUI.Create(this);
             Reader = StoryUI.Create(config, Cam);
             Abilities = AbilitiesUI.Create(config, Cam);
             Pause = PauseMenu.Create(config, Cam, Player, inDungeon: true);
@@ -156,11 +160,12 @@ namespace TFC.Game
             SaveProgress();
             if (fallHurt <= 0f) return;
             CameraShake.Kick(0.4f);
-            DamageText.Show(Player.transform.position + Vector3.up * 1.7f, "–" + HudText.Num(Mathf.Round(fallHurt * 10f) / 10f), DamageText.Bad);
+            DamageText.Show(Player.transform.position + Vector3.up * 1.7f, "–" + Mathf.Max(1, Mathf.RoundToInt(fallHurt)), DamageText.Bad);
             fallHurt = 0f;
         }
         /// <summary>Zranění z pádu, které se má ukázat na dalším patře (scéna se mezitím vymění).</summary>
         private static float fallHurt;
+        private int layoutRules;
 
         // ---------------- rozehrané patro v uložené hře ----------------
 
@@ -172,7 +177,7 @@ namespace TFC.Game
         /// <summary>Truhly v pořadí, v jakém vznikly, a jak je vrátit do otevřeného stavu.</summary>
         private readonly List<(Interactable chest, System.Action<List<IItem>> open)> chestOrder = new List<(Interactable, System.Action<List<IItem>>)>();
 
-        private void SaveProgress()
+        internal void SaveProgress()
         {
             nextSave = Time.unscaledTime + SaveEvery;
             GameSession.AutoSave.Save(GameSession.State, SaveReason.Progress);
@@ -195,13 +200,14 @@ namespace TFC.Game
             var run = GameSession.State.Run;
             if (!Built || Player == null || run == null || run.Floor != builtFloor || run.EscapeStep != builtStep || config.FloorFor(run.MapFloor) != FloorCfg) return null;
             var at = (Vector2)Player.transform.position;
-            var p = new FloorProgress { x = at.x, y = at.y, escapeRules = FloorProgress.EscapeRules, bossDefeated = run.BossDefeated, stolen = ItemCode.Encode(GameSession.StolenItem),
+            var p = new FloorProgress { x = at.x, y = at.y, escapeRules = FloorProgress.EscapeRules, layoutRules = layoutRules, bossDefeated = run.BossDefeated, stolen = ItemCode.Encode(GameSession.StolenItem),
                 poison = (float)GameSession.Poison.Remaining, slow = (float)GameSession.Slow.Remaining, curse = GameSession.CurseLeft, lastStandUsed = Player.Abilities.LastStandUsed };
             p.drops = Pickup.All.Select(d => new DropProgress { item = d.item != null ? d.item.Id : "", coins = d.coins, x = d.transform.position.x, y = d.transform.position.y }).ToArray();
             if (IsBossArena)
             {
                 // boss začne na svém místě, ale s životy, které mu zbyly; pomocníci a vajíčka zmizí. Rozpadlý kostěný rytíř má nulu a žije dál.
                 p.enemies = Enemies.Where(e => e != null && e.Definition.IsBoss && e.SpawnIndex == 0).Select(e => new EnemyProgress { index = 0, id = e.Definition.Id, hp = e.Hp, maxHp = e.MaxHp }).ToArray();
+                p.ossuary = Enemies.Select(e => e != null ? e.Brain as DarkLordAI : null).FirstOrDefault(b => b != null)?.SaveOssuary();
                 return p;
             }
             p.rooms = Layout.Rooms.Where(r => Map.Memory.IsVisited(r.Id)).Select(r => r.Id).ToArray();
@@ -235,6 +241,7 @@ namespace TFC.Game
                     {
                         var was = System.Array.Find(p.enemies, x => x.id == b.Definition.Id);
                         if (was != null) b.Restore(b.transform.position, was.hp, was.maxHp, false, false);
+                        if (b.Brain is DarkLordAI lord) lord.RestoreOssuary(p.ossuary, at);
                     }
                     return;
                 }
@@ -289,10 +296,12 @@ namespace TFC.Game
             var byId = new Dictionary<string, EnemyDefinition>();
             foreach (var d in FloorCfg.EnemyPool) byId[d.Id] = d;
             // při útěku mají sílu patra, kde se hráč otočil, i ve sklepě
-            var spec = Escaping ? FloorCfg.ToEscapeSpec(run.Floor, config.escape.minEnemies, config.escape.maxEnemies) : FloorCfg.ToSpec();
-            var plan = EnemySpawnPlanner.Plan(Layout, spec, rng);
+            bool legacy = layoutRules == 0;
+            var spec = Escaping ? FloorCfg.ToEscapeSpec(run.Floor, config.escape.minEnemies, config.escape.maxEnemies, legacy) : FloorCfg.ToSpec(legacy);
+            var plan = EnemySpawnPlanner.Plan(Layout, spec, rng, balanceRooms: !legacy && !Escaping);
             if (Escaping) plan = EnemySpawnPlanner.GuardTheWay(plan, Layout, spec.Pool);
-            var placed = EnemyPlacement.Place(plan, Floor, new System.Random(run.CurrentFloorSeed + 3), id => byId[id].Behavior == EnemyBehavior.Mimic);
+            System.Func<string, float> radius = legacy ? null : id => byId[id].BodyRadius;
+            var placed = EnemyPlacement.Place(plan, Floor, new System.Random(run.CurrentFloorSeed + 3), id => byId[id].Behavior == EnemyBehavior.Mimic, radius);
             var roam = RoomArea.ForFloor(Floor, Layout.Start.Id);
             var sky = RoomArea.ForFloor(Floor, Layout.Start.Id, flying: true);
             var dreams = new System.Random(run.CurrentFloorSeed + 17); // vlastní generátor, ať se rozložení patra nezmění
@@ -307,6 +316,7 @@ namespace TFC.Game
                 e.Roam = flies ? sky : roam;
                 if (flies) foreach (var sort in e.GetComponentsInChildren<YSort>()) sort.above = 25;
                 e.SpawnIndex = n;
+                e.PackId = entry.PackId;
                 if (Escaping) e.Hunt(config.escape.graceSeconds);
                 else if (dreams.NextDouble() < config.sleepChance) e.FallAsleep();
                 Enemies.Add(e);
@@ -572,11 +582,9 @@ namespace TFC.Game
         {
             var at = AnchorOrCenter(room, RoomAnchorKind.Well);
             WellBase = WellObject.Create(config, at, this);
+            room.Area.AddCapsule(WellObject.Footprint(at));
             for (int dx = -1; dx <= 1; dx++)
-            {
-                room.Area.Block(at + new Vector2(dx, 0f));
                 Floor.Solid.Add(BuiltFloor.CellOf(at + new Vector2(dx, 0f)));
-            }
         }
 
         private void SpawnFeatures()
@@ -754,6 +762,7 @@ namespace TFC.Game
             if (ChestPanel.IsOpen) ChestPanel.Close();
             if (WellPanel.IsOpen) WellPanel.Close();
             Reader.Close();
+            Inspector?.Close();
             Abilities.Close();
             Hud.CloseInventory();
         }

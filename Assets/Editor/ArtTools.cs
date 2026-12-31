@@ -230,6 +230,7 @@ namespace TFC.EditorTools
                 telegraphMark = S(t + "Nepřátelé/TelegraphMark.png"), tongue = S(t + "Nepřátelé/Toad_Tongue.png"),
                 playerShield = Enumerable.Range(0, 3).Select(n => S(t + "MVP/PlayerShield" + n + ".png")).ToArray(),
                 skeletonShield = S(t + "Nepřátelé/SkeletonShield.png"), arrow = S(t + "Nepřátelé/Arrow.png"), bones = S(t + "Nepřátelé/Bones.png"),
+                skeletonSword = S(t + "Nepřátelé/SkeletonSword.png"), gravediggerShovel = S(t + "Nepřátelé/GravediggerShovel.png"),
                 urn = S(t + "Nepřátelé/Urn.png"), urnBroken = S(t + "Nepřátelé/Urn_Broken.png"),
                 villageBackground = S(t + "Village/VillageBackground.png"), villageWell = S(t + "Village/VillageWell.png"),
                 cellarEntrance = S(t + "Village/CellarEntrance.png"), martin = S(t + "Village/Martin.png"), runesmith = S(t + "Village/Runesmith.png"),

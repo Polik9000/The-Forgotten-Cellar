@@ -24,7 +24,7 @@ namespace TFC.Core
     /// </summary>
     public static class EnemySpawnPlanner
     {
-        public static List<SpawnEntry> Plan(FloorLayout layout, FloorSpec spec, Random rng)
+        public static List<SpawnEntry> Plan(FloorLayout layout, FloorSpec spec, Random rng, bool balanceRooms = true)
         {
             var candidates = new List<RoomNode>();
             foreach (var r in layout.Rooms) if (!r.IsStart) candidates.Add(r);
@@ -32,6 +32,8 @@ namespace TFC.Core
 
             int target = rng.Next(spec.MinEnemies, spec.MaxEnemies + 1);
             var result = new List<SpawnEntry>();
+            var occupancy = new Dictionary<int, int>();
+            foreach (var room in candidates) occupancy.Add(room.Id, 0);
             int packId = 0;
             while (result.Count < target)
             {
@@ -44,7 +46,14 @@ namespace TFC.Core
                 var option = fitting[rng.Next(fitting.Count)];
                 int size = rng.Next(option.PackMin, Math.Min(option.PackMax, Math.Min(remaining, Left(option, result))) + 1);
                 var rooms = RoomsFor(option, candidates, result);
+                if (balanceRooms)
+                {
+                    int fewest = int.MaxValue;
+                    foreach (var candidate in rooms) fewest = Math.Min(fewest, occupancy[candidate.Id]);
+                    rooms = rooms.FindAll(candidate => occupancy[candidate.Id] == fewest);
+                }
                 var room = rooms[rng.Next(rooms.Count)];
+                occupancy[room.Id] += size;
                 for (int i = 0; i < size; i++)
                     result.Add(new SpawnEntry(room.Id, option.Id, packId, spec.Floor));
                 packId++;

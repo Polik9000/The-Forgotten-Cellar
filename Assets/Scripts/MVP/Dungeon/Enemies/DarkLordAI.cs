@@ -20,6 +20,12 @@ namespace TFC.Game
         private EnemyController helper;
         private SummonDefinition pending;
         private SpriteRenderer beam, aura;
+        private SpriteRenderer chargingSkull;
+        private DangerZone closeStrike;
+        private Vector2 shotAim;
+        private bool pulse;
+        private ThroneOssuary ossuary;
+        public bool InOssuary => ossuary != null && ossuary.Below;
         private Vector2 seat;
         private float arriving, spikeIn, bridgesIn;
         private bool broken;
@@ -47,6 +53,9 @@ namespace TFC.Game
             beam.color = BeamColor;
             World.Glow(beam);
             beam.enabled = false;
+            chargingSkull = World.MakeSprite("ChargingSkull", Body.Config.art.skullBolt, Pos, 1600, transform, false).GetComponent<SpriteRenderer>();
+            World.Glow(chargingSkull);
+            chargingSkull.enabled = false;
             var r = Body.Bounds;
             Vector2 middle = r.center;
             ground = ArenaGround.Create(Body.Config, Body.Player, middle - new Vector2(ThroneIslands.Width, ThroneIslands.Height) * 0.5f, Body.CanStandAt);
@@ -55,7 +64,28 @@ namespace TFC.Game
         public override void Setup(DungeonBootstrap arena)
         {
             base.Setup(arena);
+            if (arena != null && !Summoned) ground.OnFall = FallIntoOssuary;
             World.MakeSprite("Throne", Body.Config.art.throne, seat + new Vector2(0, 1.1f), -50);
+        }
+
+        private void FallIntoOssuary(Vector2 safe)
+        {
+            if (ossuary == null) ossuary = ThroneOssuary.Create(Arena);
+            ossuary.Fall(safe);
+        }
+
+        public OssuaryProgress SaveOssuary() => ossuary?.Snapshot();
+
+        public void RestoreOssuary(OssuaryProgress state, Vector2 playerAt)
+        {
+            if (state == null) return;
+            ossuary = ThroneOssuary.Create(Arena, state);
+            if (state.below) ossuary.RestorePlayer(playerAt);
+        }
+
+        protected override void Fight(float dt)
+        {
+            if (!InOssuary) base.Fight(dt);
         }
 
         private void OnDestroy()
@@ -89,6 +119,7 @@ namespace TFC.Game
 
         private void BeginSummon(SummonDefinition what)
         {
+            CancelSkull();
             EndMove();
             ClearArena();
             pending = what;
@@ -146,12 +177,53 @@ namespace TFC.Game
                 if (Vector2.Distance(Pos, seat) > 0.3f) Body.WalkTo(seat, dt, Def.Speed * 1.5f);
                 return;
             }
-            if (!broken) { Ranged(dt, Body.Config.art.skullBolt); return; }
-            if (strike.Tick(dt, true)) Fan(Body.Config.art.skullBolt, 3, 16f, 1f);
+            bool winding = IsWindingUp;
+            bool clear = Body.HasClearLine;
+            if (!broken && !winding)
+            {
+                if (!clear || Body.Dist > Def.KeepDistanceMax) Body.Approach(dt, Def.Speed);
+                else if (Body.Dist < Def.KeepDistanceMin && Body.Dist > Def.ZoneRadius && !Body.LosesSightBackwards)
+                    Body.Move(-Body.DirToPlayer * Def.Speed * dt);
+            }
+
+            if (strike.Tick(dt, clear))
+            {
+                if (!pulse) Fan(Body.Config.art.skullBolt, broken ? 3 : 1, 16f, 1f, shotAim);
+                chargingSkull.enabled = false;
+                pulse = false;
+                return;
+            }
+            if (!IsWindingUp) return;
+            if (!winding)
+            {
+                shotAim = (PlayerPos - (Pos + Vector2.up * 0.4f)).normalized;
+                pulse = Body.Dist <= Def.ZoneRadius;
+                if (pulse) closeStrike = DangerZone.Circle(Body, Pos, Def.ZoneRadius + 0.25f, Def.AttackWindup, Body.Damage);
+            }
+            chargingSkull.enabled = true;
+            chargingSkull.transform.position = Pos + Vector2.up * 0.75f + shotAim * 0.48f;
+            chargingSkull.transform.localScale = Vector3.one * Mathf.Lerp(1.8f, 5f, WindupProgress);
+            chargingSkull.color = new Color(0.55f, 1f, 0.55f);
+        }
+
+        public override bool Interrupt()
+        {
+            if (!base.Interrupt()) return false;
+            CancelSkull();
+            return true;
+        }
+
+        private void CancelSkull()
+        {
+            strike.Cancel();
+            chargingSkull.enabled = false;
+            if (closeStrike != null && closeStrike.Armed) Destroy(closeStrike.gameObject);
+            pulse = false;
         }
 
         private void BreakArena()
         {
+            CancelSkull();
             broken = true;
             EndMove();
             ClearArena();

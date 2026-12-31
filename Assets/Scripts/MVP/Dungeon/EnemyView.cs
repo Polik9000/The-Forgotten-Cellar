@@ -17,6 +17,7 @@ namespace TFC.Game
         private Transform art;
         private SpriteRenderer sr;
         private Style style;
+        private SpriteRenderer weapon;
         private Vector2 dir = Vector2.left, last;
         private float timed, timedLeft, strike = 1f, walk;
         private bool wound;
@@ -43,6 +44,9 @@ namespace TFC.Game
             DestroyImmediate(root);
             var v = e.gameObject.AddComponent<EnemyView>();
             v.body = e; v.art = go.transform; v.sr = sr; v.style = StyleOf(e.Definition.Behavior);
+            var tool = e.Definition.Behavior == EnemyBehavior.Shielded ? e.Config.art.skeletonSword
+                : e.Definition.Behavior == EnemyBehavior.Reviver ? e.Config.art.gravediggerShovel : null;
+            if (tool != null) v.weapon = World.MakeSprite("Weapon", tool, e.transform.position, sr.sortingOrder + 1, go.transform, false).GetComponent<SpriteRenderer>();
             v.last = e.transform.position;
             return v;
         }
@@ -139,8 +143,11 @@ namespace TFC.Game
                     scale = new Vector2(1f, 1f + 0.05f * back - 0.05f * hit);
                     break;
                 case Style.Weapon:
-                    offset = dir * (reach * (-0.38f * back + 0.7f * hit));
-                    turn = side * (16f * back - 22f * hit);
+                    if (weapon == null)
+                    {
+                        offset = dir * (reach * (-0.38f * back + 0.7f * hit));
+                        turn = side * (16f * back - 22f * hit);
+                    }
                     break;
                 default:
                     offset = dir * (reach * (-0.34f * back + 0.75f * hit));
@@ -156,6 +163,25 @@ namespace TFC.Game
             art.localPosition = offset / Mathf.Max(0.01f, size);
             art.localRotation = Quaternion.Euler(0, 0, Tilt + turn);
             art.localScale = new Vector3(scale.x, scale.y, 1f);
+            if (weapon != null) PoseWeapon(size, back, hit);
+        }
+
+        private void PoseWeapon(float size, float windup, float hit)
+        {
+            float side = sr.flipX ? -1f : 1f;
+            Vector2 hand = new Vector2(side * 0.34f, 0.62f);
+            float angle = side * (-18f + windup * 100f - hit * 125f);
+            if (body.Brain is GravediggerAI grave && grave.IsChanneling)
+            {
+                Vector2 towards = grave.DigDirection;
+                hand.x = Mathf.Sign(towards.x) * 0.38f;
+                angle = Mathf.Sign(towards.x) * (-140f + 115f * grave.DigLift);
+            }
+            var rotation = Quaternion.Euler(0, 0, angle);
+            float grip = weapon.sprite.bounds.extents.y * 0.65f;
+            weapon.transform.localPosition = (Vector3)(hand / Mathf.Max(size, 0.01f)) + rotation * Vector3.up * grip;
+            weapon.transform.localRotation = rotation;
+            weapon.sortingOrder = sr.sortingOrder + 2;
         }
 
         private static float Ease(float p) => 1f - (1f - p) * (1f - p);

@@ -16,7 +16,7 @@ namespace TFC.Tests.PlayMode
         private DungeonBootstrap dg;
 
         [TearDown]
-        public void TearDown() { Time.captureFramerate = 0; GameSession.NextRunSeed = 0; }
+        public void TearDown() { Time.captureFramerate = 0; Time.timeScale = 1f; GameSession.NextRunSeed = 0; }
 
         private IEnumerator Enter(int seed, int floor)
         {
@@ -37,6 +37,44 @@ namespace TFC.Tests.PlayMode
             foreach (var e in dg.Enemies.ToList()) if (e != null) Object.Destroy(e.gameObject);
             dg.Enemies.Clear();
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Dart_HitsAnUnalertedEnemyFirst_AndDoesNotTrainDefense()
+        {
+            yield return Enter(5, 1);
+            yield return WithoutEnemies();
+            var room = dg.Floor.Rooms[dg.Layout.Start.Id];
+            Vector2 at = new Vector2(1000f, 1000f);
+            dg.Player.Place(at + Vector2.right * 2f);
+            var def = GameSession.Config.floors[0].EnemyPool.First(d => d.Behavior == EnemyBehavior.Pack);
+            var rat = EnemyController.Create(GameSession.Config, def, 1, room.Id, room.Area, at, dg.Player, 1);
+            rat.FallAsleep();
+            float hp = GameSession.PlayerHp;
+            float ratHp = rat.Hp;
+            var dart = new GameObject("TestDart").AddComponent<ArrowProjectile>();
+            dart.transform.position = at - Vector2.right * 2f;
+            dart.velocity = Vector2.right * 8f;
+            dart.bounds = new Rect(at - Vector2.one * 4f, Vector2.one * 8f);
+            dart.player = dg.Player;
+            dart.damage = dart.trapDamage = 1f;
+            dart.source = "darts";
+            Assert.IsFalse(dart.Step(0.55f));
+            Assert.AreEqual(ratHp - 1f, rat.Hp, 0.001f);
+            Assert.AreEqual(hp, GameSession.PlayerHp);
+
+            rat.transform.position = at + Vector2.up * 2f;
+            dart.transform.position = at;
+            dg.Player.Invulnerable = false;
+            var defense = GameSession.State.Skills.Defense;
+            double xp = defense.XpIntoLevel;
+            int level = defense.Level;
+            Assert.IsFalse(dart.Step(0.3f));
+            Assert.Less(GameSession.PlayerHp, hp);
+            Assert.AreEqual(xp, defense.XpIntoLevel);
+            Assert.AreEqual(level, defense.Level);
+            Object.Destroy(dart.gameObject);
+            Object.Destroy(rat.gameObject);
         }
 
         [UnityTest]

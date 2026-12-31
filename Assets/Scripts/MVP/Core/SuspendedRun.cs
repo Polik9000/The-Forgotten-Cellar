@@ -44,6 +44,18 @@ namespace TFC.Core
         /// <summary>Podle jakých pravidel se stavělo útěkové patro; 0 = verze 0.3.0. Zvýšit, když se z jeho seedu začne stavět jiné patro.</summary>
         public int escapeRules;
         public const int EscapeRules = 1;
+        /// <summary>Pravidla spojnic, seskupování a umístění nepřátel. Nula zachovává polohy z 0.4.1.</summary>
+        public int layoutRules;
+        public const int LayoutRules = 1;
+        public OssuaryProgress ossuary;
+    }
+
+    [Serializable]
+    public sealed class OssuaryProgress
+    {
+        public bool below;
+        public float returnX, returnY;
+        public EnemyProgress[] guards = new EnemyProgress[0];
     }
 
     [Serializable]

@@ -14,7 +14,7 @@ namespace TFC.Game
 
         private InterruptibleCast cast;
         private KiteBehavior kite;
-        private SpriteRenderer sign;
+        private SpriteRenderer sign, tether;
 
         public bool IsCasting => cast != null && cast.IsCasting;
         public override bool Committed => IsCasting;
@@ -28,6 +28,9 @@ namespace TFC.Game
             sign = World.MakeSprite("CurseSign", Body.Config.art.curse, transform.position + Vector3.up * SignHeight, 1600, transform, false).GetComponent<SpriteRenderer>();
             World.Glow(sign);
             sign.enabled = false;
+            tether = World.MakeSprite("CurseTether", Body.Config.art.pixel, transform.position, 1599, transform, false).GetComponent<SpriteRenderer>();
+            World.Glow(tether);
+            tether.enabled = false;
         }
 
         public override void Tick(float dt)
@@ -40,12 +43,19 @@ namespace TFC.Game
                 GameSession.Curse(def.CurseTime);
                 GameSession.Say(Loc.T("Cursed! Nothing can heal you for a while."));
             }
-            sign.enabled = IsCasting;
+            sign.enabled = tether.enabled = IsCasting;
             if (IsCasting)
             {
                 // znak nad hlavou roste: kdo ho vidí, ví, kolik má času
                 sign.transform.localScale = Vector3.one * (0.4f + 0.8f * cast.Progress);
                 Body.Renderer.color = Color.Lerp(Color.white, CastColor, 0.4f + 0.6f * cast.Progress);
+                Vector2 from = (Vector2)transform.position + Vector2.up * Body.Height;
+                Vector2 target = (Vector2)Body.Player.transform.position + Vector2.up * 0.65f;
+                Vector2 line = target - from;
+                tether.transform.SetPositionAndRotation((from + target) * 0.5f, Quaternion.Euler(0, 0, Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg));
+                var size = tether.sprite.bounds.size;
+                tether.transform.localScale = new Vector3(line.magnitude / size.x, (0.035f + 0.055f * cast.Progress) / size.y, 1f);
+                tether.color = new Color(CastColor.r, CastColor.g, CastColor.b, 0.4f + 0.5f * cast.Progress);
                 return;
             }
             switch (kite.Decide(Body.Dist, !sees, Body.LosesSightBackwards, dt))
@@ -57,7 +67,7 @@ namespace TFC.Game
 
         public override float FilterDamage(float damage, Vector2 from, bool magic)
         {
-            if (cast.Interrupt()) { sign.enabled = false; GameSession.Say(Loc.T("You broke the curse!")); }
+            if (cast.Interrupt()) { sign.enabled = tether.enabled = false; GameSession.Say(Loc.T("You broke the curse!")); }
             return damage;
         }
     }

@@ -62,6 +62,12 @@ namespace TFC.Core
             return Add(t, new[] { text });
         }
 
+        public IReadOnlyList<string> Hit(float t, string source, string attack, float damage, float health, bool blocked, bool behind, float defenseXp) =>
+            Add(t, "player_hit source=" + Word(source) + " attack=" + Word(attack) + " damage=" + Num(damage)
+                + " hp=" + Num(health) + " blocked=" + Bool(blocked) + " behind=" + Bool(behind) + " defense_xp=" + Num(defenseXp));
+
+        public IReadOnlyList<string> Detail(float t, string action, string details) => Add(t, action + " " + details);
+
         private IReadOnlyList<string> Add(float t, params string[] texts)
         {
             var added = new List<string>(texts.Length);

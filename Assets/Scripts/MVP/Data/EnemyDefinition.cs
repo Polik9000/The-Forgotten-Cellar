@@ -290,7 +290,12 @@ namespace TFC.Game
             new ShieldGuard(scalesWithFloor ? EnemyScaling.Scale(shieldHp, floor) : shieldHp, shieldArc, turnSpeed, facing);
 
         /// <summary>Pravidla pro plánovač (<see cref="EnemySpawnPlanner"/>).</summary>
-        public SpawnOption ToSpawnOption() => new SpawnOption(id, packMin, packMax, maxPerFloor, companions.Where(c => c != null).Select(c => c.id).ToList());
+        public SpawnOption ToSpawnOption(bool legacy = false)
+        {
+            var company = legacy && Behavior != EnemyBehavior.Reviver
+                ? null : companions.Where(c => c != null).Select(c => c.id).ToList();
+            return new SpawnOption(id, packMin, packMax, maxPerFloor, company);
+        }
 
         public float MaxHpOnFloor(int floor) => scalesWithFloor ? EnemyScaling.Scale(maxHp, floor) : maxHp;
         public float DmgOnFloor(int floor) => scalesWithFloor ? EnemyScaling.Scale(dmg, floor) : dmg;

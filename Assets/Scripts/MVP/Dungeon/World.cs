@@ -115,12 +115,16 @@ namespace TFC.Game
     public class TimedVisual : MonoBehaviour
     {
         public float life = 0.15f;
+        public Vector2 drift;
+        public float gravity;
         private float t;
         private SpriteRenderer sr;
         private void Awake() { sr = GetComponent<SpriteRenderer>(); }
         private void Update()
         {
             t += Time.deltaTime;
+            drift.y -= gravity * Time.deltaTime;
+            transform.position += (Vector3)(drift * Time.deltaTime);
             if (sr != null) { var c = sr.color; c.a = Mathf.Clamp01(1f - t / life); sr.color = c; }
             if (t >= life) Destroy(gameObject);
         }

@@ -82,6 +82,33 @@ namespace TFC.Tests
         }
 
         [Test]
+        public void SupportedEnemies_AlwaysShareTheirRoomWithACombatant()
+        {
+            foreach (var file in new[] { "Floor3", "Floor7", "Floor10", "Floor11" })
+            {
+                var cfg = Load(file);
+                var pool = cfg.ToSpec().Pool.ToDictionary(e => e.Id);
+                foreach (var plan in PlanMany(cfg, 250, out _))
+                    foreach (var entry in plan)
+                    {
+                        var companions = pool[entry.EnemyId].Companions;
+                        if (companions == null) continue;
+                        Assert.IsTrue(plan.Any(e => e.RoomId == entry.RoomId && companions.Contains(e.EnemyId) &&
+                            pool[e.EnemyId].Companions == null), entry.EnemyId);
+                    }
+            }
+        }
+
+        [Test]
+        public void SingleEnemyGroups_FillEmptyRoomsFirst()
+        {
+            var spec = new FloorSpec(1, false, new[] { new SpawnOption("bat") }, 6, 6, 1, false, 0);
+            var layout = FloorGenerator.Generate(373493849, 7, 7);
+            var plan = EnemySpawnPlanner.Plan(layout, spec, new Random(373493849));
+            Assert.AreEqual(6, plan.Select(e => e.RoomId).Distinct().Count());
+        }
+
+        [Test]
         public void Plan_IsDeterministicForSameSeed()
         {
             var spec = Load("Floor3").ToSpec();

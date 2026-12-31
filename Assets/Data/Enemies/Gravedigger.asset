@@ -84,7 +84,7 @@ MonoBehaviour:
   etherealDamage: 0.5
   solidTime: 1
   ambushRange: 1.2
-  reviveRange: 2.5
+  reviveRange: 0.9
   reviveTime: 2
   reviveCooldown: 4
   reviveHpFraction: 0.5

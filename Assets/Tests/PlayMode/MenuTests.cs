@@ -109,8 +109,10 @@ namespace TFC.Tests.PlayMode
             var dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
             dungeon.Hud.OpenInventory();
             yield return null;
+            Assert.AreEqual(0f, Time.timeScale, "inventář v kobce má zastavit čas");
             Assert.IsTrue(Cursor.visible, "v inventáři není vidět kurzor");
             dungeon.Hud.CloseInventory();
+            Assert.AreEqual(1f, Time.timeScale, "zavření inventáře musí čas vrátit");
             yield return Load(SceneNames.Menu);
             Assert.IsTrue(Cursor.visible, "po návratu do menu kurzor zůstal schovaný");
         }

@@ -35,7 +35,12 @@ namespace TFC.Game
             {
                 if (Body.Dist > Body.Definition.ChaseRange || LineOfSight.Blocked(transform.position, Body.Player.transform.position)) return;
                 HasEngaged = true;
-                if (!Summoned) GameEvents.RaiseBossEngaged(); // první snímek, kdy je boss aktivní a hráč ho vidí
+                if (!Summoned)
+                {
+                    if (GameSession.State.Log.MeetBoss(Body.Definition.Id))
+                        GameSession.AutoSave.Save(GameSession.State, SaveReason.Progress);
+                    GameEvents.RaiseBossEngaged();
+                }
             }
             fightTime += dt;
             Fight(dt);

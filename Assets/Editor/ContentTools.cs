@@ -248,7 +248,7 @@ namespace TFC.EditorTools
             CryptEnemy("Ghost", "ghost", "Ghost", EnemyBehavior.Phaser, ("maxHp", 6), ("dmg", 3), ("xp", 6), ("speed", 2),
                 ("attackSpeed", 1.6f), ("attackRange", 0.4f), ("chaseRange", 30), ("attackWindup", 0.6f), ("etherealDamage", 0.5f), ("solidTime", 1));
             CryptEnemy("Gravedigger", "gravedigger", "Gravedigger", EnemyBehavior.Reviver, ("maxHp", 9), ("dmg", 2.4f), ("xp", 7), ("speed", 1.8f),
-                ("attackSpeed", 1.5f), ("attackRange", 0.4f), ("chaseRange", 9), ("reviveRange", 2.5f), ("reviveTime", 2), ("reviveCooldown", 4), ("reviveHpFraction", 0.5f),
+                ("attackSpeed", 1.5f), ("attackRange", 0.4f), ("chaseRange", 9), ("reviveRange", 0.9f), ("reviveTime", 2), ("reviveCooldown", 4), ("reviveHpFraction", 0.5f),
                 ("maxPerFloor", 1), ("companions", new[] { soldier, archer }));
             CryptEnemy("Mimic", "mimic", "Mimic", EnemyBehavior.Mimic, ("maxHp", 14), ("dmg", 4.4f), ("xp", 8), ("speed", 3.4f),
                 ("attackSpeed", 1.2f), ("attackRange", 0.3f), ("chaseRange", 14), ("ambushRange", 1.2f), ("maxPerFloor", 1));

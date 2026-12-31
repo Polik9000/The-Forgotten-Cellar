@@ -95,7 +95,7 @@ namespace TFC.Game
             SlotDrops.ActiveChest = this;
         }
 
-        /// <summary>Otevřená truhla v kobce hru zastaví jako pauza; batoh ne.</summary>
+        /// <summary>Otevřená truhla v kobce zastaví čas.</summary>
         private bool paused;
         private float resumeScale = 1f;
         private void Resume() { if (paused) Time.timeScale = resumeScale; paused = false; }
@@ -140,7 +140,7 @@ namespace TFC.Game
         private void UpdateTitle()
         {
             var item = hovered != null ? hovered.Item : null;
-            title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item))
+            title.text = item != null ? HudText.ItemTooltip(item, GameSession.Name(item), GameSession.RuneRules)
                 : UiInput.Touch ? (isStorage ? Loc.T("Storage: tap an item to move it, or drag it.") : Loc.T("Chest: tap an item to move it, or drag it."))
                 : isStorage ? Loc.T("Storage: click an item to move it, or drag it.  E / F / Esc: close")
                 : Loc.T("Chest: click an item to move it, or drag it.  E / F / Esc: close");

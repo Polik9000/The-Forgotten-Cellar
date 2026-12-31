@@ -30,7 +30,9 @@ MonoBehaviour:
   bodyRadius: 0.55
   scalesWithFloor: 1
   maxPerFloor: 3
-  companions: []
+  companions:
+  - {fileID: 11400000, guid: 33059c15b9c296f41a239111d9a2806a, type: 2}
+  - {fileID: 11400000, guid: dc7ac69ae8535014da29d32ebfb7abf8, type: 2}
   leavesBones: 0
   flightMin: 0
   flightMax: 0

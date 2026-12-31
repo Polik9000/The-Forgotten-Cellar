@@ -17,6 +17,8 @@ namespace TFC.Game
         [SerializeField] private float defenseHpPerLevel = 1f;
         [SerializeField] private float defensePerLevel = 0.1f;
         [SerializeField] private float defenseXpPerHit = 1f;
+        [Min(0f)] public float defenseTrainingGrace = 3f;
+        [Min(1f)] public float defenseTrainingFade = 6f;
 
         [Header("Chůze: rychlost, menší spotřeba jídla")]
         [SerializeField] private float walkingSpeedPerLevel = 0.01f;
@@ -48,6 +50,8 @@ namespace TFC.Game
         [Header("Těžký úder: zakymácení po minutí a omráčení, když přeruší nápřah (s, boss polovinu)")]
         [SerializeField] private float heavyMissStun = 0.5f;
         [SerializeField] private float heavyInterruptStun = 1.4f;
+        [Min(0f)] public float enemyInterruptRecovery = 2.5f;
+        [Min(0f)] public float bossInterruptRecovery = 8f;
 
         [Header("Mistrovský úskok (kdo ho umí od začátku a nechal si zvednout strop): násobič dobíjení")]
         [SerializeField] private float masterDodgeCooldown = 0.65f;

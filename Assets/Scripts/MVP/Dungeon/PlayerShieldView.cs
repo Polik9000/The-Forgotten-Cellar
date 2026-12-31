@@ -8,11 +8,11 @@ namespace TFC.Game
     /// </summary>
     public class PlayerShieldView : MonoBehaviour
     {
-        private const float Ahead = 0.42f, Up = 0.3f, KnockTime = 0.18f, RaiseTime = 0.08f;
+        private const float Ahead = 0.34f, HandHeight = 0.4f, KnockTime = 0.18f;
 
         private PlayerController player;
         private SpriteRenderer sr;
-        private float knock, raised;
+        private float knock;
 
         public static PlayerShieldView Create(PlayerController player)
         {
@@ -54,15 +54,16 @@ namespace TFC.Game
         {
             knock -= Time.deltaTime;
             bool up = player.Abilities.Blocking && !player.IsDead;
-            raised = up ? Mathf.Min(1f, raised + Time.deltaTime / RaiseTime) : 0f;
             sr.enabled = up;
             if (!up) return;
             sr.sprite = Look;
             var dir = player.AimDir;
-            float ahead = Ahead * raised - (knock > 0f ? 0.2f * knock / KnockTime : 0f);
-            transform.localPosition = new Vector3(dir.x * ahead, Up + dir.y * ahead * 0.7f, 0f);
-            // při pohledu nahoru je štít za tělem, z boku je užší
-            sr.sortingOrder = player.Renderer.sortingOrder + (dir.y > 0.5f ? -1 : 2);
+            float ahead = Ahead - (knock > 0f ? 0.1f * knock / KnockTime : 0f);
+            // Bod na těle následuje i houpání při chůzi a posun při úderu.
+            Vector3 body = player.Renderer.transform.position;
+            float side = player.Facing.x < -0.1f ? -1f : 1f;
+            transform.position = body + new Vector3(side * 0.15f + dir.x * ahead, HandHeight + dir.y * 0.16f, 0f);
+            sr.sortingOrder = player.Renderer.sortingOrder + 2;
             transform.localScale = new Vector3(World.SpriteScale * (1f - 0.35f * Mathf.Abs(dir.x)), World.SpriteScale, 1f);
             sr.color = knock > 0f ? new Color(1f, 0.95f, 0.6f) : Color.white;
         }

@@ -155,6 +155,19 @@ namespace TFC.Game
             return built;
         }
 
+        public static BuiltFloor BuildSealedRoom(RoomSet set, RoomTemplate template, Vector2Int offset, Transform parent)
+        {
+            var built = NewFloor(parent);
+            var footprint = new HashSet<Vector2Int>();
+            var inst = Object.Instantiate(template, new Vector3(offset.x, offset.y, 0), Quaternion.identity, built.Root);
+            foreach (var dir in Dirs)
+                inst.floor.SetTile(Cell3(inst.DoorCell(dir)), set.tiles[RoomTiles.EdgeTile(dir)]);
+            built.Rooms[0] = new RoomInstance(0, null, inst, offset);
+            RegisterRoomCells(built, footprint, inst, offset, null, null);
+            BuildCorridorsAndWalls(built, set, footprint, new Dictionary<Vector2Int, bool>());
+            return built;
+        }
+
         private static BuiltFloor NewFloor(Transform parent)
         {
             var root = new GameObject("Floor").transform;

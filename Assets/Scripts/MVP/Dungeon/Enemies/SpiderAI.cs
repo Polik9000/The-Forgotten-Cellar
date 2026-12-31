@@ -7,6 +7,7 @@ namespace TFC.Game
     public class SpiderAI : EnemyBrain
     {
         private KiteBehavior kite;
+        public override bool HandlesLostSight => true;
         private bool spitting;
 
         protected override void OnInit()
