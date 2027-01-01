@@ -123,7 +123,7 @@ namespace TFC.Game
                 SpawnEnemies(run);
                 if (!Escaping)
                 {
-                    SpawnChests(run);
+                    SpawnChests(run, saved);
                     SpawnTraps(run);
                     SpawnDiary(run);
                 }
@@ -177,6 +177,7 @@ namespace TFC.Game
         private int layoutRules;
         private bool foundChestKey;
         private EnemyController keyBearer;
+        private static Sprite keyRing;
         public enum FloorMood { Ordinary, Sleeping, Trapped, DarkTorches }
         public FloorMood Mood { get; private set; }
 
@@ -381,7 +382,7 @@ namespace TFC.Game
             BossBar = BossHealthBar.Create(config, Cam, e);
         }
 
-        private void SpawnChests(RunState run)
+        private void SpawnChests(RunState run, FloorProgress saved)
         {
             var rng = new System.Random(run.CurrentFloorSeed + 2);
             // kotvy ChestSpawn v nestartovních místnostech, každá nejvýš jednou
@@ -407,15 +408,34 @@ namespace TFC.Game
             if (layoutRules > 0 && !foundChestKey)
             {
                 var location = LockedChest.transform.position;
-                keyBearer = Enemies.Where(e => e != null && e.Definition.Behavior != EnemyBehavior.Mimic)
+                keyBearer = Enemies.Where(e => e != null && e.Definition.Behavior != EnemyBehavior.Mimic && e.CanBeHit
+                        && e.Definition.Behavior != EnemyBehavior.Lurker && e.Definition.Behavior != EnemyBehavior.Burrower
+                        // Na starším uloženém patře už mohl nový kandidát padnout.
+                        && (saved == null || System.Array.Exists(saved.enemies, x => x.index == e.SpawnIndex && x.id == e.Definition.Id)))
                     .OrderBy(e => (e.transform.position - location).sqrMagnitude).ThenBy(e => e.SpawnIndex).FirstOrDefault();
                 if (keyBearer != null)
                 {
                     keyBearer.MaxHealthBonus(1.15f);
                     keyBearer.Died += RecoverChestKey;
-                    var mark = World.MakeSprite("ChestKey", config.traps.chestKeySprite, keyBearer.transform.position + Vector3.up * 1.7f,
-                        1610, keyBearer.transform, false);
-                    World.Glow(mark.GetComponent<SpriteRenderer>());
+                    // Nenápadný kroužek na zemi, bez záře a bez odkrytí schovaných tvorů.
+                    if (keyRing == null) keyRing = PixelSprite.Draw(new[]
+                    {
+                        "....WWWWWWW....",
+                        "..WW.......WW..",
+                        ".W...........W.",
+                        "W.............W",
+                        ".W...........W.",
+                        "..WW.......WW..",
+                        "....WWWWWWW...."
+                    });
+                    var ring = World.MakeSprite("KeyRing", keyRing, keyBearer.Position, 80, keyBearer.transform, false);
+                    var sr = ring.GetComponent<SpriteRenderer>();
+                    sr.color = new Color(0.94f, 0.72f, 0.32f, 0.56f);
+                    float diameter = Mathf.Max(0.85f, keyBearer.Radius * 2.5f);
+                    var scale = keyBearer.transform.lossyScale;
+                    ring.transform.localScale = new Vector3(diameter / (sr.sprite.bounds.size.x * scale.x),
+                        0.42f * diameter / (sr.sprite.bounds.size.y * scale.y), 1f);
+                    keyBearer.Died += _ => { if (ring != null) Destroy(ring); };
                 }
             }
             var open = LockedChest.onUse;
@@ -424,7 +444,7 @@ namespace TFC.Game
             chestOrder[chestOrder.Count - 1] = (locked, items => { Destroy(padlock); reopen(items); });
             bool CanOpen() => foundChestKey || GameSession.Knows(AbilityId.Lockpick);
             LockedChest.prompt = () => CanOpen() ? openPrompt()
-                : keyBearer != null ? Loc.T("Locked. A nearby enemy carries the key.") : Loc.T("Locked. The fence teaches lockpicking.");
+                : keyBearer != null ? Loc.T("Locked. Look for an enemy with a gold ring at its feet.") : Loc.T("Locked. The fence teaches lockpicking.");
             LockedChest.onUse = () =>
             {
                 if (!CanOpen()) return;

@@ -454,13 +454,23 @@ namespace TFC.Game
             bool hit = false;
             Vector2 next = ThroughWalls ? start + delta : (Roam ?? area).Move(start, delta, ProbeRadius, edge, out hit);
             var blocker = CrowdBlocker(start, next);
+            // Začni obcházet dřív, než se krysa zaklíní mezi dvěma sousedy.
+            bool flanking = yields && Definition.Behavior == EnemyBehavior.Pack && !InReach && CanFollow
+                && HasClearLine && !PlayerInCorridor && Vector2.Dot(delta.normalized, DirToPlayer) > 0.9f;
+            if (flanking && blocker == null)
+                blocker = CrowdBlocker(start, start + delta.normalized * Mathf.Min(Radius, Dist - Radius));
             if (blocker != null)
             {
                 // První v chodbě pokračuje, další přibrzdí na kontaktu a počkají, až se uvolní místo.
                 Vector2 direction = delta.normalized;
-                Vector2 side = new Vector2(direction.y, -direction.x);
-                if (yields && TryCrowdStep(start, (direction * 0.2f + side) * step, out var around)) next = around;
-                else if (yields && TryCrowdStep(start, (direction * 0.2f - side) * step, out around)) next = around;
+                // Krok kolmo na směr chůze mohl stále mířit dovnitř sousedova kruhu.
+                // Tečna ke skutečné překážce nechá zadní řadu obejít přední.
+                Vector2 normal = (start - (Vector2)blocker.transform.position).normalized;
+                Vector2 side = new Vector2(normal.y, -normal.x);
+                if (Vector2.Dot(side, direction) < 0f) side = -side;
+                if (flanking && TryFlank(start, direction, side, step, out var around)) next = around;
+                else if (yields && TryCrowdStep(start, side * step, out around)) next = around;
+                else if (yields && TryCrowdStep(start, -side * step, out around)) next = around;
                 else if (yields && ShouldYield(blocker, direction) && TryCrowdStep(start, -direction * step, out around))
                 {
                     giveWay = -direction;
@@ -481,6 +491,24 @@ namespace TFC.Game
             }
             transform.position = next;
             return hit;
+        }
+
+        // Za dvěma krysami už obě tečny vedou do souseda. Obejdi celou řadu
+        // stejnou stranou i v dalších snímcích, dokud se přímá cesta neuvolní.
+        private float flankUntil, flankSign;
+        private bool TryFlank(Vector2 start, Vector2 forward, Vector2 side, float step, out Vector2 next)
+        {
+            Vector2 left = new Vector2(-forward.y, forward.x);
+            if (Time.time >= flankUntil || Vector2.Dot(side, forward) > 0.55f) flankSign = Vector2.Dot(left, side) < 0 ? -1 : 1;
+            flankUntil = Time.time + 0.35f;
+            for (int i = 1; i <= 8; i++)
+            {
+                float angle = i * (Mathf.PI / 9f);
+                Vector2 dir = forward * Mathf.Cos(angle) + left * (flankSign * Mathf.Sin(angle));
+                if (CrowdBlocker(start, start + dir * Radius) == null && TryCrowdStep(start, dir * step, out next)) return true;
+            }
+            next = start;
+            return false;
         }
 
         private Vector2 lastIntent, giveWay;
@@ -587,7 +615,8 @@ namespace TFC.Game
                 if (AtHome) PatrolStep(dt);
                 else ReturnHome(dt);
             }
-            else if (!sees && !InReach && !committed && brain.Patrols && !brain.HandlesLostSight)
+            else if (!sees && !InReach && !committed && brain.Patrols
+                && (!brain.HandlesLostSight || Dist > Definition.ChaseRange))
             {
                 // ví o něm, ale nevidí ho nebo je daleko: jde za ním (mozky by v tu chvíli jen stály)
                 var dir = PathDir;
@@ -672,7 +701,9 @@ namespace TFC.Game
         {
             if (CanFollow && Dist > Definition.ChaseRange) return;
             // u hráče se zastaví a rozejde se, až když se hráč vzdálí; jinak by se smečka při uhýbání chvěla
-            settled = Dist <= Radius * 1.1f + (settled ? 0.25f : 0f) && HasClearLine;
+            // Smečka musí nechat místo po obvodu i dalším krysám.
+            float stop = Definition.Behavior == EnemyBehavior.Pack ? Radius + Definition.AttackRange + 0.2f : Radius * 1.1f;
+            settled = Dist <= stop + (settled ? 0.25f : 0f) && InReach;
             if (!settled && !IsBiting) Approach(dt, speed);
             ContactAttack();
         }

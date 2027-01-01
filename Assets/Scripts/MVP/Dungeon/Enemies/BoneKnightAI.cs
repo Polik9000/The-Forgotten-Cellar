@@ -157,6 +157,7 @@ namespace TFC.Game
             transform.localScale = fullScale * BonesScale;
             Body.Renderer.color = Color.white;
             if (urn != null) { urn.Sealed = false; urn.Glowing = true; }
+            LogPhase("collapsed");
             GameEvents.RaiseBossCollapsed();
             GameSession.Say(Loc.T("The Bone Knight falls apart, but his urn glows. Break it!"));
             return true;
@@ -169,12 +170,14 @@ namespace TFC.Game
             Body.Renderer.sprite = Body.Definition.Sprite;
             Body.Heal(Body.Definition.ReviveHpFraction);
             if (urn != null) urn.Glowing = false;
+            LogPhase("revived");
             GameEvents.RaiseBossReassembled();
             GameSession.Say(Loc.T("The Bone Knight pulls himself together!"));
         }
 
         private void OnUrnBroken()
         {
+            LogPhase("urn_broken");
             GameEvents.RaiseUrnBroken();
             if (revival.BreakUrn()) Body.Kill();
         }

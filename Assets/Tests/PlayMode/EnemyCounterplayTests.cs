@@ -387,16 +387,33 @@ namespace TFC.Tests.PlayMode
             Object.Destroy(toad.gameObject);
             for (int i = 0; i < 40; i++) yield return null;
 
-            var soldier = Spawn(EnemyBehavior.Shielded, EmptyRoom(), 6.8f, 4.5f, 1);
+            // Dosah meče hráče, ale ještě před nápřahem vojáka.
+            var soldier = Spawn(EnemyBehavior.Shielded, EmptyRoom(), 7.16f, 4.5f, 1);
             yield return null;
+            Assert.IsFalse(((SoldierAI)soldier.Brain).IsSwinging);
             float hp = GameSession.PlayerHp;
             input.Attack();
             yield return null; yield return null;
+            Assert.Greater(player.CooldownShare, 0f, "hráč musí opravdu udeřit");
             Assert.IsFalse(soldier.IsChilled, "rána na štít nemá působit runami");
             Assert.AreEqual(hp, GameSession.PlayerHp, 1e-3f, "zásah do štítu nemá léčit");
         }
 
-        /// <summary>Čtyři krysy u stojícího hráče se nesmí slít do jednoho bodu.</summary>
+        [UnityTest]
+        public IEnumerator SoldierDuringWindup_TakesRunesAndLosesHisSwing()
+        {
+            SpawnPlayer(5.5f, 4.5f);
+            HoldBlade(new Rune(RuneKind.Ice));
+            var soldier = Spawn(EnemyBehavior.Shielded, EmptyRoom(), 6.8f, 4.5f, 1);
+            var ai = (SoldierAI)soldier.Brain;
+            for (int i = 0; i < 30 && !ai.IsSwinging; i++) yield return null;
+            Assert.IsTrue(ai.IsSwinging);
+            input.Attack();
+            yield return null; yield return null;
+            Assert.IsTrue(soldier.IsChilled);
+            Assert.IsFalse(ai.IsSwinging);
+        }
+
         [UnityTest]
         public IEnumerator Enemy_ChasesWhatItSees_AndWandersAwayFromTheDoorWhenHeLeaves()
         {
@@ -438,7 +455,7 @@ namespace TFC.Tests.PlayMode
             float closest = float.MaxValue;
             for (int i = 0; i < pack.Length; i++)
             {
-                Assert.Less(pack[i].Dist, 1.1f, "krysa " + i + " není u hráče");
+                Assert.Less(pack[i].Dist, 1.1f, "krysa " + i + " není u hráče, pozice " + string.Join(", ", pack.Select(e => ((Vector2)e.transform.position - Origin).ToString())));
                 for (int j = i + 1; j < pack.Length; j++) closest = Mathf.Min(closest, Vector2.Distance(pack[i].transform.position, pack[j].transform.position));
             }
             Assert.Greater(closest, 0.5f, "krysy stojí v jednom bodě");

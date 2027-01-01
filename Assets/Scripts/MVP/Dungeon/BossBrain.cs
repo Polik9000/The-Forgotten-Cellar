@@ -46,6 +46,13 @@ namespace TFC.Game
             Fight(dt);
         }
 
+        protected void LogPhase(string phase)
+        {
+            if (PlaytestLogger.Installed)
+                PlaytestLogger.Detail("boss_phase", "boss=" + Body.Definition.Id + " phase=" + phase
+                    + " hp=" + PlaytestJournal.Num(Body.Hp) + " fight_s=" + PlaytestJournal.Num(fightTime));
+        }
+
         protected abstract void Fight(float dt);
 
         /// <summary>Boss padl: zmizí všechno, co v aréně nechal.</summary>

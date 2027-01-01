@@ -51,7 +51,8 @@ namespace TFC.Game
 
         private void Update()
         {
-            if (Time.deltaTime <= 0f || !dungeon.Built || Player == null || Player.IsDead) return;
+            // Při přechodu domů může stará scéna dostat ještě jeden snímek.
+            if (Time.deltaTime <= 0f || !dungeon.Built || Player == null || Player.IsDead || GameSession.State?.Run == null) return;
             Tick(Time.deltaTime);
             if (Time.time < warnUntil) sr.color = Color.Lerp(Color.white, new Color(1f, 0.2f, 0.15f), 0.5f + 0.5f * Mathf.Sin(Time.time * 20f));
         }

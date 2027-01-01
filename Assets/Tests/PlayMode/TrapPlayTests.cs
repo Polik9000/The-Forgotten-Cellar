@@ -17,7 +17,7 @@ namespace TFC.Tests.PlayMode
         [TearDown]
         public void TearDown() { Time.captureFramerate = 0; GameSession.NextRunSeed = 0; }
 
-        private IEnumerator Enter(int seed)
+        private IEnumerator Enter(int seed, bool keepEnemies = false)
         {
             Time.captureFramerate = 60;
             var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
@@ -29,6 +29,7 @@ namespace TFC.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
             dungeon = Object.FindAnyObjectByType<DungeonBootstrap>();
             while (!dungeon.Built) yield return null;
+            if (keepEnemies) yield break;
             foreach (var e in dungeon.Enemies.ToList()) if (e != null) Object.Destroy(e.gameObject);
             yield return null;
         }
@@ -77,7 +78,28 @@ namespace TFC.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator LockedChest_OpensOnlyWithLockpick()
+        public IEnumerator LockedChest_GroundRingDisappearsAndKeyUnlocksChest()
+        {
+            int seed = 1;
+            do yield return Enter(seed++, true); while (dungeon.LockedChest == null && seed < 12);
+            Assert.IsNotNull(dungeon.LockedChest);
+            var mark = GameObject.Find("KeyRing");
+            Assert.IsNotNull(mark);
+            Assert.IsNull(GameObject.Find("ChestKey"));
+            var enemy = mark.GetComponentInParent<EnemyController>();
+            Assert.IsTrue(enemy.CanBeHit);
+            Assert.Less(Vector2.Distance(mark.transform.position, enemy.Position), 0.1f);
+            Assert.IsFalse(dungeon.Chests.Contains(dungeon.LockedChest));
+            enemy.TakeDamage(enemy.MaxHp * 10, enemy.Position);
+            yield return null;
+            Assert.IsTrue(mark == null);
+            Assert.IsTrue(dungeon.Chests.Contains(dungeon.LockedChest));
+            dungeon.LockedChest.onUse();
+            Assert.IsNotNull(dungeon.LockedChest.openContents());
+        }
+
+        [UnityTest]
+        public IEnumerator LockedChest_OpensWithLockpickWithoutFindingKey()
         {
             int seed = 1;
             do yield return Enter(seed++); while (dungeon.LockedChest == null && seed < 12);

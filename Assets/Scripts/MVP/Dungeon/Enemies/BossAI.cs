@@ -76,6 +76,7 @@ namespace TFC.Game
             if (!Enraged && Body.Hp <= Body.MaxHp * 0.5f)
             {
                 Enraged = true;
+                LogPhase("enraged");
                 leap.Hurry(def.LeapRestRage);
                 GameSession.Say(Loc.T("The Mother of Spiders is furious!"));
             }

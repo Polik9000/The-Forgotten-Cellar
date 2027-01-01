@@ -38,6 +38,36 @@ namespace TFC.Tests
         }
 
         [Test]
+        public void SupportsAlwaysHaveAFighter_OnDescentAndEscape()
+        {
+            foreach (int floor in new[] { 1, 2, 3, 5, 6, 7, 9, 10, 11 })
+            {
+                var cfg = Load("Floor" + floor);
+                foreach (bool escape in new[] { false, true })
+                {
+                    var spec = escape ? cfg.ToEscapeSpec(floor, cfg.MinEnemies, cfg.MaxEnemies) : cfg.ToSpec();
+                    var pool = spec.Pool.ToDictionary(o => o.Id);
+                    foreach (var def in cfg.EnemyPool)
+                        if (def.Behavior is EnemyBehavior.Curser or EnemyBehavior.Reviver or EnemyBehavior.Puller or EnemyBehavior.Ranged)
+                            Assert.IsNotNull(pool[def.Id].Companions, def.Id);
+                    for (int seed = 0; seed < 100; seed++)
+                    {
+                        var layout = FloorGenerator.Generate(seed, startWithLoop: !escape);
+                        var plan = EnemySpawnPlanner.Plan(layout, spec, new Random(seed));
+                        if (escape) plan = EnemySpawnPlanner.GuardTheWay(plan, layout, spec.Pool);
+                        foreach (var entry in plan)
+                        {
+                            var needs = pool[entry.EnemyId].Companions;
+                            if (needs == null) continue;
+                            Assert.IsTrue(plan.Any(other => other.RoomId == entry.RoomId && needs.Contains(other.EnemyId)
+                                && pool[other.EnemyId].Companions == null), $"{floor}, {seed}, {entry.EnemyId}");
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void Floor1_OnlyRatsAndBats()
         {
             var plans = PlanMany(Load("Floor1"), 1000, out var layouts);

@@ -70,7 +70,8 @@ namespace TFC.Tests.PlayMode
                 Assert.IsTrue(dg.Enemies.All(e => e.Floor == 6 && e.Hunts && e.Definition.Behavior != EnemyBehavior.Mimic));
                 Assert.AreSame(dg.Layout.StairsDown, dg.Layout.At(World.GridOf(dg.WayUp.transform.position)), "východ je v nejvzdálenější místnosti");
                 Assert.IsTrue(dg.Floor.IsPassable(dg.WayUp.transform.position));
-                if (step == 1) Assert.AreEqual(Loc.T("The Dark Lord does not want to let you go."), GameSession.LastSpeech);
+                Assert.AreEqual(step == 1 ? Loc.T("Dark lord: The dead remember your footsteps.")
+                    : Loc.T("Dark lord: Go, then. I know where you will come back."), GameSession.LastSpeech);
 
                 // mimo startovní místnost po chvilce milosti o hráči vědí všichni
                 dg.Player.Place(dg.WayUp.transform.position);

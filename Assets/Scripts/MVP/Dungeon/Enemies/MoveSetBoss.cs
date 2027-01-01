@@ -73,6 +73,7 @@ namespace TFC.Game
             if (!Summoned && !SecondPhase && Body.Hp <= Body.MaxHp * SecondPhaseAt)
             {
                 SecondPhase = true;
+                LogPhase("second");
                 GameSession.Speak(SecondPhaseText);
             }
             Always(dt);
