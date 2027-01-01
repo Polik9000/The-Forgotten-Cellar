@@ -115,6 +115,12 @@ namespace TFC.Game
         {
             var s = gameObject.AddComponent<AudioSource>();
             s.playOnAwake = false;
+#if UNITY_EDITOR
+            // Při tichém testování necháme zvuky doběhnout. Pauza posluchače
+            // by časem zaplnila všechny zvukové kanály a posuvník mění hlasitost.
+            if (Application.isBatchMode && System.Environment.GetEnvironmentVariable("TFC_SILENT") == "1")
+                s.mute = true;
+#endif
             s.loop = loop;
             s.spatialBlend = 0f; // 2D zvuk
             return s;

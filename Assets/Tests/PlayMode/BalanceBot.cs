@@ -154,6 +154,19 @@ namespace TFC.Tests.PlayMode
             return parts.Count == 0 ? "-" : string.Join(",", parts);
         }
 
+        // Po smrti běží odložený návrat do vesnice. Nesmí zničit objekty
+        // následujícího testu, který si vytváří vlastní místnost v aktivní scéně.
+        [UnityTearDown]
+        public IEnumerator UnloadBotScene()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.name != SceneNames.Dungeon && scene.name != SceneNames.Village) yield break;
+            SceneManager.SetActiveScene(SceneManager.CreateScene("AfterBot"));
+            yield return SceneManager.UnloadSceneAsync(scene);
+            // Prázdná testovací scéna potřebuje i posluchač zvuku.
+            World.EnsureCamera(5f);
+        }
+
         [TearDown]
         public void TearDown()
         {

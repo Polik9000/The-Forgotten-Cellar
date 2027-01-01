@@ -166,6 +166,12 @@ namespace TFC.Tests.PlayMode
                 yield return Click("-");
                 yield return Click("-");
                 Assert.AreEqual(0.4f, AudioListener.volume, 1e-3f);
+                if (Application.isBatchMode && System.Environment.GetEnvironmentVariable("TFC_SILENT") == "1")
+                {
+                    var sources = TFC.Game.AudioManager.Instance.GetComponents<AudioSource>();
+                    Assert.IsNotEmpty(sources);
+                    Assert.IsTrue(sources.All(source => source.mute), "Změna hlasitosti nesmí zapnout zvuk automatických testů.");
+                }
             }
             finally
             {
