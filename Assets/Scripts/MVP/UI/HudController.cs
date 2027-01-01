@@ -80,6 +80,7 @@ namespace TFC.Game
             slowIcon = UiKit.Image("Slow", status, tl, new Vector2(262, -8), new Vector2(18, 18), Color.white, art.statusSlow);
             curseIcon = UiKit.Image("Curse", status, tl, new Vector2(284, -8), new Vector2(18, 18), Color.white, art.curse);
             statusHint = UiKit.Text("StatusHint", status, f, "", 13, Color.white, tl, new Vector2(240, -30), new Vector2(230, 34));
+            UiKit.FitParagraph(statusHint, 10);
             BindStatusHint(poisonIcon);
             BindStatusHint(slowIcon);
             BindStatusHint(curseIcon);
@@ -102,14 +103,16 @@ namespace TFC.Game
             BuildHotbar(f, art);
             BuildAbilitySlots(f, art);
             promptBack = UiKit.Image("PromptBack", canvas.transform, bc, new Vector2(0, 98 + Lift), Vector2.zero, TextBack, null, bc);
-            promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100 + Lift), new Vector2(520, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
+            promptText = UiKit.Text("Prompt", canvas.transform, f, "", 16, Color.white, bc, new Vector2(0, 100 + Lift), new Vector2(470, 48), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
             // hláška nahoře uprostřed, aby ji nepřekrýval panel inventáře, truhly ani studny
             speechBack = UiKit.Image("SpeechBack", canvas.transform, new Vector2(0.5f, 0), new Vector2(0, 128 + Lift), new Vector2(560, 54), new Color(0, 0, 0, 0.75f), null, new Vector2(0.5f, 0));
             speechText = UiKit.Text("Speech", speechBack.transform, f, "", 14, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(530, 46), TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f));
-            speechText.enableWordWrapping = true;
+            UiKit.FitParagraph(speechText, 11);
             speechBack.gameObject.SetActive(false);
             messageBack = UiKit.Image("MessageBack", canvas.transform, new Vector2(0.5f, 1), new Vector2(0, -10), Vector2.zero, TextBack, null, new Vector2(0.5f, 1));
-            messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(720, 22), TextAlignmentOptions.Center, new Vector2(0.5f, 1));
+            messageText = UiKit.Text("Message", canvas.transform, f, "", 16, new Color(1f, 0.9f, 0.4f), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(456, 56), TextAlignmentOptions.Center, new Vector2(0.5f, 1));
+            UiKit.FitParagraph(messageText, 12);
+            UiKit.FitParagraph(promptText, 12);
             deathText = UiKit.Text("Death", canvas.transform, f, "", 56, new Color(0.9f, 0.1f, 0.1f), new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(700, 80), TextAlignmentOptions.Center).Localize("YOU DIED");
             deathText.gameObject.SetActive(false);
             BuildInventoryPanel(f);
@@ -128,7 +131,11 @@ namespace TFC.Game
         {
             bool any = !string.IsNullOrEmpty(text.text);
             if (back.enabled != any) back.enabled = any;
-            if (any) back.rectTransform.sizeDelta = new Vector2(text.preferredWidth + 20f, 26f);
+            if (any)
+            {
+                float width = Mathf.Min(text.rectTransform.rect.width, text.preferredWidth);
+                back.rectTransform.sizeDelta = new Vector2(width + 20, text.rectTransform.rect.height + 4);
+            }
         }
 
         /// <summary>Panel skillů je vidět i mimo inventář. Ve vesnici zakrýval cedule a lidi, tam zůstane schovaný.</summary>
@@ -210,6 +217,7 @@ namespace TFC.Game
             for (int i = 0; i < hotbarCooldown.Length; i++)
             {
                 hotbarCooldown[i].localScale = new Vector3(1f, inv.SelectedHotbar == i + 1 ? left : 0f, 1f);
+                if (hotbarIcons[i].sprite == null) continue;
                 hotbarIcons[i].color = inv.SelectedHotbar == i + 1 && player.Abilities.HitLinked
                     ? new Color(1f, 0.86f, 0.45f) : Color.white;
             }
@@ -258,6 +266,8 @@ namespace TFC.Game
                 icon = PixelUi.Icon(frame, 145, y, CellInterior, CellInterior);
                 name = PixelUi.Label(frame, f, 162, y, 26, CellInterior, 10, TextAlignmentOptions.Left);
                 details = PixelUi.Label(frame, f, 147, y + 18, 41, 40, 10, TextAlignmentOptions.TopLeft);
+                UiKit.FitParagraph(name, 8);
+                UiKit.FitParagraph(details, 8);
             }
 
             /// <summary>Ukáže předmět a text pod ním; bez předmětu jen text.</summary>

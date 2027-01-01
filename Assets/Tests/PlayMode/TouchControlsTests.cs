@@ -108,6 +108,168 @@ namespace TFC.Tests.PlayMode
             Assert.GreaterOrEqual(tested, 10, "tlačítek je málo");
         }
 
+        [UnityTest]
+        public IEnumerator InspectFromTheRow_PausesAndIdentifiesADistantEnemyAndPillar()
+        {
+            GameSession.NextRunSeed = 373493849;
+            GameSession.StartRun();
+            GameSession.NextRunSeed = 0;
+            yield return SceneManager.LoadSceneAsync(SceneNames.Dungeon);
+            var d = Object.FindAnyObjectByType<DungeonBootstrap>();
+            for (int i = 0; i < 100 && !d.Built; i++) yield return null;
+            yield return null;
+            yield return Tap("Top4");
+            Assert.IsTrue(d.Inspector.IsOpen);
+            Assert.AreEqual(0, Time.timeScale);
+            var enemy = d.Enemies.Find(e => e.CanBeHit && e.Definition.Behavior != EnemyBehavior.Mimic);
+            Assert.IsNotNull(enemy);
+            StringAssert.Contains(enemy.Definition.DisplayName, d.Inspector.Describe(enemy.Renderer.bounds.center));
+            bool pillar = false;
+            foreach (var room in d.Floor.Rooms.Values)
+            {
+                var obstacles = room.Template.obstacles;
+                if (obstacles == null) continue;
+                foreach (var cell in obstacles.cellBounds.allPositionsWithin)
+                {
+                    if (!obstacles.HasTile(cell)) continue;
+                    var at = room.Origin + new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+                    if (d.Inspector.Describe(at) == Loc.T("Stone pillar. It blocks movement and arrows. Take cover behind it.")) pillar = true;
+                }
+            }
+            Assert.IsTrue(pillar);
+            yield return Tap("Close");
+            Assert.IsFalse(d.Inspector.IsOpen);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [UnityTest]
+        public IEnumerator PotionLeavesAnEmptyTransparentCellEvenAfterACooldownUpdate()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+            var v = Object.FindAnyObjectByType<VillageBootstrap>();
+            for (int i = 0; i < 100 && !v.Built; i++) yield return null;
+            var inv = GameSession.State.Inventory;
+            var slot = SlotRef.Hotbar(3);
+            inv.Remove(slot);
+            Assert.IsTrue(inv.TryPlace(slot, v.Config.catalog.Find("healing_potion")));
+            GameSession.PlayerHp -= 2f;
+            yield return Tap("Slot4");
+            yield return Tap("Attack");
+            Assert.IsNull(inv.Get(slot));
+            var images = (UnityEngine.UI.Image[])typeof(HudController).GetField("hotbarIcons",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(v.Hud);
+            Assert.IsNull(images[3].sprite);
+            Assert.AreEqual(0, images[3].color.a);
+        }
+
+        [UnityTest]
+        public IEnumerator PracticeInstructions_FitWithoutEllipsis()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+            var v = Object.FindAnyObjectByType<VillageBootstrap>();
+            for (int i = 0; i < 100 && !v.Built; i++) yield return null;
+            var lesson = v.Practice;
+            lesson.Begin();
+            yield return null;
+            var label = GameObject.Find("PracticeHint").GetComponent<TMPro.TextMeshProUGUI>();
+            var hint = typeof(YardPractice).GetMethod("Hint",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var previous = Loc.Language;
+            try
+            {
+                foreach (var language in new[] { Language.Czech, Language.English })
+                foreach (bool touch in new[] { true, false })
+                {
+                    UiInput.Setup(touch);
+                    Loc.Set(language);
+                    foreach (var step in System.Enum.GetValues(hint.GetParameters()[0].ParameterType))
+                    {
+                        label.text = (string)hint.Invoke(lesson, new object[] { step });
+                        Assert.IsNotEmpty(label.text, step.ToString());
+                        label.ForceMeshUpdate();
+                        Assert.IsFalse(label.isTextTruncated || label.isTextOverflowing, label.text);
+                        Assert.LessOrEqual(label.renderedHeight, label.rectTransform.rect.height + 1f, label.text);
+                        Assert.LessOrEqual(label.renderedWidth, label.rectTransform.rect.width + 1f, label.text);
+                    }
+                }
+            }
+            finally
+            {
+                UiInput.Setup(true);
+                Loc.Set(previous);
+                lesson.Finish();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PracticeRequiresFreshActionsAndShowsTheMap([Values("thief", "knight", "archer", "mage")] string character)
+        {
+            var cfg = GameSession.Config;
+            GameSession.NewGame(cfg, cfg.CharacterFor(character));
+            GameSession.State.IntroSeen = true;
+            Assert.AreEqual(character, GameSession.Character.Id);
+            yield return SceneManager.LoadSceneAsync(SceneNames.Village);
+            var v = Object.FindAnyObjectByType<VillageBootstrap>();
+            for (int i = 0; i < 100 && !v.Built; i++) yield return null;
+            var lesson = v.Practice;
+            lesson.Begin();
+            yield return null;
+            v.Player.Place(new Vector2(3, 2.5f));
+            yield return null;
+            yield return null;
+            Assert.AreEqual(YardPractice.Control.Weapon, lesson.Highlight);
+            yield return null;
+            var cue = GameObject.Find("PracticeCue").GetComponent<UnityEngine.UI.Image>();
+            Assert.AreEqual(0, cue.sprite.texture.GetPixelBilinear(0.5f, 0.5f).a, "Zvýraznění musí nechat zbraň viditelnou.");
+            yield return Tap("Slot4");
+            Assert.AreEqual(YardPractice.Control.Weapon, lesson.Highlight);
+            yield return Tap("Slot" + lesson.WeaponSlot);
+            Assert.IsTrue(lesson.CanBeHit);
+            var finger = Finger(Vector2.zero);
+            Pad("Ability0").OnPointerDown(finger);
+            yield return null;
+            yield return Tap("Attack");
+            // Šíp a kouzlo musí před změnou pokynu doletět k panákovi.
+            for (float end = Time.time + 1.5f; Time.time < end && lesson.CanBeHit;) yield return null;
+            Assert.AreEqual(YardPractice.Control.First, lesson.Highlight, "Držení z minulého kroku nesmí splnit další úkol.");
+            Pad("Ability0").OnPointerUp(finger);
+            yield return Tap("Ability0");
+            Assert.AreEqual(YardPractice.Control.Stick, lesson.Highlight);
+            yield return new WaitForSeconds(1.6f);
+            Assert.AreEqual(YardPractice.Control.Stick, lesson.Highlight, "Samotný úskok ze schopnosti nestačí.");
+            var stick = Pad("StickArea");
+            finger = Finger(new Vector2(100, 100));
+            stick.OnPointerDown(finger);
+            finger.position = new Vector2(100, 300);
+            stick.OnDrag(finger);
+            yield return new WaitForSeconds(0.42f);
+            stick.OnPointerUp(finger);
+            for (float end = Time.time + 2f; Time.time < end && lesson.Highlight != YardPractice.Control.Use;) yield return null;
+            Assert.AreEqual(YardPractice.Control.Use, lesson.Highlight);
+            // Po vytvoření chleba ho v dalším Update vybere hráč a následně se ukáže ruka.
+            for (int i = 0; i < 3 && !Pad("Use").gameObject.activeInHierarchy; i++) yield return null;
+            yield return Tap("Use");
+            Assert.IsNotNull(lesson.MealInHand);
+            yield return Tap("Attack");
+            Assert.AreEqual(GameSession.Hunger.Max, GameSession.Hunger.Value);
+            Assert.AreEqual(YardPractice.Control.Inventory, lesson.Highlight);
+            yield return Tap("Top0");
+            yield return Tap("Close");
+            yield return Tap("Top2");
+            yield return Tap("Close");
+            yield return Tap("Top3");
+            Assert.AreEqual(YardPractice.Control.Map, lesson.Highlight);
+            yield return Tap("Top3");
+            Assert.AreEqual(YardPractice.Control.Inspect, lesson.Highlight);
+            yield return Tap("Top4");
+            Assert.AreEqual(0f, Time.timeScale);
+            yield return Tap("Close");
+            Assert.AreEqual(YardPractice.Control.Inspect, lesson.Highlight);
+            lesson.Finish();
+            Assert.IsFalse(lesson.Active);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
         /// <summary>Dva prsty: jeden drží joystick, druhý útočí.</summary>
         [UnityTest]
         public IEnumerator TwoFingers_WalkAndAttackTogether()

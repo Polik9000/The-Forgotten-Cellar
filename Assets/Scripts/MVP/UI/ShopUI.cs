@@ -116,7 +116,7 @@ namespace TFC.Game
                 case TradeResult.InventoryFull: return Loc.T("Your backpack is full.");
                 case TradeResult.NotSellable: return Loc.T("Martin does not buy that.");
                 case TradeResult.AlreadyOwned: return Loc.T("Already owned");
-                default: return r.ToString();
+                default: return Loc.T("This trade is unavailable.");
             }
         }
 
@@ -183,8 +183,11 @@ namespace TFC.Game
             var picture = PixelUi.IconIn(slot.rectTransform);
             PixelUi.SetIcon(picture, icon);
             if (owned) { picture.color = UiKit.DisabledIcon; slot.color = UiKit.Disabled; }
-            UiKit.Text("Name", list, config.font, name, 14, owned ? Muted : Color.white, tl, new Vector2(54, y - 7), new Vector2(194, 18));
-            UiKit.Text("Effect", list, config.font, effect, 11, Muted, tl, new Vector2(54, y - 25), new Vector2(210, 14));
+            float width = list == sellList ? 184 : 195;
+            UiKit.FitParagraph(UiKit.Text("Name", list, config.font, name, 14, owned ? Muted : Color.white, tl,
+                new Vector2(54, y - 1), new Vector2(width, 17)), 10);
+            UiKit.FitParagraph(UiKit.Text("Effect", list, config.font, effect, 11, Muted, tl,
+                new Vector2(54, y - 19), new Vector2(width, 26)), 9);
             Button(list, y, 0, owned ? 120 : 100, action, color, onClick ?? (() => { }));
             y -= RowHeight;
         }

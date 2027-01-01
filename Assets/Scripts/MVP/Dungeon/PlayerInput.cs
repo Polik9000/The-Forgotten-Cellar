@@ -7,7 +7,7 @@ namespace TFC.Game
     {
         public Vector2 move;
         /// <summary>Použít, co hráč drží v ruce: zbraní udeřit, jídlo sníst, lektvar vypít.</summary>
-        public bool attack;
+        public bool attack, attackPressed;
         /// <summary>Kam hráč míří (místo ve světě). Bez míření (hasAim = false) se střílí na nejbližšího nepřítele.</summary>
         public Vector2 aimPoint;
         public bool hasAim;
@@ -36,7 +36,7 @@ namespace TFC.Game
         {
             var c = new PlayerCommands();
             c.move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-            c.attack = Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
+            c.attack = c.attackPressed = Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
             if (cam == null) cam = Camera.main;
             if (cam != null) { c.aimPoint = cam.ScreenToWorldPoint(Input.mousePosition); c.hasAim = true; }
             c.ability = Input.GetMouseButtonDown(1);
@@ -66,7 +66,7 @@ namespace TFC.Game
         public bool HoldAbility;
         private PlayerCommands pending;
 
-        public void Attack() { pending.attack = true; }
+        public void Attack() { pending.attack = pending.attackPressed = true; }
         public void Ability() { pending.ability = true; }
         public void Spell() { pending.spell = true; }
         public void Interact() { pending.interact = true; }

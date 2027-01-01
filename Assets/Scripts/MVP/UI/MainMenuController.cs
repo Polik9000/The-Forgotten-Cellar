@@ -123,7 +123,7 @@ namespace TFC.Game
         /// <summary>Postava je vybraná: teprve teď začne nová hra (a přepíše se uložená), pak intro (A9).</summary>
         private void StartNewGame(PlayerDefinition character, TuningChoice tuning)
         {
-            GameSession.NewGame(config, character, tuning, offerPractice: true);
+            GameSession.NewGame(config, character, tuning, offerPractice: !GameSession.HasSave);
             SceneManager.LoadScene(MenuFlow.SceneAfterNewGame);
         }
 

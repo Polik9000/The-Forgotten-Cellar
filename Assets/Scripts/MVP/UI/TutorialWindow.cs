@@ -47,7 +47,7 @@ namespace TFC.Game
             Picture(GameSession.Icon(config.catalog.Find("cap_of_stealth")), RuleX, 64, 15, 15);
             Rule(64, 15, Loc.Key("Wear the gear you find,\nor sell it to Martin."));
             Shrunk(art.dungeonWell, RuleX, 86, 15);
-            Rule(86, 15, Loc.Key("A well sends one item\nhome per run."));
+            Rule(86, 15, Loc.Key("Send gear home by well\nto lift its curse."));
             Picture(art.ring, RuleX, 114, 15, 15);
             Rule(108, 27, Loc.Key("If you die, the cellar keeps\nwhat you found there.\nCoins, village gear and skills stay."));
 
@@ -69,8 +69,8 @@ namespace TFC.Game
             Use(100, "healing_potion", Loc.Key("drink"));
             Keys(93, 11, "F");
             Say(93, Loc.Key("Chest, well, stairs, Martin"));
-            Keys(108, 11, "E", "K", "M");
-            Say(108, Loc.Key("Inventory, abilities, hold M for map"));
+            Keys(108, 11, "E", "K", "M", "I");
+            Say(108, Loc.Key("Bag, abilities, hold for map, inspect"));
             Picture(art.mouseRight, KeyX, 122, 11, 13);
             Key(KeyX + 14, 123, 11, "Q");
             Say(123, Loc.Key("Abilities. Change them in K"));
@@ -92,7 +92,8 @@ namespace TFC.Game
             Picture(art.chestClosed, KeyX, 108, 13, 13);
             Picture(art.touchAbilities, KeyX + 16, 108, 13, 13);
             Picture(art.touchMap, KeyX + 32, 108, 13, 13);
-            Say(109, Loc.Key("Inventory, abilities, map"));
+            Picture(TouchControls.LensIcon, KeyX + 48, 108, 13, 13);
+            Say(109, Loc.Key("Bag, abilities, map, inspect"));
             Wide(124, Loc.Key("Smaller buttons on the right: abilities"));
             Picture(art.touchClose, KeyX, 138, 13, 13);
             Picture(art.touchPause, KeyX + 16, 138, 13, 13);

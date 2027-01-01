@@ -155,6 +155,8 @@ namespace TFC.Game
                     ? Loc.F("{0} weighs {1}, the well lifts only {2}. Repair it in the village.", GameSession.Name(item), HudText.Num(item.Weight), HudText.Num(GameSession.Village.WellCapacity(GameSession.State)))
                     : Loc.F(UiInput.Touch ? Loc.Key("Send {0} up? Tap it again to confirm.") : Loc.Key("Send {0} up? Click it again to confirm.  Esc: cancel"), GameSession.Name(item))
                 : Hint();
+            if (item != null && item.Weight <= GameSession.Village.WellCapacity(GameSession.State) && Village.CanDisenchant(item))
+                title.text += "\n" + Loc.T("The well lifts the curse. You will keep this gear even if you die.");
         }
     }
 }

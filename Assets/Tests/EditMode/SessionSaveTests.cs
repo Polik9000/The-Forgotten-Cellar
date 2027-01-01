@@ -24,6 +24,7 @@ namespace TFC.Tests
         [TearDown]
         public void TearDown()
         {
+            GameSession.RestoreSaveAfterPractice();
             GameSession.Saves = null;
             GameSession.FloorSnapshot = null;
             if (File.Exists(path)) File.Delete(path);
@@ -33,6 +34,26 @@ namespace TFC.Tests
         }
 
         private static string[] Ids(GameState s) => s.Inventory.AllItems().Select(i => i.Id).OrderBy(x => x).ToArray();
+
+        [Test]
+        public void PracticeFromMenu_DoesNotLeaveADummyToSaveOnQuit()
+        {
+            GameSession.NewGame(config);
+            GameSession.FinishIntro();
+            var before = File.ReadAllText(path);
+            GameSession.BeginPracticePreview(config);
+            GameSession.AutoSave.Save(GameSession.State, SaveReason.Quit);
+            GameSession.Speak("Practice");
+            GameSession.Say("Practice");
+            GameSession.RestoreSaveAfterPractice();
+
+            Assert.IsNull(GameSession.State);
+            Assert.AreEqual(before, File.ReadAllText(path));
+            Assert.IsTrue(GameSession.Continue(config));
+            Assert.IsTrue(GameSession.State.IntroSeen);
+            Assert.IsEmpty(GameSession.LastSpeech);
+            Assert.IsEmpty(GameSession.LastMessage);
+        }
 
         [Test]
         public void Continue_WithoutSave_StartsANewGameWithTheStartingKit()

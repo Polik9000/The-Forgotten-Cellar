@@ -12,7 +12,7 @@ namespace TFC.Game
     /// </summary>
     public static class UiInput
     {
-        private static int backFrame = -1, abilitiesFrame = -1, mapFrame = -1;
+        private static int backFrame = -1, abilitiesFrame = -1, mapFrame = -1, inspectFrame = -1;
 
         /// <summary>Hraje se dotykem? Testy a editor si to můžou vynutit.</summary>
         public static bool Touch => forced || Application.isMobilePlatform;
@@ -32,6 +32,9 @@ namespace TFC.Game
         public static void PressBack() => backFrame = Time.frameCount + 1;
         public static void PressAbilities() => abilitiesFrame = Time.frameCount + 1;
         public static void PressMap() => mapFrame = Time.frameCount + 1;
+
+        public static void PressInspect() => inspectFrame = Time.frameCount + 1;
+        public static bool Inspect => Input.GetKeyDown(KeyCode.I) || Time.frameCount == inspectFrame;
 
         public static bool Back => Input.GetKeyDown(KeyCode.Escape) || Time.frameCount == backFrame;
         public static bool Abilities => Input.GetKeyDown(KeyCode.K) || Time.frameCount == abilitiesFrame;
@@ -57,7 +60,22 @@ namespace TFC.Game
         private static readonly Color Glass = new Color(0.08f, 0.07f, 0.06f, 0.55f), Rim = new Color(1f, 0.95f, 0.8f, 0.55f), Inside = new Color(0.1f, 0.09f, 0.08f, 0.8f);
         /// <summary>Zapnutý blok: zlatý plný okraj a prosvětlený vnitřek.</summary>
         private static readonly Color OnRim = new Color(1f, 0.82f, 0.25f, 1f), OnInside = new Color(0.45f, 0.33f, 0.08f, 0.9f);
-        private static Sprite disc;
+        private static Sprite disc, lens, cueRing;
+        public static Sprite LensIcon
+        {
+            get
+            {
+                if (lens == null) lens = PixelSprite.Draw(new[]
+                {
+                    "..WWWW.....", ".WBBBBW....", "WBBWWBBW...", "WBWBBBBW...", "WBBBBBBW...",
+                    "WBBBBBBW...", ".WBBBBWW...", "..WWWW.GG..", ".......GGG.", "........GGG", ".........GG"
+                });
+                return lens;
+            }
+        }
+
+        private Image cue;
+        private readonly RectTransform[] slots = new RectTransform[Inventory.HotbarSize];
 
         private GameConfig config;
         private PlayerController player;
@@ -71,8 +89,8 @@ namespace TFC.Game
         private readonly AbilityToggle[] toggles = new AbilityToggle[AbilityBook.SlotCount];
         private Image attackIcon;
         private GameObject use;
-        /// <summary>Horní řada: batoh, pauza, schopnosti, mapa. Mapa je poslední, bez ní v řadě nezůstane mezera.</summary>
-        private readonly RectTransform[] top = new RectTransform[4];
+        /// <summary>Horní řada zprava: batoh, pauza, schopnosti, mapa a lupa.</summary>
+        private readonly RectTransform[] top = new RectTransform[5];
         private const float TopSize = 54f, TopPitch = 62f, UnderMap = -168f, UnderTexts = -104f;
         private PlayerCommands pending;
 
@@ -122,11 +140,18 @@ namespace TFC.Game
             Top(root, tr, 1, config.art.touchPause, UiInput.PressBack);
             Top(root, tr, 2, config.art.touchAbilities, UiInput.PressAbilities);
             Top(root, tr, 3, config.art.touchMap, UiInput.PressMap);
+            Top(root, tr, 4, LensIcon, UiInput.PressInspect);
+            cue = Disc("PracticeCue", root, bl, Vector2.zero, 70, OnRim);
+            if (cueRing == null) cueRing = MakeDisc(hollow: true);
+            cue.sprite = cueRing;
+            cue.transform.SetAsFirstSibling();
+            cue.gameObject.SetActive(false);
 
             for (int i = 0; i < Inventory.HotbarSize; i++)
             {
                 int n = i + 1;
                 var slot = UiKit.Image("Slot" + n, hotbar, new Vector2(0, 0.5f), new Vector2(slotPitch * (i + 0.5f), 0), new Vector2(slotPitch, hotbar.sizeDelta.y + 10f), Color.clear, null, mid);
+                slots[i] = slot.rectTransform;
                 slot.gameObject.AddComponent<TouchPad>().Pressed = () => pending.hotbar = n;
             }
 
@@ -160,13 +185,17 @@ namespace TFC.Game
             return back.gameObject.AddComponent<TouchPad>();
         }
 
-        private static Sprite MakeDisc()
+        private static Sprite MakeDisc(bool hollow = false)
         {
             const int n = 64;
             var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
-                    tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(n / 2f - new Vector2(x - (n - 1) / 2f, y - (n - 1) / 2f).magnitude)));
+                {
+                    float depth = n / 2f - new Vector2(x - (n - 1) / 2f, y - (n - 1) / 2f).magnitude;
+                    float alpha = hollow ? Mathf.Min(depth, 4f - depth) : depth;
+                    tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(alpha)));
+                }
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
         }
@@ -177,10 +206,11 @@ namespace TFC.Game
             var c = pending;
             pending = default;
             c.move = StickValue();
+            c.attackPressed = attack.TakePress();
             var held = GameSession.State.Inventory.SelectedHotbarItem;
             bool eats = held != null && (held.Type == ItemType.Food || held.Type == ItemType.Consumable);
             // držené tlačítko útočí dál, ale jídlo se nesní celé najednou
-            c.attack = attack.TakePress() || (attack.IsHeld && !eats);
+            c.attack = c.attackPressed || (attack.IsHeld && !eats);
             TakeAbility(0, out c.ability, out c.abilityHeld);
             TakeAbility(1, out c.spell, out c.spellHeld);
             return c;
@@ -210,15 +240,19 @@ namespace TFC.Game
             if (player.IsDead) foreach (var toggle in toggles) toggle.Reset();
             if (!playing) return;
 
-            bool map = MiniMap.Current != null || (YardPractice.Current != null && YardPractice.Current.Active);
-            if (top[3].gameObject.activeSelf != map) top[3].gameObject.SetActive(map);
-            foreach (var button in top) button.anchoredPosition = new Vector2(button.anchoredPosition.x, map ? UnderMap : UnderTexts);
+            var lesson = YardPractice.Current;
+            bool training = lesson != null && lesson.Active;
+            bool map = MiniMap.Current != null || training;
+            top[3].gameObject.SetActive(map);
+            top[4].gameObject.SetActive(GameSession.State.IsOnRun || training);
+            for (int i = 0; i < top.Length; i++)
+                top[i].anchoredPosition = new Vector2(-40 - (i == 4 && !map ? 3 : i) * TopPitch, map ? UnderMap : UnderTexts);
             var home = new Vector2(110, 110);
             stickBase.anchoredPosition = stick.IsHeld ? stick.Start : home;
             stickKnob.anchoredPosition = stick.IsHeld ? Vector2.ClampMagnitude(stick.Offset, StickRadius) : Vector2.zero;
 
             var held = GameSession.State.Inventory.SelectedHotbarItem;
-            Show(attackIcon, held != null ? GameSession.Icon(held) : config.art.skillMelee);
+            Show(attackIcon, training && lesson.MealInHand != null ? lesson.MealInHand : held != null ? GameSession.Icon(held) : config.art.skillMelee);
             for (int i = 0; i < abilities.Length; i++)
             {
                 var id = GameSession.State.Abilities.Slot(i);
@@ -227,7 +261,7 @@ namespace TFC.Game
                 bool on = toggles[i].Update(id, false);
                 abilityRims[i].color = on ? OnRim : Rim;
                 abilityFills[i].color = on ? OnInside : Inside;
-                bool practice = i == 1 && YardPractice.Current != null && YardPractice.Current.PracticesSecondSlot;
+                bool practice = training && (i == 1 ? lesson.PracticesSecondSlot : lesson.Highlight == YardPractice.Control.First);
                 abilities[i].gameObject.SetActive(id.HasValue || practice);
                 if (!id.HasValue)
                 {
@@ -241,6 +275,55 @@ namespace TFC.Game
             }
             var near = player.NearestInteractable;
             use.SetActive(near != null && near.prompt != null && !string.IsNullOrEmpty(near.prompt()));
+            RectTransform target = null;
+            if (training)
+            {
+                var control = lesson.Highlight;
+                target = control switch
+                {
+                    YardPractice.Control.Stick => stickBase,
+                    YardPractice.Control.Weapon => slots[lesson.WeaponSlot - 1],
+                    YardPractice.Control.Attack => (RectTransform)attack.transform,
+                    YardPractice.Control.First => (RectTransform)abilities[0].transform,
+                    YardPractice.Control.Second => (RectTransform)abilities[1].transform,
+                    YardPractice.Control.Use => (RectTransform)use.transform,
+                    YardPractice.Control.Inventory => top[0],
+                    YardPractice.Control.Skills => top[2],
+                    YardPractice.Control.Map => top[3],
+                    YardPractice.Control.Inspect => top[4],
+                    _ => null
+                };
+            }
+            cue.gameObject.SetActive(target != null && target.gameObject.activeInHierarchy);
+            if (target != null)
+            {
+                cue.rectTransform.position = target.TransformPoint(target.rect.center);
+                cue.rectTransform.sizeDelta = Vector2.one * (target.rect.width + 12 + 4 * Mathf.Sin(Time.unscaledTime * 5));
+            }
+        }
+    }
+
+    /// <summary>Malé obrázky pro ovládání a cvičení. Tečka je průhledná.</summary>
+    internal static class PixelSprite
+    {
+        public static Sprite Draw(string[] rows, float pivotY = 0.5f)
+        {
+            int w = rows[0].Length, h = rows.Length;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    tex.SetPixel(x, h - y - 1, rows[y][x] switch
+                    {
+                        'W' => new Color32(255, 242, 195, 255),
+                        'B' => new Color32(110, 178, 191, 255),
+                        'G' => new Color32(237, 176, 75, 255),
+                        'R' => new Color32(193, 57, 34, 255),
+                        'D' => new Color32(55, 32, 29, 255),
+                        'L' => new Color32(148, 88, 42, 255),
+                        _ => new Color32(0, 0, 0, 0)
+                    });
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, pivotY), 100, 0, SpriteMeshType.FullRect);
         }
     }
 

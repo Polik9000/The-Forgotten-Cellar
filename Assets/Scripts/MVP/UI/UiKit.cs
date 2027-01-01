@@ -63,6 +63,15 @@ namespace TFC.Game
             return t;
         }
 
+        public static void FitParagraph(TMP_Text text, float minimum)
+        {
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = minimum;
+            text.enableAutoSizing = true;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
         /// <summary>Barvy řádku, se kterým už nejde nic dělat (věc, kterou hráč má).</summary>
         public static readonly Color Disabled = new Color(0.22f, 0.2f, 0.19f), DisabledIcon = new Color(0.45f, 0.45f, 0.45f);
 
@@ -221,8 +230,9 @@ namespace TFC.Game
             var frame = Frame(name, parent, cfg.art.chestFrame, new Vector2(0.5f, 0.5f), Vector2.zero);
             Fill(frame, 16, 33, 81, 2, new Color(0.1f, 0.1f, 0.1f));
             var top = new Vector2(0.5f, 1);
-            UiKit.Image("TitleBack", frame, top, new Vector2(0, 4), new Vector2(460, 20), new Color(0, 0, 0, 0.75f), null, new Vector2(0.5f, 0));
-            title = UiKit.Text("Title", frame, cfg.font, "", 12, Color.white, top, new Vector2(0, 6), new Vector2(460, 16), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
+            UiKit.Image("TitleBack", frame, top, new Vector2(0, 4), new Vector2(540, 46), new Color(0, 0, 0, 0.75f), null, new Vector2(0.5f, 0));
+            title = UiKit.Text("Title", frame, cfg.font, "", 12, Color.white, top, new Vector2(0, 6), new Vector2(520, 42), TextAlignmentOptions.Center, new Vector2(0.5f, 0));
+            UiKit.FitParagraph(title, 10);
             return frame;
         }
 

@@ -140,7 +140,11 @@ namespace TFC.Game
             if (!Built) return;
             if (fade.color.a > 0f) fade.color = new Color(0, 0, 0, Mathf.MoveTowards(fade.color.a, 0f, Time.unscaledDeltaTime / FadeSeconds));
             float y = Player.transform.position.y;
-            if (Area == VillageArea.Yard && y > YardExitY) GoToVillage();
+            if (Area == VillageArea.Yard && y > YardExitY)
+            {
+                if (Practice != null && Practice.Active) Player.Place(RoadFromVillage);
+                else GoToVillage();
+            }
             else if (Area == VillageArea.Village && y < VillageExitY) GoToYard();
             for (int i = 0; i < furnitureArt.Length; i++)
                 furnitureArt[i].sprite = GameSession.Village.Effect(GameSession.State, (Repair)i) > 0 ? config.art.homeRepaired[i] : config.art.homeBroken[i];

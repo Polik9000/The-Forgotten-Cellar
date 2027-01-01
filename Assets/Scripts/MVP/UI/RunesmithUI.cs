@@ -128,7 +128,9 @@ namespace TFC.Game
                 case RuneResult.InventoryFull: return Loc.T("Your backpack is full.");
                 case RuneResult.DoesNotFit: return Loc.T("This rune does not belong there.");
                 case RuneResult.NoFreeSlot: return Loc.T("There is no free slot for a rune.");
-                default: return r.ToString();
+                case RuneResult.NotEnoughRunes: return Loc.T("You need three matching runes.");
+                case RuneResult.AlreadyStrongest: return Loc.T("This rune is already at its highest level.");
+                default: return Loc.T("Select a piece of equipment first.");
             }
         }
 
@@ -197,7 +199,7 @@ namespace TFC.Game
             {
                 var first = slots[0];
                 Row(runeList, y, 430, config.catalog.Find(rune).Icon, HudText.RuneName(rune) + (slots.Count > 1 ? " x" + slots.Count : ""), HudText.RuneDescription(rune, GameSession.RuneRules));
-                if (target != null && rune.Fits(target)) Button(runeList, y, 0, 95, Loc.F("Insert {0}", GameSession.Runesmith.InsertPrice(rune)), Accent, () => Insert(first));
+                if (target != null && target.Runes.Count < target.RuneSlots && rune.Fits(target)) Button(runeList, y, 0, 95, Loc.F("Insert {0}", GameSession.Runesmith.InsertPrice(rune)), Accent, () => Insert(first));
                 if (slots.Count >= 3 && rune.Tier < Rune.MaxTier) Button(runeList, y, 95 + UiKit.Gap, 95, Loc.T("Merge 3"), Calm, () => Merge(rune));
                 y -= RowHeight;
             }
@@ -236,8 +238,12 @@ namespace TFC.Game
             var tl = new Vector2(0, 1);
             var slot = UiKit.Image("Slot", list, tl, new Vector2(0, y), new Vector2(45, 45), PixelUi.Paper);
             PixelUi.SetIcon(PixelUi.IconIn(slot.rectTransform), icon);
-            UiKit.Text("Name", list, config.font, name, 13, nameColor ?? Color.white, tl, new Vector2(54, y - 7), new Vector2(width - 150, 18));
-            UiKit.Text("Info", list, config.font, info, 11, Muted, tl, new Vector2(54, y - 26), new Vector2(width - 150, 14));
+            // Vpravo se mohou vedle sebe objevit dvě akce.
+            float available = list == itemList ? width - 150 : width - 272;
+            UiKit.FitParagraph(UiKit.Text("Name", list, config.font, name, 13, nameColor ?? Color.white, tl,
+                new Vector2(54, y - 1), new Vector2(available, 17)), 9);
+            UiKit.FitParagraph(UiKit.Text("Info", list, config.font, info, 11, Muted, tl,
+                new Vector2(54, y - 18), new Vector2(available, 28)), 9);
         }
 
         /// <param name="fromRight">Odstup tlačítka od pravého kraje seznamu.</param>

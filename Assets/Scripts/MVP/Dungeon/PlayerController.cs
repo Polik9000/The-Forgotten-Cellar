@@ -171,7 +171,7 @@ namespace TFC.Game
 
         /// <summary>Kdo hráči naposledy ubral HP (Id nepřítele, "hunger", "poison"); příčina smrti pro playtest log.</summary>
         public string LastDamageSource { get; private set; } = "unknown";
-        public event System.Action<PlayerCommands> CommandsRead;
+        public System.Func<PlayerCommands, PlayerCommands> PracticeInput { get; set; }
 
         /// <summary>Zásah od nepřítele. Vrací true, když hráč poškození skutečně utržil (ne při nesmrtelnosti po zásahu).</summary>
         /// <param name="from">Odkud rána přišla: kryt zastaví jen rány zepředu.</param>
@@ -263,7 +263,7 @@ namespace TFC.Game
             if (stun.IsActive) cmd = new PlayerCommands { toggleInventory = cmd.toggleInventory, hotbar = cmd.hotbar, hotbarStep = cmd.hotbarStep };
 
             NearestInteractable = Interactable.Nearest(transform.position);
-            CommandsRead?.Invoke(cmd);
+            if (PracticeInput != null) cmd = PracticeInput(cmd);
 
             Vector2 mv = Vector2.ClampMagnitude(cmd.move, 1f);
             MoveDir = mv.sqrMagnitude > 0.01f ? mv.normalized : Vector2.zero;

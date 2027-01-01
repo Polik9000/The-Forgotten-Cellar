@@ -92,6 +92,8 @@ namespace TFC.Game
         public static void RestoreSaveAfterPractice()
         {
             if (!PracticePreview) return;
+            // V menu se při ukončení hry ukládá State. Cvičná postava nesmí přepsat skutečnou výpravu.
+            State = null;
             PracticePreview = false;
             Saves = savedBeforePractice;
             savedBeforePractice = null;
@@ -252,6 +254,8 @@ namespace TFC.Game
         private static void SetState(GameConfig config, GameState state)
         {
             chestsWithoutFood = 0;
+            LastMessage = LastSpeech = "";
+            LastMessageTime = LastSpeechTime = -100f;
             Config = config;
             State = state;
             if (state.Values == null) state.Values = config.difficulty.Rules(state.Difficulty, state.Variant);

@@ -97,7 +97,7 @@ namespace TFC.Tests.EditMode
             var story = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset").story;
             names.AddRange(story.diaries.SelectMany(d => new[] { d.title, d.text }).Concat(story.talks.SelectMany(t => t.lines).Select(l => l.text)).Concat(story.ending));
             foreach (var guid in AssetDatabase.FindAssets("t:SummonDefinition")) names.Add(Text(guid, "line"));
-            names.AddRange(new[] { ItemType.Weapon, ItemType.Gear, ItemType.Food, ItemType.Consumable }.Select(t => t.ToString()));
+            names.AddRange(System.Enum.GetValues(typeof(ItemType)).Cast<ItemType>().Select(t => t.ToString()));
             names.AddRange(new[] { GearSlot.Head, GearSlot.Body, GearSlot.Legs }.Select(t => t.ToString()));
             names.AddRange(new[] { ItemOrigin.Village, ItemOrigin.Dungeon }.Select(t => t.ToString()));
             names.AddRange(SkillSet.All.Select(s => s.ToString()));
