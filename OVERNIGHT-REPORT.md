@@ -1,71 +1,71 @@
-# OVERNIGHT-REPORT (noc 2026-12-21)
+# OVERNIGHT-REPORT: vyvážení, mobil a příprava vydání, 24. 12. 2026
 
-Větev `claude/overnight-unity-wiring` (z `main`, ffc636b). Draft PR, nemergovat.
-Úkol: napojit hotovou logiku z `TFC.Core` do Unity vrstvy, položky TODO 13, 10, 8, 12, 14 (v tomto pořadí).
-Boj s novými nepřáteli ani bosse jsem nezačal.
-Předchozí report (běh na `feature/mvp-cellar`) je v historii gitu, commit ffc636b.
+Větev `overnight/2026-12-24` (z `feature/plna-hra`), jen lokální commity. Nic se nepushlo, nemergnulo ani nikde nezveřejnilo. Zpráva z minulé noci je v historii gitu.
 
-## Nejdůležitější: tenhle běh neviděl Unity
-V cloudovém kontejneru Unity není a žádný tvůj počítač nebyl připojený. **Oficiální příkaz z CLAUDE.md jsem nespustil.**
-Místo něj jsem postavil offline kontrolu `tools/offline-check/` (.NET 8, NUnit, stuby Unity API, popis v jejím README):
-- **type-check:** přeloží celé `Assets/Scripts/MVP/**`, `Assets/Editor/**`, `Assets/Tests/EditMode/**` a `Battle/Player.cs` proti stubům. Chybu typu `error CS` najde (ověřeno vloženou chybou), ale stuby nejsou skutečné Unity. Co Unity udělá za běhu (scény, serializace, UI layout), tím neověří.
-- **Core testy:** spustí EditMode testy, které nepotřebují Unity.
+**Výsledek**
+- **Vyvážení je hotové:** na Medium dohraje hru každá třída a stát u bosse nestačí. Měřil to bot, ne člověk.
+- **Mobil:** APK je hotové (65 MB, `Builds/Android/TheForgottenCellar.apk`), jen na šířku, a běží v emulátoru. Dřívější verze běží na Tobiasově telefonu.
+- **Koncept:** žádná celá část A1–A9 nechybí, pár menších věcí jsem doplnil. Na GitHubu nejsou žádná issues.
+- **Vydání:** workflow, balíček pro Microsoft Store, texty, obrázky a trailer jsou připravené. Začni v `release/README.md`.
+- **Steam se platí** (100 USD za hru), takže pro něj nic připravené není. itch.io a Microsoft Store jsou zdarma.
 
-Výsledek po každém commitu: **0 chyb překladu, Core testy 39 → 73/73 zelených.**
-5 nových testů běží jen v Unity, takže je mám jen přeložené: `SessionSaveTests` (4) a `DeathFlowTests` (1).
-**První krok pro tebe:** spustit příkaz z CLAUDE.md a ověřit 0× `error CS` a `failed="0"`.
-
-## Metrika (odškrtnuté body TODO)
-| Položka | Před | Po | Co zbývá |
-|---|---|---|---|
-| 13 Ukládání | 2/4 | 3/4 | bod „Menu v `Uvodni_Obrazovka`“: kód hotový, do scény ho dostane krok v editoru (níže) |
-| 10 Smrt | 1/2 | 2/2 | ruční test |
-| 8 Hlad | 3/5 | 5/5 | ruční test |
-| 12 Skilly | 4/5 | 5/5 | ruční test |
-| 14 Intro | 0/3 | 2/3 | bod „Scéna `Intro`“: kód a text hotové, do scény ho dostane krok v editoru |
-
-Celkem +7 bodů. Každá položka metriku zlepšila, takže stop pravidlo se nespustilo. Žádná položka nepotřebovala víc než 1 pokus, proto v `BLOCKED.md` není žádná zablokovaná položka, jen rozhodnutí k potvrzení.
-
-## Co je hotové (commity)
-| Commit | Co |
+## 1. Změněné soubory
+| Oblast | Kde |
 |---|---|
-| 1fce209 | Offline kontrola bez Unity (`tools/offline-check/`, spuštění `bash tools/offline-check/run.sh`). |
-| 1f99fd3 | **13:** `AutoSave` (Core) ukládá jen po úspěšné akci: nákup, prodej, vyzvednutí ze studny, návrat, smrt. Během výpravy (sestup, další patro, poslání studnou, odchod ze hry) uloží snímek, který se po načtení vyhodnotí jako smrt. `GameSession.NewGame/Continue/HasSave`, `MenuFlow`, `MainMenuController` (převezme tlačítko Play jako New Game, nad ním přidá Continue, jen když existuje save). |
-| 1c37d82 | **10:** `PlayerDeath`: pravidla A3, uložení a hláška o prstenu, po 2,5 s reálného času scéna Village. Používá ho nový hráč (`DungeonBootstrap`) i starý `Player.cs`. Ten už nedělá `Time.timeScale = 0` ani nezobrazuje DeadPanel (hlídá to test nad zdrojáky). |
-| ca879db | **8:** HUD hladu má pruh i číslo „Hunger 73/100“ a na nule bliká červeně. Jídlo se jí klávesou F z vybraného slotu hotbaru (`FoodRules.TryEat`). Syrové maso padá z nepřátel se šancí z `EnemyDefinition.MeatDropChance`. Otrava masa tiká v kobce. Jed a zpomalení se po návratu i smrti zruší. |
-| df80dcd | **12:** XP za zabití (`AwardKill`, XP × 1,2^(patro − 1)) a za zásah, který hráč dostane (`AwardHit`). Panel skillů v HUD: ikona, „Melee Lv 3“, pruh, „XP 4.0/12.1“. Hláška „Melee is now level 2!“. |
-| 6d95dd5 | **14:** `IntroSequence` (Core, 4 stránky podle A9) a `IntroController`: klik nebo klávesa = další stránka, Skip/Esc, na konci uloží „intro viděno“ a načte Village. New Game → Intro → Village, Continue → Village. |
-| 1d1cbcd | Časy přechodů (pauza po smrti, potvrzení New Game, minimum stránky intra) přesunuty do `GameConfig` podle pravidla „čísla do SO assetů“. |
+| Dotykové ovládání | `Assets/Scripts/MVP/UI/TouchControls.cs`, `Core/KeyHints.cs`, ikony `Assets/Textury/UI/Touch_*.png` |
+| Buildy | `Assets/Editor/BuildTools.cs` (APK, OpenGL ES místo Vulkanu, se kterým hra v emulátoru padala, verze z příkazové řádky, chyba buildu vrátí kód 1) |
+| Vyvážení | `Assets/Data/Enemies`, `Floors`, `TrapConfig.asset`, `Assets/Editor/ContentTools.cs` |
+| Doplnění podle konceptu | skill Obrana přidává obranu, netopýři chodí po víc kusech, Zlodějské oko ukáže mimika na mapě, opravený text deníku |
+| Bot a nahrávání | `Assets/Tests/PlayMode/BalanceBot*.cs` (nový `BalanceBot.Promo.cs`) |
+| Vydání | `.github/workflows/release.yml`, `release/` |
+| Dokumentace | `README.md` (přepsaný), `docs/balance-bot-2026-12-24.md`, `docs/playtest.md`, `docs/art-brief.md`, `BLOCKED.md`, `TODO.md` |
 
-Každý nový soubor je commitnutý i s `.meta`. Scény, prefaby ani `.asset` soubory jsem ručně neupravoval. Nový kód nehledá objekty podle `gameObject.name` (bootstrap se pozná podle komponenty, tlačítko Play podle akce `SwitchScene`).
+**Mimo repozitář:** v Unity přibyl modul Android (po tvém potvrzení). V emulátoru zůstala nainstalovaná hra.
 
-## Co musíš udělat v editoru (jednou, asi 2 minuty)
-1. Otevři projekt a počkej na import.
-2. Spusť menu **TFC/Art/Build scenes**. Nástroj (`Assets/Editor/ArtTools.cs`) teď navíc:
-   - do `Assets/Scenes/Intro.unity` přidá objekt `Intro` s `IntroController` a vyplní mu `config`,
-   - do `Assets/Scenes/Uvodni_Obrazovka.unity` přidá objekt `MainMenu` s `MainMenuController` a vyplní `config` a `playButton` (tlačítko, které jako jediné volá `SwitchScene`),
-   - obě scény uloží.
-3. Když v konzoli uvidíš `[ArtTools] V Uvodni_Obrazovka nenalezeno právě jedno tlačítko se SwitchScene`, přetáhni ručně `Play(button)` do pole `Play Button` na objektu `MainMenu` a scénu ulož.
-4. Volitelně: pokud Continue nesedí nad New Game, uprav `Continue Offset` na `MainMenu` (výchozí 80). Nové časy najdeš v `Assets/Data/GameConfig.asset` (`Death To Village Seconds` 2,5, `New Game Confirm Seconds` 3, `Intro Min Seconds Per Page` 0,3). Do assetu je Unity zapíše při dalším uložení.
-5. Spusť EditMode testy příkazem z CLAUDE.md. Pak můžeš odškrtnout body „Menu v `Uvodni_Obrazovka`“ (13) a „Scéna `Intro`“ (14).
+Tvoje vlastní změny v `ProjectSettings.asset` a `The-Forgotten-Cellar.slnx` jsem necommitoval. `CLAUDE.md` pořád tvrdí, že README je zastaralé; nesahal jsem na to, tu větu můžeš smazat.
 
-## Co čeká na ruční test v Play módu (začni z `Uvodni_Obrazovka`)
-1. **Ukládání (13):** New Game → projdi intro → ve vesnici kup chléb → vypni hru → zapni → Continue. Mince, chléb a skilly jsou stejné a intro se neukáže.
-2. **Menu (13):** bez save (smaž `save.json` v `Application.persistentDataPath`) není Continue vidět. Se save první klik na New Game ukáže „Overwrite save?“ a teprve druhý klik do 3 s začne novou hru.
-3. **Smrt (10):** vezmi v kobce výbavu, měj 10 mincí a umři. Uvidíš „YOU DIED“ a hlášku o prstenu a po 2,5 s jsi ve vesnici s 10 mincemi, bez výbavy z kobky, se startovní dýkou. Hra nezamrzne. Pokud ještě používáš starou scénu `Hra`, umři i tam: přenese tě do vesnice a DeadPanel se neukáže.
-4. **Hlad (8):** v kobce číslo „Hunger“ klesá. Až bude pod 60, vyber chléb na hotbaru (1–4) a stiskni F: číslo stoupne o 40. Ve vesnici (plný hlad) se nejí a chléb zůstane. Občas padne syrové maso z nepřítele, po snězení někdy otráví.
-5. **Skilly (12):** po jedné výpravě bez grindu je Boj na blízko na levelu 3–4 (zapsat do playtest logu). Pruh XP Boje na blízko roste po zabití, pruh Obrany po zásahu.
-6. **Intro (14):** New Game → 4 stránky → vesnice. Skip (i Esc) přeskočí celé intro. Continue jde rovnou do vesnice.
+## 2. Jak bylo ověřeno
+| Kontrola | Výsledek |
+|---|---|
+| EditMode (`-runTests -testPlatform EditMode`) | 630 / 630 |
+| PlayMode, všechny třídy `*Tests` | 80 / 80 |
+| `GameLoopSmokeTest` | 4 / 4 |
+| Kampaně bota na Medium | 13 ze 13 dohráno (zloděj, rytíř, mág 3 ze 3, lukostřelec 4 ze 4) |
+| Kampaně na Easy / Hard | 8 z 8 / 0 ze 7, bot tam došel na patro 12–13 |
+| Stání u bosse | 0 výher ze 100, s uhýbáním 100 ze 100 |
+| Windows build | prošel, `TheForgottenCellar.exe` má stejný otisk jako dřív |
+| Balíček MSIX | zabalil se lokálně se zkušebními údaji, do Store se neposílal |
+| Trailer | 58 s, 1920×1080, zvuk v každé vteřině; `Builds/Promo/trailer.mp4` (není v gitu) |
+| Android | emulátor Pixel 7, Android 16: menu, výběr postavy, intro, dvorek, vesnice, barák, inventář, sestup do sklepa, útok, kouzlo, pauza a návrat z pozadí fungují, žádná chyba v logu, 289 MB paměti. **Nezkoušel jsem** souboj s nepřítelem, truhlu ani plynulost |
 
-## Rozhodnutí, která jsem udělal sám (k potvrzení, detail v BLOCKED.md)
-- S plným hladem se nejí a lektvar se nepije při plném HP (předmět zůstane, místo toho hláška).
-- Jed a zpomalení se po návratu do vesnice i po smrti zruší.
-- Kdo odejde ze hry dřív, než intro dočte nebo přeskočí, uvidí ho po Continue znovu.
-- New Game se při existujícím save potvrzuje druhým kliknutím (bez dialogu).
-- Hra se uloží i při zavření okna (během výpravy to znamená smrt při dalším načtení, podle A3).
-- Text intra je v kódu (`IntroSequence.DefaultPages`) jako ostatní herní texty, ne v assetu. Je jen v ASCII kvůli pixelovému fontu.
-- Nový level Obrany přidá +1 Max HP a hned i +1 aktuální HP.
-- Layout UI (pozice, šířky pruhů, `continueOffset`) zůstal v kódu a na komponentě stejně jako zbytek HUD. Do `GameConfig` šla jen čísla, která ovlivňují hraní.
+**Neověřené:** workflow na GitHubu nikdy neběžel, zkontrolovaný je jen zápis YAML. Hard nikdo nedohrál.
 
-## Co je v BLOCKED.md
-Žádná položka z této noci není zablokovaná. Přibyla sekce „Noc 2026-12-21: rozhodnutí k potvrzení“ (seznam výše) a poznámka, že offline kontrola nenahrazuje běh Unity. Starší rozhodnutí (stealth set, Obrana, co maže smrt, vesnické jídlo) zůstala beze změny. V přehledové tabulce Unity vrstvy jsou řádky Player.cs (smrt), Hlad, Skilly a Ukládání označené jako napojené.
+## 3. Otevřená rozhodnutí
+Všechna jsou v `BLOCKED.md`, první sekce, i s doporučením. Nejdůležitější před zveřejněním: cena a statistiky Unity.
+
+## 4. Co můžeš udělat jen ty
+1. Založit účty na itch.io a v Microsoft Partner Center.
+2. Vložit licenci Unity a klíče do nastavení GitHubu (seznam v `release/README.md`).
+3. Pushnout větev a otevřít PR (text níž).
+4. Smazat uloženou hru, jestli chceš čistý start. Nesmazal jsem ji, bez dozoru nic nemažu.
+5. Doinstalovat v Unity Hubu Android SDK a OpenJDK, jestli chceš stavět další APK (`BLOCKED.md`, bod 1).
+6. **Zahrát si:** dům a vesnice, tma v kapli, souboj s učitelem a s pánem zla, příběh, hlasitost hudby, obtížnosti a hlavně dotykové ovládání na opravdovém telefonu.
+
+## Text pro PR
+**Název:** Závěrečné vyvážení, dotykové ovládání a příprava vydání
+
+Staví na #8. Dokončuje poslední bod plné hry (vyvážení) a připravuje vydání.
+- Každá třída dohraje Medium, stát u bosse nestačí (`docs/balance-bot-2026-12-24.md`)
+- Dotykové ovládání a build pro Android, jen na šířku
+- Ručně spouštěný workflow: testy, Windows ZIP, MSIX, volitelně APK a itch.io
+- Texty, obrázky a trailer pro obchody, návod v `release/README.md`
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01Q3Y6Pj2XjWsrvyw6ZwCz9b
+
+## Doplněk 24. 12. dopoledne
+
+- Trailer uvádí každou postavu šikmým barevným pruhem s velkou postavou a jménem. Název je všude v propagaci a textech jen **The Forgotten Cellar**, bez dvojky.
+- Hra už neukazuje prázdný panel řeči, když není co říct (`HudController`). EditMode 630/630, vybrané PlayMode testy 19/19, Windows build obnovený.
+- Hra je zveřejněná jako `v0.2.0-alpha` (Android APK a Windows ZIP): https://github.com/Polik9000/The-Forgotten-Cellar/releases/tag/v0.2.0-alpha. Zdrojový kód téhle verze na GitHubu zatím není, větev je jen lokálně.

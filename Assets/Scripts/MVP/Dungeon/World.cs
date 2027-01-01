@@ -46,15 +46,31 @@ namespace TFC.Game
             return cam;
         }
 
+        /// <summary>Materiál, který nepotřebuje světlo (varování a kouzla musí být vidět i ve tmě). Nastaví ho kobka z GameArt.</summary>
+        public static Material Unlit { get; set; }
+        public static void Glow(SpriteRenderer sr) { if (Unlit != null) sr.sharedMaterial = Unlit; }
+
         /// <summary>2D renderer kreslí sprity bez globálního světla černě, proto jedno bílé globální světlo.</summary>
-        public static void EnsureGlobalLight()
+        public static void EnsureGlobalLight() => GlobalLight();
+
+        /// <summary>Jas všude, kam nesvítí jiné světlo (1 = plný). Vrací předchozí hodnotu.</summary>
+        public static float SetAmbient(float intensity)
+        {
+            var light = GlobalLight();
+            float before = light.intensity;
+            light.intensity = intensity;
+            return before;
+        }
+
+        private static Light2D GlobalLight()
         {
             foreach (var l in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
-                if (l.lightType == Light2D.LightType.Global) return;
+                if (l.lightType == Light2D.LightType.Global) return l;
             var go = new GameObject("Global Light 2D");
             var light = go.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Global;
             light.intensity = 1f;
+            return light;
         }
 
         public static Vector2 RoomOrigin(TFC.Core.GridPos p) => new Vector2(p.X * PitchX, p.Y * PitchY);
@@ -95,26 +111,20 @@ namespace TFC.Game
         }
     }
 
-    /// <summary>Řadí sprite podle Y (nižší = víc vpředu).</summary>
-    public class YSort : MonoBehaviour
-    {
-        [SerializeField] private SpriteRenderer target;
-        /// <summary>Podle čeho se řadí (výchozí vlastní transform); hráč řadí podle kořene, sprite je potomek.</summary>
-        public Transform anchor;
-        private void Awake() { if (target == null) target = GetComponentInChildren<SpriteRenderer>(); if (anchor == null) anchor = transform; }
-        private void LateUpdate() { target.sortingOrder = 1000 - Mathf.RoundToInt(anchor.position.y * 10f); }
-    }
-
     /// <summary>Krátce žijící vizuální efekt (zásek, jazyk, …).</summary>
     public class TimedVisual : MonoBehaviour
     {
         public float life = 0.15f;
+        public Vector2 drift;
+        public float gravity;
         private float t;
         private SpriteRenderer sr;
         private void Awake() { sr = GetComponent<SpriteRenderer>(); }
         private void Update()
         {
             t += Time.deltaTime;
+            drift.y -= gravity * Time.deltaTime;
+            transform.position += (Vector3)(drift * Time.deltaTime);
             if (sr != null) { var c = sr.color; c.a = Mathf.Clamp01(1f - t / life); sr.color = c; }
             if (t >= life) Destroy(gameObject);
         }

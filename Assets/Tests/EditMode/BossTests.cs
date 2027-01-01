@@ -11,11 +11,11 @@ namespace TFC.Tests
             AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Data/Enemies/MotherOfSpiders.asset");
 
         [Test]
-        public void BossAsset_Is150Hp_6Dmg_50Xp_WithMechanicsNumbers()
+        public void BossAsset_Is210Hp_6Point5Dmg_50Xp_WithMechanicsNumbers()
         {
             var b = Boss();
-            Assert.AreEqual(150f, b.MaxHp);
-            Assert.AreEqual(6f, b.Dmg);
+            Assert.AreEqual(210f, b.MaxHp);
+            Assert.AreEqual(6.5f, b.Dmg);
             Assert.AreEqual(50, b.Xp);
             Assert.AreEqual(EnemyBehavior.Boss, b.Behavior);
             Assert.Greater(b.EggHatchTime, 0f);

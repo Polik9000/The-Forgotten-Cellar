@@ -100,6 +100,25 @@ namespace TFC.Tests
             Assert.IsFalse(run.WasGearFound(rusk));
         }
 
+        /// <summary>TODO 19: Lootění přidává předměty a místo jídla častěji vybere výbavu, vzácnou nejdřív. Bez štěstí se nic nemění.</summary>
+        [Test]
+        public void Luck_AddsItemsAndPrefersTheBest()
+        {
+            var rare = FakeItem.Weapon("blade", 4); rare.Rarity = Rarity.Rare;
+            var t = new LootTable(new IItem[] { rare, FakeItem.Gear("cap", GearSlot.Head), new FakeItem { Id = "rusk", Type = ItemType.Food } }, 1, 2, 0.0, 1, 5);
+            double Average(LootLuck luck, Func<LootResult, double> value)
+            {
+                var rng = new Random(9);
+                double sum = 0;
+                for (int i = 0; i < 5000; i++) sum += value(t.Roll(rng, null, luck));
+                return sum / 5000;
+            }
+            Assert.AreEqual(1.5, Average(default, r => r.Items.Count), 0.03);
+            Assert.AreEqual(1.86, Average(new LootLuck(0.36f, 0f), r => r.Items.Count), 0.03);
+            Assert.AreEqual(1.0, Average(new LootLuck(0f, 1f), r => r.Items[0].Id == "blade" ? 1 : 0), 1e-9, "s jistým štěstím padne nejdřív to vzácné");
+            CollectionAssert.AreEqual(t.Roll(new Random(3)).Items.Select(i => i.Id), t.Roll(new Random(3), null, new LootLuck(0f, 0f)).Items.Select(i => i.Id));
+        }
+
         [Test]
         public void EmptyPool_IsRejected()
         {

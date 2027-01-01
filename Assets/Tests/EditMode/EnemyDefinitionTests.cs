@@ -21,7 +21,7 @@ namespace TFC.Tests
             new object[] { "dog", "Dog", 12f, 4f, 5 },
             new object[] { "spider", "Spider", 10f, 3f, 5 },
             new object[] { "toad", "Toad", 15f, 3f, 6 },
-            new object[] { "mother_of_spiders", "MotherOfSpiders", 150f, 6f, 50 },
+            new object[] { "mother_of_spiders", "MotherOfSpiders", 210f, 6.5f, 50 },
         };
 
         private static EnemyDefinition Load(string file) =>

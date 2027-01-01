@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b42bc4f150cd4e68acc9e7ebb382d29c, type: 3}
+  m_Name: ChapelLoot
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.LootTableDefinition
+  pool:
+  - {fileID: 11400000, guid: 0e51fd0b8f503d143ac5ce39b40f9d1f, type: 2}
+  - {fileID: 11400000, guid: 0e51fd0b8f503d143ac5ce39b40f9d1f, type: 2}
+  - {fileID: 11400000, guid: 0e51fd0b8f503d143ac5ce39b40f9d1f, type: 2}
+  - {fileID: 11400000, guid: a0d1b55460aebd34cb2fa1285e7387cf, type: 2}
+  - {fileID: 11400000, guid: a0d1b55460aebd34cb2fa1285e7387cf, type: 2}
+  - {fileID: 11400000, guid: 15ab8101b5b26d440b8f78f5f84f4de2, type: 2}
+  - {fileID: 11400000, guid: 98343fc7da53a6940b812f429b14d0f2, type: 2}
+  - {fileID: 11400000, guid: c9d2d788a1fa58a4391a5a220e9dff56, type: 2}
+  - {fileID: 11400000, guid: a7d1c3532857ac04c9888511773be7c8, type: 2}
+  - {fileID: 11400000, guid: 18e985cff6d21a542906880fa7fbf764, type: 2}
+  - {fileID: 11400000, guid: 5768d6c317b84a74c8ef79e9baeb36c6, type: 2}
+  minItems: 1
+  maxItems: 2
+  coinChance: 0.45
+  coinMin: 6
+  coinMax: 14
+  finds:
+  - {fileID: 11400000, guid: 695ac8d8648a66148aaf1eae31b197fd, type: 2}
+  - {fileID: 11400000, guid: 181895c44119cfa48acaadd472e80ab8, type: 2}
+  - {fileID: 11400000, guid: 9010e2b8908d69a4dab46ac581b8601b, type: 2}
+  - {fileID: 11400000, guid: 1784f7a56351e8e4a998c81c94aff0e4, type: 2}
+  - {fileID: 11400000, guid: 5f8740a036036c649a48494a74c39c9c, type: 2}
+  - {fileID: 11400000, guid: 8fc082cb7d5a0e3469eacaa966fa9895, type: 2}
+  findChance: 0.4
+  maxFood: 0
+  foodChance: 1

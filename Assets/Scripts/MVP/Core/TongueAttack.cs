@@ -23,6 +23,18 @@ namespace TFC.Core
             Range = range; WindupTime = windupTime; CooldownTime = cooldownTime;
         }
 
+        /// <summary>Průběh nápřahu 0–1.</summary>
+        public float WindupProgress => Phase == TonguePhase.Windup ? 1f - Math.Max(0f, timer) / WindupTime : 0f;
+
+        /// <summary>Hráč jazyk zarazil dřív, než vyletěl.</summary>
+        public bool Cancel()
+        {
+            if (Phase != TonguePhase.Windup) return false;
+            Phase = TonguePhase.Cooldown;
+            timer = CooldownTime;
+            return true;
+        }
+
         /// <summary>Čistá podmínka přitažení: v dosahu a bez zdi mezi ropuchou a hráčem.</summary>
         public static bool CanPull(float distanceToPlayer, float range, bool wallBetween)
         {

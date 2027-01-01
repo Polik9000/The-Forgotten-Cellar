@@ -35,6 +35,8 @@ namespace TFC.Core
         /// <summary>True jen v tom volání Update, ve kterém začal rozběh (Unity vrstva si zamkne směr).</summary>
         public bool ChargeJustStarted { get; private set; }
         public bool IsDefenseless => Phase == ChargerPhase.Stunned;
+        /// <summary>Kolik sekund zbývá do konce fáze (v Idle po odpočinku 0, dokud není hráč v dosahu).</summary>
+        public float TimeLeft => timer;
 
         public event Action<ChargerPhase, ChargerPhase> PhaseChanged;
 
@@ -82,12 +84,26 @@ namespace TFC.Core
             }
         }
 
+        /// <summary>Hráč ho zastavil dřív, než se rozběhl: rovnou omráčení.</summary>
+        public bool Interrupt()
+        {
+            if (Phase != ChargerPhase.Telegraph) return false;
+            Go(ChargerPhase.Stunned);
+            return true;
+        }
+
         /// <summary>Hráč byl zasažen během rozběhu. Vrací true jen poprvé za rozběh (platí poškození).</summary>
         public bool RegisterPlayerHit()
         {
             if (Phase != ChargerPhase.Charge || hitThisCharge) return false;
             hitThisCharge = true;
             return true;
+        }
+
+        /// <summary>Pes se za rozběhu zarazí o hráče: rozběh končí omráčením jako o zeď. Volá jen ten, kdo to tak chce (rytíř běží dál).</summary>
+        public void NotifyPlayerImpact()
+        {
+            if (Phase == ChargerPhase.Charge) Go(ChargerPhase.Stunned);
         }
 
         /// <summary>Náraz do zdi za rozběhu: pes se omráčí hned.</summary>

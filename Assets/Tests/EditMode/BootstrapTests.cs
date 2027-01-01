@@ -23,6 +23,8 @@ namespace TFC.Tests.EditMode
 
         [TestCase("Assets/Scenes/Village.unity", typeof(VillageBootstrap))]
         [TestCase("Assets/Scenes/Dungeon.unity", typeof(DungeonBootstrap))]
+        [TestCase("Assets/Scenes/Intro.unity", typeof(IntroController))]
+        [TestCase("Assets/Scenes/Uvodni_Obrazovka.unity", typeof(MainMenuController))]
         public void Scene_HasBootstrapWithConfig(string scenePath, System.Type type)
         {
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
@@ -32,6 +34,36 @@ namespace TFC.Tests.EditMode
             var so = new SerializedObject(found.GetComponent(type));
             Assert.IsNotNull(so.FindProperty("config").objectReferenceValue, "Bootstrap nemá GameConfig");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        }
+
+        /// <summary>Menu (TODO 13) převezme Tobiasova tlačítka; nepřiřazené by po kliknutí nedělalo nic.</summary>
+        [TestCase("playButton")]
+        [TestCase("tutorialButton")]
+        [TestCase("settingsButton")]
+        [TestCase("quitButton")]
+        public void MainMenu_HasButtonAssigned(string field)
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Uvodni_Obrazovka.unity", OpenSceneMode.Single);
+            MainMenuController menu = null;
+            foreach (var root in scene.GetRootGameObjects()) if (root.GetComponent<MainMenuController>() != null) menu = root.GetComponent<MainMenuController>();
+            Assert.IsNotNull(menu);
+            Assert.IsNotNull(new SerializedObject(menu).FindProperty(field).objectReferenceValue, "MainMenu nemá " + field);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        }
+
+        /// <summary>Třída v souboru jiného jména nejde z prefabu odkázat: komponenta v něm zůstane mrtvá a hra to při každém startu hlásí.</summary>
+        [Test]
+        public void Prefabs_HaveNoMissingScripts()
+        {
+            int checkedCount = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                foreach (var t in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Transform>(true))
+                    Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject), path + ": " + t.name);
+                checkedCount++;
+            }
+            Assert.Greater(checkedCount, 10);
         }
 
         [Test]
@@ -81,8 +113,8 @@ namespace TFC.Tests.EditMode
         public void Player_UsesTobiasThiefSprites()
         {
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
-            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.art.player));
-            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.art.playerLeft));
+            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.characters[0].SpriteRight));
+            StringAssert.Contains("zlodej", AssetDatabase.GetAssetPath(cfg.characters[0].SpriteLeft));
         }
 
         [TestCase(0, 0)]

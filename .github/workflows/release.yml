@@ -1,0 +1,185 @@
+# Vydání hry. Spouští se jen ručně: Actions → Vydání → Run workflow.
+# Sestaví Windows (ZIP a MSIX pro Microsoft Store) a na přání APK. Samo nic nikam nepošle: na itch.io nahraje jen se zaškrtnutým
+# políčkem a po schválení v prostředí "itch". Návod a seznam potřebných secrets: release/README.md
+name: Vydání
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Verze X.Y.Z (první číslo aspoň 1, chce to Microsoft Store)'
+        required: true
+        default: '1.0.0'
+      android:
+        description: 'Sestavit i APK pro Android'
+        type: boolean
+        default: false
+      itch:
+        description: 'Nahrát na itch.io (čeká na schválení)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Kontrola verze
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verze musí být X.Y.Z a X aspoň 1
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[1-9][0-9]*\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || { echo "::error::Verze '$VERSION' není ve tvaru X.Y.Z"; exit 1; }
+
+  tests:
+    name: Testy (EditMode)
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: jlumbroso/free-disk-space@v2.0.0
+      - uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-Tests-${{ hashFiles('Packages/packages-lock.json', 'Assets/**') }}
+          restore-keys: Library-Tests-
+      - uses: game-ci/unity-test-runner@v4.4.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: EditMode
+          coverageEnabled: false
+          githubToken: ${{ github.token }}
+
+  windows:
+    name: Windows
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: jlumbroso/free-disk-space@v2.0.0
+      - uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-Windows-${{ hashFiles('Packages/packages-lock.json', 'Assets/**') }}
+          restore-keys: Library-Windows-
+      - uses: game-ci/unity-builder@v6.0.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          buildMethod: TFC.EditorTools.BuildTools.BuildRelease
+          customParameters: -tfcVersion ${{ inputs.version }}
+          versioning: None
+          allowDirtyBuild: true
+      - name: Vyhodit ladicí soubory
+        run: |
+          test -f Builds/Windows/TheForgottenCellar.exe
+          sudo rm -rf Builds/Windows/*DoNotShip* Builds/Windows/*DontShipItWithYourGame* Builds/Windows/DirectML.Debug.dll
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: Builds/Windows
+          if-no-files-found: error
+
+  msix:
+    name: Balíček pro Microsoft Store
+    needs: windows
+    runs-on: windows-latest
+    # údaje z Partner Center (Product identity); nejsou tajné, proto proměnné repozitáře, ne secrets
+    if: ${{ vars.MSIX_IDENTITY_NAME != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true # obrázky balíčku jsou v LFS
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: Builds/Windows
+      - name: Zabalit
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+        run: >
+          ./release/msix/pack.ps1 -Version $env:VERSION -IdentityName $env:IDENTITY_NAME
+          -Publisher $env:PUBLISHER -PublisherName $env:PUBLISHER_NAME
+      - uses: actions/upload-artifact@v7
+        with:
+          name: microsoft-store
+          path: Builds/Msix/*.msix
+          if-no-files-found: error
+
+  android:
+    name: Android (APK)
+    needs: tests
+    if: ${{ inputs.android }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: jlumbroso/free-disk-space@v2.0.0
+      - uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/packages-lock.json', 'Assets/**') }}
+          restore-keys: Library-Android-
+      - uses: game-ci/unity-builder@v6.0.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          buildMethod: TFC.EditorTools.BuildTools.BuildAndroid
+          customParameters: -tfcVersion ${{ inputs.version }}
+          versioning: None
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: Builds/Android/*.apk
+          if-no-files-found: error
+
+  itch:
+    name: Nahrát na itch.io
+    needs: [windows, android]
+    # android se smí přeskočit, ale nesmí spadnout
+    if: ${{ always() && inputs.itch && needs.windows.result == 'success' && needs.android.result != 'failure' && needs.android.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    environment: itch
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+      - name: butler
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          TARGET: ${{ vars.ITCH_TARGET }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [ -n "$BUTLER_API_KEY" ] && [ -n "$TARGET" ] || { echo "::error::Chybí BUTLER_API_KEY nebo ITCH_TARGET"; exit 1; }
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip && chmod +x butler
+          ./butler push out/windows "$TARGET:windows" --userversion "$VERSION"
+          if ls out/android/*.apk >/dev/null 2>&1; then ./butler push out/android/*.apk "$TARGET:android" --userversion "$VERSION"; fi

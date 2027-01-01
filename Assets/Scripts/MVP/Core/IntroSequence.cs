@@ -3,7 +3,7 @@ using System;
 namespace TFC.Core
 {
     /// <summary>
-    /// Krátké textové intro (TODO 14, A9): 3–5 obrazovek, další klávesou nebo kliknutím, Skip přeskočí vše.
+    /// Komiksové intro a závěr (A9): 3–5 obrázků s textem, další klávesou nebo kliknutím, Skip přeskočí vše.
     /// Jen stav stránek, vykreslení dělá IntroController v Unity.
     /// </summary>
     public class IntroSequence
@@ -23,6 +23,14 @@ namespace TFC.Core
             "The house was empty. Behind a rotten door, stone steps led down into the dark.\n\nOn the first step lay a ring, cold as well water. You put it on.",
             "Down there, something scratches and squeaks. Take what you can carry and climb back up alive.\n\nIf you fall, the ring will drag you home. But the cellar keeps what it gave you.",
         };
+
+        /// <summary>Výchozí stránky, první nahrazená podle postavy (koho a co učil její učitel). Prázdné = beze změny.</summary>
+        public static string[] PagesFor(string firstPage)
+        {
+            var pages = (string[])DefaultPages.Clone();
+            if (!string.IsNullOrEmpty(firstPage)) pages[0] = firstPage;
+            return pages;
+        }
 
         private readonly string[] pages;
 

@@ -38,6 +38,36 @@ namespace TFC.Tests
         }
 
         [Test]
+        public void SupportsAlwaysHaveAFighter_OnDescentAndEscape()
+        {
+            foreach (int floor in new[] { 1, 2, 3, 5, 6, 7, 9, 10, 11 })
+            {
+                var cfg = Load("Floor" + floor);
+                foreach (bool escape in new[] { false, true })
+                {
+                    var spec = escape ? cfg.ToEscapeSpec(floor, cfg.MinEnemies, cfg.MaxEnemies) : cfg.ToSpec();
+                    var pool = spec.Pool.ToDictionary(o => o.Id);
+                    foreach (var def in cfg.EnemyPool)
+                        if (def.Behavior is EnemyBehavior.Curser or EnemyBehavior.Reviver or EnemyBehavior.Puller or EnemyBehavior.Ranged)
+                            Assert.IsNotNull(pool[def.Id].Companions, def.Id);
+                    for (int seed = 0; seed < 100; seed++)
+                    {
+                        var layout = FloorGenerator.Generate(seed, startWithLoop: !escape);
+                        var plan = EnemySpawnPlanner.Plan(layout, spec, new Random(seed));
+                        if (escape) plan = EnemySpawnPlanner.GuardTheWay(plan, layout, spec.Pool);
+                        foreach (var entry in plan)
+                        {
+                            var needs = pool[entry.EnemyId].Companions;
+                            if (needs == null) continue;
+                            Assert.IsTrue(plan.Any(other => other.RoomId == entry.RoomId && needs.Contains(other.EnemyId)
+                                && pool[other.EnemyId].Companions == null), $"{floor}, {seed}, {entry.EnemyId}");
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void Floor1_OnlyRatsAndBats()
         {
             var plans = PlanMany(Load("Floor1"), 1000, out var layouts);
@@ -82,6 +112,33 @@ namespace TFC.Tests
         }
 
         [Test]
+        public void SupportedEnemies_AlwaysShareTheirRoomWithACombatant()
+        {
+            foreach (var file in new[] { "Floor3", "Floor7", "Floor10", "Floor11" })
+            {
+                var cfg = Load(file);
+                var pool = cfg.ToSpec().Pool.ToDictionary(e => e.Id);
+                foreach (var plan in PlanMany(cfg, 250, out _))
+                    foreach (var entry in plan)
+                    {
+                        var companions = pool[entry.EnemyId].Companions;
+                        if (companions == null) continue;
+                        Assert.IsTrue(plan.Any(e => e.RoomId == entry.RoomId && companions.Contains(e.EnemyId) &&
+                            pool[e.EnemyId].Companions == null), entry.EnemyId);
+                    }
+            }
+        }
+
+        [Test]
+        public void SingleEnemyGroups_FillEmptyRoomsFirst()
+        {
+            var spec = new FloorSpec(1, false, new[] { new SpawnOption("bat") }, 6, 6, 1, false, 0);
+            var layout = FloorGenerator.Generate(373493849, 7, 7);
+            var plan = EnemySpawnPlanner.Plan(layout, spec, new Random(373493849));
+            Assert.AreEqual(6, plan.Select(e => e.RoomId).Distinct().Count());
+        }
+
+        [Test]
         public void Plan_IsDeterministicForSameSeed()
         {
             var spec = Load("Floor3").ToSpec();
@@ -111,11 +168,11 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void Well_IsConfiguredOnFloor2Only()
+        public void Well_IsConfiguredOnTheSecondAndThirdCellarFloor()
         {
             Assert.IsFalse(Load("Floor1").HasWell);
             Assert.IsTrue(Load("Floor2").HasWell);
-            Assert.IsFalse(Load("Floor3").HasWell);
+            Assert.IsTrue(Load("Floor3").HasWell);
             Assert.IsFalse(Load("FloorBoss").HasWell);
         }
 
@@ -144,6 +201,89 @@ namespace TFC.Tests
             Assert.IsTrue(run.IsBossFloor);
             Assert.IsFalse(run.Descend(), "pod bossem už nic není");
             Assert.AreEqual(4, run.Floor);
+        }
+
+        /// <summary>Dvě vrstvy: z bossova patra se níž jde až po jeho smrti, z posledního patra vůbec.</summary>
+        [Test]
+        public void RunState_BossGuardsTheWayDown_AndTheLastFloorHasNone()
+        {
+            var run = new RunState(1, new DungeonPlan(8, 4, 8));
+            for (int i = 0; i < 3; i++) Assert.IsTrue(run.Descend());
+            Assert.AreEqual(4, run.Floor);
+            Assert.IsFalse(run.IsLastFloor);
+            Assert.IsFalse(run.Descend(), "boss ještě žije");
+            run.DefeatBoss();
+            Assert.IsTrue(run.Descend());
+            Assert.AreEqual(5, run.Floor);
+            Assert.IsFalse(run.BossDefeated, "na dalším patře už neplatí");
+            run.DefeatBoss();
+            Assert.IsFalse(run.BossDefeated, "patro 5 bosse nemá");
+            for (int i = 0; i < 3; i++) Assert.IsTrue(run.Descend());
+            Assert.IsTrue(run.IsBossFloor && run.IsLastFloor);
+            run.DefeatBoss();
+            Assert.IsFalse(run.Descend(), "pod posledním bossem už nic není");
+        }
+
+        [Test]
+        public void DungeonPlan_ComesFromTheFloorAssets()
+        {
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
+            var plan = cfg.Plan();
+            Assert.AreEqual(13, plan.LastFloor);
+            CollectionAssert.AreEqual(new[] { 4, 8, 12, 13 }, Enumerable.Range(1, 13).Where(plan.IsBossFloor));
+            for (int f = 1; f <= plan.LastFloor; f++)
+            {
+                Assert.IsNotNull(cfg.FloorFor(f), "chybí patro " + f);
+                var layer = cfg.FloorFor(f).Layer;
+                Assert.IsNotNull(layer, "patro " + f + " nemá vrstvu");
+                Assert.IsNotNull(layer.Rooms, layer.Id + " nemá místnosti");
+                Assert.IsNotNull(layer.ChestLoot, layer.Id + " nemá obsah truhel");
+                Assert.IsTrue(layer.ChestLoot.Pool.All(i => i != null && i.Origin == ItemOrigin.Dungeon), layer.Id + ": v truhle je prázdný odkaz nebo věc z vesnice");
+                Assert.AreEqual(plan.IsBossFloor(f), cfg.FloorFor(f).EnemyPool.Any(e => e.IsBoss), "boss na patře " + f);
+            }
+            Assert.Throws<ArgumentOutOfRangeException>(() => new DungeonPlan(4, 5));
+        }
+
+        // ---- The Elven Crypts ----
+
+        private static readonly string[] CryptsFirst = { "skeleton_soldier", "skeleton_archer", "slime" };
+
+        [Test]
+        public void CryptFloors_AddNewEnemiesFloorByFloor()
+        {
+            var expected = new[]
+            {
+                ("Floor5", CryptsFirst),
+                ("Floor6", CryptsFirst.Concat(new[] { "ghost", "gravedigger" }).ToArray()),
+                ("Floor7", CryptsFirst.Concat(new[] { "ghost", "gravedigger", "mimic", "pickpocket" }).ToArray()),
+            };
+            foreach (var (file, ids) in expected)
+            {
+                var plans = PlanMany(Load(file), 1000, out var layouts);
+                AssertCommon(plans, layouts, 6, 10);
+                CollectionAssert.AreEquivalent(ids, plans.SelectMany(p => p).Select(e => e.EnemyId).Distinct(), file);
+            }
+        }
+
+        /// <summary>Hrobník bez kostlivce by neměl co oživovat, a dva v jedné výpravě by se už nedali přebít.</summary>
+        [Test]
+        public void Gravedigger_ComesOnceAndOnlyToSkeletons_MimicOnce()
+        {
+            foreach (var plan in PlanMany(Load("Floor7"), 1000, out _))
+            {
+                Assert.LessOrEqual(plan.Count(e => e.EnemyId == "gravedigger"), 1);
+                Assert.LessOrEqual(plan.Count(e => e.EnemyId == "mimic"), 1);
+                foreach (var g in plan.Where(e => e.EnemyId == "gravedigger"))
+                    Assert.IsTrue(plan.Any(e => e.RoomId == g.RoomId && e.EnemyId.StartsWith("skeleton")), "hrobník je v místnosti sám");
+            }
+        }
+
+        [Test]
+        public void HungerAndEnemies_NeverGetEasierDeeper()
+        {
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
+            for (int f = 2; f <= cfg.Plan().LastFloor; f++)
+                Assert.Greater(cfg.FloorFor(f).HungerMultiplier, cfg.FloorFor(f - 1).HungerMultiplier, "A5: hlouběji rychlejší hlad, patro " + f);
         }
 
         [Test]

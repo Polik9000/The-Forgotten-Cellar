@@ -142,6 +142,18 @@ namespace TFC.Tests
         }
 
         [Test]
+        public void PlayerImpact_StunsTheChargingDogAndNothingElse()
+        {
+            var m = new ChargerStateMachine(Dog().Charger);
+            m.NotifyPlayerImpact();
+            Assert.AreEqual(ChargerPhase.Idle, m.Phase, "mimo rozběh se nic neděje");
+            for (int i = 0; i < 800 && m.Phase != ChargerPhase.Charge; i++) m.Update(Dt, distanceToPlayerClose);
+            Assert.IsTrue(m.RegisterPlayerHit());
+            m.NotifyPlayerImpact();
+            Assert.AreEqual(ChargerPhase.Stunned, m.Phase);
+        }
+
+        [Test]
         public void LargeUpdateStep_DoesNotSkipPhases()
         {
             var m = new ChargerStateMachine(Dog().Charger);

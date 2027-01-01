@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hand Axe
   icon: {fileID: 21300000, guid: f0bf001db9a040a4aab9616a4741c76a, type: 3}
   type: 0
-  gearSlot: 4
+  gearSlot: 0
   rarity: 0
   buyPrice: 40
   origin: 0
@@ -25,3 +25,12 @@ MonoBehaviour:
   damage: 3
   defense: 0
   poisonChance: 0
+  weaponKind: 0
+  attackCooldown: 0
+  range: 0
+  dagger: 0
+  lightRadius: 0
+  weight: 2
+  runeSlots: 1
+  runeKind: 0
+  runeTier: 1

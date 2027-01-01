@@ -17,11 +17,14 @@ public class Player : MonoBehaviour
     public GameObject DeadPanel;
     private StatsManager statsManager;
     public Image postava;
+    // Základní staty hráče (MVP). Když je přiřazený, určuje Max HP; jinak platí záložní hodnota.
+    [SerializeField] private TFC.Game.PlayerDefinition definition;
+    private const float FallbackMaxHp = 10f;
     private bool dead;
     private void Start()
     {
-        MaxHp = 10;
-        Hp = 10;
+        MaxHp = definition != null ? definition.MaxHp : FallbackMaxHp;
+        Hp = MaxHp;
         CanAttack = true;
         AttackSpeed = 2;
         Armor = 0;

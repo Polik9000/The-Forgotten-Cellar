@@ -9,11 +9,17 @@ namespace TFC.Core
         public string Id { get; }
         public int PackMin { get; }
         public int PackMax { get; }
+        /// <summary>Kolik jich na patře smí být nejvýš (0 = bez omezení).</summary>
+        public int MaxPerFloor { get; }
+        /// <summary>Id nepřátel, se kterými musí být v místnosti (hrobník bez kostlivců by neměl co oživovat). Null = kdekoli.</summary>
+        public IReadOnlyList<string> Companions { get; }
 
-        public SpawnOption(string id, int packMin = 1, int packMax = 1)
+        public SpawnOption(string id, int packMin = 1, int packMax = 1, int maxPerFloor = 0, IReadOnlyList<string> companions = null)
         {
             if (packMin < 1 || packMax < packMin) throw new ArgumentException("Neplatná velikost smečky.");
-            Id = id; PackMin = packMin; PackMax = packMax;
+            if (maxPerFloor < 0 || (maxPerFloor > 0 && maxPerFloor < packMin)) throw new ArgumentException("Neplatný strop na patro.");
+            Id = id; PackMin = packMin; PackMax = packMax; MaxPerFloor = maxPerFloor;
+            Companions = companions != null && companions.Count > 0 ? companions : null;
         }
     }
 

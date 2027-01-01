@@ -73,7 +73,6 @@ public class Enemy : MonoBehaviour
         }
         if (HP <= 0)
         {
-            player.GetComponent<PlayerLevelManager>().Xp += XP;
             gameObject.SetActive(false);
         }
     }

@@ -23,13 +23,13 @@ namespace TFC.Game
         /// Uplatní pravidla smrti a uloží. Vrací počet ztracených předmětů.
         /// Bez herního stavu (stará scéna Hra spuštěná samostatně) nic nemaže, jen se přejde do vesnice.
         /// </summary>
-        public static int Apply()
+        public static int Apply(string cause = null)
         {
             if (GameSession.State == null) return 0;
-            var lost = GameSession.Die();
+            var lost = GameSession.Die(cause);
             GameSession.Say(lost.Count > 0
-                ? "You died. The ring pulls you back home, but the cellar keeps " + lost.Count + " item(s)."
-                : "You died. The ring pulls you back home.");
+                ? Loc.T("You died. The ring pulls you back home. Your loot stays in the cellar.")
+                : Loc.T("You died. The ring pulls you back home."));
             return lost.Count;
         }
 
@@ -42,7 +42,7 @@ namespace TFC.Game
             // stará pauza/inventář mohly nechat zastavený čas; přechod nesmí zamrznout
             Time.timeScale = 1f;
             yield return new WaitForSecondsRealtime(delay);
-            SceneManager.LoadScene(SceneNames.Village);
+            SceneManager.LoadScene(MenuFlow.SceneAfterRun(GameSession.State));
         }
     }
 }

@@ -1,4 +1,6 @@
-# Art brief: The Forgotten Cellar 2 (chybějící grafika pro MVP)
+# Art brief: The Forgotten Cellar (chybějící grafika pro MVP)
+
+> **Stav k 24. 12. 2026:** zadání je z doby MVP. Všechna místa už mají aspoň předběžnou grafiku ze skriptu (`tools/art/pixelart.js`), takže teď jde o překreslování, ne o doplňování. Prompt níž mluví o větvi `feature/mvp-cellar` a o jediné postavě, před použitím ho uprav.
 
 Tohle je zadání pro generátor obrázků. Připravila ho Claude Code po implementaci logiky MVP. Kód je hotový, ale většina nepřátel, předmětů, vesnice a dungeonových objektů nemá grafiku (v assetech je `sprite: {fileID: 0}` / `icon: {fileID: 0}`). Finální pixel art kreslí Tobias, tohle jsou návrhy a placeholdery, které se dají rovnou použít v editoru.
 
@@ -8,7 +10,7 @@ Repo: `Polik9000/The-Forgotten-Cellar`, větev `feature/mvp-cellar`. Zdroj pravd
 
 ## PROMPT (zkopírovat do ChatGPT)
 
-You are a pixel-art game artist. I am making **The Forgotten Cellar 2**, a 2D top-down pixel-art extraction roguelite (Unity 2D). The player is a thief called Kryštof who goes down into a dark cellar, fights small monsters, loots chests, gets hungry, and goes back up to a village to trade. The mood is dark, damp, slightly comic. The game is in English.
+You are a pixel-art game artist. I am making **The Forgotten Cellar**, a 2D top-down pixel-art extraction roguelite (Unity 2D). The player is a thief called Kryštof who goes down into a dark cellar, fights small monsters, loots chests, gets hungry, and goes back up to a village to trade. The mood is dark, damp, slightly comic. The game is in English.
 
 Please draw the missing sprites listed below. You have access to the GitHub repo `Polik9000/The-Forgotten-Cellar` (branch `feature/mvp-cellar`). Read `docs/art-brief.md` and `docs/koncept-a-mvp.md` there, and look at the existing art for the style before you draw anything:
 
@@ -45,6 +47,11 @@ Please draw the missing sprites listed below. You have access to the GitHub repo
 Existing rat and spider need a 2-frame move strip too (`Krysa_Move.png`, `Pavouk_Move.png`, 30x15) in the same style as the new ones.
 
 ### B. Items and inventory icons (15x15 each, same folder `Assets/Textury/Items/`)
+The game draws items 1:1 with the inventory frame, centred in the slot. Keep the scale of `CapOfStealth.png` (the drawing is 7x5 px) and `PantsOfStealth.png` (7x8 px): worn gear must sit on the silhouettes drawn in `Hrac_INV.png` (head 7x5, body 11x8 with sleeves, legs 7x8). Weapons point up with the handle at the bottom, because the player holds them in his hand.
+
+### B2. Tutorial icons and pillars (placeholders, 1 px black outline)
+- `Assets/Textury/UI/MouseLeft.png`, `MouseWheel.png` (11x13): mouse with the left button / the wheel highlighted in orange. `Ring.png` (13x13): the ring from the story.
+- `Assets/Textury/Dungeon/StoneBlock.png` (60x60, 4x4 tiles): pillar tiles. Column = left edge, middle, right edge, single; row = top edge, middle, bottom edge, single. Bottom tiles show a capital, a narrower shaft and a base, so a pillar looks like it carries the ceiling.
 | File | What it is |
 |---|---|
 | `Bread.png` | Small loaf of bread. |
@@ -61,6 +68,7 @@ Existing rat and spider need a 2-frame move strip too (`Krysa_Move.png`, `Pavouk
 |---|---|---|
 | `DungeonWell.png` | 30x30 | Old stone well in a dungeon room (the player can send one item up through it). |
 | `Rubble.png` | 15x15 | Pile of rubble where the snake hides (a few variants: `Rubble_2.png`, `Rubble_3.png`). |
+| `StoneBlock.png` | 60x60 | Solid stone blocks inside rooms (pillars, short walls), a sheet of 4x4 tiles, 15x15 each. Columns: left end, middle, right end, single width. Rows: top end, middle, bottom end (shows the brick front), single height (also with the front). Must read as a raised block, not as a hole. |
 | `Door_Open.png` / `Door_Closed.png` | 15x30 | Doorway between rooms in the same brick style, open and closed. |
 | `SpawnMarker.png` | 7x7 | Not for the game. A neutral marker for the level editor only. |
 
@@ -69,14 +77,16 @@ The village is **one single screen**, 240x135 px.
 | File | Size | What it is |
 |---|---|---|
 | `VillageBackground.png` | 240x135 | A small, tired medieval village square at dusk, hand-drawn pixel art: a run-down house (the player's base), a stall, an old stone well in the centre, and a dark cellar hatch/entrance on one side. Leave clear flat areas where characters will stand. Same dark and muted palette, a bit warmer than the cellar. |
+| `StallFront.png` | 62x60 | Front of Martin's stall, drawn over him in the game: awning with its shadow, counter, goods on it. Transparent in the middle, where he stands. Sits at pixel (165, 39) of the background, so the dark inside of the stall belongs to `VillageBackground.png`. |
 | `Martin.png` | 18x27 | Merchant Martin, a stout, grumpy shopkeeper behind or beside his stall. Plus `Martin_Idle.png` 2-frame strip 36x27. |
 | `VillageWell.png` | 30x30 | The well where the player picks up the item sent from the dungeon. |
-| `CellarEntrance.png` | 30x30 | The hatch/stairs button to descend into the dungeon. |
+| `CellarEntrance.png` | 30x30 | Open cellar hatch with stairs going down into the dark. |
 | `Intro_Map.png` | 240x135 | **Optional, lowest priority.** A hand-drawn treasure map to an abandoned house with a well, used on a text-only intro screen. |
 
 ### E. HUD and status icons (`Assets/Textury/UI/`)
 | File | Size | What it is |
 |---|---|---|
+| `../MVP/ExitArrow.png` | 11x11 | White arrow pointing down with a black outline, floats above stairs. The game tints it orange (down) or green (up). |
 | `Hunger.png` | 52x6 | Hunger bar frame in the exact style and size of `Health.png` (look at it), but yellow-orange instead of red. |
 | `HungerIcon.png` | 9x9 | Small drumstick or bread icon for the bar. |
 | `Status_Poison.png` | 9x9 | Green drop or skull, poison status. |
@@ -84,6 +94,25 @@ The village is **one single screen**, 240x135 px.
 | `Skill_Melee.png` | 15x15 | Skill icon: crossed dagger (Melee combat). |
 | `Skill_Defense.png` | 15x15 | Skill icon: shield (Defense). |
 | `ShopPanel.png` | 129x100 | Merchant trade window in the same style as `Chest_INV.png` (look at it): item grid on one side, price column on the other. Empty slots, no text. |
+
+### F. Expansion beyond the MVP (all placeholders, generated by `tools/art/pixelart.js`)
+| File | Size | What it is |
+|---|---|---|
+| `Assets/Textury/rytir/KR.png`, `KL.png` | 10x25 | Knight facing right / left, same proportions as the cropped thief (8x25). |
+| `Nepřátelé/SkeletonSoldier.png`, `SkeletonShield.png` | 15x27, 7x15 | Fallen elven soldier with a sword; the shield is a separate sprite that the game turns around him. |
+| `Nepřátelé/SkeletonArcher.png`, `Arrow.png` | 15x27, 13x5 | Skeleton with a bow; the arrow points right. |
+| `Nepřátelé/Slime.png`, `SmallSlime.png` | 17x14, 11x9 | Green slime and the small ones it splits into. |
+| `Nepřátelé/Ghost.png` | 17x24 | Ghost. The game draws it half transparent until it attacks. |
+| `Nepřátelé/Gravedigger.png` | 17x26 | Hooded gravedigger with a shovel. |
+| `Nepřátelé/Mimic.png` | 15x18 | Chest with teeth. Hidden, it uses the closed chest sprite. |
+| `Nepřátelé/BoneKnight.png`, `Bones.png` | 38x46, 17x11 | **Boss** and the pile of bones left by every skeleton. |
+| `Nepřátelé/Urn.png`, `Urn_Broken.png` | 17x21 | Urn at the edge of the arena, whole and broken. |
+| `Dungeon/CryptTiles.png` | 150x60 | Tobias's tilemap recoloured to white stone, same tile indexes. |
+| `Dungeon/CryptPillar.png`, `CryptDecor.png` | 60x60, 60x15 | Pillar tiles overgrown with roots; four floor decorations (roots, leaves). |
+| `Items/OldSword.png`, `DustyPotion.png`, `ElvenBlade.png`, `ElvenHelm.png`, `ElvenMail.png`, `ElvenGreaves.png`, `ElvenBread.png` | 15x15 | Knight's sword, weak potion from chests, elven gear and food. |
+| `Items/Rune_<Fire, Poison, Ice, Blood, Stone, Wind><1-3>.png` | 15x15 | Runes, the tier is shown by the number of dots. |
+| `UI/Skill_Walking.png`, `Skill_Looting.png` | 15x15 | Skill icons: boot, coin bag. |
+| `Village/Runesmith.png` | 28x29 | Runesmith behind his stone table with an anvil. |
 
 ### What I want back
 1. First a **single contact sheet** (all sprites together, on the grey #3a3a3a background, upscaled 8x with nearest-neighbour) so I can approve the look.

@@ -20,11 +20,12 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void Rat_IsFasterThanThePlayer()
+        public void Rat_IsFast_ButEveryCharacterCanBackAwayFromIt()
         {
-            var player = AssetDatabase.LoadAssetAtPath<PlayerDefinition>("Assets/Data/Player.asset");
-            Assert.IsNotNull(player);
-            Assert.Greater(Rat().Speed, player.MoveSpeed);
+            var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
+            foreach (var c in cfg.characters) Assert.Less(Rat().Speed, c.MoveSpeed, c.Id);
+            var bat = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Data/Enemies/Bat.asset");
+            Assert.Greater(Rat().Speed, bat.Speed, "pořád patří k rychlým (B3)");
         }
 
         [Test]

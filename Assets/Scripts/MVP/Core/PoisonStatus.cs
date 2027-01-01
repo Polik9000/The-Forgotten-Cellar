@@ -35,6 +35,13 @@ namespace TFC.Core
             remaining = Duration;
         }
 
+        /// <summary>Zbytek jedu z uložené hry.</summary>
+        public void Restore(double left)
+        {
+            remaining = Math.Max(0, Math.Min(Duration, left));
+            toNextTick = TickInterval;
+        }
+
         /// <summary>Posune čas a vrátí poškození, které jed za tu dobu způsobil.</summary>
         public float Tick(double dt)
         {

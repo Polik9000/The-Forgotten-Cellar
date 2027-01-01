@@ -26,8 +26,10 @@ namespace TFC.Core
         /// <param name="templateCount">Kolik ručních šablon místností existuje (index se volí náhodně).</param>
         /// <param name="hasWell">Má patro studnu? Ta je v náhodné místnosti mimo startovní a mimo schody dolů.</param>
         /// <param name="extraLinkChance">Šance, že se dvě sousedící místnosti navíc propojí (smyčky).</param>
+        /// <param name="minStairsDistance">Kolik dveří je ke schodům nejmíň (útěk: ať nejsou hned vedle).</param>
         public static FloorLayout Generate(int seed, int minRooms = 6, int maxRooms = 8,
-                                           int templateCount = 1, double extraLinkChance = 0.2, bool hasWell = false)
+                                           int templateCount = 1, double extraLinkChance = 0.2, bool hasWell = false, int minStairsDistance = 1,
+                                           bool startWithLoop = false)
         {
             if (minRooms < 2 || maxRooms < minRooms) throw new ArgumentException("Neplatný počet místností.");
             if (templateCount < 1) throw new ArgumentException("Je potřeba aspoň 1 šablona.", nameof(templateCount));
@@ -37,11 +39,30 @@ namespace TFC.Core
 
             var rooms = new List<RoomNode> { new RoomNode(0, new GridPos(0, 0)) };
             var byPos = new Dictionary<GridPos, RoomNode> { { rooms[0].Pos, rooms[0] } };
+            if (startWithLoop && target >= 4)
+            {
+                int first = rng.Next(Dirs.Length);
+                var previous = rooms[0];
+                for (int step = 0; step < 3; step++)
+                {
+                    var direction = Dirs[(first + step) % Dirs.Length];
+                    var next = new RoomNode(rooms.Count, previous.Pos.Step(direction)) { TemplateIndex = rng.Next(templateCount) };
+                    rooms.Add(next);
+                    byPos.Add(next.Pos, next);
+                    previous.Doors |= direction;
+                    next.Doors |= Opposite(direction);
+                    previous = next;
+                }
+                var closingDoor = Dirs[(first + 3) % Dirs.Length];
+                previous.Doors |= closingDoor;
+                rooms[0].Doors |= Opposite(closingDoor);
+            }
 
             // Růst stromu: náhodná místnost + náhodný volný soused. Vždy se podaří (mřížka je nekonečná).
             while (rooms.Count < target)
             {
-                var parent = rooms[rng.Next(rooms.Count)];
+                // první místnosti jdou za sebou, až pak se patro větví
+                var parent = rooms.Count > 1 && rooms.Count <= minStairsDistance ? rooms[rooms.Count - 1] : rooms[rng.Next(rooms.Count)];
                 var dir = Dirs[rng.Next(Dirs.Length)];
                 var p = parent.Pos.Step(dir);
                 if (byPos.ContainsKey(p)) continue;

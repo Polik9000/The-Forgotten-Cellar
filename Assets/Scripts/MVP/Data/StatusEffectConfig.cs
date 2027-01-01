@@ -16,6 +16,11 @@ namespace TFC.Game
         [SerializeField] private float webSlowFactor = 0.5f;
         [SerializeField] private float webSlowDuration = 2f;
 
+        [Header("Omráčení jazykem ropuchy")]
+        [Tooltip("Včetně přitažení (0,25 s).")]
+        [SerializeField] private float tongueStunDuration = 0.75f;
+
+        public float TongueStunDuration => tongueStunDuration;
         public float PoisonDuration => poisonDuration;
         public float PoisonDamagePerTick => poisonDamagePerTick;
         public float PoisonTickInterval => poisonTickInterval;

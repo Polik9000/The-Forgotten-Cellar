@@ -14,18 +14,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: mother_of_spiders
   displayName: Mother of Spiders
-  maxHp: 150
-  dmg: 6
+  maxHp: 210
+  dmg: 6.5
   xp: 50
   speed: 1
   attackSpeed: 2
-  attackRange: 0.6
+  attackRange: 1.2
   chaseRange: 12
   sprite: {fileID: 21300000, guid: 24d0ff8f4c6b0f94caf41efae4074095, type: 3}
   behavior: 6
+  prefab: {fileID: 4830218538783309773, guid: 9ba407252b0007146b3c90cc1f9dc132, type: 3}
   packMin: 1
   packMax: 1
   meatDropChance: 0
+  bodyRadius: 1
+  scalesWithFloor: 0
+  maxPerFloor: 0
+  companions: []
+  leavesBones: 0
   flightMin: 0
   flightMax: 0
   pauseMin: 0
@@ -33,16 +39,68 @@ MonoBehaviour:
   zigZagInterval: 0
   telegraphTime: 0
   chargeDuration: 0
-  stunTime: 0
+  stunTime: 2
   idleTime: 0
   chargeSpeed: 0
+  aimLockTime: 0.35
+  chargeDistance: 2.5
   keepDistanceMin: 0
   keepDistanceMax: 0
   shotCooldown: 0
+  shotSpeed: 6
   tongueRange: 0
+  tongueMinRange: 1.5
   tongueWindup: 0
   tongueCooldown: 0
   webInterval: 10
   eggInterval: 8
   eggHatchTime: 6
   maxEggs: 4
+  attackWindup: 0.8
+  contactWindup: 0.3
+  maxWebZones: 6
+  webZoneRadius: 1.2
+  spiderling: {fileID: 11400000, guid: adc51db1c667e06449fc088d9d1297ac, type: 2}
+  eggSprite: {fileID: 21300000, guid: feadf678d7b064b4a8da9e574a87fcd6, type: 3}
+  eggCrackingSprite: {fileID: 21300000, guid: 667d5beeeb7ab8b47af6184f92e460d7, type: 3}
+  eggCrackTime: 2
+  leapRest: 6.5
+  leapRestRage: 3.5
+  leapCrouch: 0.95
+  leapAir: 0.45
+  leapAtDistance: 3.6
+  rageSpeed: 1.35
+  rageEggs: 1.6
+  ropeRest: 11
+  ropeDelay: 0.9
+  ropeDamage: 0.5
+  shieldHp: 0
+  shieldArc: 140
+  turnSpeed: 90
+  splitInto: {fileID: 0}
+  splitCount: 2
+  etherealDamage: 0.5
+  solidTime: 1
+  ambushRange: 1.2
+  reviveRange: 2.5
+  reviveTime: 2
+  reviveCooldown: 4
+  reviveHpFraction: 0.5
+  urnHp: 0
+  brightDamage: 1.5
+  brightSpeed: 0.6
+  curseTime: 0
+  armor: 0
+  leastDamage: 0.35
+  chilledDamage: 1.3
+  moveRest: 2.5
+  moveTime: 3
+  zoneRadius: 2.4
+  zoneDelay: 1
+  zoneCount: 3
+  zoneDamage: 1.2
+  helper: {fileID: 0}
+  maxHelpers: 0
+  props: 0
+  craftingDrop: {fileID: 0}
+  craftingDropChance: 0

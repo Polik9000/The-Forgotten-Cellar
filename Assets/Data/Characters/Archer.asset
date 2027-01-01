@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4dde9246c7d470c986938556d2ed4c7, type: 3}
+  m_Name: Archer
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.PlayerDefinition
+  id: archer
+  displayName: 
+  className: Archer
+  description: Fast, and hits from afar. Starts with a short bow and Backstep.
+  maxHp: 18
+  moveSpeed: 5.4
+  baseDefense: 0
+  baseMana: 10
+  weapon: 1
+  startingAbilities:
+  - {fileID: 11400000, guid: 7d0d68853066601408b5cadd21e6c760, type: 2}
+  trapDamage: 1
+  stealBonus: 0
+  spriteRight: {fileID: 21300000, guid: 234d3e8a99a9b064d928fbb16ef79e8f, type: 3}
+  spriteLeft: {fileID: 21300000, guid: 236b875fa1c98574c95bb3ba5e7d2f35, type: 3}
+  startingItems:
+  - {fileID: 11400000, guid: ba3d3f7a7a694b7498ec00d164a5b802, type: 2}
+  introFirstPage: 'The master hunter showed you how to draw a bow. He never showed
+    you what to do when the beast does not fall.
+
+
+    On your last day, he pressed
+    an old map into your hand.'
+  teacher: {fileID: 11400000, guid: cd2655a4b035eaf4ea717ebae83d42ce, type: 2}

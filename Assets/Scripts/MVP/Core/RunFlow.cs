@@ -10,11 +10,12 @@ namespace TFC.Core
     public static class RunFlow
     {
         /// <summary>Začne novou výpravu na patře 1. Z kobky se znovu sestoupit nedá.</summary>
-        public static RunState StartRun(GameState state, int seed)
+        public static RunState StartRun(GameState state, int seed, DungeonPlan plan = null)
         {
             if (state.IsOnRun) throw new InvalidOperationException("Výprava už běží.");
-            state.Run = new RunState(seed);
-            state.WellUsedThisRun = false;
+            state.Run = new RunState(seed, plan);
+            state.WellSentThisRun = 0;
+            state.Log.Runs++;
             return state.Run;
         }
 
@@ -25,7 +26,8 @@ namespace TFC.Core
         {
             if (!state.IsOnRun) throw new InvalidOperationException("Hráč není na výpravě.");
             state.Run = null;
-            state.WellUsedThisRun = false;
+            state.Preps.Clear();
+            state.WellSentThisRun = 0;
             hunger?.Refill();
         }
 
@@ -38,7 +40,8 @@ namespace TFC.Core
         {
             var lost = state.Inventory.RemoveWhere(i => i.Origin == ItemOrigin.Dungeon);
             state.Run = null;
-            state.WellUsedThisRun = false;
+            state.Preps.Clear();
+            state.WellSentThisRun = 0;
             hunger?.Refill();
             return lost;
         }

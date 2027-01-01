@@ -18,7 +18,8 @@ namespace TFC.Tests
         {
             var c = Cfg();
             Assert.AreEqual(1.1f, c.Growth, 1e-6f);
-            Assert.AreEqual(10, c.MaxLevel);
+            Assert.AreEqual(30, c.MaxLevel);
+            CollectionAssert.AreEqual(new[] { 10, 20 }, c.ToRules().Limits, "stropy z A8");
             Assert.AreEqual(0.03f, c.MeleeDamagePerLevel, 1e-6f);
             Assert.AreEqual(1f, c.DefenseHpPerLevel, 1e-6f);
             Assert.Greater(c.BaseXp, 0f);
@@ -34,14 +35,22 @@ namespace TFC.Tests
         }
 
         [Test]
-        public void CannotExceedLevelTen()
+        public void StopsAtTen_UntilTheLimitIsRaised()
         {
             var s = Cfg().CreateSkillSet();
             s.Melee.AddXp(1e9);
             Assert.AreEqual(10, s.Melee.Level);
-            Assert.IsTrue(s.Melee.IsMaxLevel);
+            Assert.IsTrue(s.Melee.IsAtLimit);
             Assert.AreEqual(0, s.Melee.AddXp(1000));
             Assert.AreEqual(10, s.Melee.Level);
+            s.Melee.RaiseLimit();
+            Assert.AreEqual(0, s.Melee.XpIntoLevel, "XP ze stropu se nestřádají");
+            s.Melee.AddXp(1e9);
+            Assert.AreEqual(20, s.Melee.Level);
+            s.Melee.RaiseLimit();
+            s.Melee.AddXp(1e9);
+            Assert.AreEqual(30, s.Melee.Level);
+            Assert.IsTrue(s.Melee.IsMaxLevel);
         }
 
         [Test]
@@ -97,6 +106,39 @@ namespace TFC.Tests
             s.OnPlayerHit();
             Assert.AreEqual(Cfg().DefenseXpPerHit, s.Defense.XpIntoLevel, 1e-6);
             Assert.AreEqual(1, s.Defense.Level);
+        }
+
+        // ---- TODO 19: Chůze a Lootění (A8) ----
+
+        [Test]
+        public void WalkingAndLooting_GiveNothingOnLevel1_AndTheAssetValuesOnLevel10()
+        {
+            var s = Cfg().CreateSkillSet();
+            Assert.AreEqual(1f, s.SpeedMultiplier);
+            Assert.AreEqual(1f, s.HungerMultiplier);
+            Assert.AreEqual(0f, s.LootLuck.ExtraItem);
+            Assert.AreEqual(0f, s.LootLuck.BetterItem);
+            s.Walking.Restore(10, 0);
+            s.Looting.Restore(10, 0);
+            var r = s.Rules;
+            Assert.Greater(r.Walking.SpeedPerLevel, 0f);
+            Assert.Greater(r.Walking.HungerPerLevel, 0f);
+            Assert.AreEqual(1f + 9 * r.Walking.SpeedPerLevel, s.SpeedMultiplier, 1e-5f);
+            Assert.AreEqual(1f - 9 * r.Walking.HungerPerLevel, s.HungerMultiplier, 1e-5f);
+            Assert.AreEqual(9 * r.Looting.ExtraItemPerLevel, s.LootLuck.ExtraItem, 1e-5f);
+            Assert.AreEqual(9 * r.Looting.BetterItemPerLevel, s.LootLuck.BetterItem, 1e-5f);
+        }
+
+        [Test]
+        public void WalkingGrowsByDistance_LootingByChests_AndOnlyThose()
+        {
+            var s = Cfg().CreateSkillSet();
+            s.OnWalked(10f);
+            Assert.AreEqual(10 * s.Rules.Walking.XpPerTile, s.Walking.XpIntoLevel, 1e-4);
+            s.OnChestOpened();
+            Assert.AreEqual(s.Rules.Looting.XpPerChest, s.Looting.XpIntoLevel, 1e-4);
+            Assert.AreEqual(0, s.Melee.XpIntoLevel);
+            Assert.AreEqual(0, s.Defense.XpIntoLevel);
         }
 
         [Test]

@@ -1,0 +1,665 @@
+[00:02.9] session_start version=Alpha build=development date=2026-12-23T14:34:40
+[02:30.3] run_start seed=1255100092 character=knight
+[02:30.4] floor_enter floor=1 boss=false layer=cellar
+[02:52.2] chest floor=1
+[05:29.0] skill_up skill=defense level=2
+[05:31.4] skill_up skill=melee level=2
+[05:49.7] chest floor=1
+[05:49.7] skill_up skill=looting level=2
+[07:17.1] floor_end floor=1 seconds=286.7 reason=descend
+[07:17.2] floor_enter floor=2 boss=false layer=cellar
+[08:28.3] skill_up skill=walking level=2
+[08:29.9] skill_up skill=melee level=3
+[08:49.6] food item=rusk result=ate
+[08:58.9] skill_up skill=melee level=4
+[09:02.6] floor_end floor=2 seconds=105.4 reason=death
+[09:02.6] death floor=2 room=1 x=24.3 y=4.4 cause=poison max_hp=25.0 melee=4 defense=2 run_seconds=392.3
+[09:22.4] run_start seed=1897690119 character=knight
+[09:22.4] floor_enter floor=1 boss=false layer=cellar
+[09:37.5] chest floor=1
+[09:45.9] skill_up skill=defense level=3
+[11:49.8] skill_up skill=melee level=5
+[11:55.2] chest floor=1
+[12:33.2] skill_up skill=walking level=3
+[12:43.8] floor_end floor=1 seconds=201.4 reason=descend
+[12:43.9] floor_enter floor=2 boss=false layer=cellar
+[12:57.8] chest floor=2
+[12:57.8] skill_up skill=looting level=3
+[13:08.3] food item=rusk result=ate
+[14:10.6] potion item=healing_potion heal=10.0
+[14:19.8] skill_up skill=melee level=6
+[14:22.3] chest floor=2
+[14:26.6] food item=rusk result=ate
+[14:28.9] food item=rusk result=ate
+[15:09.1] floor_end floor=2 seconds=145.2 reason=descend
+[15:09.1] floor_enter floor=3 boss=false layer=cellar
+[15:18.0] skill_up skill=melee level=7
+[15:21.6] chest floor=3
+[15:21.6] skill_up skill=looting level=4
+[15:26.1] food item=rusk result=ate
+[15:35.2] chest floor=3
+[15:40.0] chest floor=3
+[16:02.1] skill_up skill=walking level=4
+[16:21.2] skill_up skill=defense level=4
+[16:37.8] skill_up skill=melee level=8
+[17:25.6] floor_end floor=3 seconds=136.4 reason=return
+[17:25.6] return floor=3 run_seconds=483.2 melee=8 defense=4
+[17:58.4] run_start seed=1453743497 character=knight
+[17:58.5] floor_enter floor=1 boss=false layer=cellar
+[18:16.8] skill_up skill=melee level=9
+[18:29.2] chest floor=1
+[18:29.2] skill_up skill=looting level=5
+[18:42.5] skill_up skill=walking level=5
+[18:50.7] chest floor=1
+[18:57.5] floor_end floor=1 seconds=59.1 reason=descend
+[18:57.6] floor_enter floor=2 boss=false layer=cellar
+[19:06.6] skill_up skill=defense level=5
+[19:31.0] chest floor=2
+[19:37.6] chest floor=2
+[19:37.6] skill_up skill=looting level=6
+[19:43.4] floor_end floor=2 seconds=45.8 reason=death
+[19:43.4] death floor=2 room=4 x=-7.4 y=-8.7 cause=poison max_hp=28.0 melee=9 defense=5 run_seconds=105.0
+[00:02.9] session_start version=Alpha build=development date=2026-12-23T15:31:01
+[00:02.8] session_start version=Alpha build=development date=2026-12-23T16:25:27
+[00:02.8] session_start version=Alpha build=development date=2026-12-23T16:46:50
+[00:02.9] session_start version=Alpha build=development date=2026-12-23T18:00:25
+[00:26.7] run_start seed=1742142792 character=knight
+[00:26.8] floor_enter floor=1 boss=false layer=cellar
+[00:59.7] chest floor=1
+[01:12.1] chest floor=1
+[01:24.3] skill_up skill=melee level=10
+[01:28.2] skill_up skill=walking level=6
+[01:51.5] floor_end floor=1 seconds=84.7 reason=descend
+[01:51.6] floor_enter floor=2 boss=false layer=cellar
+[01:58.6] chest floor=2
+[01:58.6] skill_up skill=looting level=7
+[03:05.8] skill_up skill=defense level=6
+[03:19.5] chest floor=2
+[03:39.5] skill_up skill=walking level=7
+[03:44.1] well_send item=old_sword floor=2
+[03:49.1] floor_end floor=2 seconds=117.5 reason=return
+[03:49.1] return floor=2 run_seconds=202.4 melee=10 defense=6
+[03:51.3] well_collect item=old_sword
+[04:37.5] run_start seed=148685297 character=knight
+[04:37.5] floor_enter floor=1 boss=false layer=cellar
+[04:59.6] chest floor=1
+[05:28.3] chest floor=1
+[05:28.3] skill_up skill=looting level=8
+[05:44.1] floor_end floor=1 seconds=66.6 reason=descend
+[05:44.2] floor_enter floor=2 boss=false layer=cellar
+[05:50.2] chest floor=2
+[07:25.2] chest floor=2
+[07:48.3] skill_up skill=defense level=7
+[07:52.7] potion item=healing_potion heal=10.0
+[08:01.4] skill_up skill=walking level=8
+[08:36.5] food item=rusk result=ate
+[08:37.6] food item=rusk result=ate
+[08:48.4] food item=rusk result=ate
+[08:51.9] food item=rusk result=ate
+[08:55.3] floor_end floor=2 seconds=191.1 reason=descend
+[08:55.3] floor_enter floor=3 boss=false layer=cellar
+[09:03.4] chest floor=3
+[09:17.3] chest floor=3
+[09:17.3] skill_up skill=looting level=9
+[10:19.1] chest floor=3
+[10:25.3] floor_end floor=3 seconds=89.9 reason=descend
+[10:25.3] floor_enter floor=4 boss=true layer=cellar
+[10:25.3] boss_engaged melee=10 defense=7 hp=6.1 run_seconds=347.9
+[10:27.5] food item=rusk result=ate
+[10:35.0] food item=rusk result=ate
+[10:44.7] food item=rusk result=ate
+[11:02.4] skill_up skill=walking level=9
+[11:11.9] skill_up skill=defense level=8
+[11:11.9] floor_end floor=4 seconds=46.6 reason=death
+[11:11.9] death floor=4 room=0 x=4.5 y=1.4 cause=spiderling max_hp=31.0 melee=10 defense=8 run_seconds=394.5
+[00:02.9] session_start version=Alpha build=development date=2026-12-23T23:03:13
+[02:38.6] run_start seed=1842397803 character=mage
+[02:38.7] floor_enter floor=1 boss=false layer=cellar
+[03:39.9] chest floor=1
+[04:24.8] skill_up skill=magic level=2
+[04:29.2] skill_up skill=walking level=2
+[05:01.4] skill_up skill=defense level=2
+[05:07.2] chest floor=1
+[05:07.2] skill_up skill=looting level=2
+[05:09.4] floor_end floor=1 seconds=150.7 reason=descend
+[05:09.5] floor_enter floor=2 boss=false layer=cellar
+[05:29.7] skill_up skill=magic level=3
+[05:41.2] chest floor=2
+[06:07.6] floor_end floor=2 seconds=58.2 reason=descend
+[06:07.7] floor_enter floor=3 boss=false layer=cellar
+[06:27.6] skill_up skill=magic level=4
+[06:37.3] skill_up skill=walking level=3
+[06:40.9] floor_end floor=3 seconds=33.2 reason=death
+[06:40.9] death floor=3 room=5 x=-9.5 y=-5.5 cause=toad max_hp=18.0 melee=1 defense=2 run_seconds=242.3
+[00:07.2] session_start version=Alpha build=editor date=2026-12-24T14:35:48
+[00:07.3] floor_enter floor=4 boss=true layer=cellar
+[00:07.3] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:07.4] skill_up skill=melee level=5
+[00:07.4] floor_end floor=4 seconds=0.1 reason=boss_defeated
+[00:07.4] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:07.4] run_resume floor=4
+[00:07.5] floor_enter floor=4 boss=true layer=cellar
+[00:08.1] floor_enter floor=1 boss=false layer=cellar
+[00:08.1] chest floor=1
+[00:08.3] run_resume floor=1
+[00:08.3] floor_enter floor=1 boss=false layer=cellar
+[00:07.4] session_start version=Alpha build=editor date=2026-12-24T14:58:13
+[00:07.5] floor_enter floor=4 boss=true layer=cellar
+[00:07.5] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:07.5] skill_up skill=melee level=5
+[00:07.5] floor_end floor=4 seconds=0.1 reason=boss_defeated
+[00:07.5] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:07.6] run_resume floor=4
+[00:07.6] floor_enter floor=4 boss=true layer=cellar
+[00:08.3] floor_enter floor=1 boss=false layer=cellar
+[00:08.3] chest floor=1
+[00:08.4] run_resume floor=1
+[00:08.5] floor_enter floor=1 boss=false layer=cellar
+[00:10.3] floor_enter floor=4 boss=true layer=cellar
+[00:10.3] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.8
+[00:10.3] run_resume floor=4
+[00:10.4] floor_enter floor=4 boss=true layer=cellar
+[00:10.4] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:07.9] session_start version=Alpha build=editor date=2026-12-24T14:59:56
+[00:08.0] floor_enter floor=4 boss=true layer=cellar
+[00:08.0] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:08.0] skill_up skill=melee level=5
+[00:08.0] floor_end floor=4 seconds=0.1 reason=boss_defeated
+[00:08.0] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:08.1] run_resume floor=4
+[00:08.2] floor_enter floor=4 boss=true layer=cellar
+[00:08.9] floor_enter floor=1 boss=false layer=cellar
+[00:08.9] chest floor=1
+[00:09.1] run_resume floor=1
+[00:09.2] floor_enter floor=1 boss=false layer=cellar
+[00:11.0] floor_enter floor=4 boss=true layer=cellar
+[00:11.0] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.9
+[00:11.1] run_resume floor=4
+[00:11.2] floor_enter floor=4 boss=true layer=cellar
+[00:11.2] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:00.2] session_start version=Alpha build=development date=2026-12-24T15:06:10
+[00:07.7] session_start version=Alpha build=editor date=2026-12-24T15:10:07
+[00:07.8] floor_enter floor=4 boss=true layer=cellar
+[00:07.8] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:07.8] skill_up skill=melee level=5
+[00:07.8] floor_end floor=4 seconds=0.1 reason=boss_defeated
+[00:07.8] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:07.8] run_resume floor=4
+[00:07.9] floor_enter floor=4 boss=true layer=cellar
+[00:08.6] floor_enter floor=1 boss=false layer=cellar
+[00:08.6] chest floor=1
+[00:08.7] run_resume floor=1
+[00:08.8] floor_enter floor=1 boss=false layer=cellar
+[00:10.6] floor_enter floor=4 boss=true layer=cellar
+[00:10.6] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.8
+[00:10.6] run_resume floor=4
+[00:10.7] floor_enter floor=4 boss=true layer=cellar
+[00:10.7] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:10.7] run_start seed=2018180732 character=thief
+[00:10.9] floor_enter floor=8 boss=true layer=crypts
+[00:10.9] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:10.9] boss_collapsed
+[00:10.9] run_resume floor=8
+[00:11.0] floor_enter floor=8 boss=true layer=crypts
+[00:11.0] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:00.2] session_start version=Alpha build=development date=2026-12-24T15:14:54
+[00:07.8] session_start version=Alpha build=editor date=2026-12-24T15:55:59
+[00:07.9] floor_enter floor=4 boss=true layer=cellar
+[00:07.9] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:07.9] skill_up skill=melee level=5
+[00:07.9] floor_end floor=4 seconds=0.1 reason=boss_defeated
+[00:07.9] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:07.9] run_resume floor=4
+[00:08.0] floor_enter floor=4 boss=true layer=cellar
+[00:08.7] floor_enter floor=1 boss=false layer=cellar
+[00:08.7] chest floor=1
+[00:08.9] run_resume floor=1
+[00:09.0] floor_enter floor=1 boss=false layer=cellar
+[00:10.7] floor_enter floor=4 boss=true layer=cellar
+[00:10.8] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.9
+[00:10.8] run_resume floor=4
+[00:10.9] floor_enter floor=4 boss=true layer=cellar
+[00:10.9] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:10.9] run_start seed=1833412742 character=thief
+[00:11.0] floor_enter floor=8 boss=true layer=crypts
+[00:11.0] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:11.1] boss_collapsed
+[00:11.1] run_resume floor=8
+[00:11.1] floor_enter floor=8 boss=true layer=crypts
+[00:11.1] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:05.5] session_start version=Alpha build=editor date=2026-12-24T15:58:27
+[00:05.9] floor_enter floor=1 boss=false layer=cellar
+[00:06.1] chest floor=1
+[00:06.3] run_resume floor=1
+[00:06.4] floor_enter floor=1 boss=false layer=cellar
+[00:06.4] run_start seed=4 character=thief
+[00:06.5] floor_enter floor=1 boss=false layer=cellar
+[00:06.6] chest floor=1
+[00:06.7] run_resume floor=1
+[00:06.8] floor_enter floor=1 boss=false layer=cellar
+[00:07.9] session_start version=Alpha build=editor date=2026-12-24T15:59:41
+[00:08.0] floor_enter floor=4 boss=true layer=cellar
+[00:08.0] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:08.1] skill_up skill=melee level=5
+[00:08.1] floor_end floor=4 seconds=0.1 reason=boss_defeated
+[00:08.1] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:08.1] run_resume floor=4
+[00:08.2] floor_enter floor=4 boss=true layer=cellar
+[00:08.9] floor_enter floor=1 boss=false layer=cellar
+[00:08.9] chest floor=1
+[00:09.0] run_resume floor=1
+[00:09.1] floor_enter floor=1 boss=false layer=cellar
+[00:09.2] run_start seed=4 character=thief
+[00:09.3] floor_enter floor=1 boss=false layer=cellar
+[00:09.3] chest floor=1
+[00:09.4] run_resume floor=1
+[00:09.5] floor_enter floor=1 boss=false layer=cellar
+[00:11.2] floor_enter floor=4 boss=true layer=cellar
+[00:11.2] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.8
+[00:11.2] run_resume floor=4
+[00:11.3] floor_enter floor=4 boss=true layer=cellar
+[00:11.3] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:11.4] run_start seed=1844803440 character=thief
+[00:11.5] floor_enter floor=8 boss=true layer=crypts
+[00:11.5] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:11.5] boss_collapsed
+[00:11.5] run_resume floor=8
+[00:11.6] floor_enter floor=8 boss=true layer=crypts
+[00:11.6] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:00.2] session_start version=Alpha build=development date=2026-12-24T16:03:55
+[00:02.9] session_start version=Alpha build=development date=2026-12-24T20:05:31
+[00:19.1] session_start version=Alpha build=editor date=2026-12-26T22:14:11
+[00:19.2] floor_enter floor=4 boss=true layer=cellar
+[00:19.2] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:19.2] skill_up skill=melee level=5
+[00:19.2] floor_end floor=4 seconds=0.0 reason=boss_defeated
+[00:19.2] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:19.2] run_resume floor=4
+[00:19.3] floor_enter floor=4 boss=true layer=cellar
+[00:20.0] floor_enter floor=1 boss=false layer=cellar
+[00:20.0] chest floor=1
+[00:20.1] run_resume floor=1
+[00:20.2] floor_enter floor=1 boss=false layer=cellar
+[00:20.3] run_start seed=4 character=thief
+[00:20.4] floor_enter floor=1 boss=false layer=cellar
+[00:20.4] chest floor=1
+[00:20.5] run_resume floor=1
+[00:20.6] floor_enter floor=1 boss=false layer=cellar
+[00:22.3] floor_enter floor=4 boss=true layer=cellar
+[00:22.3] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.8
+[00:22.4] run_resume floor=4
+[00:22.5] floor_enter floor=4 boss=true layer=cellar
+[00:22.5] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:22.5] run_start seed=161603767 character=thief
+[00:22.6] floor_enter floor=8 boss=true layer=crypts
+[00:22.6] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:22.6] boss_collapsed
+[00:22.6] run_resume floor=8
+[00:22.7] floor_enter floor=8 boss=true layer=crypts
+[00:22.7] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:26.8] session_start version=Alpha build=editor date=2026-12-26T22:45:38
+[00:26.9] floor_enter floor=4 boss=true layer=cellar
+[00:26.9] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:26.9] skill_up skill=melee level=5
+[00:26.9] floor_end floor=4 seconds=0.0 reason=boss_defeated
+[00:26.9] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:26.9] run_resume floor=4
+[00:27.0] floor_enter floor=4 boss=true layer=cellar
+[00:27.7] floor_enter floor=1 boss=false layer=cellar
+[00:27.8] chest floor=1
+[00:27.9] run_resume floor=1
+[00:28.0] floor_enter floor=1 boss=false layer=cellar
+[00:28.0] run_start seed=4 character=thief
+[00:28.1] floor_enter floor=1 boss=false layer=cellar
+[00:28.2] chest floor=1
+[00:28.3] run_resume floor=1
+[00:28.4] floor_enter floor=1 boss=false layer=cellar
+[00:30.2] floor_enter floor=4 boss=true layer=cellar
+[00:30.2] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.9
+[00:30.2] run_resume floor=4
+[00:30.3] floor_enter floor=4 boss=true layer=cellar
+[00:30.3] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:30.3] run_start seed=835371237 character=thief
+[00:30.5] floor_enter floor=8 boss=true layer=crypts
+[00:30.5] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:30.5] boss_collapsed
+[00:30.5] run_resume floor=8
+[00:30.6] floor_enter floor=8 boss=true layer=crypts
+[00:30.6] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:21.9] session_start version=Alpha build=editor date=2026-12-26T22:56:13
+[00:22.0] floor_enter floor=4 boss=true layer=cellar
+[00:22.0] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:22.0] skill_up skill=melee level=5
+[00:22.0] floor_end floor=4 seconds=0.1 reason=boss_defeated
+[00:22.0] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:22.0] run_resume floor=4
+[00:22.1] floor_enter floor=4 boss=true layer=cellar
+[00:23.0] floor_enter floor=1 boss=false layer=cellar
+[00:23.1] chest floor=1
+[00:23.2] run_resume floor=1
+[00:23.3] floor_enter floor=1 boss=false layer=cellar
+[00:23.4] run_start seed=4 character=thief
+[00:23.5] floor_enter floor=1 boss=false layer=cellar
+[00:23.6] chest floor=1
+[00:23.7] run_resume floor=1
+[00:23.8] floor_enter floor=1 boss=false layer=cellar
+[00:25.8] floor_enter floor=4 boss=true layer=cellar
+[00:25.8] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=2.1
+[00:25.8] run_resume floor=4
+[00:25.9] floor_enter floor=4 boss=true layer=cellar
+[00:26.0] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:26.0] run_start seed=613746016 character=thief
+[00:26.1] floor_enter floor=8 boss=true layer=crypts
+[00:26.1] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:26.2] boss_collapsed
+[00:26.2] run_resume floor=8
+[00:26.3] floor_enter floor=8 boss=true layer=crypts
+[00:26.3] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:25.8] session_start version=Alpha build=editor date=2026-12-27T08:30:07
+[00:25.9] floor_enter floor=4 boss=true layer=cellar
+[00:25.9] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:26.0] skill_up skill=melee level=5
+[00:26.0] floor_end floor=4 seconds=0.0 reason=boss_defeated
+[00:26.0] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:26.0] run_resume floor=4
+[00:26.1] floor_enter floor=4 boss=true layer=cellar
+[00:26.8] floor_enter floor=1 boss=false layer=cellar
+[00:26.9] chest floor=1
+[00:27.0] run_resume floor=1
+[00:27.1] floor_enter floor=1 boss=false layer=cellar
+[00:27.2] run_start seed=4 character=thief
+[00:27.3] floor_enter floor=1 boss=false layer=cellar
+[00:27.3] chest floor=1
+[00:27.4] run_resume floor=1
+[00:27.5] floor_enter floor=1 boss=false layer=cellar
+[00:29.4] floor_enter floor=4 boss=true layer=cellar
+[00:29.4] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.9
+[00:29.4] run_resume floor=4
+[00:29.5] floor_enter floor=4 boss=true layer=cellar
+[00:29.5] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:29.6] run_start seed=1610121182 character=thief
+[00:29.7] floor_enter floor=8 boss=true layer=crypts
+[00:29.7] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:29.7] boss_collapsed
+[00:29.7] run_resume floor=8
+[00:29.8] floor_enter floor=8 boss=true layer=crypts
+[00:29.8] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:29.2] session_start version=Alpha build=editor date=2026-12-27T15:32:38
+[00:29.3] floor_enter floor=4 boss=true layer=cellar
+[00:29.3] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:29.3] skill_up skill=melee level=5
+[00:29.3] floor_end floor=4 seconds=0.0 reason=boss_defeated
+[00:29.3] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:29.4] run_resume floor=4
+[00:29.4] floor_enter floor=4 boss=true layer=cellar
+[00:30.1] floor_enter floor=1 boss=false layer=cellar
+[00:30.1] chest floor=1
+[00:30.2] run_resume floor=1
+[00:30.3] floor_enter floor=1 boss=false layer=cellar
+[00:30.4] run_start seed=4 character=thief
+[00:30.5] floor_enter floor=1 boss=false layer=cellar
+[00:30.5] chest floor=1
+[00:30.6] run_resume floor=1
+[00:30.7] floor_enter floor=1 boss=false layer=cellar
+[00:32.5] floor_enter floor=4 boss=true layer=cellar
+[00:32.5] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.8
+[00:32.5] run_resume floor=4
+[00:32.6] floor_enter floor=4 boss=true layer=cellar
+[00:32.6] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:32.6] run_start seed=795978708 character=thief
+[00:32.7] floor_enter floor=8 boss=true layer=crypts
+[00:32.7] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:32.8] boss_collapsed
+[00:32.8] run_resume floor=8
+[00:32.9] floor_enter floor=8 boss=true layer=crypts
+[00:32.9] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:29.3] session_start version=Alpha build=editor date=2026-12-27T15:59:27
+[00:29.4] floor_enter floor=4 boss=true layer=cellar
+[00:29.4] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.0
+[00:29.4] skill_up skill=melee level=5
+[00:29.4] floor_end floor=4 seconds=0.0 reason=boss_defeated
+[00:29.4] boss_defeated fight_seconds=0.0 hp_left=20.0 melee=5 defense=1
+[00:29.4] run_resume floor=4
+[00:29.5] floor_enter floor=4 boss=true layer=cellar
+[00:30.2] floor_enter floor=1 boss=false layer=cellar
+[00:30.2] chest floor=1
+[00:30.4] run_resume floor=1
+[00:30.4] floor_enter floor=1 boss=false layer=cellar
+[00:30.5] run_start seed=4 character=thief
+[00:30.6] floor_enter floor=1 boss=false layer=cellar
+[00:30.6] chest floor=1
+[00:30.7] run_resume floor=1
+[00:30.8] floor_enter floor=1 boss=false layer=cellar
+[00:32.6] floor_enter floor=4 boss=true layer=cellar
+[00:32.6] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=1.8
+[00:32.6] run_resume floor=4
+[00:32.7] floor_enter floor=4 boss=true layer=cellar
+[00:32.7] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:32.7] run_start seed=1932034124 character=thief
+[00:32.8] floor_enter floor=8 boss=true layer=crypts
+[00:32.8] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:32.9] boss_collapsed
+[00:32.9] run_resume floor=8
+[00:33.0] floor_enter floor=8 boss=true layer=crypts
+[00:33.0] boss_engaged melee=1 defense=1 hp=20.0 run_seconds=0.1
+[00:00.3] session_start version=Alpha build=development date=2026-12-27T18:27:23
+[00:02.9] session_start version=Alpha build=development date=2026-12-27T20:50:37
+[00:02.8] session_start version=Alpha build=development date=2026-12-27T20:51:38
+[02:56.0] run_start seed=2005002085 character=knight
+[02:56.1] floor_enter floor=1 boss=false layer=cellar
+[03:02.1] chest floor=1
+[03:42.5] skill_up skill=defense level=2
+[03:42.8] skill_up skill=melee level=2
+[03:46.9] chest floor=1
+[03:46.9] skill_up skill=looting level=2
+[04:22.8] floor_end floor=1 seconds=86.7 reason=descend
+[04:22.9] floor_enter floor=2 boss=false layer=cellar
+[04:37.2] skill_up skill=melee level=3
+[04:57.0] skill_up skill=walking level=2
+[05:00.2] skill_up skill=defense level=3
+[05:08.5] skill_up skill=melee level=4
+[05:09.9] chest floor=2
+[05:24.6] food item=rusk result=ate
+[05:28.6] skill_up skill=defense level=4
+[05:46.2] potion item=healing_potion heal=10.0
+[05:51.8] chest floor=2
+[06:03.6] skill_up skill=melee level=5
+[06:23.0] skill_up skill=defense level=5
+[06:32.4] skill_up skill=melee level=6
+[06:40.8] floor_end floor=2 seconds=137.9 reason=descend
+[06:40.9] floor_enter floor=3 boss=false layer=cellar
+[06:46.2] food item=rusk result=ate
+[06:58.6] chest floor=3
+[06:58.6] skill_up skill=looting level=3
+[07:00.9] chest floor=3
+[07:21.2] skill_up skill=melee level=7
+[07:37.4] skill_up skill=defense level=6
+[07:45.7] skill_up skill=melee level=8
+[07:52.6] skill_up skill=walking level=3
+[08:17.3] chest floor=3
+[08:17.3] skill_up skill=looting level=4
+[08:21.4] food item=rusk result=ate
+[08:22.6] food item=raw_meat result=ate
+[08:23.4] food item=raw_meat result=ate
+[08:32.1] skill_up skill=defense level=7
+[09:00.0] floor_end floor=3 seconds=139.1 reason=descend
+[09:00.0] floor_enter floor=4 boss=true layer=cellar
+[09:00.0] boss_engaged melee=8 defense=7 hp=8.9 run_seconds=364.0
+[10:25.1] skill_up skill=defense level=8
+[10:46.7] floor_end floor=4 seconds=106.6 reason=death
+[10:46.7] death floor=4 room=0 x=12.3 y=5.9 cause=mother_of_spiders max_hp=33.1 melee=8 defense=8 run_seconds=470.7
+[11:35.2] run_start seed=863727519 character=knight
+[11:35.2] floor_enter floor=1 boss=false layer=cellar
+[11:51.2] chest floor=1
+[12:01.3] skill_up skill=melee level=9
+[12:03.5] chest floor=1
+[12:18.6] skill_up skill=defense level=9
+[12:22.2] floor_end floor=1 seconds=46.9 reason=descend
+[12:22.2] floor_enter floor=2 boss=false layer=cellar
+[12:38.9] skill_up skill=melee level=10
+[12:40.2] chest floor=2
+[12:40.2] skill_up skill=looting level=5
+[14:33.8] skill_up skill=walking level=4
+[19:05.2] skill_up skill=defense level=10
+[19:11.1] chest floor=2
+[19:13.5] floor_end floor=2 seconds=411.3 reason=descend
+[19:13.5] floor_enter floor=3 boss=false layer=cellar
+[19:25.1] chest floor=3
+[19:30.2] food item=rusk result=ate
+[19:31.5] food item=bread result=ate
+[21:26.1] chest floor=3
+[21:26.1] skill_up skill=looting level=6
+[22:02.4] chest floor=3
+[22:37.6] skill_up skill=walking level=5
+[23:08.7] food item=rusk result=ate
+[23:17.6] floor_end floor=3 seconds=244.1 reason=descend
+[23:17.6] floor_enter floor=4 boss=true layer=cellar
+[23:17.6] boss_engaged melee=10 defense=10 hp=19.7 run_seconds=702.5
+[24:37.6] food item=raw_meat result=ate
+[24:42.3] food item=raw_meat result=ate
+[25:27.3] floor_end floor=4 seconds=129.6 reason=boss_defeated
+[25:27.3] boss_defeated fight_seconds=129.6 hp_left=29.9 melee=10 defense=10
+[25:32.5] floor_enter floor=5 boss=false layer=crypts
+[25:52.1] chest floor=5
+[25:57.6] chest floor=5
+[25:57.6] skill_up skill=looting level=7
+[26:00.2] food item=elven_bread result=ate
+[26:05.2] potion item=healing_potion heal=10.0
+[29:47.1] chest floor=5
+[29:49.6] food item=elven_bread result=ate
+[31:31.4] skill_up skill=walking level=6
+[35:08.1] potion item=dusty_potion heal=7.0
+[35:09.3] floor_end floor=5 seconds=576.7 reason=escape
+[35:09.3] escape_enter floor=5 step=1 layer=crypts
+[35:15.0] floor_end floor=5 seconds=5.7 reason=escape
+[35:15.0] escape_enter floor=5 step=2 layer=cellar
+[35:24.6] floor_end floor=5 seconds=9.7 reason=return
+[35:24.6] return floor=5 run_seconds=1429.5 melee=10 defense=10
+[46:20.4] ability_learn ability=Regeneration
+[48:21.8] ability_learn ability=HeavyStrike
+[50:46.3] run_start seed=338232527 character=knight
+[50:46.3] floor_enter floor=1 boss=false layer=cellar
+[54:41.7] chest floor=1
+[54:59.6] chest floor=1
+[54:59.6] skill_up skill=looting level=8
+[55:41.6] floor_end floor=1 seconds=295.3 reason=descend
+[55:41.7] floor_enter floor=2 boss=false layer=cellar
+[55:43.3] skill_up skill=walking level=7
+[56:00.8] skill_up skill=melee level=11
+[56:09.9] chest floor=2
+[56:18.3] food item=bread result=ate
+[56:27.9] chest floor=2
+[56:50.4] floor_end floor=2 seconds=68.7 reason=descend
+[56:50.5] floor_enter floor=3 boss=false layer=cellar
+[58:05.3] chest floor=3
+[58:19.6] skill_up skill=melee level=12
+[58:44.8] chest floor=3
+[58:44.8] skill_up skill=looting level=9
+[59:16.3] skill_up skill=melee level=13
+[59:16.8] chest floor=3
+[60:56.0] food item=rusk result=ate
+[61:00.5] floor_end floor=3 seconds=250.0 reason=descend
+[61:00.5] floor_enter floor=4 boss=true layer=cellar
+[61:00.5] boss_engaged melee=13 defense=10 hp=24.7 run_seconds=614.3
+[62:43.5] skill_up skill=melee level=14
+[62:43.5] floor_end floor=4 seconds=102.9 reason=boss_defeated
+[62:43.5] boss_defeated fight_seconds=102.9 hp_left=35.7 melee=14 defense=10
+[62:46.3] floor_enter floor=5 boss=false layer=crypts
+[62:53.8] skill_up skill=walking level=8
+[63:08.7] skill_up skill=melee level=15
+[63:13.0] food item=raw_meat result=ate
+[63:13.8] food item=raw_meat result=ate
+[63:17.3] food item=raw_meat result=ate
+[63:42.0] skill_up skill=melee level=16
+[63:44.4] chest floor=5
+[63:51.3] food item=elven_bread result=ate
+[64:28.0] chest floor=5
+[64:31.4] food item=elven_bread result=ate
+[64:35.3] chest floor=5
+[65:01.5] floor_end floor=5 seconds=135.2 reason=descend
+[65:01.6] floor_enter floor=6 boss=false layer=crypts
+[65:06.0] chest floor=6
+[65:06.0] skill_up skill=looting level=10
+[65:09.3] food item=elven_bread result=ate
+[65:59.8] chest floor=6
+[66:23.6] skill_up skill=melee level=17
+[67:44.4] skill_up skill=melee level=18
+[69:32.8] skill_up skill=walking level=9
+[69:36.2] chest floor=6
+[69:39.8] food item=elven_bread result=ate
+[69:42.7] potion item=dusty_potion heal=7.0
+[69:45.6] floor_end floor=6 seconds=284.1 reason=descend
+[69:45.7] floor_enter floor=7 boss=false layer=crypts
+[69:57.1] mimic floor=7
+[70:12.9] potion item=dusty_potion heal=7.0
+[70:15.8] skill_up skill=melee level=19
+[70:18.5] food item=elven_bread result=ate
+[70:21.2] chest floor=7
+[71:57.2] potion item=dusty_potion heal=7.0
+[71:59.7] chest floor=7
+[72:26.9] potion item=dusty_potion heal=7.0
+[72:30.2] food item=elven_bread result=ate
+[72:47.2] skill_up skill=melee level=20
+[73:39.3] chest floor=7
+[74:40.0] potion item=dusty_potion heal=7.0
+[75:09.1] floor_end floor=7 seconds=323.4 reason=descend
+[75:09.1] floor_enter floor=8 boss=true layer=crypts
+[75:09.1] boss_engaged melee=20 defense=10 hp=30.6 run_seconds=1462.9
+[75:12.1] urn_broken
+[75:44.5] potion item=dusty_potion heal=7.0
+[75:45.1] potion item=dusty_potion heal=7.0
+[75:47.7] food item=elven_bread result=ate
+[75:55.8] potion item=dusty_potion heal=7.0
+[75:56.6] potion item=dusty_potion heal=7.0
+[76:23.4] floor_end floor=8 seconds=74.2 reason=death
+[76:23.4] death floor=8 room=0 x=8.0 y=2.3 cause=bone_knight max_hp=35.7 melee=20 defense=10 run_seconds=1537.1
+[79:07.9] ability_learn ability=Bleeding
+[82:45.5] ability_learn ability=Block
+[82:57.7] run_start seed=1955794167 character=knight
+[82:57.8] floor_enter floor=1 boss=false layer=cellar
+[83:12.1] skill_up skill=walking level=10
+[83:14.2] chest floor=1
+[83:43.1] chest floor=1
+[84:03.2] floor_end floor=1 seconds=65.4 reason=descend
+[84:03.3] floor_enter floor=2 boss=false layer=cellar
+[85:17.0] chest floor=2
+[85:19.9] food item=rusk result=ate
+[85:22.0] chest floor=2
+[85:25.6] food item=rusk result=ate
+[85:44.3] floor_end floor=2 seconds=101.0 reason=descend
+[85:44.3] floor_enter floor=3 boss=false layer=cellar
+[88:36.0] chest floor=3
+[89:24.8] skill_up skill=defense level=11
+[90:48.2] chest floor=3
+[90:51.6] chest floor=3
+[94:25.0] floor_end floor=3 seconds=520.7 reason=descend
+[94:25.1] floor_enter floor=4 boss=true layer=cellar
+[94:25.1] boss_engaged melee=20 defense=11 hp=32.7 run_seconds=687.4
+[95:15.8] skill_up skill=defense level=12
+[95:24.0] floor_end floor=4 seconds=58.9 reason=boss_defeated
+[95:24.0] boss_defeated fight_seconds=58.9 hp_left=38.3 melee=20 defense=12
+[95:28.0] floor_enter floor=5 boss=false layer=crypts
+[95:29.6] food item=rusk result=ate
+[95:30.0] food item=rusk result=ate
+[95:31.3] food item=rusk result=ate
+[95:36.1] food item=rusk result=ate
+[95:36.9] food item=rusk result=ate
+[95:58.8] chest floor=5
+[96:32.4] skill_up skill=defense level=13
+[96:49.9] chest floor=5
+[97:08.6] food item=raw_meat result=ate
+[97:09.4] food item=rusk result=ate
+[97:11.3] food item=rusk result=ate
+[97:36.1] chest floor=5
+[97:40.8] floor_end floor=5 seconds=132.8 reason=descend
+[97:40.8] floor_enter floor=6 boss=false layer=crypts
+[97:43.2] potion item=dusty_potion heal=7.0
+[97:46.9] chest floor=6
+[97:52.9] food item=rusk result=ate
+[98:00.4] enemy_revived enemy=skeleton_archer
+[98:33.2] chest floor=6
+[98:50.5] chest floor=6
+[99:01.9] food item=elven_bread result=ate
+[99:03.5] potion item=dusty_potion heal=7.0
+[99:04.5] floor_end floor=6 seconds=83.7 reason=descend
+[99:04.6] floor_enter floor=7 boss=false layer=crypts

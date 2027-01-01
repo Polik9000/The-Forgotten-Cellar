@@ -7,6 +7,10 @@ namespace TFC.Tests
 {
     public class PlayerStatsTests
     {
+        /// <summary>Sílu kořisti nastavuje obtížnost a zůstává po jiných testech; tady se počítají čísla z assetů.</summary>
+        [SetUp]
+        public void FullLootPower() => LootScaling.Multiplier = 1f;
+
         private static PlayerDefinition Def() =>
             AssetDatabase.LoadAssetAtPath<PlayerDefinition>("Assets/Data/Player.asset");
 
@@ -39,7 +43,7 @@ namespace TFC.Tests
                 s.Inventory.Equip(FindInBackpack(s, item));
                 Assert.AreEqual(before + item.Defense, stats.Defense, 1e-6f, file);
             }
-            Assert.AreEqual(1f + 2f + 1f, stats.Defense, 1e-6f);
+            Assert.AreEqual(1f + 2f + 1.5f, stats.Defense, 1e-6f);
         }
 
         private static int FindInBackpack(GameState s, ItemDefinition item)
@@ -64,9 +68,8 @@ namespace TFC.Tests
         public void Dagger_KillsRat_InThreeHits_AndDamageComesFromTheAsset()
         {
             var (s, stats) = New();
-            Assert.AreEqual(0f, stats.AttackDamage, "bez zbraně žádný útok");
-            s.Inventory.TryAdd(TestState.Item("Dagger"));
-            s.Inventory.Equip(0);
+            Assert.AreEqual(0f, stats.AttackDamage, "bez zbraně v ruce");
+            s.Inventory.TryTake(TestState.Item("Dagger")); // první slot hotbaru, ten je vybraný
             Assert.AreEqual(TestState.Item("Dagger").Damage, stats.AttackDamage, 1e-6f);
             var rat = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Data/Enemies/Rat.asset");
             Assert.AreEqual(3, stats.HitsToKill(rat.MaxHp), "5 HP při dmg 2 = 3 zásahy");
@@ -86,8 +89,7 @@ namespace TFC.Tests
         public void Skills_BoostDamageAndMaxHp_AtLevel5()
         {
             var (s, stats) = New();
-            s.Inventory.TryAdd(TestState.Item("HandAxe"));
-            s.Inventory.Equip(0);
+            s.Inventory.TryTake(TestState.Item("HandAxe"));
             Assert.AreEqual(3f, stats.AttackDamage, 1e-6f);
             s.Skills.Melee.Restore(5, 0);
             s.Skills.Defense.Restore(5, 0);

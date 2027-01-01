@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e11baa8e757d4db4889a7a89843f2617, type: 3}
+  m_Name: LayTrap
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.AbilityDefinition
+  id: LayTrap
+  displayName: Lay Trap
+  description: A snare that wounds and holds the first one to step in.
+  icon: {fileID: 21300000, guid: ac64e9b0ce2a05047b2ab0aed9e5a0af, type: 3}
+  kind: 1
+  skill: 4
+  teacher: 3
+  requiredLevel: 5
+  price: 25
+  raisesCap: 0
+  manaCost: 0
+  cooldown: 5
+  power: 2
+  duration: 2
+  range: 2

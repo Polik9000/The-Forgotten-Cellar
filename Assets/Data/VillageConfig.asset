@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64a4b8e4db52d7e4fbe773a96e5ec992, type: 3}
+  m_Name: VillageConfig
+  m_EditorClassIdentifier: TFC.Game::TFC.Game.VillageConfig
+  storage:
+  - coins: 10
+    material: 2
+    effect: 5
+    items: 0
+  - coins: 25
+    material: 4
+    effect: 10
+    items: 0
+  bed:
+  - coins: 15
+    material: 2
+    effect: 3
+    items: 0
+  - coins: 35
+    material: 4
+    effect: 6
+    items: 0
+  workshop:
+  - coins: 40
+    material: 4
+    effect: 0.1
+    items: 0
+  well:
+  - coins: 15
+    material: 2
+    effect: 8
+    items: 1
+  - coins: 30
+    material: 4
+    effect: 8
+    items: 2
+  wellLock:
+  - coins: 15
+    material: 1
+    effect: 1
+    items: 0
+  wellBaseCapacity: 4
+  materialPrice: 4
+  disenchantCommon: 40
+  disenchantRare: 90
+  freeSales: 4
+  perSale: 4
+  perWornPiece: 3
+  richCoins: 100
+  rich: 8
+  caught: 30
+  stolen: 4
+  decayPerRun: 10
+  plainClothesPrice: 25
+  plainClothesDecay: 5
+  bribePrice: 15
+  bribeRelief: 30
+  giftPrice: 5
+  giftRelief: 12
+  pricesFrom: 30
+  priceRise: 0.25
+  searchFrom: 50
+  searchFine: 0.25
+  wellTheftFrom: 65
+  attackFrom: 85
+  attackDamage: 0.4
+  eventChance: 0.6
+  eventRelief: 15
+  stealBase: 0.3
+  stealPerLootingLevel: 0.01
+  stealPerCoin: 0.01
+  stealRepeat: 0.25
+  stealMax: 0.9
+  recipes:
+  - upgradeFrom: {fileID: 11400000, guid: 369c848b328245abb24bf20596d87405, type: 2}
+    material: {fileID: 11400000, guid: 75f353c5d5134aa492dd9bd01548d733, type: 2}
+    product: {fileID: 11400000, guid: fa35198bc120434e96eb8180046e0666, type: 2}
+    amount: 1
+    price: 4
+  - upgradeFrom: {fileID: 11400000, guid: fa35198bc120434e96eb8180046e0666, type: 2}
+    material: {fileID: 11400000, guid: 2c5beb57721e4427bdc66cf500ab50dc, type: 2}
+    product: {fileID: 11400000, guid: c9ff584362f44608a4bf67f178409d8f, type: 2}
+    amount: 2
+    price: 8
+  - upgradeFrom: {fileID: 11400000, guid: 2d58bd86b64f4a6ab3046bcaf5f420a6, type: 2}
+    material: {fileID: 11400000, guid: 75f353c5d5134aa492dd9bd01548d733, type: 2}
+    product: {fileID: 11400000, guid: 866f5549585c477eadcc613efa622d86, type: 2}
+    amount: 1
+    price: 4
+  - upgradeFrom: {fileID: 11400000, guid: 866f5549585c477eadcc613efa622d86, type: 2}
+    material: {fileID: 11400000, guid: 2c5beb57721e4427bdc66cf500ab50dc, type: 2}
+    product: {fileID: 11400000, guid: 8b824098cbbf4d959f270689419991fd, type: 2}
+    amount: 2
+    price: 8
+  - upgradeFrom: {fileID: 11400000, guid: fb50b116ab21403c97374a29cecba65c, type: 2}
+    material: {fileID: 11400000, guid: 75f353c5d5134aa492dd9bd01548d733, type: 2}
+    product: {fileID: 11400000, guid: d8bb041a2c164dca9f6e2960e9e3db01, type: 2}
+    amount: 1
+    price: 4
+  - upgradeFrom: {fileID: 11400000, guid: d8bb041a2c164dca9f6e2960e9e3db01, type: 2}
+    material: {fileID: 11400000, guid: 2c5beb57721e4427bdc66cf500ab50dc, type: 2}
+    product: {fileID: 11400000, guid: b94f34e978514489a18a3a697deb30fa, type: 2}
+    amount: 2
+    price: 8
+  - upgradeFrom: {fileID: 0}
+    material: {fileID: 11400000, guid: 1181166e3906404e8c638e0269282c40, type: 2}
+    product: {fileID: 11400000, guid: 15bb3ea3e24f4c7c92972b7a7f20774d, type: 2}
+    amount: 1
+    price: 5
+  bomb: {fileID: 11400000, guid: 15bb3ea3e24f4c7c92972b7a7f20774d, type: 2}
+  bombRange: 5
+  trophyShieldBlows: 2
+  trophyPoisonChance: 0.18
+  trophyPoisonPerSecond: 1.5
+  bombFuse: 1.1
+  bombRadius: 1.65
+  bombDamage: 12
+  quests:
+  - id: archer_bats
+    giver: 3
+    target: {fileID: 11400000, guid: 72f1e6590f074382b6bb9d48873ac19d, type: 2}
+    minFloor: 1
+    count: 3
+    coins: 5
+    reward: 1
+  - id: knight_dogs
+    giver: 2
+    target: {fileID: 11400000, guid: c0c5bff91b7540c9b1480a054aa8a89a, type: 2}
+    minFloor: 2
+    count: 2
+    coins: 7
+    reward: 0
+  - id: priest_ghosts
+    giver: 5
+    target: {fileID: 11400000, guid: e7f31598ca113e24c842ad1db0fd433c, type: 2}
+    minFloor: 5
+    count: 2
+    coins: 10
+    reward: 4
+  trophies:
+  - boss: {fileID: 11400000, guid: ce981ac2181243f58fcf2fd0fbb268e3, type: 2}
+    trophy: {fileID: 11400000, guid: d5fec96d9aa9474cacde9681feaee14e, type: 2}
+    artisan: 3
+  - boss: {fileID: 11400000, guid: 553335770082ab14fa7006c6382ef98e, type: 2}
+    trophy: {fileID: 11400000, guid: 0ea88264cf7044db938e3791ff2fdc85, type: 2}
+    artisan: 2

@@ -16,3 +16,8 @@ MonoBehaviour:
   secondsPerPoint: 3
   starvationInterval: 2
   starvationDamage: 1
+  regenInterval: 150
+  regenMinHunger: 30
+  enoughFood: 65
+  enoughPotions: 3
+  chestsWithoutFood: 3

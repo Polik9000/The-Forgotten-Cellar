@@ -20,29 +20,32 @@ namespace TFC.Core
         public static string SceneAfterNewGame => SceneNames.Intro;
 
         /// <summary>
-        /// Continue jde rovnou do vesnice. Výjimka: hráč odešel ze hry dřív, než intro dočetl nebo přeskočil
+        /// Continue jde rovnou do vesnice, u odložené výpravy zpátky do kobky. Výjimka: hráč odešel ze hry dřív, než intro dočetl nebo přeskočil
         /// (uloženo „intro neviděno“), pak se intro ukáže znovu. Nečitelný save = nová hra = intro.
         /// </summary>
         public static string SceneAfterContinue(GameState loaded, bool loadedFromSave) =>
-            loadedFromSave && loaded.IntroSeen ? SceneNames.Village : SceneNames.Intro;
+            !loadedFromSave || !loaded.IntroSeen ? SceneNames.Intro : loaded.IsOnRun ? SceneNames.Dungeon : SceneAfterRun(loaded);
 
         public static string SceneAfterIntro => SceneNames.Village;
+
+        /// <summary>Kam po výpravě: domů, a když padl pán zla, nejdřív na závěr (stejná scéna jako intro).</summary>
+        public static string SceneAfterRun(GameState state) => state.Story.EndingPending ? SceneNames.Intro : SceneNames.Village;
 
         /// <summary>Konec intra (dočteno nebo Skip): příznak pro ukládání.</summary>
         public static void FinishIntro(GameState state) => state.IntroSeen = true;
     }
 
-    /// <summary>Nová hra: počáteční mince a startovní zbraň nasazená v gear slotu.</summary>
+    /// <summary>
+    /// Nová hra: počáteční mince a startovní věci. Zbraň jde do ruky (první slot hotbaru, který je od začátku vybraný), výbava rovnou na sebe.
+    /// </summary>
     public static class GameSetup
     {
-        public static GameState NewGame(SkillSet skills, int startingCoins, IItem startingWeapon)
+        public static GameState NewGame(SkillSet skills, int startingCoins, params IItem[] startingItems)
         {
             var s = new GameState(skills) { Coins = startingCoins, IntroSeen = false };
-            if (startingWeapon != null && s.Inventory.TryAdd(startingWeapon))
-            {
-                // TryAdd dává do prvního volného slotu batohu, v nové hře je to slot 0
-                if (startingWeapon.GearSlot != GearSlot.None) s.Inventory.Equip(0);
-            }
+            foreach (var item in startingItems)
+                if (item != null && (item.GearSlot == GearSlot.None || !s.Inventory.TryPlace(SlotRef.Gear(item.GearSlot), item)))
+                    s.Inventory.TryTake(item);
             return s;
         }
     }
